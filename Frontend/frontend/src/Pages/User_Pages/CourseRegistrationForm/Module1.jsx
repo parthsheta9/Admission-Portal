@@ -1,0 +1,61 @@
+import React, { useState } from "react";
+
+const Module1 = () => {
+  const [courseRegFormData, setCourseRegFormData] = useState({
+    successfulModules30Credits: "",
+    creditsInTest2: "",
+    creditsInTest3: "",
+  });
+
+  const handleChangeForm = (e) => {
+    setCourseRegFormData({
+      ...courseRegFormData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  return (
+    <form>
+      <div>
+        <label>Successful passed modules in Test (30 credits): </label>
+        <select
+          name="successfulModules30Credits"
+          value={courseRegFormData?.successfulModules30Credits}
+          onChange={handleChangeForm}
+        >
+          <option value="">Select</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+
+      <div>
+        <label>At least 18 credits in Test 2: </label>
+        <select
+          name="creditsInTest2"
+          value={courseRegFormData?.creditsInTest2}
+          onChange={handleChangeForm}
+        >
+          <option value="">Select</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+
+      <div>
+        <label>At least 6 credits in Test 3: </label>
+        <select
+          name="creditsInTest3"
+          value={courseRegFormData?.creditsInTest3}
+          onChange={handleChangeForm}
+        >
+          <option value="">Select</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+    </form>
+  );
+};
+
+export default Module1;
