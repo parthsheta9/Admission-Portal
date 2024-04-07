@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import "./Module.css";
 
 const Module2 = () => {
   const [data, setData] = useState([
@@ -37,11 +38,27 @@ const Module2 = () => {
 
   return (
     <div>
-      <button onClick={handleClick}>Add</button>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "300px",
+          marginBottom: "10px",
+          fontWeight: "bold",
+          marginRight: "90px",
+        }}
+      >
+        <div>Modules</div>
+        <div>University</div>
+        <div>ECTS</div>
+      </div>
+      <div className="line"></div>
       {data.map((val, i) => (
-        <div key={i}>
+        <div className="dynamic-input" key={i}>
           <input
             name="moduleTitle"
+            className="dynamic-input-element"
             value={val.moduleTitle}
             placeholder="Name of the Module"
             onChange={(e) => handleChange(e, i)}
@@ -50,6 +67,7 @@ const Module2 = () => {
 
           <input
             name="nameOfTheUniversity"
+            className="dynamic-input-element"
             placeholder="Sonstige"
             value={val.nameOfTheUniversity}
             onChange={(e) => handleChange(e, i)}
@@ -59,15 +77,29 @@ const Module2 = () => {
           <input
             name="credits"
             placeholder="Number of ECTS"
+            className="dynamic-input-element"
             value={val.credits}
             onChange={(e) => handleChange(e, i)}
             required={i < 1}
             pattern="[0-9]*" // Specify a pattern to allow only numeric input
           />
+          {i < 1 && <button className="dynamic-input-element">-</button>}
 
-          {i >= 1 && <button onClick={() => handleDelete(i)}>Delete</button>}
+          {i >= 1 && (
+            <button
+              className="dynamic-input-element delete-btn"
+              onClick={() => handleDelete(i)}
+            >
+              Delete
+            </button>
+          )}
         </div>
       ))}
+      <div className="dynamic-input-btn-container">
+        <button className="dynamic-input-btn" onClick={handleClick}>
+          Add Module
+        </button>
+      </div>
     </div>
   );
 };

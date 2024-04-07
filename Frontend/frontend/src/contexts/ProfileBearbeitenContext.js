@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 
 const FormContext = createContext();
 
-export const useFormContext = () => useContext(FormContext);
+export const useFORMContext = () => useContext(FormContext);
 
 const FormProvider = ({ children }) => {
   const [formData, setFormData] = useState({

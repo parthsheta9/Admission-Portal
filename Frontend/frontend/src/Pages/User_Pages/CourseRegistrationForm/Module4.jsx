@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import "./Module.css";
 
 const Module4 = () => {
   const [data, setData] = useState([
@@ -33,10 +34,27 @@ const Module4 = () => {
 
   return (
     <div>
-      <button onClick={handleClick}>Add</button>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: "300px",
+          marginBottom: "10px",
+          fontWeight: "bold",
+          marginRight: "90px",
+        }}
+      >
+        <div>Modules</div>
+        <div>University</div>
+        <div>ECTS</div>
+      </div>
+      <div className="line"></div>
+
       {data.map((val, i) => (
-        <div key={i}>
+        <div className="dynamic-input" key={i}>
           <input
+            className="dynamic-input-element"
             name="moduleTitle"
             value={val.moduleTitle}
             placeholder="Name of the Module"
@@ -45,6 +63,7 @@ const Module4 = () => {
           />
 
           <input
+            className="dynamic-input-element"
             name="nameOfTheUniversity"
             placeholder="Sonstige"
             value={val.nameOfTheUniversity}
@@ -53,16 +72,30 @@ const Module4 = () => {
           />
 
           <input
+            className="dynamic-input-element"
             name="credits"
             placeholder="Number of ECTS"
             value={val.credits}
             onChange={(e) => handleChange(e, i)}
             required={i < 1}
           />
+          {i < 1 && <button className="dynamic-input-element">-</button>}
 
-          {i >= 1 && <button onClick={() => handleDelete(i)}>Delete</button>}
+          {i >= 1 && (
+            <button
+              className="dynamic-input-element delete-btn"
+              onClick={() => handleDelete(i)}
+            >
+              Delete
+            </button>
+          )}
         </div>
       ))}
+      <div className="dynamic-input-btn-container">
+        <button className="dynamic-input-btn" onClick={handleClick}>
+          Add Module
+        </button>
+      </div>
     </div>
   );
 };

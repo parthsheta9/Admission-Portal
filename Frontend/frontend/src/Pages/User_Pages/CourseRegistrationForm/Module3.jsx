@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import "../ProfileBearbeiten/ProfileBearbeiten.css";
 
 const Module3 = () => {
   const [courseRegFormData, setCourseRegFormData] = useState({
@@ -13,11 +14,16 @@ const Module3 = () => {
   };
 
   return (
-    <form>
-      <div>
-        <label>
+    <form style={{ marginTop: "15px" }}>
+      <b>
+        2. Query about completed modules in Mathe, Statistik. Ökonometrie
+        (Requirements)
+      </b>
+
+      <div className="form-group" style={{ marginTop: "40px" }}>
+        <label style={{ fontWeight: "normal" }}>
           Successful passed modules in Mathe, Statistik. Ökonometrie to the
-          extent of a total of at least 20 credits{" "}
+          extent of a total of at least 20 credits
         </label>
         <select
           name="successfulModules30Credits"

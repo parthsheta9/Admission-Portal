@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import "../ProfileBearbeiten/ProfileBearbeiten.css";
 
 const Module1 = () => {
   const [courseRegFormData, setCourseRegFormData] = useState({
@@ -16,7 +17,8 @@ const Module1 = () => {
 
   return (
     <form>
-      <div>
+      <b>1. Query about completed modules in Test (Requirements)</b>
+      <div style={{ marginTop: "40px" }} className="form-group">
         <label>Successful passed modules in Test (30 credits): </label>
         <select
           name="successfulModules30Credits"
@@ -29,7 +31,7 @@ const Module1 = () => {
         </select>
       </div>
 
-      <div>
+      <div className="form-group">
         <label>At least 18 credits in Test 2: </label>
         <select
           name="creditsInTest2"
@@ -42,7 +44,7 @@ const Module1 = () => {
         </select>
       </div>
 
-      <div>
+      <div className="form-group">
         <label>At least 6 credits in Test 3: </label>
         <select
           name="creditsInTest3"

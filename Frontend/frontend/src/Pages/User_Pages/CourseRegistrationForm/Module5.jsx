@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import "../ProfileBearbeiten/ProfileBearbeiten.css";
 
 const Module5 = () => {
   const [formData, setFormData] = useState({
@@ -16,9 +17,11 @@ const Module5 = () => {
   };
 
   return (
-    <div className="App">
-      <label>
-        Select Language:
+    <div style={{ marginTop: "15px" }}>
+      <p style={{ fontSize: "22px" }}>Linguistic proficiency: German</p>
+      <div className="line"></div>
+      <div className="form-group" style={{ marginTop: "25px" }}>
+        <label>German (Level / Proof) </label>
         <select
           name="selectedLanguage"
           value={formData.selectedLanguage}
@@ -34,8 +37,7 @@ const Module5 = () => {
           <option value="italian">Other</option>
           <option value="italian">No Knowledge</option>
         </select>
-      </label>
-      <br />
+      </div>
     </div>
   );
 };
