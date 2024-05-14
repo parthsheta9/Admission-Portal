@@ -1,6 +1,4 @@
 .form-container {
-  background-image: url(http://134.76.17.234/img/bg_img_form.png);
-  background-size: cover;
   display: flex;
   justify-content: center;
   width: 100%;
@@ -13,7 +11,7 @@
 .profile-form {
   display: grid;
   gap: 10px;
-  max-width: 1100px;
+  min-width: 1170px;
   width: 100%;
   padding: 20px;
 }
@@ -22,24 +20,28 @@
   text-decoration: none;
   font-weight: normal;
   display: grid;
-  grid-template-columns: 1.5fr 2fr;
+  grid-template-columns: 2fr 1.5fr;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
   font-size: 18px;
 }
 
 .form-group label {
   font-weight: normal;
   margin: 10px;
-  min-width: 500px;
+  min-width: 550px;
+  line-height: 20px;
+  font-size: 18px;
 }
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
   display: block;
   height: 34px;
+  width: 100%;
   padding: 6px 12px;
   margin: 0px;
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.42857143;
   color: #555;
   background-color: #fff;
@@ -51,7 +53,7 @@
 }
 
 .form-group select {
-  min-height: 48px;
+  min-height: 40px;
   min-width: 570px;
 }
 .sec-header {
@@ -81,7 +83,7 @@
 }
 .header-text {
   margin-top: 3px;
-  height: 70px;
+  height: 80px;
   background-color: #8ab8cf;
   display: flex;
   justify-content: center;
@@ -89,6 +91,7 @@
 }
 .info-text {
   padding: 20px;
+
   color: white;
   font-weight: normal;
   margin-left: 170px;
@@ -100,23 +103,26 @@
   background-color: rgba(0, 0, 0, 0.1);
   margin-bottom: 10px;
 }
-
-.save-btn {
-  background-color: #337ab7;
-  color: white;
-  padding: 7px 15px;
-  font-size: 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+.continue-btn {
+  display: flex;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
   width: 100px;
   height: 50px;
+  margin-bottom: 200px;
+  background-color: #337ab7;
+  color: white;
+  border: none;
+  font-size: 16px;
+  border-radius: 5px;
+  outline: none;
+  cursor: pointer;
+  margin-top: 60px;
   margin-left: auto;
-  display: block;
-  margin-bottom: 80px;
 }
 
-.save-btn:hover {
+.continue-btn:hover {
   background-color: #285f8f;
 }
 

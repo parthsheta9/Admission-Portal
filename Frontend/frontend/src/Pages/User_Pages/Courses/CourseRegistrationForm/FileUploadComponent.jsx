@@ -34,7 +34,7 @@ const FileUploadComponent = () => {
   };
 
   return (
-    <div>
+    <div style={{ marginTop: "70px" }}>
       <h2>Data Upload Options</h2>
       <div>
         <label>

@@ -27,7 +27,7 @@ const ApplicationForm = () => {
   };
 
   return (
-    <div>
+    <div style={{ marginTop: "70px" }}>
       <div>
         <label>
           1) Have you successfully completed a Master’s Degree or an equivalent

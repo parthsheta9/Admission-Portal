@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import "../ProfileBearbeiten/ProfileBearbeiten.css";
+import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 
-const Module1 = () => {
+const CRFModule1 = () => {
   const [courseRegFormData, setCourseRegFormData] = useState({
     successfulModules30Credits: "",
     creditsInTest2: "",
@@ -19,11 +19,15 @@ const Module1 = () => {
     <form>
       <b>1. Query about completed modules in Test (Requirements)</b>
       <div style={{ marginTop: "40px" }} className="form-group">
-        <label>Successful passed modules in Test (30 credits): </label>
+        <label>
+          Successful passed modules in Test to the extent of a total of at least
+          30 credits
+        </label>
         <select
           name="successfulModules30Credits"
           value={courseRegFormData?.successfulModules30Credits}
           onChange={handleChangeForm}
+          className="input-design"
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>
@@ -31,7 +35,7 @@ const Module1 = () => {
         </select>
       </div>
 
-      <div className="form-group">
+      <div className="form-group" style={{ marginTop: "20px" }}>
         <label>At least 18 credits in Test 2: </label>
         <select
           name="creditsInTest2"
@@ -44,7 +48,7 @@ const Module1 = () => {
         </select>
       </div>
 
-      <div className="form-group">
+      <div className="form-group" style={{ marginTop: "20px" }}>
         <label>At least 6 credits in Test 3: </label>
         <select
           name="creditsInTest3"
@@ -60,4 +64,4 @@ const Module1 = () => {
   );
 };
 
-export default Module1;
+export default CRFModule1;

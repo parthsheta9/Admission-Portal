@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./Module.css";
 
-const Module4 = () => {
+const CRFModule4 = () => {
   const [data, setData] = useState([
     {
       moduleTitle: "",
@@ -33,7 +33,7 @@ const Module4 = () => {
   };
 
   return (
-    <div>
+    <div style={{ marginTop: "70px" }}>
       <div
         style={{
           display: "flex",
@@ -91,7 +91,10 @@ const Module4 = () => {
           )}
         </div>
       ))}
-      <div className="dynamic-input-btn-container">
+      <div
+        className="dynamic-input-btn-container"
+        style={{ marginTop: "40px" }}
+      >
         <button className="dynamic-input-btn" onClick={handleClick}>
           Add Module
         </button>
@@ -100,4 +103,4 @@ const Module4 = () => {
   );
 };
 
-export default Module4;
+export default CRFModule4;

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import "../ProfileBearbeiten/ProfileBearbeiten.css";
+import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 
-const Module3 = () => {
+const FTAModule1 = () => {
   const [courseRegFormData, setCourseRegFormData] = useState({
-    successfulModules20Credits: "",
+    successfulModules30Credits: "",
   });
 
   const handleChangeForm = (e) => {
@@ -14,20 +14,19 @@ const Module3 = () => {
   };
 
   return (
-    <form style={{ marginTop: "15px" }}>
+    <form>
       <b>
-        2. Query about completed modules in Mathe, Statistik. Ökonometrie
-        (Requirements)
+        1. Query about completed modules in Mathematik, Statistik oder
+        Ökonometrie (Requirements)
       </b>
-
-      <div className="form-group" style={{ marginTop: "40px" }}>
-        <label style={{ fontWeight: "normal" }}>
-          Successful passed modules in Mathe, Statistik. Ökonometrie to the
-          extent of a total of at least 20 credits
+      <div className="form-group" style={{ marginTop: "60px" }}>
+        <label>
+          Successful passed modules in Mathematik, Statistik oder Ökonometrie to
+          the extent of a total of at least 12 credits
         </label>
         <select
           name="successfulModules30Credits"
-          value={courseRegFormData?.successfulModules20Credits}
+          value={courseRegFormData?.successfulModules30Credits}
           onChange={handleChangeForm}
         >
           <option value="">Select</option>
@@ -39,4 +38,4 @@ const Module3 = () => {
   );
 };
 
-export default Module3;
+export default FTAModule1;

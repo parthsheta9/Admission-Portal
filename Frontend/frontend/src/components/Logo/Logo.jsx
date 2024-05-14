@@ -1,6 +1,5 @@
 import React from "react";
 import "./Logo.css";
-import logo from "../../Resources/logo.svg";
 
 const Logo = () => {
   return (

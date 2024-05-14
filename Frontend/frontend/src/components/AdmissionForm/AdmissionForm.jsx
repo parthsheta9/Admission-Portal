@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./AdmissionForm.css";
-const App = () => {
+const AdmissionForm = () => {
   const [formData, setFormData] = useState({
     englischerName: "",
     sprachnachweis: "Englisch Pflicht",
@@ -200,4 +200,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default AdmissionForm;

@@ -1,12 +1,19 @@
 import React from "react";
-import { Route, Router } from "react-router-dom";
-import LoginPage from "./Pages/LoginPage";
-import UserProfileData from "./Pages/User_Pages/ProfileBearbeiten/UserProfileData";
+
+import "./App.css";
+
+import LoginPage from "./Pages/User_Pages/LoginPage";
+import AdmissionForm from "./components/AdmissionForm/AdmissionForm";
+import UserPages from "./Pages/User_Pages/UserPages";
+import CourseRegistrationForm from "./Pages/User_Pages/Courses/CourseRegistrationForm/CourseRegistrationForm";
+import CreateAccount from "./Pages/User_Pages/CreateAccount";
+import ForgotPassword from "./Pages/User_Pages/ForgotPassword";
+import FTAFurtherInformation from "./Pages/User_Pages/Courses/FinTaxAcc/FTAFurtherInformation";
 
 function App() {
   return (
     <div>
-      <UserProfileData />
+      <UserPages />
     </div>
   );
 }
