@@ -1,17 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
+import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 
-const FTAModule3 = () => {
-  const [courseRegFormData, setCourseRegFormData] = useState({
-    successfulModules10Credits: "",
-  });
-
-  const handleChangeForm = (e) => {
-    setCourseRegFormData({
-      ...courseRegFormData,
-      [e.target.name]: e.target.value,
-    });
-  };
+const FTAModule3 = ({ errors }) => {
+  const { register } = useFormContext();
 
   return (
     <form style={{ marginTop: "40px" }}>
@@ -22,9 +14,16 @@ const FTAModule3 = () => {
           of at least 10 credits
         </label>
         <select
-          name="successfulModules30Credits"
-          value={courseRegFormData?.successfulModules10Credits}
-          onChange={handleChangeForm}
+          name="successfulModules10Credits"
+          {...register("successfulModules10Credits")}
+          style={{
+            backgroundColor: errors?.successfulModules10Credits
+              ? "#F8E4E4"
+              : "white",
+            borderColor: errors?.successfulModules10Credits
+              ? "#a94442"
+              : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>

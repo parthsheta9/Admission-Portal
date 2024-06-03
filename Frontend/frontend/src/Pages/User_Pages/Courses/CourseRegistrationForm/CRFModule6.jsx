@@ -11,12 +11,6 @@ const CRFModule6 = () => {
     },
   ]);
 
-  const [interest, setInterest] = useState([
-    {
-      External_interest: "",
-    },
-  ]);
-
   const handleClick = () => {
     setData([
       ...data,
@@ -24,17 +18,19 @@ const CRFModule6 = () => {
     ]);
   };
 
-  const handleDelete = (i) => {
-    if (i >= 1) {
-      const updatedData = [...data];
-      updatedData.splice(i, 1);
+  const handleDelete = (index) => {
+    if (index >= 1) {
+      const updatedData = data.filter((_, i) => i !== index);
       setData(updatedData);
     }
   };
 
-  const handleTextInputChange = (e) => {
+  const handleInputChange = (index, e) => {
     const { name, value } = e.target;
-    setInterest((prevData) => ({ ...prevData, [name]: value }));
+    const updatedData = data.map((item, i) =>
+      i === index ? { ...item, [name]: value } : item
+    );
+    setData(updatedData);
   };
 
   return (
@@ -54,37 +50,49 @@ const CRFModule6 = () => {
           }}
         >
           <div>Language</div>
-          <div> language Level</div>
+          <div>Language Level</div>
           <div>Proof/Certificate</div>
         </div>
-        {data.map((i) => (
-          <div className="dynamic-input" key={i}>
+        {data.map((item, index) => (
+          <div className="dynamic-input" key={index}>
             <input
               className="dynamic-input-element"
               name="Language"
               placeholder="Name of the Language"
-              required={i < 1}
+              value={item.Language}
+              onChange={(e) => handleInputChange(index, e)}
+              required={index < 1}
             />
 
-            <select className="dynamic-input-element" name="selectedOption">
+            <select
+              className="dynamic-input-element"
+              name="Language_level"
+              value={item.Language_level}
+              onChange={(e) => handleInputChange(index, e)}
+            >
               <option value="">Please Select</option>
               <option value="I">I (Introduction)</option>
-              <option value="II">II(Intermediate)</option>
-              <option value="III">III(Advanced)</option>
+              <option value="II">II (Intermediate)</option>
+              <option value="III">III (Advanced)</option>
               <option value="IV">Mother Language</option>
             </select>
 
             <input
               className="dynamic-input-element"
-              name="Proof/Certificate"
+              name="Proof_Certificate"
               placeholder="Name of the proof/Certificate"
-              required={i < 1}
+              value={item.Proof_Certificate}
+              onChange={(e) => handleInputChange(index, e)}
+              required={index < 1}
             />
-            {i < 1 && <button className="dynamic-input-element">-</button>}
-            {i >= 1 && (
+            {index === 0 ? (
+              <button className="dynamic-input-element" disabled>
+                -
+              </button>
+            ) : (
               <button
                 className="dynamic-input-element delete-btn"
-                onClick={() => handleDelete(i)}
+                onClick={() => handleDelete(index)}
               >
                 Delete
               </button>
@@ -96,7 +104,7 @@ const CRFModule6 = () => {
           style={{ marginTop: "40px" }}
         >
           <button className="dynamic-input-btn" onClick={handleClick}>
-            Add Module
+            Add Language
           </button>
         </div>
       </div>

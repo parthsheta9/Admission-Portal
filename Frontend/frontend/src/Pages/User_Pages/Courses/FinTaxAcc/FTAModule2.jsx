@@ -1,19 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
+import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 
-const FTAModule2 = () => {
-  const [courseRegFormData, setCourseRegFormData] = useState({
-    creditRequire60: "",
-    creditRequire30: "",
-    creditRequire18: "",
-  });
-
-  const handleChangeForm = (e) => {
-    setCourseRegFormData({
-      ...courseRegFormData,
-      [e.target.name]: e.target.value,
-    });
-  };
+const FTAModule2 = ({ errors }) => {
+  const { register } = useFormContext();
 
   return (
     <form style={{ marginTop: "40px" }}>
@@ -27,10 +17,12 @@ const FTAModule2 = () => {
           Volkswirtschaftslehre to the extent of a total of at least 60 credits
         </label>
         <select
-          name="successfulModules60Credits"
-          value={courseRegFormData?.creditRequire60}
-          onChange={handleChangeForm}
-          className="input-design"
+          name="creditRequire60"
+          {...register("creditRequire60")}
+          style={{
+            backgroundColor: errors?.creditRequire60 ? "#F8E4E4" : "white",
+            borderColor: errors?.creditRequire60 ? "#a94442" : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>
@@ -44,10 +36,12 @@ const FTAModule2 = () => {
           Mikroökonomik und Finanzwissenschaft
         </label>
         <select
-          name="successfulModules30Credits"
-          value={courseRegFormData?.creditRequire30}
-          onChange={handleChangeForm}
-          className="input-design"
+          name="creditRequire30"
+          {...register("creditRequire30")}
+          style={{
+            backgroundColor: errors.creditRequire30 ? "#F8E4E4" : "white",
+            borderColor: errors?.creditRequire30 ? "#a94442" : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>
@@ -62,10 +56,12 @@ const FTAModule2 = () => {
           Steuerlehre
         </label>
         <select
-          name="successfulModules18Credits"
-          value={courseRegFormData?.creditRequire18}
-          onChange={handleChangeForm}
-          className="input-design"
+          name="creditRequire18"
+          {...register("creditRequire18")}
+          style={{
+            backgroundColor: errors.creditRequire18 ? "#F8E4E4" : "white",
+            borderColor: errors?.creditRequire18 ? "#a94442" : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>

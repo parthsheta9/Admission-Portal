@@ -3,39 +3,37 @@
   background-size: cover;
   justify-content: center;
   align-content: center;
-  min-width: none;
   font-weight: normal;
 }
 .component-container {
   display: grid;
   gap: 15px;
   max-width: 1270px;
-  margin: 15px auto;
-  margin-top: 15px;
-  padding: 20px;
+  margin: 0 auto;
+  padding: 10px;
   font-size: 18px;
-  overflow: auto;
+  overflow: hidden;
 }
 .header-texts {
-  padding: 20px;
+  padding: 10px;
   color: white;
   font-size: 20px;
   font-weight: normal;
-  margin-left: 170px;
-  margin-right: 170px;
+  margin: 0 10px;
+  text-align: center;
 }
 .dynamic-input {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 0.3fr;
-  gap: 15px;
-  margin: 10px;
+  gap: 10px;
+  margin: 10px 0;
 }
 .dynamic-input-element {
   display: block;
   width: 100%;
-  height: 40px;
-  padding: 6px 12px;
-  font-size: 16px;
+  height: 35px;
+  padding: 5px 10px;
+  font-size: 14px;
   line-height: 1.42857143;
   color: #555;
   background-color: #fff;
@@ -57,11 +55,11 @@
 .dynamic-input-btn {
   background-color: #5bc0de;
   color: white;
-  padding: 10px 20px;
+  padding: 8px 16px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .dynamic-input-btn:hover {
@@ -71,11 +69,12 @@
   background-color: #d9534f;
   border-color: #d43f3a;
   color: white;
-  padding: 10px 20px;
+  padding: 8px 16px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
   width: 100%;
+  margin-top: 6px;
 }
 .delete-btn:hover {
   background-color: #d43f3a;
@@ -84,8 +83,7 @@
   width: 100%;
   height: 1px;
   background-color: rgba(0, 0, 0, 0.1);
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin: 10px 0;
 }
 .delete-button-wrapper {
   grid-column: 1 / -1;
@@ -95,27 +93,150 @@
 }
 @media screen and (max-width: 1300px) {
   .header-texts {
-    font-size: 15px;
-    margin-left: 50px;
-    margin-right: 50px;
+    font-size: 18px;
+    margin: 0 15px;
+  }
+  .component-container {
+    padding: 10px;
+    font-size: 16px;
+  }
+  .dynamic-input {
+    grid-template-columns: 1fr 1fr 1fr 0.2fr;
   }
 }
+
 @media screen and (max-width: 800px) {
   .header-texts {
-    font-size: 15px;
-    margin-left: 50px;
-    margin-right: 50px;
+    font-size: 16px;
+    margin: 0 10px;
+  }
+  .component-container {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .dynamic-input {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .dynamic-input-element {
+    font-size: 14px;
+    height: 30px;
+    padding: 4px 8px;
+  }
+  .dynamic-input-btn {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+  .delete-btn {
+    font-size: 14px;
+    padding: 6px 12px;
   }
 }
+
 @media screen and (max-width: 600px) {
   .header-texts {
-    font-size: 10px;
+    font-size: 14px;
+    margin: 0 5px;
+  }
+  .component-container {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .dynamic-input {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .dynamic-input-element {
+    font-size: 12px;
+    height: 28px;
+    padding: 3px 6px;
+  }
+  .dynamic-input-btn {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  .delete-btn {
+    font-size: 12px;
+    padding: 5px 10px;
   }
 }
+
 @media screen and (max-width: 500px) {
   .header-texts {
+    font-size: 12px;
+    margin: 0 2px;
+  }
+  .component-container {
+    padding: 5px;
+    font-size: 10px;
+  }
+  .dynamic-input-element {
+    font-size: 10px;
+    height: 26px;
+    padding: 2px 5px;
+  }
+  .dynamic-input-btn {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  .delete-btn {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+}
+
+@media screen and (max-width: 400px) {
+  .header-texts {
+    font-size: 10px;
+    margin: 0;
+  }
+  .component-container {
+    padding: 2px;
     font-size: 8px;
-    margin-left: 20px;
-    margin-right: 20px;
+  }
+  .dynamic-input {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .dynamic-input-element {
+    font-size: 8px;
+    height: 24px;
+    padding: 2px 4px;
+  }
+  .dynamic-input-btn {
+    font-size: 8px;
+    padding: 3px 6px;
+  }
+  .delete-btn {
+    font-size: 8px;
+    padding: 3px 6px;
+  }
+}
+
+@media screen and (max-width: 300px) {
+  .header-texts {
+    font-size: 8px;
+    margin: 0;
+  }
+  .component-container {
+    padding: 2px;
+    font-size: 8px;
+  }
+  .dynamic-input {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .dynamic-input-element {
+    font-size: 8px;
+    height: 20px;
+    padding: 2px 3px;
+  }
+  .dynamic-input-btn {
+    font-size: 8px;
+    padding: 2px 4px;
+  }
+  .delete-btn {
+    font-size: 8px;
+    padding: 2px 4px;
   }
 }

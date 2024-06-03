@@ -1,19 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
+import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 
-const CRFModule1 = () => {
-  const [courseRegFormData, setCourseRegFormData] = useState({
-    successfulModules30Credits: "",
-    creditsInTest2: "",
-    creditsInTest3: "",
-  });
-
-  const handleChangeForm = (e) => {
-    setCourseRegFormData({
-      ...courseRegFormData,
-      [e.target.name]: e.target.value,
-    });
-  };
+const CRFModule1 = ({ errors }) => {
+  const { register } = useFormContext();
 
   return (
     <form>
@@ -25,9 +15,15 @@ const CRFModule1 = () => {
         </label>
         <select
           name="successfulModules30Credits"
-          value={courseRegFormData?.successfulModules30Credits}
-          onChange={handleChangeForm}
-          className="input-design"
+          {...register("successfulModules30Credits")}
+          style={{
+            backgroundColor: errors.successfulModules30Credits
+              ? "#F8E4E4"
+              : "white",
+            borderColor: errors?.successfulModules30Credits
+              ? "#a94442"
+              : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>
@@ -39,8 +35,11 @@ const CRFModule1 = () => {
         <label>At least 18 credits in Test 2: </label>
         <select
           name="creditsInTest2"
-          value={courseRegFormData?.creditsInTest2}
-          onChange={handleChangeForm}
+          {...register("creditsInTest2")}
+          style={{
+            backgroundColor: errors.creditsInTest2 ? "#F8E4E4" : "white",
+            borderColor: errors?.creditsInTest2 ? "#a94442" : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>
@@ -52,8 +51,11 @@ const CRFModule1 = () => {
         <label>At least 6 credits in Test 3: </label>
         <select
           name="creditsInTest3"
-          value={courseRegFormData?.creditsInTest3}
-          onChange={handleChangeForm}
+          {...register("creditsInTest3")}
+          style={{
+            backgroundColor: errors.creditsInTest3 ? "#F8E4E4" : "white",
+            borderColor: errors?.creditsInTest3 ? "#a94442" : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>

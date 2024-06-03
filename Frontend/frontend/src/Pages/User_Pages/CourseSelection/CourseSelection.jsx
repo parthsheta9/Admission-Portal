@@ -7,9 +7,10 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import "./CourseSelection.css";
-import { Link } from "react-router-dom";
+import {  Link } from "react-router-dom";
 import GermanLogo from "../../../Resources/ger.png";
 import EnglishLogo from "../../../Resources/gb.png";
+
 
 function createCourseInfo(masterProgramName, term, application, status) {
   return { masterProgramName, term, application, status };

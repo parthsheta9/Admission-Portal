@@ -6,7 +6,15 @@ const CertificateData = () => {
   const options = ["Bonn", "Cologne"];
   const [certificateCountry, setCertificateCountry] = useState("");
   return (
-    <div>
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        maxWidth: "1250px",
+        padding: "20px",
+      }}
+    >
       <form className="profile-form">
         <p className="sec-header">Secondary School Certificate</p>
         <div class="subtle-line"></div>

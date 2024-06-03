@@ -1,27 +1,45 @@
-// SaveDataPopup.jsx
 import React, { useState } from "react";
-import "./BasicSaveDataPopup.css";
 import { useNavigate } from "react-router-dom";
 import { useCommonFormContext } from "../../../../contexts/CommonFormContext";
+import "./SaveDataPopup.css";
 
-const SaveDataPopup = ({ sumOfCredits }) => {
-  const { isDialogOpen, setIsDialogOpen } = useCommonFormContext();
+const SaveDataPopup = ({ headerText = "", bodyText = [] }) => {
+  const {
+    isDialogOpen,
+    setIsDialogOpen,
+    totalCreditsModules1,
+    totalCreditsModules2,
+  } = useCommonFormContext();
+
   const navigate = useNavigate();
+  const [isClosing, setIsClosing] = useState(false);
 
   const handleConfirm = () => {
-    setIsDialogOpen(false);
-    navigate("/FinTaxAcc/further-information");
-    console.log("Data saved");
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsDialogOpen(false);
+      setIsClosing(false);
+      navigate("/FinTaxAcc/further-information");
+      console.log("Data saved");
+    }, 500); // Match this duration to your CSS animation duration
   };
 
   const handleCancel = () => {
-    setIsDialogOpen(false);
-    console.log("Save cancelled");
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsDialogOpen(false);
+      setIsClosing(false);
+      console.log("Save cancelled");
+    }, 500); // Match this duration to your CSS animation duration
   };
 
   const handleClose = () => {
-    setIsDialogOpen(false);
-    console.log("Dialog closed");
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsDialogOpen(false);
+      setIsClosing(false);
+      console.log("Dialog closed");
+    }, 500); // Match this duration to your CSS animation duration
   };
 
   return (
@@ -29,12 +47,12 @@ const SaveDataPopup = ({ sumOfCredits }) => {
       {isDialogOpen && (
         <div>
           <div className="overlay"></div>
-          <div className="confirmation-dialog ">
+          <div className={`confirmation-dialog ${isClosing ? "closing" : ""}`}>
             <div className="modal-content-header">
               <p
                 style={{
                   fontSize: "20px",
-                  lineHeight: "1.42857143;",
+                  lineHeight: "1.42857143",
                   marginTop: "10px",
                 }}
               >
@@ -46,32 +64,15 @@ const SaveDataPopup = ({ sumOfCredits }) => {
               </button>
             </div>
             <div className="modal-content-body">
-              <p className="modal-content-body-text">
-                The module services you entered are shown below:
-              </p>
-              <br />
-              <p className="modal-content-body-text">
-                In the first section of mathematics, statistics or econometrics
-                you have so far entered {sumOfCredits} credits of the minimum 12
-                credits required.
-              </p>
-              <br />
-              <p className="modal-content-body-text">
-                In the second section of business administration and economics,
-                you have so far entered 0 credits of the minimum required 60
-                credits.
-              </p>
-              <br />
-              <p className="modal-content-body-text">
-                In the 3rd section Unicorn Research you have so far entered 0
-                credits of the minimum 10 credits required.
-              </p>
-              <br />
-              <p className="modal-content-body-text">
-                After saving you will be redirected to the last page of the
-                application form.
-              </p>
-              <br />
+              {bodyText.map((text, index) => (
+                <p
+                  key={index}
+                  style={{ margin: "30px" }}
+                  className="modal-content-body-text"
+                >
+                  {text}
+                </p>
+              ))}
             </div>
             <div className="modal-content-footer">
               <div>

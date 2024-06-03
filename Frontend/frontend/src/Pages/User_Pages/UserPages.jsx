@@ -7,17 +7,17 @@ import MathEcoStat from "./Courses/MathEcoStat/MathEcoStat";
 import FinTaxAcc from "./Courses/FinTaxAcc/FinTaxAcc";
 import CourseRegistrationForm from "./Courses/CourseRegistrationForm/CourseRegistrationForm";
 import FTAFurtherInformation from "./Courses/FinTaxAcc/FTAFurtherInformation";
-import { CourseRegistrationFormContext } from "../../contexts/CourseRegistrationFormContext";
 import CreateAccount from "./CreateAccount";
 import LoginPage from "./LoginPage";
 import ForgotPassword from "./ForgotPassword";
+
 const UserPages = () => {
   return (
-    <CourseRegistrationFormContext>
+    <div>
       <Logo />
 
       <Routes>
-        <Route path="/" element={<LoginPage />}></Route>
+        <Route path="/" element={<LoginPage />} />
         <Route path="/Course-Selection" element={<CourseSelection />} />
         <Route path="/edit-profile" element={<ProfileBearbeiten />} />
         <Route path="/FinTaxAcc" element={<FinTaxAcc />} />
@@ -29,10 +29,10 @@ const UserPages = () => {
 
         <Route path="/CourseRegForm" element={<CourseRegistrationForm />} />
 
-        <Route path="/Create-an-account" element={<CreateAccount />}></Route>
-        <Route path="/Forgot-Password" element={<ForgotPassword />}></Route>
+        <Route path="/Create-an-account" element={<CreateAccount />} />
+        <Route path="/Forgot-Password" element={<ForgotPassword />} />
       </Routes>
-    </CourseRegistrationFormContext>
+    </div>
   );
 };
 

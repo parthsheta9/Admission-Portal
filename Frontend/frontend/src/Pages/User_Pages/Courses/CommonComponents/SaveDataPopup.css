@@ -1,3 +1,25 @@
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes fadeOutDown {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60%);
+  }
+}
+
 .overlay {
   position: fixed;
   top: 0;
@@ -19,7 +41,13 @@
   z-index: 100;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 6px;
+  animation: fadeInUp 0.5s ease-out;
 }
+
+.confirmation-dialog.closing {
+  animation: fadeOutDown 0.5s ease-out;
+}
+
 .modal-content {
   position: relative;
   background-color: #fff;
@@ -32,6 +60,7 @@
   -webkit-box-shadow: 0 3px 9px rgba(0, 0, 0, 0.5);
   box-shadow: 0 3px 9px rgba(0, 0, 0, 0.5);
 }
+
 .modal-content-header {
   display: flex;
   align-items: flex-start;
@@ -52,17 +81,21 @@
   color: lightgray;
   text-shadow: 0 1px 0 #fff;
 }
+
 .close-button:hover {
   color: black;
 }
+
 .modal-content-body {
   padding: 20px;
   border-bottom: 1px solid #e5e5e5;
 }
+
 .modal-content-body-text {
   text-align: center;
   color: #333333;
 }
+
 .modal-content-footer {
   width: 100%;
   display: flex;

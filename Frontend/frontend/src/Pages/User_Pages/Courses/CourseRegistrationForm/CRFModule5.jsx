@@ -1,20 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
+import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 
-const CRFModule5 = () => {
-  const [formData, setFormData] = useState({
-    selectedLanguage: "",
-    input1: "",
-    input2: "",
-    input3: "",
-    input4: "",
-    input5: "",
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({ ...prevData, [name]: value }));
-  };
+const CRFModule5 = ({ errors }) => {
+  const { register } = useFormContext();
 
   return (
     <div style={{ marginTop: "70px" }}>
@@ -24,18 +13,21 @@ const CRFModule5 = () => {
         <label>German (Level / Proof) </label>
         <select
           name="selectedLanguage"
-          value={formData.selectedLanguage}
-          onChange={handleChange}
+          {...register("selectedLanguage")}
+          style={{
+            backgroundColor: errors?.selectedLanguage ? "#F8E4E4" : "white",
+            borderColor: errors?.selectedLanguage ? "#a94442" : "	#696969",
+          }}
         >
           <option value="">Please Select</option>
-          <option value="english">DSH-2</option>
-          <option value="spanish">TestDaF-TDN4</option>
-          <option value="french">
+          <option value="DSH-2">DSH-2</option>
+          <option value="TestDaF-TDN4">TestDaF-TDN4</option>
+          <option value="Successfully completed German language course of study">
             Successfully completed German language course of study
           </option>
-          <option value="german">Native Speaker</option>
-          <option value="italian">Other</option>
-          <option value="italian">No Knowledge</option>
+          <option value="Native Speaker">Native Speaker</option>
+          <option value="Other">Other</option>
+          <option value="No Knowledge">No Knowledge</option>
         </select>
       </div>
     </div>

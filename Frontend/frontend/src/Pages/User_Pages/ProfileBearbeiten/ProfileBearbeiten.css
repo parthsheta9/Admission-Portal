@@ -1,9 +1,11 @@
 .form-container {
   display: flex;
   justify-content: center;
+  align-items: center;
   width: 100%;
   font-weight: normal;
 }
+
 .input-error {
   border: 2px solid red;
 }
@@ -11,7 +13,7 @@
 .profile-form {
   display: grid;
   gap: 10px;
-  min-width: 1170px;
+  max-width: 1250px;
   width: 100%;
   padding: 20px;
 }
@@ -33,6 +35,7 @@
   line-height: 20px;
   font-size: 18px;
 }
+
 .form-group input,
 .form-group select,
 .form-group textarea {
@@ -56,6 +59,7 @@
   min-height: 40px;
   min-width: 570px;
 }
+
 .sec-header {
   font-size: 22px;
   font-weight: bold;
@@ -81,6 +85,7 @@
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
 .header-text {
   margin-top: 3px;
   height: 80px;
@@ -89,20 +94,22 @@
   justify-content: center;
   align-items: center;
 }
+
 .info-text {
   padding: 20px;
-
   color: white;
   font-weight: normal;
   margin-left: 170px;
   margin-right: 170px;
 }
+
 .subtle-line {
   width: 100%;
   height: 1px;
   background-color: rgba(0, 0, 0, 0.1);
   margin-bottom: 10px;
 }
+
 .continue-btn {
   display: flex;
   text-align: center;
@@ -133,22 +140,37 @@
   font-size: 18px;
   margin-right: 15px;
 }
+
 .btn-grading:hover {
   cursor: pointer;
 }
+
 .grade-table-row {
   margin-bottom: 10px;
   font-size: 18px;
 }
 
-@media screen and (max-width: 1100px) {
+@media screen and (max-width: 1200px) {
   .header-text {
     padding: 10px;
   }
+
   .info-text {
     font-size: 14px;
     margin-left: 50px;
     margin-right: 50px;
+  }
+
+  .form-group {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group label {
+    min-width: unset;
+  }
+
+  .form-group select {
+    min-width: unset;
   }
 }
 
@@ -156,8 +178,164 @@
   .header-text {
     padding: 7px;
   }
+
   .info-text {
     margin-left: 10px;
     margin-right: 10px;
   }
+}
+
+@media screen and (max-width: 768px) {
+  .profile-form {
+    padding: 10px;
+  }
+
+  .continue-btn {
+    width: 100%;
+    margin: 20px 0;
+  }
+
+  .credit-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .header-text {
+    height: auto;
+    padding: 5px;
+  }
+
+  .info-text {
+    font-size: 12px;
+    margin: 0 10px;
+    padding: 10px;
+  }
+
+  .form-group {
+    font-size: 16px;
+    gap: 10px;
+  }
+
+  .form-group label {
+    margin: 5px 0;
+    font-size: 16px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 16px;
+    padding: 5px;
+  }
+
+  .credit-group {
+    margin-bottom: 15px;
+  }
+
+  .continue-btn {
+    font-size: 14px;
+    height: 40px;
+  }
+}
+
+@media screen and (max-width: 350px) {
+  .header-text {
+    height: auto;
+    padding: 3px;
+  }
+
+  .info-text {
+    font-size: 10px;
+    margin: 0 5px;
+    padding: 5px;
+  }
+
+  .form-group {
+    font-size: 14px;
+    gap: 5px;
+  }
+
+  .form-group label {
+    margin: 3px 0;
+    font-size: 14px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 14px;
+    padding: 3px;
+  }
+
+  .credit-group {
+    margin-bottom: 10px;
+  }
+
+  .continue-btn {
+    font-size: 12px;
+    height: 35px;
+    width: 80px;
+  }
+}
+
+.custom-toast-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.custom-toast {
+  background-color: #bd362f !important;
+  color: #fff !important;
+  font-size: 16px;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width: 100%;
+}
+
+.custom-toast-close {
+  color: #fff;
+}
+
+.custom-toast .Toastify__toast-icon svg {
+  fill: #fff !important;
+}
+
+@media screen and (max-width: 600px) {
+  .custom-toast {
+    font-size: 14px;
+    padding: 15px;
+  }
+}
+
+@media screen and (max-width: 350px) {
+  .custom-toast {
+    font-size: 12px;
+    padding: 10px;
+  }
+}
+
+.custom-toast-container {
+  width: 400px;
+}
+
+.custom-toast {
+  background-color: #bd362f !important;
+  color: #fff !important;
+  font-size: 16px;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  height: auto;
+}
+
+.custom-toast-close {
+  color: #fff;
+}
+
+.custom-toast .Toastify__toast-icon svg {
+  fill: #fff !important;
 }

@@ -30,7 +30,13 @@ const PersonalData = () => {
     fetchOptions();
   }, []);
   return (
-    <div>
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
       <form className="profile-form">
         <p className="sec-header">Personal Data</p>
         <div class="subtle-line"></div>

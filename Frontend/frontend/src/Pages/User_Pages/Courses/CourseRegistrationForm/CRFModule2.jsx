@@ -1,15 +1,11 @@
 import React from "react";
-import {
-  useForm,
-  useFieldArray,
-  Controller,
-  useFormContext,
-} from "react-hook-form";
+import { useFormContext, useFieldArray, Controller } from "react-hook-form";
 
-const CRFModule2 = () => {
+const CRFModule2 = ({ name }) => {
   const { control } = useFormContext();
   const { fields, append, remove } = useFieldArray({
-    name: "modules",
+    control,
+    name,
   });
 
   return (
@@ -31,9 +27,9 @@ const CRFModule2 = () => {
       </div>
       <div className="line"></div>
       {fields.map((item, index) => (
-        <div key={item.id} className="dynamic-input">
+        <div className="dynamic-input" key={item.id}>
           <Controller
-            name={`modules[${index}].moduleTitle`}
+            name={`${name}.${index}.moduleTitle`}
             control={control}
             render={({ field }) => (
               <input
@@ -44,7 +40,7 @@ const CRFModule2 = () => {
             )}
           />
           <Controller
-            name={`modules[${index}].nameOfTheUniversity`}
+            name={`${name}.${index}.nameOfTheUniversity`}
             control={control}
             render={({ field }) => (
               <input
@@ -55,19 +51,22 @@ const CRFModule2 = () => {
             )}
           />
           <Controller
-            name={`modules[${index}].credits`}
+            name={`${name}.${index}.credits`}
             control={control}
             render={({ field }) => (
               <input
                 {...field}
+                type="number"
                 className="dynamic-input-element"
                 placeholder="Number of ECTS"
-                type="number"
               />
             )}
           />
-          {index < 1 && <button className="dynamic-input-element">-</button>}
-          {index > 0 && (
+          {index === 0 ? (
+            <button type="button" className="dynamic-input-element" disabled>
+              -
+            </button>
+          ) : (
             <button
               type="button"
               className="dynamic-input-element delete-btn"
@@ -79,8 +78,11 @@ const CRFModule2 = () => {
         </div>
       ))}
       <div
-        className="dynamic-input-btn-container"
-        style={{ marginTop: "40px" }}
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
       >
         <button
           type="button"
@@ -88,6 +90,7 @@ const CRFModule2 = () => {
           onClick={() =>
             append({ moduleTitle: "", nameOfTheUniversity: "", credits: "" })
           }
+          style={{ marginTop: "40px" }}
         >
           Add Module
         </button>

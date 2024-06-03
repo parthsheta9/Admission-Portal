@@ -10,8 +10,10 @@ import MESModule4 from "./MESModule4";
 import MESModule5 from "./MESModule5";
 import MESModule6 from "./MESModule6";
 import CRFModule7 from "../CourseRegistrationForm/CRFModule7";
+import { FormProvider, useForm } from "react-hook-form";
 
 const MathEcoStat = () => {
+  const methods = useForm();
   return (
     <div>
       <div
@@ -37,17 +39,22 @@ const MathEcoStat = () => {
             Knowledge for the master’s program in TeststudiengangJuli2023
           </p>
           <div className="line"></div>
-          <MESModule1 />
-          <CRFModule2 />
-          <MESModule2 />
-          <CRFModule2 />
-          <CRFModule5 />
-          <CRFModule6 />
-          <MESModule3 />
-          <MESModule4 />
-          <MESModule5 />
-          <MESModule6 />
-          <CRFModule7 />
+          <FormProvider {...methods}>
+            <form>
+              <MESModule1 />
+              <CRFModule2 />
+              <MESModule2 />
+              <CRFModule2 />
+              <CRFModule5 />
+              <CRFModule6 />
+              <MESModule3 />
+              <MESModule4 />
+              <MESModule5 />
+              <MESModule6 />
+              <CRFModule7 />
+            </form>
+          </FormProvider>
+
           <button className="continue-btn" type="submit">
             Continue
           </button>
