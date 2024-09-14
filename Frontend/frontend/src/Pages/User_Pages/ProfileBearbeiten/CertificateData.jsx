@@ -1,27 +1,19 @@
 import React, { useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 const CertificateData = () => {
   const { register } = useFormContext();
+  const { t } = useTranslation();
   const options = ["Bonn", "Cologne"];
   const [certificateCountry, setCertificateCountry] = useState("");
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        maxWidth: "1250px",
-        padding: "20px",
-      }}
-    >
+    <div className="centerAll">
       <form className="profile-form">
-        <p className="sec-header">Secondary School Certificate</p>
+        <p className="sec-header">{t("SECONDARY_SCHOOL_CERTIFICATE")}</p>
         <div class="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="certificateCountry">
-            In which country did you acquire your certificate?
-          </label>
+          <label htmlFor="certificateCountry">{t("COUNTRY_CERTIFICATE")}</label>
 
           <select
             type="text"
@@ -46,7 +38,7 @@ const CertificateData = () => {
             </p>
           )}
 
-          <label htmlFor="certificateType">Type of Certificate:</label>
+          <label htmlFor="certificateType">{t("TYPE_CERTIFICATE")}</label>
           <input
             className="input-design"
             type="text"
@@ -55,7 +47,7 @@ const CertificateData = () => {
             placeholder="Type of Certificate"
           />
 
-          <label htmlFor="awardDate">Date of Award:</label>
+          <label htmlFor="awardDate">{t("DATE_OF_AWARD")}</label>
           <input
             className="input-design"
             type="date"
@@ -63,7 +55,7 @@ const CertificateData = () => {
             {...register("awardDate")}
           />
 
-          <label htmlFor="schoolName">Name of the School:</label>
+          <label htmlFor="schoolName">{t("SCHOOL_NAME")}</label>
           <input
             className="input-design"
             type="text"
@@ -72,7 +64,7 @@ const CertificateData = () => {
             placeholder="Name of the School"
           />
 
-          <label htmlFor="placeOfAcquisition">Place of Acquisition:</label>
+          <label htmlFor="placeOfAcquisition">{t("ACQUISITION_PLACE")}</label>
           <input
             className="input-design"
             type="text"
@@ -81,9 +73,7 @@ const CertificateData = () => {
             placeholder="Place of Acquisition"
           />
 
-          <label htmlFor="educationDuration">
-            Duration of Education (in years):
-          </label>
+          <label htmlFor="educationDuration">{t("EDUCATION_DURATION")}</label>
           <input
             className="input-design"
             type="number"

@@ -1,81 +1,116 @@
+import React from "react";
 import { useFormContext } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 const StudyData = () => {
-  const { register } = useFormContext();
+  const { register, watch } = useFormContext();
+  const { t } = useTranslation();
+
+  const degreeCompleted = watch("degreeCompleted", "Yes"); // default value is "Yes"
+  const otherDegrees = watch("otherDegrees", "Yes"); // default value is "Yes"
+
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        maxWidth: "1250px",
-        padding: "20px",
-      }}
-    >
-      <div>
+    <div className="centerAll">
+      <div className="profile-form">
         <p
-          style={{ fontWeight: "bold", marginBottom: "10px", fontSize: "18px" }}
+          style={{ fontWeight: "bold", marginBottom: "10px", fontSize: "20px" }}
         >
-          Progress of study
+          {t("PROGRESS_STUDY")}
         </p>
         <div className="credit-group">
-          <label htmlFor="degreeCompleted" style={{ fontSize: "18px" }}>
-            Have you achieved all credits necessary for the final degree and do
-            you have a university degree certificate?
-          </label>
-          <select id="degreeCompleted" {...register("degreeCompleted")}>
-            <option value="Yes">Yes</option>
-            <option value="No">No</option>
-          </select>
-
-          <label htmlFor="creditsAccomplished" style={{ fontSize: "18px" }}>
-            <img
-              src="http://134.76.17.234/img/arrow.png"
-              style={{ width: "20px", height: "15px" }}
-              alt="arrow"
-            ></img>
-            How many credits have you already accomplished (please notice that
-            an amount of 150 credits has to be achieved for application)?
-          </label>
-          <input
-            type="number"
-            id="creditsAccomplished"
-            {...register("creditsAccomplished")}
-            placeholder="Number of Credits"
-            style={{
-              width: "272px",
-              maxHeight: "35px",
-            }}
-          />
-
-          <label htmlFor="degreeCertificate" style={{ fontSize: "18px" }}>
-            <img
-              src="http://134.76.17.234/img/arrow.png"
-              style={{ width: "20px", height: "15px" }}
-              alt="arrow"
-            ></img>
-            Do you have a university degree certificate?
+          <label htmlFor="degreeCompleted" style={{ fontSize: "20px" }}>
+            {t("COURSE_COMPLETION")}
           </label>
           <select
-            className="input-design"
-            id="degreeCertificate"
-            {...register("degreeCertificate")}
+            style={{
+              width: "100%",
+              height: "50px",
+            }}
+            id="degreeCompleted"
+            {...register("degreeCompleted")}
           >
             <option value="Yes">Yes</option>
             <option value="No">No</option>
           </select>
 
-          <label htmlFor="otherDegrees" style={{ fontSize: "18px" }}>
-            Do you have other degrees achieved yet?
+          {degreeCompleted === "No" && (
+            <div className="form-group">
+              <label htmlFor="creditsAccomplished" style={{ fontSize: "20px" }}>
+                <img
+                  src="http://134.76.17.234/img/arrow.png"
+                  style={{ width: "20px", height: "15px" }}
+                  alt="arrow"
+                ></img>
+                {t("HOW_MANY_CREDIT")}
+              </label>
+              <input
+                type="number"
+                id="creditsAccomplished"
+                {...register("creditsAccomplished")}
+                placeholder="Number of Credits"
+                style={{
+                  width: "100%",
+                  height: "50px",
+                }}
+              />
+
+              <label htmlFor="degreeCertificate" style={{ fontSize: "20px" }}>
+                <img
+                  src="http://134.76.17.234/img/arrow.png"
+                  style={{ width: "20px", height: "15px" }}
+                  alt="arrow"
+                ></img>
+                {t("BACHELOR_COMPLETION")}
+              </label>
+              <select
+                style={{
+                  width: "100%",
+                  height: "50px",
+                }}
+                className="input-design"
+                id="degreeCertificate"
+                {...register("degreeCertificate")}
+              >
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          )}
+
+          <label htmlFor="otherDegrees" style={{ fontSize: "20px" }}>
+            {t("OTHER_QUALIFICATION")}
           </label>
           <select
+            style={{
+              width: "100%",
+              height: "50px",
+            }}
             className="input-design"
             id="otherDegrees"
             {...register("otherDegrees")}
           >
+            <option value="Yes">Please Select</option>
             <option value="Yes">Yes</option>
             <option value="No">No</option>
           </select>
+
+          {otherDegrees === "Yes" && (
+            <>
+              <label htmlFor="otherDegreeDetails" style={{ fontSize: "20px" }}>
+                {t("WHICH")}
+              </label>
+              <input
+                type="text"
+                id="otherDegreeDetails"
+                {...register("otherDegreeDetails")}
+                placeholder="Details of other degrees"
+                style={{
+                  width: "100%",
+                  height: "50px",
+                }}
+              />
+            </>
+          )}
         </div>
       </div>
     </div>

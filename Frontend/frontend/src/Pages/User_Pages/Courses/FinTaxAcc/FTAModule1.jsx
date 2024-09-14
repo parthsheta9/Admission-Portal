@@ -1,16 +1,23 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
+import { useTranslation } from "react-i18next";
+import { Trans } from "react-i18next";
 
 const FTAModule1 = ({ errors }) => {
   const { register } = useFormContext();
+  const { t } = useTranslation();
 
   return (
     <form>
       <b>
-        1. Query about completed modules in Mathematik, Statistik oder
-        Ökonometrie (Requirements)
+        1.
+        <Trans i18nKey="FTA_SEC_1" />
       </b>
+      <p style={{ marginTop: "30px" }}>
+        <Trans i18nKey="FTA_SEC_1_DES" />
+      </p>
+      <p></p>
       <div className="form-group" style={{ marginTop: "60px" }}>
         <label>
           Successful passed modules in Mathematik, Statistik oder Ökonometrie to

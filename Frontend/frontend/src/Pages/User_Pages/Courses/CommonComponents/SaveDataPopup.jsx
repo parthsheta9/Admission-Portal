@@ -1,16 +1,16 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCommonFormContext } from "../../../../contexts/CommonFormContext";
 import "./SaveDataPopup.css";
 
-const SaveDataPopup = ({ headerText = "", bodyText = [] }) => {
-  const {
-    isDialogOpen,
-    setIsDialogOpen,
-    totalCreditsModules1,
-    totalCreditsModules2,
-  } = useCommonFormContext();
-
+const SaveDataPopup = ({
+  headerText = "",
+  bodyText = [],
+  buttonColor,
+  isDialogOpen,
+  setIsDialogOpen,
+  navPath,
+}) => {
+  console.log(navPath, buttonColor);
   const navigate = useNavigate();
   const [isClosing, setIsClosing] = useState(false);
 
@@ -19,9 +19,10 @@ const SaveDataPopup = ({ headerText = "", bodyText = [] }) => {
     setTimeout(() => {
       setIsDialogOpen(false);
       setIsClosing(false);
-      navigate("/FinTaxAcc/further-information");
+
+      navigate(navPath);
       console.log("Data saved");
-    }, 500); // Match this duration to your CSS animation duration
+    }, 500);
   };
 
   const handleCancel = () => {
@@ -30,7 +31,7 @@ const SaveDataPopup = ({ headerText = "", bodyText = [] }) => {
       setIsDialogOpen(false);
       setIsClosing(false);
       console.log("Save cancelled");
-    }, 500); // Match this duration to your CSS animation duration
+    }, 500);
   };
 
   const handleClose = () => {
@@ -39,7 +40,7 @@ const SaveDataPopup = ({ headerText = "", bodyText = [] }) => {
       setIsDialogOpen(false);
       setIsClosing(false);
       console.log("Dialog closed");
-    }, 500); // Match this duration to your CSS animation duration
+    }, 500);
   };
 
   return (
@@ -54,11 +55,12 @@ const SaveDataPopup = ({ headerText = "", bodyText = [] }) => {
                   fontSize: "20px",
                   lineHeight: "1.42857143",
                   marginTop: "10px",
+                  textAlign: "center",
                 }}
               >
-                Your data will now be temporarily stored until the application
-                has been sent.
+                {headerText}
               </p>
+
               <button className="close-button" onClick={handleClose}>
                 ×
               </button>
@@ -93,7 +95,11 @@ const SaveDataPopup = ({ headerText = "", bodyText = [] }) => {
                 <button
                   onClick={handleConfirm}
                   className="continue-btn"
-                  style={{ marginBottom: "0px", marginTop: "0px" }}
+                  style={{
+                    marginBottom: "0px",
+                    marginTop: "0px",
+                    backgroundColor: buttonColor,
+                  }}
                 >
                   Confirm
                 </button>

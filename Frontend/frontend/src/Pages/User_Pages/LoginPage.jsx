@@ -1,5 +1,4 @@
 import React, { useContext } from "react";
-
 import "./LoginPage.css";
 import EnglishLogo from "../../Resources/gb.png";
 import GermanLogo from "../../Resources/ger.png";
@@ -57,12 +56,13 @@ const LoginPage = () => {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "20px",
+              gap: "40px",
               justifyContent: "center",
               alignItems: "center",
               margin: "10px",
               width: "100px",
               height: "300px",
+              marginBottom: "60px",
             }}
           >
             <div
@@ -74,7 +74,7 @@ const LoginPage = () => {
               }}
             >
               <label style={{ width: "383px", height: "57px" }}>
-                E-mail Address
+                E-Mail Address
               </label>
               <input className="input" type="text"></input>
             </div>
@@ -97,6 +97,7 @@ const LoginPage = () => {
                   backgroundColor: "#56baed",
                   height: "48px",
                   width: "383px",
+                  fontSize: "20px",
                 }}
               >
                 Login
@@ -156,6 +157,7 @@ const LoginPage = () => {
                 justifyContent: "center",
                 alignItems: "center",
                 gap: "20px",
+                marginBottom: "40px",
               }}
             >
               <div className="icon-element">

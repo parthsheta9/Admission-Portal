@@ -1,0 +1,340 @@
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import LanguageDetector from "i18next-browser-languagedetector";
+import { School } from "@mui/icons-material";
+import { Trans } from "react-i18next";
+
+const resources = {
+  en: {
+    //Profilebearbeiten
+    translation: {
+      "DELETE PROFILE": "Delete Profile",
+      "EDIT PROFILE": "Edit Profile",
+      LOGOUT: "Logout",
+      MASTER_PROGRAM_NAME: "Master's degree program",
+      TERM: "Term",
+      APPLICATION: "Application",
+      STATUS_OF_APPLICATION: "Status of application",
+      APPLY: "Apply",
+      FINANCE_ACCOUNTING_AND_TAXES: "Finance, accounting and taxes",
+      LASTNAME: "Last Name according to Identity card or passport",
+      FIRSTNAME: "First Name according to Identity card or passport",
+      GENDER: "Gender",
+      BIRTHDATE: "Date of birth",
+      BIRTHCOUNTRY: "Country of birth",
+      BIRTHPLACE: "Place of birth",
+      CITIZENSHIP: "Nationality",
+      STREET_AND_HOUSENUMBER: "Street and Number",
+      ADDRESS: "Addition to address (c/o, apartment number e.g.)",
+      COUNTRY: "Country",
+      PINCODE: "Postal Code",
+      PLACE: "City",
+      PHONE_NUMBER: "Telephon-/mobile number",
+      MATH_ECO_STAT: "Math_Eco_Stat",
+      MASTER_STUDY: "Master's program",
+      APPLICATION: "Application",
+      STATUS: "Status of Application",
+      PERSONAL_DATA: "Personal Data",
+      DEGREE_SEC_HEADING: "Degree with which you are applying",
+      TYPE_DEGREE: "Type of degree (e.g. bachelor)",
+      NAME_DEGREE: "Name of degree program",
+      NAME_UNI: "Name of college or university",
+      TYPE_UNI: "Type of the college or university",
+      PLACE_UNI: "Place of the college or university",
+      COUNTRY_UNI: "Country of the college or university",
+      FINAL_GRADE: "Final Grade",
+      GRADE_INSTRUCTION:
+        "(In case the study program has not been finished yet, please fill in the interim GPA)",
+      GRADING: "Grading System",
+      NUMERIC: "Numerical Scale",
+      ALPHABRIC: "Alphabetical Scale",
+      GERMAN: "German",
+      GRADE_DESC:
+        'Please fill in the following field if the grade was awarded according to the<strong>"german"  grading system </strong> with the grade 1.0 as the best grade and 4.0 as the worst grade for passing:',
+      FINAL_GRADE: "Final Grade (GPA):",
+      HIGH_SCORE: "Bestmögliche Note",
+      LOW_SCORE: "Note, die mind. zum Bestehen notwendig ist",
+      GRADE_DESC_NUM:
+        "Bitte folgende Felder ausfüllen bei Abschlüssen <strong> mit anderer numerischer (z.B. 0-100) Skala:</strong>",
+      GRADE_DESC_ALPHA:
+        "Bitte folgende Felder ausfüllen bei Abschlüssen  <strong> mit einer nicht numerischen (z.B. A-Z) Skala: </strong>",
+      PROGRESS_STUDY: "Progress of study",
+      COURSE_COMPLETION:
+        "Have you already completed all the courses required to obtain the degree you are seeking?",
+      HOW_MANY_CREDIT:
+        "How many ECTS credits have you already earned? (Note: at least 150 credits must already have been achieved)",
+      BACHELOR_COMPLETION: "Have you already passed your bachelor thesis?",
+      OTHER_QUALIFICATION: "Are there any other academic qualifications?",
+      WHICH: "Which?",
+      SECONDARY_SCHOOL_CERTIFICATE: "Secondary School Certificate",
+      COUNTRY_CERTIFICATE: "In which country did you acquire your certificate?",
+      TYPE_CERTIFICATE: "Type of Certificate:",
+      DATE_OF_AWARD: "Date of Award:",
+      SCHOOL_NAME: "Name of the School:",
+      ACQUISITION_PLACE: "Place of Acquisition:",
+      EDUCATION_DURATION: "Duration of Education (in years):",
+      SAVE: "Save",
+
+      //FinTaxAcc
+      FINTAXACC_HEADING:
+        "Knowledge for the Master's degree in Finance, Accounting and Taxes",
+      FTA_SEC_1:
+        "Query about completed modules in mathematics, statistics or econometrics (requirements)",
+      FTA_SEC_1_DES:
+        'Please indicate whether you have already successfully completed the required achievements according to § 2 of the regulations on entry requirements and admission to the Master\'s degree program <strong>"Finance, Accounting and Taxes"</strong> to the corresponding extent:',
+
+      MODULE_TITEL: "Module titel",
+      UNI_NAME: "Name of the University	",
+      CREDITS: "Credits",
+      ADD_MODULE: "Add Module",
+      MODULE_NAME: "Name of the Module",
+      NO_OF_CREDITS: "Number of Credits",
+      FTA_SEC_2:
+        "Query on completed modules in business administration and economics (requirements)",
+      FTA_SEC_2_DES:
+        'Please indicate whether you have already successfully completed the required achievements according to § 2 of the regulations on entry requirements and admission to the Master\'s degree program "Finance, Accounting and Taxes" to the corresponding extent:',
+      FTA_SEC_3:
+        "Query on completed modules in unicorn research (requirements)",
+      CONTINUE: "Continue",
+      FIRST_SEC_FTA:
+        "In the first section of Mathematics, Statisctics and Economics you have so far entered {{credits}} credits of the minimum required 12 credits.",
+      SECOND_SEC_FTA:
+        "In the second section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 60 credits.",
+      THIRD_SEC_FTA:
+        "In the third section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 12 credits.",
+      //MathEcoStat
+      STUDY_ABROAD: "Study Abroads",
+      STUDY_ABROAD_DES:
+        "Study in a country other than that specified for the degree on the first page:",
+      DURATION_IN_MONTHS: "Duration of the study abroad in months",
+      FACULTY: "Faculty / Institute",
+      CITY: "City",
+      COUNTRY: "Country",
+      STUDY_ABROAD_TYPE: "Type of study abroad",
+      ADD_STUDY_ABROAD: "Add Study Abroad",
+      DELETE_STUDY_ABROAD: "Delete Study Abroad",
+      LANGUAGE_KNOWN: "Linguistic proficiency",
+      GERMAN_LEVEL: "German (Level / Proof)",
+      ADDITIONAL_LANG_SKILLS: "Additional language skills",
+      LANGUAGE: "Language",
+      LANGUAGE_LEVEL: "Language Level",
+      PROOF_CERTIFICATE: "Proof/Certificate",
+      LANGUAGE_NAME: "Name of the Language",
+      PLEASE_SELECT: "Please Select",
+      NAME_CERTIFICATE: "Name of the proof/Certificate",
+      COMPANY_NAME: "Name of the company / institution",
+      BRANCH: "Branch",
+      DEPARTMENT_ACTIVITY: "Department or area of ​​activity",
+      DURATION: "Duration (in Months)",
+      ACTIVITY_DESCRIPTION:
+        "Short description of the activity (e.g. research work, preparation of presentation documents)",
+      ADD_INTERNSHIP: "Add Internship",
+      DELETE_INTERNSHIP: "Delete Internship",
+      VOCATIONAL_TRAINING: "Vocational Training",
+      TYPE_TRAINING: "Type of vocational training",
+      TRAINING_COMPANY: "Ausbildungsbetrieb",
+      PRO_EXPERIENCE_OUT_TRAINING:
+        "Professional experience (outside vocational training)",
+      PRO_EXPERIENCE: "Professional experience",
+      PRO_ACT_DESC:
+        "Brief description of the activity (e.g. customer advice, administrative work)",
+      ADD_PRO_EXP: "Add professional experience",
+      DELETE_PRO_EXP: "Delete professional experience",
+      EXTERNAL_ACT_INTEREST: "Extracurricular interests and activities",
+      EXTERNAL_ACT_INTEREST_DESC:
+        "(e.g. positions in clubs, social and church services, hobbies, sports, etc.)",
+      FIRST_SEC_MES:
+        "In the first section of Mathematics, Statisctics and Economics you have so far entered {{credits}} credits of the minimum required 12 credits.",
+      SECOND_SEC_MES:
+        "In the second section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 60 credits.",
+      THIRD_SEC_MES:
+        "In the third section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 12 credits.",
+
+      //SaveDataPopUp
+
+      SAVE_DATA_HEADING:
+        "Your data will now be stored temporarily until the application has been submitted",
+      SAVE_DATA_DES: "The module achievements you entered are shown below:",
+      SAVE_DATA_END:
+        "After saving, you will be redirected to the last page of the application form.",
+    },
+  },
+
+  de: {
+    //Profilebearbeiten
+    translation: {
+      "DELETE PROFILE": "Profil löschen",
+      "EDIT PROFILE": "Profil bearbeiten",
+      LOGOUT: "Abmelden",
+      MASTER_PROGRAM_NAME: "Masterstudiengang",
+      TERM: "Semester",
+      APPLICATION: "Bewerbung",
+      STATUS_OF_APPLICATION: "Status der Bewerbung",
+      APPLY: "Bewerben",
+      FINANCE_ACCOUNTING_AND_TAXES: "Finanzen, Rechnungswesen und Steuern",
+      LASTNAME: "Name lt. Personalausweis oder Reisepass",
+      FIRSTNAME: "Vorname lt. Personalausweis oder Reisepass",
+      GENDER: "Geschlecht",
+      BIRTHDATE: "Geburtsdatum",
+      BIRTHCOUNTRY: "Geburtsland",
+      BIRTHPLACE: "Geburtsort",
+      CITIZENSHIP: "Land der Staatsangehörigkeit",
+      STREET_AND_HOUSENUMBER: "Straße und Hausnummer",
+      ADDRESS: "Zusatz (c/o, Zimmer, App. usw.)",
+      COUNTRY: "Land",
+      PINCODE: "Postleitzahl",
+      PLACE: "Ort",
+      PHONE_NUMBER: "Telefon-/Handynummer",
+      MATH_ECO_STAT: "Mathematik und  Ökonomen und Statistik",
+      MASTER_STUDY: "Master-Studiengang",
+      APPLICATION: "Bewerbung",
+      STATUS: "Status der Bewerbung",
+      PERSONAL_DATA: "Angaben zur Person",
+      DEGREE_SEC_HEADING: "Studienabschluss, mit dem Sie sich bewerben",
+      TYPE_DEGREE: "Art des Abschlusses",
+      NAME_DEGREE: "Name des Studiengangs",
+      NAME_UNI: "Name der Hochschule",
+      TYPE_UNI: "Art der Hochschule",
+      PLACE_UNI: "Ort der Hochschule",
+      COUNTRY_UNI: "Land der Hochschule",
+      FINAL_GRADE: "Abschlussnote",
+      GRADE_INSTRUCTION:
+        "(Falls noch nicht alle Leistungen erbracht sind, geben Sie bitte die aus den bislang erreichten Prüfungsleistungen ermittelte Durchschnittsnote an)",
+      GRADING: "Notensystem",
+      NUMERIC: "Numerische Skala",
+      ALPHABRIC: "Alphabetische Skala",
+      GERMAN: "Deutsch",
+      GRADE_DESC:
+        'Bitte folgendes Feld ausfüllen, wenn die Note nach dem <strong>"deutschen" Notensystem</strong>  mit der Note 1,0 als beste Note und 4,0 als schlechteste Note zum Bestehen vergeben wurde',
+      FINAL_GRADE: "Eigene Note",
+      HIGH_SCORE: "Bestmögliche Note",
+      LOW_SCORE: "Note, die mind. zum Bestehen notwendig ist",
+      GRADE_DESC_NUM:
+        "Bitte folgende Felder ausfüllen bei Abschlüssen <strong> mit anderer numerischer (z.B. 0-100) Skala:</strong>",
+      GRADE_DESC_ALPHA:
+        "Bitte folgende Felder ausfüllen bei Abschlüssen  <strong> mit einer nicht numerischen (z.B. A-Z) Skala: </strong>",
+      PROGRESS_STUDY: "Studienverlauf",
+      COURSE_COMPLETION:
+        "Haben Sie bereits alle Leistungen erbracht, die für Ihren angestrebten Studienabschluss erforderlich sind?",
+      HOW_MANY_CREDIT:
+        "Wie viele ECTS-Anrechnungspunkte (Credits) haben Sie bereits erworben? (Hinweis: mindestens 150 Credits müssen bereits erreicht sein)",
+      BACHELOR_COMPLETION: "Haben Sie ihre Bachelorarbeit bereits bestanden?",
+      OTHER_QUALIFICATION: "Liegen noch weitere Studienabschlüsse vor?",
+      WHICH: "Welche?",
+      SECONDARY_SCHOOL_CERTIFICATE: "Hochschulzugangsberechtigung (HZB)",
+      COUNTRY_CERTIFICATE: "In welchem Land haben Sie ihre HZB erworben?",
+      TYPE_CERTIFICATE: "Art der HZB:",
+      DATE_OF_AWARD: "Datum des Erwerbs der HZB:",
+      SCHOOL_NAME: "Name der Schule:",
+      ACQUISITION_PLACE: "Ort des Erwerbs der HZB:",
+      EDUCATION_DURATION: "Dauer der schulischen Ausbildung (in Jahren):",
+      SAVE: "Speichern",
+
+      //FinTaxAcc
+
+      FINTAXACC_HEADING:
+        "Kenntnisse für den Masterstudiengang in Finanzen, Rechnungswesen und Steuern",
+      FTA_SEC_1:
+        "Abfrage zu absolvierten Modulen in Mathematik, Statistik oder Ökonometrie (Voraussetzungen)",
+      FTA_SEC_1_DES:
+        'Bitte geben Sie an, ob Sie die nach § 2 der Ordnung über die Zugangsvoraussetzungen und über die Zulassung für den Master-Studiengang "Finanzen, Rechnungswesen und Steuern" erforderlichen Leistungen im entsprechenden Umfang bereits erfolgreich absolviert haben:',
+
+      MODULE_TITEL: "Modultitel",
+      UNI_NAME: "Name der Universität	",
+      CREDITS: "Credits",
+      ADD_MODULE: "Module hinzufügen",
+      DELETE_MODULE: "Module Löschen",
+      MODULE_NAME: "Modulname",
+      NO_OF_CREDITS: "Anzahl an Credits",
+      FTA_SEC_2:
+        "Abfrage zu absolvierten Modulen in Betriebswirtschaftslehre und Volkswirtschaftslehre (Voraussetzungen)",
+      FTA_SEC_2_DES:
+        'Bitte geben Sie an, ob Sie die nach § 2 der Ordnung über die Zugangsvoraussetzungen und über die Zulassung für den Master-Studiengang "Finanzen, Rechnungswesen und Steuern" erforderlichen Leistungen im entsprechenden Umfang bereits erfolgreich absolviert haben:',
+      FTA_SEC_3:
+        "Abfrage zu absolvierten Modulen in EInhornforschung (Voraussetzungen)",
+      CONTINUE: "Weiter",
+      FIRST_SEC_FTA:
+        "Im 1. Abschnitt Mathematik, Statistik oder Ökonometrie  haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
+      SECOND_SEC_FTA:
+        "Im 2. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 60 Credits eingetragen.",
+      THIRD_SEC_FTA:
+        "Im 3. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
+
+      //MathEcoStat
+      STUDY_ABROAD: "Auslandsstudium",
+      STUDY_ABROAD_DES:
+        "Studium in einem anderen Land, als in 3. für den Studienabschluss angegeben:",
+      DURATION_IN_MONTHS: "Dauer des Auslandsstudiums in Monaten",
+      FACULTY: "Fakultät/Institut",
+      CITY: "Ort",
+      COUNTRY: "Land",
+      STUDY_ABROAD_TYPE: "Art des Auslandsstudiums",
+      ADD_STUDY_ABROAD: "Auslandsstudium Hinzufügen",
+      LANGUAGE_KNOWN: "Sprachkenntnisse",
+      GERMAN_LEVEL: "Deutsch (Level / Nachweis)",
+      ADDITIONAL_LANG_SKILLS: "Weitere Sprachkenntnisse",
+      LANGUAGE: "Sprache",
+      LANGUAGE_LEVEL: "Sprachniveau",
+      PROOF_CERTIFICATE: "Nachweis/Zertifikat",
+      LANGUAGE_NAME: "Name der Sprache",
+      ADD_LANGUAGE: "Sprachkenntnis hinzufüngen",
+      DELETE_LANGUAGE: "löschen",
+      PLEASE_SELECT: "Bitte auswählen",
+      NAME_CERTIFICATE: "Name des Nachweises/Zertifikat",
+      DELETE_STUDY_ABROAD: "Löschen Auslandsstudium Hinzufügen",
+      INTERNSHIPS: "Praktika",
+      INTERNSHIPS_DESC:
+        "Bitte an dieser Stelle die drei wichtigsten Praktika angeben:",
+      INTERNSHIP: "Praktikum",
+      COMPANY_NAME: "Name des Unternehmens/der Institution",
+      BRANCH: "Branche",
+      DEPARTMENT_ACTIVITY: "Abteilung bzw. Tätigkeitsbereich",
+      DURATION: "Dauer (in Monaten)",
+      ACTIVITY_DESCRIPTION:
+        "Kurzbeschreibung der Tätigkeit (z.B. Recherchearbeit, Vorbereitung von Präsentationsunterlagen)",
+      ADD_INTERNSHIP: "Praktikum hinzufüngen",
+      DELETE_INTERNSHIP: "Praktikum löschen",
+      VOCATIONAL_TRAINING: "Berufliche Ausbildung",
+      TYPE_TRAINING: "Art der beruflichen Ausbildung",
+      TRAINING_COMPANY: "Ausbildungsbetrieb",
+      PRO_EXPERIENCE_OUT_TRAINING:
+        "Berufserfahrungen (außerhalb der beruflichen Ausbildung)",
+      PRO_EXPERIENCE: "Berufserfahrung",
+      PRO_ACT_DESC:
+        "Kurzbeschreibung der Tätigkeit (z. B. Kundenberatung, Verwaltungstätigkeit)",
+      ADD_PRO_EXP: "Berufser Erfahrung Hinzufügen",
+      DELETE_PRO_EXP: "Berufser Erfahrung löschen",
+      EXTERNAL_ACT_INTEREST: "Außerfachliche Interessen und Aktivitäten",
+      EXTERNAL_ACT_INTEREST_DESC:
+        "(z.B. Ämter in Vereinen, soziale und kirchliche Dienste, Hobbys, Sportarten usw.)",
+      FIRST_SEC_MES:
+        "Im 1. Abschnitt Mathematik, Statistik oder Ökonometrie  haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
+      SECOND_SEC_MES:
+        "Im 2. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 60 Credits eingetragen.",
+      THIRD_SEC_MES:
+        "Im 3. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
+
+      //SaveDataPopUp
+
+      SAVE_DATA_HEADING:
+        "Ihre Daten werden nun temporär gespeichert bis die Bewerbung verbindlich abgeschickt wurde.",
+      SAVE_DATA_DES:
+        "Im Folgenden sind ihre eingegeben Modulleistungen aufgezeigt:",
+      SAVE_DATA_END:
+        "Nach dem Speichern werden Sie auf die letzte Seite des Bewerbungsformulares weitergeleitet.",
+    },
+  },
+};
+
+i18n
+  .use(LanguageDetector) // Detect user language
+  .use(initReactI18next) // Passes i18n down to react-i18next
+  .init({
+    resources,
+    fallbackLng: "de", // Use English if the detected language is not available
+    interpolation: {
+      escapeValue: false, // React already does escaping
+    },
+  });
+
+export default i18n;

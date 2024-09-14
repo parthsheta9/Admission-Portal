@@ -1,8 +1,11 @@
 import React from "react";
 import { useFormContext, useFieldArray, Controller } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import "./Module.css";
 
-const CRFModule2 = ({ name }) => {
+const AddModules = ({ name }) => {
   const { control } = useFormContext();
+  const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({
     control,
     name,
@@ -10,20 +13,10 @@ const CRFModule2 = ({ name }) => {
 
   return (
     <div style={{ marginTop: "70px" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: "300px",
-          marginBottom: "10px",
-          fontWeight: "bold",
-          marginRight: "90px",
-        }}
-      >
-        <div>Modules</div>
-        <div>University</div>
-        <div>ECTS</div>
+      <div className="CRFModule2-container">
+        <div>{t("MODULE_TITEL")}</div>
+        <div>{t("UNI_NAME")}</div>
+        <div>{t("CREDITS")}</div>
       </div>
       <div className="line"></div>
       {fields.map((item, index) => (
@@ -35,7 +28,7 @@ const CRFModule2 = ({ name }) => {
               <input
                 {...field}
                 className="dynamic-input-element"
-                placeholder="Name of the Module"
+                placeholder={t("MODULE_NAME")}
               />
             )}
           />
@@ -57,13 +50,19 @@ const CRFModule2 = ({ name }) => {
               <input
                 {...field}
                 type="number"
+                min="0"
                 className="dynamic-input-element"
-                placeholder="Number of ECTS"
+                placeholder={t("NO_OF_CREDITS")}
               />
             )}
           />
           {index === 0 ? (
-            <button type="button" className="dynamic-input-element" disabled>
+            <button
+              style={{ maxWidth: "100%" }}
+              type="button"
+              className="dynamic-input-element"
+              disabled
+            >
               -
             </button>
           ) : (
@@ -92,11 +91,11 @@ const CRFModule2 = ({ name }) => {
           }
           style={{ marginTop: "40px" }}
         >
-          Add Module
+          {t("ADD_MODULE")}
         </button>
       </div>
     </div>
   );
 };
 
-export default CRFModule2;
+export default AddModules;

@@ -1,47 +1,42 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import FTAModule1 from "./FTAModule1";
-import CRFModule2 from "../CourseRegistrationForm/CRFModule2";
+import AddModules from "../CommonComponents/AddModules";
 import FTAModule2 from "./FTAModule2";
 import FTAModule3 from "./FTAModule3";
 import SaveDataPopup from "../CommonComponents/SaveDataPopup";
 import { FormProvider, useForm } from "react-hook-form";
-import { useCommonFormContext } from "../../../../contexts/CommonFormContext";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import NavBarUserPages from "../../NavBarUserPages/NavBarUserPages";
+import { useFinTaxAccData } from "../../../../contexts/FinTaxAccContext";
+import { useTranslation } from "react-i18next";
+import HeaderPage from "../CommonComponents/HeaderPage";
 
 const FinTaxAcc = () => {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { t } = useTranslation();
+
   const {
-    isDialogOpen,
-    setIsDialogOpen,
+    formData,
+    setFormData,
     totalCreditsModules1FinTaxAcc,
     setTotalCreditsModules1FinTaxAcc,
     totalCreditsModules2FinTaxAcc,
     setTotalCreditsModules2FinTaxAcc,
     totalCreditsModules3FinTaxAcc,
     setTotalCreditsModules3FinTaxAcc,
-  } = useCommonFormContext();
+  } = useFinTaxAccData();
 
   const methods = useForm({
     defaultValues: {
-      successfulModules30Credits: "",
-      creditRequire60: "",
-      creditRequire30: "",
-      creditRequire18: "",
-      successfulModules10Credits: "",
-      FinTaxAccModules1: [
-        { moduleTitle: "", nameOfTheUniversity: "", credits: "" },
-      ],
-      FinTaxAccModules2: [
-        { moduleTitle: "", nameOfTheUniversity: "", credits: "" },
-      ],
-      FinTaxAccModules3: [
-        { moduleTitle: "", nameOfTheUniversity: "", credits: "" },
-      ],
+      formData,
     },
   });
+  useEffect(() => {
+    methods.reset(formData);
+  }, [formData, methods]);
 
   const {
-    getValues,
     handleSubmit,
     setError,
     clearErrors,
@@ -150,65 +145,72 @@ const FinTaxAcc = () => {
     setTotalCreditsModules3FinTaxAcc(totalCreditsModules3FinTaxAcc);
 
     setIsDialogOpen(true);
+    setFormData(data);
+
+    console.log(data);
   };
-  const a = 2;
 
   return (
     <div>
-      <div
-        style={{
-          marginTop: "3px",
-          marginBottom: "5px",
-          height: "50px",
-          backgroundColor: "#8AB8CF",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          overflow: "hidden",
-        }}
-      >
-        <h3 className="header-texts">
-          ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN FINANZEN,
-          RECHNUNGSWESEN UND STEUERN
-        </h3>
-      </div>
+      <NavBarUserPages
+        coursePage="/FinTaxAcc"
+        navBarBackgroundColor="#C8C8C8"
+      />
+      <HeaderPage
+        headerText="ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN FINANZEN,
+          RECHNUNGSWESEN UND STEUERN"
+      ></HeaderPage>
+
       <div className="module-container">
         <div className="component-container">
-          <p style={{ fontSize: "22px" }}>
-            Knowledge for the master’s program in Finanzen, Rechnungswesen und
-            Steuern
-          </p>
+          <p style={{ fontSize: "22px" }}>{t("FINTAXACC_HEADING")}</p>
           <div className="line"></div>
 
           <FormProvider {...methods}>
             <FTAModule1 errors={errors} />
-            <CRFModule2 name="FinTaxAccModules1" />
+            <AddModules name="FinTaxAccModules1" />
             <FTAModule2 errors={errors} />
-            <CRFModule2 name="FinTaxAccModules2" />
+            <AddModules name="FinTaxAccModules2" />
             <FTAModule3 errors={errors} />
-            <CRFModule2 name="FinTaxAccModules3" />
+            <AddModules name="FinTaxAccModules3" />
 
-            <button
-              onClick={handleSubmit(handleSave)}
-              className="continue-btn"
-              type="button"
-            >
-              Continue
-            </button>
+            <div className="center-button">
+              <button
+                onClick={handleSubmit(handleSave)}
+                className="continue-btn"
+                type="button"
+              >
+                {t("CONTINUE")}
+              </button>
+            </div>
+
+            <SaveDataPopup
+              headerText="Your data will now be temporarily stored until the application
+                has been sent."
+              bodyText={[
+                "The module services you entered are shown below:",
+                t("FIRST_SEC_FTA", {
+                  credits: totalCreditsModules1FinTaxAcc,
+                  subject: "Finance, Accounting and Tax",
+                }),
+                t("SECOND_SEC_FTA", {
+                  credits: totalCreditsModules2FinTaxAcc,
+                  subject: "Finance, Accounting and Tax",
+                }),
+                t("THIRD_SEC_FTA", {
+                  credits: totalCreditsModules3FinTaxAcc,
+                  subject: "Finance, Accounting and Tax",
+                }),
+                "After saving you will be redirected to the last page of the application form.",
+              ]}
+              isDialogOpen={isDialogOpen}
+              setIsDialogOpen={setIsDialogOpen}
+              buttonColor="#3370B7"
+              navPath={`/FinTaxAcc/further-information`}
+            />
+
+            <ToastContainer />
           </FormProvider>
-
-          <SaveDataPopup
-            bodyText={[
-              "The module services you entered are shown below:",
-              `In the first section of mathematics, statistics or econometrics you have so far entered ${totalCreditsModules1FinTaxAcc} credits of the minimum 12 credits required.`,
-              `In the second section of business administration and economics, you have so far entered ${totalCreditsModules2FinTaxAcc} credits of the minimum required 60 credits.`,
-              `In the third section of business administration and economics, you have so far entered ${totalCreditsModules3FinTaxAcc} credits of the minimum required 12 credits.`,
-              "After saving you will be redirected to the last page of the application form.",
-            ]}
-            isDialogOpen={isDialogOpen}
-            setIsDialogOpen={setIsDialogOpen}
-          />
-          <ToastContainer />
         </div>
       </div>
     </div>

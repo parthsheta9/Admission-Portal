@@ -1,31 +1,40 @@
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import "./ProfileBearbeiten.css";
 
 const UniData = () => {
   const { register } = useFormContext();
-  const options = ["Munich", "Berlin"];
+  const { t, i18n } = useTranslation();
+  const options = [
+    { id: 1, value: "Munich", label: "Munich" },
+    { id: 2, value: "Berlin", label: "Berlin" },
+  ];
   const [collegeCountry, setCollegeCountry] = useState("");
   const [showDegreeOther, setShowDegreeOther] = useState(false);
   const [showCollegeTypeOther, setShowCollegeTypeOther] = useState(false);
 
+  const handleDegreeChange = (event) => {
+    setShowDegreeOther(event.target.value === "other");
+  };
+
+  const handleCollegeTypeChange = (event) => {
+    setShowCollegeTypeOther(event.target.value === "other");
+  };
+
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        maxWidth: "1250px",
-        padding: "20px",
-      }}
-    >
-      <div>
-        <p style={{ marginBottom: "10px" }} className="sec-header">
-          Degree with which you are applying
-        </p>
-        <div class="subtle-line"></div>
-        <div className="form-group" style={{ marginBottom: "10px" }}>
-          <label htmlFor="degreeType">Type of degree (e.g. bachelor)</label>
-          <select className="input" id="degreeType" {...register("degreeType")}>
+    <div className="centerAll">
+      <div className="profile-form">
+        <p className="sec-header">{t("DEGREE_SEC_HEADING")}</p>
+        <div className="subtle-line"></div>
+        <div className="form-group">
+          <label htmlFor="degreeType">{t("TYPE_DEGREE")}</label>
+          <select
+            className="input"
+            id="degreeType"
+            {...register("degreeType")}
+            onChange={handleDegreeChange}
+          >
             <option value="previousBachelor">
               Previous selection: Bachelor
             </option>
@@ -34,26 +43,20 @@ const UniData = () => {
           </select>
         </div>
         {showDegreeOther && (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1.5fr 1.95fr",
-              margin: "0px",
-            }}
-          >
-            <label htmlFor="degreeType" style={{ fontWeight: "normal" }}>
-              Which?
-            </label>
+          <div className="form-group">
+            <label htmlFor="degreeOther">Which?</label>
             <input
               type="text"
               id="degreeOther"
               {...register("degreeOther")}
               placeholder="If other, which?"
+              className="input-design"
             />
           </div>
         )}
+
         <div className="form-group">
-          <label htmlFor="degreeProgramName">Name of the degree program:</label>
+          <label htmlFor="degreeProgramName">{t("NAME_DEGREE")}</label>
           <input
             className="input-design"
             type="text"
@@ -62,9 +65,7 @@ const UniData = () => {
             placeholder="Name of Degree Program"
           />
 
-          <label htmlFor="collegeName">
-            Name of the College or University:
-          </label>
+          <label htmlFor="collegeName">{t("NAME_UNI")}</label>
           <input
             className="input-design"
             type="text"
@@ -73,9 +74,7 @@ const UniData = () => {
             placeholder="Name of College or University"
           />
 
-          <label htmlFor="collegePlace">
-            Place of the College or University:
-          </label>
+          <label htmlFor="collegePlace">{t("PLACE_UNI")}</label>
           <input
             className="input-design"
             type="text"
@@ -84,13 +83,12 @@ const UniData = () => {
             placeholder="Place of the College or University"
           />
 
-          <label htmlFor="collegeType">
-            Type of the College or University:
-          </label>
+          <label htmlFor="collegeType">{t("TYPE_UNI")}</label>
           <select
             className="input"
             id="collegeType"
             {...register("collegeType")}
+            onChange={handleCollegeTypeChange}
           >
             <option value="previousUniversity">
               Previous selection: Wissenschaftliche Hochschule (Universität /
@@ -114,15 +112,10 @@ const UniData = () => {
             />
           )}
 
-          <label htmlFor="CountryOftheUniversity">
-            Country of the college or university:
-          </label>
+          <label htmlFor="collegeCountry">{t("COUNTRY_UNI")}</label>
           <select
-            type="text"
             id="collegeCountry"
-            name="collegeCountry"
             className="input"
-            placeholder="collegeCountry"
             {...register("collegeCountry")}
           >
             <option value="" disabled>

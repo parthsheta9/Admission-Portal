@@ -1,19 +1,8 @@
-import React, { useState } from "react";
-import "../../ProfileBearbeiten/ProfileBearbeiten.css";
+import React from "react";
+import { useFormContext } from "react-hook-form";
 
-const MESModule2 = () => {
-  const [courseRegFormData, setCourseRegFormData] = useState({
-    creditRequire60: "",
-    creditRequire30: "",
-    creditRequire18: "",
-  });
-
-  const handleChangeForm = (e) => {
-    setCourseRegFormData({
-      ...courseRegFormData,
-      [e.target.name]: e.target.value,
-    });
-  };
+const MESModule2 = ({ errors }) => {
+  const { register } = useFormContext();
 
   return (
     <form style={{ marginTop: "40px" }}>
@@ -25,9 +14,15 @@ const MESModule2 = () => {
         </label>
         <select
           name="successfulModules60Credits"
-          value={courseRegFormData?.creditRequire60}
-          onChange={handleChangeForm}
-          className="input-design"
+          {...register("successfulModules60Credits")}
+          style={{
+            backgroundColor: errors.successfulModules60Credits
+              ? "#F8E4E4"
+              : "white",
+            borderColor: errors?.successfulModules60Credits
+              ? "#a94442"
+              : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>
@@ -38,9 +33,15 @@ const MESModule2 = () => {
         <label>Under this at least 30 credits in FRS</label>
         <select
           name="successfulModules30Credits"
-          value={courseRegFormData?.creditRequire30}
-          onChange={handleChangeForm}
-          className="input-design"
+          {...register("successfulModules30Credits")}
+          style={{
+            backgroundColor: errors.successfulModules30Credits
+              ? "#F8E4E4"
+              : "white",
+            borderColor: errors?.successfulModules30Credits
+              ? "#a94442"
+              : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>
@@ -53,9 +54,15 @@ const MESModule2 = () => {
         </label>
         <select
           name="successfulModules18Credits"
-          value={courseRegFormData?.creditRequire18}
-          onChange={handleChangeForm}
-          className="input-design"
+          {...register("successfulModules18Credits")}
+          style={{
+            backgroundColor: errors.successfulModules18Credits
+              ? "#F8E4E4"
+              : "white",
+            borderColor: errors?.successfulModules18Credits
+              ? "#a94442"
+              : "	#696969",
+          }}
         >
           <option value="">Select</option>
           <option value="yes">Yes</option>

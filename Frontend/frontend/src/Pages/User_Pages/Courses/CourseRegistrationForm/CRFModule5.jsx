@@ -1,16 +1,20 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
+import { useTranslation } from "react-i18next";
 
 const CRFModule5 = ({ errors }) => {
   const { register } = useFormContext();
+  const { t } = useTranslation();
 
   return (
     <div style={{ marginTop: "70px" }}>
-      <p style={{ fontSize: "22px" }}>Linguistic proficiency: German</p>
+      <p style={{ fontSize: "22px" }}>
+        {t("LANGUAGE_KNOWN")}: {t("GERMAN")}
+      </p>
       <div className="line"></div>
       <div className="form-group" style={{ marginTop: "40px" }}>
-        <label>German (Level / Proof) </label>
+        <label>{t("GERMAN_LEVEL")} </label>
         <select
           name="selectedLanguage"
           {...register("selectedLanguage")}
@@ -19,7 +23,7 @@ const CRFModule5 = ({ errors }) => {
             borderColor: errors?.selectedLanguage ? "#a94442" : "	#696969",
           }}
         >
-          <option value="">Please Select</option>
+          <option value="">{t("PLEASE_SELECT")}</option>
           <option value="DSH-2">DSH-2</option>
           <option value="TestDaF-TDN4">TestDaF-TDN4</option>
           <option value="Successfully completed German language course of study">

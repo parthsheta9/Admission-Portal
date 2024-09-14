@@ -1,0 +1,51 @@
+.iconBar {
+  position: fixed; /* Keep it fixed on the screen */
+  top: 55%; /* Vertically centered */
+  right: 0; /* Align to the right */
+  transform: translateY(-50%); /* Center it vertically */
+  display: flex;
+  flex-direction: column; /* Stack the icons vertically */
+  align-items: center; /* Center-align items */
+  border-radius: 10px 0 0 10px; /* Rounded left corners */
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+  margin-right: 60px;
+}
+
+.NavBarUserPages-element {
+  background-color: #b6d7a8;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.icon-size {
+  width: 50px;
+  height: 50px;
+}
+
+@media screen and (max-width: 900px) {
+  .iconBar {
+    background-color: rgba(182, 215, 168, 0.3); /* Slight transparency */
+    box-shadow: none; /* Optional: Remove the shadow for a cleaner look */
+    margin-right: 40px;
+  }
+
+  .NavBarUserPages-element {
+    width: 80px;
+    height: 80px;
+    background-color: rgba(
+      182,
+      215,
+      168,
+      0.3
+    ); /* Same slight transparency for elements */
+  }
+
+  .icon-size {
+    width: 35px;
+    height: 35px;
+  }
+}

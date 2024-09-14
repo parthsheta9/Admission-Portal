@@ -1,63 +1,63 @@
-.form-container {
+.centerAll {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
-  font-weight: normal;
 }
 
 .input-error {
   border: 2px solid red;
 }
-
 .profile-form {
-  display: grid;
-  gap: 10px;
-  max-width: 1250px;
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1300px; /* Set a consistent max-width for all profile forms */
   padding: 20px;
+  margin: 0 auto; /* Center the form on larger screens */
+  width: 100%; /* Ensure it takes the full available width */
+  box-sizing: border-box; /* Include padding in width calculations */
 }
 
 .form-group {
-  text-decoration: none;
-  font-weight: normal;
   display: grid;
-  grid-template-columns: 2fr 1.5fr;
+  grid-template-columns: 1fr 1.5fr;
   align-items: center;
-  gap: 15px;
-  font-size: 18px;
+  gap: 20px;
 }
 
 .form-group label {
   font-weight: normal;
-  margin: 10px;
-  min-width: 550px;
-  line-height: 20px;
+  margin: 10px 0;
+  min-width: 200px;
+  line-height: 1.5;
   font-size: 18px;
+  width: 100%;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
-  display: block;
-  height: 34px;
+  height: 50px;
   width: 100%;
-  padding: 6px 12px;
-  margin: 0px;
-  font-size: 18px;
-  line-height: 1.42857143;
+  padding: 10px;
+  box-sizing: border-box;
+  margin: 0;
+  font-size: 16px;
   color: #555;
   background-color: #fff;
-  background-image: none;
   border: 1px solid #ccc;
   border-radius: 4px;
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
   overflow: hidden;
 }
 
-.form-group select {
+.form-group select,
+.form-group textarea {
   min-height: 40px;
-  min-width: 570px;
+}
+
+.form-group textarea {
+  resize: vertical;
 }
 
 .sec-header {
@@ -88,7 +88,9 @@
 
 .header-text {
   margin-top: 3px;
-  height: 80px;
+  max-height: 100%;
+  min-height: 70px;
+  height: 100%;
   background-color: #8ab8cf;
   display: flex;
   justify-content: center;
@@ -96,11 +98,54 @@
 }
 
 .info-text {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
   color: white;
   font-weight: normal;
-  margin-left: 170px;
-  margin-right: 170px;
+  text-align: center;
+}
+
+.center-text {
+  width: 100%;
+  height: 100%;
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.center-elements {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+  flex-wrap: wrap;
+  margin-left: 200px;
+  margin-right: 200px;
+}
+
+.center-element {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.nav-elements {
+  display: flex;
+  gap: 25px;
+  margin-right: 40px;
+}
+
+.nav-element {
+  cursor: pointer;
+}
+
+.language-option {
+  width: 40px;
+  height: auto;
 }
 
 .subtle-line {
@@ -111,10 +156,6 @@
 }
 
 .continue-btn {
-  display: flex;
-  text-align: center;
-  align-items: center;
-  justify-content: center;
   width: 100px;
   height: 50px;
   margin-bottom: 200px;
@@ -126,9 +167,13 @@
   outline: none;
   cursor: pointer;
   margin-top: 60px;
-  margin-left: auto;
+  text-align: center;
 }
-
+.center-button {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
 .continue-btn:hover {
   background-color: #285f8f;
 }
@@ -150,114 +195,117 @@
   font-size: 18px;
 }
 
-@media screen and (max-width: 1200px) {
-  .header-text {
-    padding: 10px;
-  }
+.grade-container {
+  border: 0.5px solid;
+  border-color: #eeeeee;
+  padding: 15px;
+  background-color: #eeeeee;
+  height: auto;
+  width: 1300px;
+}
 
-  .info-text {
-    font-size: 14px;
-    margin-left: 50px;
-    margin-right: 50px;
-  }
-
+/* Large screens (desktops) */
+@media screen and (min-width: 1200px) {
   .form-group {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
   }
 
   .form-group label {
-    min-width: unset;
+    font-size: 20px;
+    margin-right: 20px;
   }
 
-  .form-group select {
-    min-width: unset;
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 18px;
+    padding: 12px;
   }
-}
-
-@media screen and (max-width: 980px) {
-  .header-text {
-    padding: 7px;
-  }
-
-  .info-text {
-    margin-left: 10px;
-    margin-right: 10px;
-  }
-}
-
-@media screen and (max-width: 768px) {
-  .profile-form {
-    padding: 10px;
-  }
-
-  .continue-btn {
+  .grade-container {
     width: 100%;
-    margin: 20px 0;
-  }
-
-  .credit-group {
-    grid-template-columns: 1fr;
   }
 }
 
-@media screen and (max-width: 600px) {
-  .header-text {
-    height: auto;
-    padding: 5px;
+@media screen and (min-width: 992px) and (max-width: 1199px) {
+  .form-group {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .info-text {
-    font-size: 12px;
-    margin: 0 10px;
+  .form-group label {
+    font-size: 18px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 16px;
     padding: 10px;
   }
+  .grade-container {
+    width: 90%; /* Adjust as necessary for your design */
+  }
+}
 
+/* Tablets and smaller screens (portrait mode) */
+@media screen and (min-width: 768px) and (max-width: 991px) {
   .form-group {
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .form-group label {
+    font-size: 17px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
     font-size: 16px;
+    padding: 8px;
+  }
+  .grade-container {
+    width: 80%; /* Make the container smaller for better fit */
+  }
+  .center-button {
+    justify-content: center;
+  }
+}
+
+/* Small screens (phones) */
+@media screen and (max-width: 767px) {
+  .form-group {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .form-group label {
+    font-size: 16px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .grade-container {
+    width: 100%;
+    padding: 10px;
+  }
+  .center-button {
+    justify-content: center;
+  }
+}
+
+/* Extra small screens (small phones) */
+@media screen and (max-width: 576px) {
+  .form-group {
+    grid-template-columns: 1fr;
     gap: 10px;
   }
 
   .form-group label {
-    margin: 5px 0;
-    font-size: 16px;
-  }
-
-  .form-group input,
-  .form-group select,
-  .form-group textarea {
-    font-size: 16px;
-    padding: 5px;
-  }
-
-  .credit-group {
-    margin-bottom: 15px;
-  }
-
-  .continue-btn {
-    font-size: 14px;
-    height: 40px;
-  }
-}
-
-@media screen and (max-width: 350px) {
-  .header-text {
-    height: auto;
-    padding: 3px;
-  }
-
-  .info-text {
-    font-size: 10px;
-    margin: 0 5px;
-    padding: 5px;
-  }
-
-  .form-group {
-    font-size: 14px;
-    gap: 5px;
-  }
-
-  .form-group label {
-    margin: 3px 0;
     font-size: 14px;
   }
 
@@ -265,77 +313,13 @@
   .form-group select,
   .form-group textarea {
     font-size: 14px;
-    padding: 3px;
+    padding: 6px;
   }
-
-  .credit-group {
-    margin-bottom: 10px;
+  .grade-container {
+    width: 100%;
+    padding: 8px;
   }
-
-  .continue-btn {
-    font-size: 12px;
-    height: 35px;
-    width: 80px;
+  .center-button {
+    justify-content: center;
   }
-}
-
-.custom-toast-container {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.custom-toast {
-  background-color: #bd362f !important;
-  color: #fff !important;
-  font-size: 16px;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  max-width: 400px;
-  width: 100%;
-}
-
-.custom-toast-close {
-  color: #fff;
-}
-
-.custom-toast .Toastify__toast-icon svg {
-  fill: #fff !important;
-}
-
-@media screen and (max-width: 600px) {
-  .custom-toast {
-    font-size: 14px;
-    padding: 15px;
-  }
-}
-
-@media screen and (max-width: 350px) {
-  .custom-toast {
-    font-size: 12px;
-    padding: 10px;
-  }
-}
-
-.custom-toast-container {
-  width: 400px;
-}
-
-.custom-toast {
-  background-color: #bd362f !important;
-  color: #fff !important;
-  font-size: 16px;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  height: auto;
-}
-
-.custom-toast-close {
-  color: #fff;
-}
-
-.custom-toast .Toastify__toast-icon svg {
-  fill: #fff !important;
 }

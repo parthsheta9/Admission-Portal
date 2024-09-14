@@ -1,13 +1,15 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
+import { useTranslation } from "react-i18next";
 
 const FTAModule3 = ({ errors }) => {
   const { register } = useFormContext();
-
+  const { t } = useTranslation();
   return (
     <form style={{ marginTop: "40px" }}>
-      <b>3. Query about completed modules in EInhornforschung (Requirements)</b>
+      <b>3.{t("FTA_SEC_3")}</b>
+
       <div className="form-group" style={{ marginTop: "60px" }}>
         <label>
           Successful passed modules in EInhornforschung to the extent of a total

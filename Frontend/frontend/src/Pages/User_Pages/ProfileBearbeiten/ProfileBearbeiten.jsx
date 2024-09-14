@@ -6,10 +6,15 @@ import { useForm, FormProvider } from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./ProfileBearbeiten.css";
+import { useTranslation } from "react-i18next";
+import HeaderPage from "../Courses/CommonComponents/HeaderPage";
+import UniData from "./UniData";
+import StudyData from "./StudyData";
 
 let render_count = 0;
 
 const ProfileBearbeiten = () => {
+  const { t } = useTranslation();
   render_count++;
   const methods = useForm({
     defaultValues: {
@@ -115,25 +120,26 @@ const ProfileBearbeiten = () => {
 
   return (
     <div>
-      <div className="header-text">
-        <h3 className="info-text" style={{ fontSize: "20px" }}>
-          PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE
+      <HeaderPage
+        headerText=" PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE
           FACULTY OF ECONOMIC SCIENCES OF THE GEORG-AUGUST-UNIVERSITY OF
-          GÖTTINGEN
-        </h3>
-      </div>
+          GÖTTINGEN"
+      ></HeaderPage>
 
       <h1>render_count:{render_count}</h1>
       <FormProvider {...methods}>
-        <div className="form-container">
+        <div style={{ display: "flex", justifyContent: "center" }}>
           <form onSubmit={methods.handleSubmit(onSubmit)}>
             <PersonalData />
+            <UniData />
             <DegreeData />
+            <StudyData />
             <CertificateData />
-
-            <button type="submit" className="continue-btn">
-              Save
-            </button>
+            <div className="center-button">
+              <button type="submit" className="continue-btn">
+                {t("SAVE")}
+              </button>
+            </div>
           </form>
           <ToastContainer />
         </div>

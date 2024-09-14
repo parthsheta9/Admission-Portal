@@ -7,49 +7,53 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import "./CourseSelection.css";
-import {  Link } from "react-router-dom";
-import GermanLogo from "../../../Resources/ger.png";
-import EnglishLogo from "../../../Resources/gb.png";
-
+import { Link } from "react-router-dom";
+import HeaderPage from "../Courses/CommonComponents/HeaderPage";
+import { useTranslation } from "react-i18next";
+import { useCommonFormContext } from "../../../contexts/CommonFormContext";
 
 function createCourseInfo(masterProgramName, term, application, status) {
   return { masterProgramName, term, application, status };
 }
 
-const rows = [
-  createCourseInfo(
-    "Finance, Accounting, and Taxes",
-    "WiSe 2023",
-
-    <div className="apply-btn-container">
-      <Link to="/FinTaxAcc" className="apply-btn">
-        Apply
-      </Link>
-    </div>,
-    24
-  ),
-  createCourseInfo(
-    "Testing",
-    "WiSe 2023",
-    <div className="apply-btn-container">
-      <Link to="/MathEcoStat" className="apply-btn">
-        Apply
-      </Link>
-    </div>,
-    37
-  ),
-  createCourseInfo(
-    "TestMasterJuly2023",
-    "WiSe 2023",
-    <div className="apply-btn-container">
-      <Link to="/CourseRegForm" className="apply-btn">
-        Apply
-      </Link>
-    </div>,
-    24
-  ),
-];
 const CourseSelection = () => {
+  const { changeLanguage } = useCommonFormContext();
+  const { t, i18n } = useTranslation();
+
+  const rows = [
+    createCourseInfo(
+      t("FINANCE_ACCOUNTING_AND_TAXES"),
+      "WiSe 2023",
+
+      <div className="apply-btn-container">
+        <Link to="/FinTaxAcc" className="apply-btn">
+          {t("APPLY")}
+        </Link>
+      </div>,
+      24
+    ),
+    createCourseInfo(
+      t("MATH_ECO_STAT"),
+      "WiSe 2023",
+      <div className="apply-btn-container">
+        <Link to="/MathEcoStat" className="apply-btn">
+          {t("APPLY")}
+        </Link>
+      </div>,
+      37
+    ),
+    createCourseInfo(
+      "Course Reg Form",
+      "WiSe 2023",
+      <div className="apply-btn-container">
+        <Link to="/CourseRegForm" className="apply-btn">
+          {t("APPLY")}
+        </Link>
+      </div>,
+      24
+    ),
+  ];
+
   const handleDeleteProfile = () => {
     //  delete logic
     alert("Profile deleted!");
@@ -59,34 +63,26 @@ const CourseSelection = () => {
   const handleLogout = () => {
     alert("Logged out successfully!");
   };
+
+  const elements = [
+    <Link to="/edit-profile" className="nav-element">
+      <p style={{ textTransform: "uppercase" }}>{t("EDIT PROFILE")}</p>
+    </Link>,
+
+    <a type="button" onClick={handleDeleteProfile} className="nav-element">
+      <p style={{ textTransform: "uppercase" }}>{t("DELETE PROFILE")}</p>
+    </a>,
+    <a type="button" onClick={handleLogout} className="nav-element">
+      LOGOUT
+    </a>,
+  ];
+
   return (
     <div>
       <div>
-        <nav>
-          <div className="header-text ">
-            <div className="info-text nav-course-selection">
-              <div>
-                <img className="languange-option" src={GermanLogo} />
-              </div>
-              <div>
-                <img className="languange-option" src={EnglishLogo} />
-              </div>
-              <Link to="/edit-profile" className="nav-element">
-                EDIT PROFILE
-              </Link>
-              <a
-                type="button"
-                onClick={handleDeleteProfile}
-                className="nav-element"
-              >
-                DELETE PROFILE
-              </a>
-              <a type="button" onClick={handleLogout} className="nav-element">
-                LOGOUT
-              </a>
-            </div>
-          </div>
-        </nav>
+        <div>
+          <HeaderPage centerElements={elements} />
+        </div>
         <div style={{ marginTop: "50px" }}>
           <div className="course-table">
             <div className="table">
@@ -101,7 +97,7 @@ const CourseSelection = () => {
                           fontSize: "18px",
                         }}
                       >
-                        Master's degree program
+                        {t("MASTER_STUDY")}
                       </TableCell>
 
                       <TableCell
@@ -125,7 +121,7 @@ const CourseSelection = () => {
                           fontSize: "18px",
                         }}
                       >
-                        Application
+                        {t("APPLICATION")}
                       </TableCell>
 
                       <TableCell
@@ -137,7 +133,7 @@ const CourseSelection = () => {
                           fontSize: "18px",
                         }}
                       >
-                        Status of application
+                        {t("STATUS")}
                       </TableCell>
                     </TableRow>
                   </TableHead>

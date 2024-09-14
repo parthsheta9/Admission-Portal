@@ -72,7 +72,7 @@
 }
 .apply-btn {
   text-decoration: none;
-  width: 75px;
+  width: 110px;
   height: 35px;
   background-color: #5bc0de;
   color: white;
@@ -84,6 +84,7 @@
   min-width: 63px;
   min-height: 34px;
   display: block;
+  text-align: center;
 }
 
 .table-metadata {

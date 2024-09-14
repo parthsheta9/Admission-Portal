@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import "./ProfileBearbeiten.css";
+import { useTranslation } from "react-i18next";
 
 const PersonalData = () => {
+  const { t, i18n } = useTranslation();
   const [options, setOptions] = useState([]);
   const [selectedOption, setSelectedOption] = useState("");
   const [nationality, setNationality] = useState([]);
@@ -30,20 +32,12 @@ const PersonalData = () => {
     fetchOptions();
   }, []);
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <form className="profile-form">
-        <p className="sec-header">Personal Data</p>
+    <div className="centerAll">
+      <div className="profile-form">
+        <p className="sec-header">{t("PERSONAL_DATA")} </p>
         <div class="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="lastName">
-            Last Name according to Identity card or passport:
-          </label>
+          <label htmlFor="lastName">{t("LASTNAME")}</label>
           <input
             className="input-design"
             type="text"
@@ -54,9 +48,7 @@ const PersonalData = () => {
             })}
           />
 
-          <label htmlFor="firstName">
-            First Name according to Identity card or passport:
-          </label>
+          <label htmlFor="firstName">{t("FIRSTNAME")}</label>
           <input
             className="input-design"
             type="text"
@@ -67,7 +59,7 @@ const PersonalData = () => {
             })}
           />
 
-          <label htmlFor="gender">Gender:</label>
+          <label htmlFor="gender">{t("GENDER")}:</label>
           <select
             className="input"
             id="gender"
@@ -83,7 +75,7 @@ const PersonalData = () => {
             <option value="other">Not Specified</option>
           </select>
 
-          <label htmlFor="dateOfBirth">Date of Birth:</label>
+          <label htmlFor="dateOfBirth">{t("BIRTHDATE")}</label>
           <input
             className="input-design"
             type="date"
@@ -91,7 +83,7 @@ const PersonalData = () => {
             {...register("dateOfBirth")}
           />
 
-          <label>Country of Birth:</label>
+          <label>{t("BIRTHCOUNTRY")}</label>
           <select
             className="input"
             type="text"
@@ -110,7 +102,7 @@ const PersonalData = () => {
           </select>
           {selectedOption && <p>Selected option: {selectedOption}</p>}
 
-          <label htmlFor="placeOfBirth">Place of Birth:</label>
+          <label htmlFor="placeOfBirth">{t("BIRTHPLACE")}</label>
           <input
             className="input-design"
             type="text"
@@ -119,7 +111,7 @@ const PersonalData = () => {
             placeholder="Place of Birth"
           />
 
-          <label htmlFor="nationality">Nationality</label>
+          <label htmlFor="nationality">{t("CITIZENSHIP")}</label>
           <select
             className="input"
             type="text"
@@ -138,7 +130,7 @@ const PersonalData = () => {
           </select>
           {selectedChoice && <p>Selected {selectedChoice}</p>}
 
-          <label htmlFor="streetAndNumber">Street and Number:</label>
+          <label htmlFor="streetAndNumber">{t("STREET_AND_HOUSENUMBER")}</label>
           <input
             className="input-design"
             type="text"
@@ -147,7 +139,7 @@ const PersonalData = () => {
             {...register("streetAndNumber")}
           />
 
-          <label htmlFor="addressAddition">Addition to Address:</label>
+          <label htmlFor="addressAddition">{t("ADDRESS")}</label>
           <input
             className="input-design"
             type="text"
@@ -156,7 +148,7 @@ const PersonalData = () => {
             {...register("addressAddition")}
           />
 
-          <label>Country</label>
+          <label>{t("COUNTRY")}</label>
           <select
             type="text"
             className="input"
@@ -175,7 +167,7 @@ const PersonalData = () => {
           </select>
           {country && <p>country: {country}</p>}
 
-          <label htmlFor="postalCode">Postal Code:</label>
+          <label htmlFor="postalCode">{t("PINCODE")}</label>
           <input
             className="input-design"
             type="text"
@@ -184,7 +176,7 @@ const PersonalData = () => {
             {...register("postalCode")}
           />
 
-          <label htmlFor="city">City:</label>
+          <label htmlFor="city">{t("PLACE")}</label>
           <input
             className="input-design"
             type="text"
@@ -193,7 +185,7 @@ const PersonalData = () => {
             placeholder="City"
           />
 
-          <label htmlFor="phoneNumber">Telephone / Mobile Number:</label>
+          <label htmlFor="phoneNumber">{t("PHONE_NUMBER")}</label>
           <input
             className="input-design"
             type="tel"
@@ -202,7 +194,7 @@ const PersonalData = () => {
             {...register("phoneNumber")}
           />
         </div>
-      </form>
+      </div>
     </div>
   );
 };

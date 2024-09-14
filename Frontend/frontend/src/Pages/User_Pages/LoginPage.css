@@ -2,18 +2,15 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 200px;
-  height: 100%;
+  height: 100vh; /* Full height for the container */
+  margin-bottom: 0; /* Remove unnecessary margin */
 }
 
 .login-form-container {
   width: 550px;
-  height: 100%;
-  margin-top: 50px;
   background: white;
-  border-radius: 30%;
-  box-shadow: 0 5px 15px -5px #00000070;
   border-radius: 15px;
+  box-shadow: 0 5px 15px -5px #00000070;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -27,19 +24,10 @@
   color: #0d0d0d;
   padding: 15px 32px;
   text-align: center;
-  text-decoration: none;
-  display: inline-block;
-  font-size: 16px;
-  margin: 5px;
   width: 100%;
   border: 2px solid #f6f6f6;
-  -webkit-transition: all 0.5s ease-in-out;
-  -moz-transition: all 0.5s ease-in-out;
-  -ms-transition: all 0.5s ease-in-out;
-  -o-transition: all 0.5s ease-in-out;
   transition: all 0.5s ease-in-out;
-  -webkit-border-radius: 5px 5px 5px 5px;
-  border-radius: 5px 5px 5px 5px;
+  border-radius: 5px;
 }
 
 .save-btn {
@@ -51,12 +39,12 @@
   cursor: pointer;
   display: block;
   margin-top: 15px;
-  margin-bottom: 80px;
 }
 
 .save-btn:hover {
   background-color: #285f8f;
 }
+
 .languange-option {
   width: 25px;
   height: 15px;
@@ -72,8 +60,6 @@
   margin: 10px;
   border-radius: 30%;
   box-shadow: 0 5px 15px -5px #00000070;
-  margin-top: 20px;
-  margin-bottom: 50px;
 }
 
 .account-details {
@@ -87,15 +73,21 @@
 
 .footer-container {
   text-align: center;
+  width: 100%;
+  background-color: #333; /* Add a background color if necessary */
+  padding: 0; /* Ensure no extra padding */
+  margin: 0; /* Remove margins */
   position: relative;
-  height: 50px;
+  bottom: 0;
 }
+
 .footer-links {
   text-decoration: none;
   color: white;
   cursor: pointer;
   transition: text-decoration 0.3s ease;
 }
+
 .footer-links:hover,
 .footer-links:focus {
   text-decoration: underline;
@@ -103,11 +95,13 @@
 
 .image-with-text {
   position: relative;
+  width: 100%;
 }
 
 .image-with-text img {
   width: 100%;
-  max-height: 60px;
+  height: auto;
+  display: block; /* Remove inline space below the image */
 }
 
 .overlay-text {
@@ -120,6 +114,14 @@
 }
 
 .overlay-text p {
+  margin: 0;
+  padding: 0;
+}
+
+/* Additional changes */
+html,
+body {
+  height: 100%; /* Ensure the body takes full height */
   margin: 0;
   padding: 0;
 }

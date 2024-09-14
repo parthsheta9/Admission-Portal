@@ -33,7 +33,7 @@
 .confirmation-dialog {
   position: fixed;
   max-width: 680px;
-  top: 25%;
+  top: 27%;
   left: 50%;
   transform: translate(-50%, -50%);
   background-color: white;
@@ -63,14 +63,18 @@
 
 .modal-content-header {
   display: flex;
-  align-items: flex-start;
   gap: 10px;
   padding: 20px;
   border-bottom: 1px solid #e5e5e5;
+  justify-content: center;
+  align-items: center;
+  position: relative;
 }
 
 .close-button {
-  right: 5px;
+  position: absolute;
+  top: 7px;
+  right: 18px;
   bottom: 2px;
   border: none;
   background: none;
@@ -80,6 +84,7 @@
   line-height: 1;
   color: lightgray;
   text-shadow: 0 1px 0 #fff;
+  width: 20px;
 }
 
 .close-button:hover {

@@ -1,16 +1,16 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
+import { useTranslation } from "react-i18next";
 
 const FTAModule2 = ({ errors }) => {
   const { register } = useFormContext();
+  const { t } = useTranslation();
 
   return (
     <form style={{ marginTop: "40px" }}>
-      <b>
-        2. Query about completed modules in Betriebswirtschaftslehre und
-        Volkswirtschaftslehre (Requirements)
-      </b>
+      <b>2.{t("FTA_SEC_2")}</b>
+      <p style={{ marginTop: "30px" }}>{t("FTA_SEC_2_DES")}</p>
       <div style={{ marginTop: "40px" }} className="form-group">
         <label>
           Successful passed modules in Betriebswirtschaftslehre und

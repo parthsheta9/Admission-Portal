@@ -1,9 +1,11 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
+import { useExtraRequirementsFormFields } from "../../../../contexts/CourseExtraRequirementContext";
 
 const CRFModule1 = ({ errors }) => {
   const { register } = useFormContext();
+  const { additionalFields } = useExtraRequirementsFormFields();
 
   return (
     <form>
@@ -30,6 +32,29 @@ const CRFModule1 = ({ errors }) => {
           <option value="no">No</option>
         </select>
       </div>
+      {additionalFields.map((field) => (
+        <div
+          key={field.name}
+          style={{ marginTop: "20px" }}
+          className="form-group"
+        >
+          <label>{field.label}</label>
+          <select
+            name={field.name}
+            {...register(field.name)}
+            style={{
+              backgroundColor: errors[field.name] ? "#F8E4E4" : "white",
+              borderColor: errors[field.name] ? "#a94442" : "#696969",
+            }}
+          >
+            {field.options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
 
       <div className="form-group" style={{ marginTop: "20px" }}>
         <label>At least 18 credits in Test 2: </label>
