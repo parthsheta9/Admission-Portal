@@ -1,85 +1,193 @@
 import React, { useState } from "react";
+import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import Header from "../AdminCommonComponents/Header";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
-import { useTranslation } from "react-i18next";
+import EnterModule from "../Moduledatenbank/EnterModule";
 
 const MODULDATENBANK = () => {
-  const { t } = useTranslation();
-  const [moduleName, setModuleName] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const rowsPerPage = 10;
+  const handleCloseForm = () => {
+    setOpenForm(false);
+  };
+  const [selectedCourse, setSelectedCourse] = useState(null);
+  const handleSaveFormData = () => {
+    setOpenForm(false);
+  };
+
+  const [showDropdown, setShowDropdown] = useState(false);
   const [moduleCategory, setModuleCategory] = useState(
     "Please select the study program"
   );
 
-  const handleEnterModule = () => {
-    console.log("Module saved:", moduleName, moduleCategory);
+  const [columnsVisibility, setColumnsVisibility] = useState({
+    status: true,
+    university: true,
+    moduleName: true,
+    acceptedFor: true,
+    credits: true,
+    level: true,
+    lastUpdated: true,
+    functions: true,
+  });
+
+  const handleCheckboxChange = (column) => {
+    setColumnsVisibility((prev) => ({ ...prev, [column]: !prev[column] }));
   };
 
   const [moduleDatabankRow, setModuleDatabankRow] = useState([
     {
+      status: "No",
+      university: "University of Berlin",
+      moduleName: "Physics 1",
+      acceptedFor: "Engineering",
+      credits: "5",
+      level: "Medium",
+      lastUpdated: "01.07.2000",
+    },
+    {
       status: "Yes",
-      university: "University of Kassel",
-      moduleName: "Math 4",
-      acceptedFor: "Business Informatics",
+      university: "AWTH Aachen",
+      moduleName: "Math 1",
+      acceptedFor: "Science",
       credits: "6",
       level: "High",
-      lastUpdated: "12.06.1999",
+      lastUpdated: "02.07.2000",
+    },
+    {
+      status: "No",
+      university: "University of Hannover",
+      moduleName: "Physics 1",
+      acceptedFor: "Engineering",
+      credits: "5",
+      level: "Medium",
+      lastUpdated: "01.07.2000",
+    },
+    {
+      status: "Yes",
+      university: "AWTH Aachen",
+      moduleName: "Math 1",
+      acceptedFor: "Science",
+      credits: "6",
+      level: "High",
+      lastUpdated: "02.07.2000",
+    },
+    {
+      status: "No",
+      university: "University of Göttingen",
+      moduleName: "Physics 1",
+      acceptedFor: "Finanace",
+      credits: "5",
+      level: "High",
+      lastUpdated: "01.06.2000",
+    },
+    {
+      status: "Yes",
+      university: "AWTH Aachen",
+      moduleName: "Math 1",
+      acceptedFor: "Science",
+      credits: "6",
+      level: "Low",
+      lastUpdated: "02.07.2000",
+    },
+    {
+      status: "No",
+      university: "University of Kassel",
+      moduleName: "Chemistry ",
+      acceptedFor: "Business",
+      credits: "5",
+      level: "Medium",
+      lastUpdated: "01.07.2000",
+    },
+    {
+      status: "Yes",
+      university: "AWTH Aachen",
+      moduleName: "Math 2",
+      acceptedFor: "History",
+      credits: "8",
+      level: "Low",
+      lastUpdated: "01.07.1999",
     },
   ]);
 
-  function createModuleDatabankDetail(
-    status,
-    university,
-    moduleName,
-    acceptedFor,
-    credits,
-    level,
-    lastUpdated,
-    features
-  ) {
-    return {
-      status,
-      university,
-      moduleName,
-      acceptedFor,
-      credits,
-      level,
-      lastUpdated,
-      features,
-    };
-  }
-  const handleDeleteRow = (id) => {
-    const updatedModules = moduleDatabankRow.filter((_, i) => i !== id);
-    setModuleDatabankRow(updatedModules);
+  const totalPages = Math.ceil(moduleDatabankRow.length / rowsPerPage);
+  const paginatedRows = moduleDatabankRow.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage
+  );
+  const [openForm, setOpenForm] = useState(false);
+
+  const columns = [
+    { label: "Status", field: "status", visible: columnsVisibility.status },
+    {
+      label: "University",
+      field: "university",
+      visible: columnsVisibility.university,
+    },
+    {
+      label: "Module Name",
+      field: "moduleName",
+      visible: columnsVisibility.moduleName,
+    },
+    {
+      label: "Accepted For",
+      field: "acceptedFor",
+      visible: columnsVisibility.acceptedFor,
+    },
+    { label: "Credits", field: "credits", visible: columnsVisibility.credits },
+    { label: "Level", field: "level", visible: columnsVisibility.level },
+    {
+      label: "Last Updated",
+      field: "lastUpdated",
+      visible: columnsVisibility.lastUpdated,
+    },
+    {
+      label: "Functions",
+      field: "functions",
+      visible: columnsVisibility.functions,
+    },
+  ];
+
+  const handleEnterModule = () => {
+    setOpenForm(true);
   };
 
-  const rows = moduleDatabankRow.map((module, id) =>
-    createModuleDatabankDetail(
-      module.status,
-      module.university,
-      module.moduleName,
-      module.acceptedFor,
-      module.credits,
-      module.level,
-      module.lastUpdated,
+  const handleFirstPage = () => setPage(0);
+  const handleLastPage = () => setPage(totalPages - 1);
+  const handlePreviousPage = () => setPage((prev) => Math.max(prev - 1, 0));
+  const handleNextPage = () =>
+    setPage((prev) => Math.min(prev + 1, totalPages - 1));
+  const handlePageClick = (pageNumber) => {
+    setPage(pageNumber);
+  };
+
+  const handleDeleteRow = (index) => {
+    const updatedRows = moduleDatabankRow.filter(
+      (_, rowIndex) => rowIndex !== index
+    );
+    setModuleDatabankRow(updatedRows);
+  };
+
+  const rowsWithFeatures = paginatedRows.map((row, index) => ({
+    ...row,
+    functions: (
       <div className="feature-elements-container">
-        <button className="course-manage-btn" style={{ background: "#337AB7" }}>
+        <button
+          className="course-manage-btn"
+          onClick={() => console.log("Edit course at index", index)}
+          style={{ background: "#337AB7" }}
+        >
           <i style={{ color: "#fff" }} className="fas fa-pencil fa-lg"></i>
         </button>
         <button
-          onClick={() => handleDeleteRow(id)}
+          onClick={() => handleDeleteRow(index + page * rowsPerPage)}
           className="course-manage-btn course-manage-btn-danger"
         >
           <i className="fas fa-trash fa-lg"></i>
         </button>
       </div>
-    )
-  );
+    ),
+  }));
 
   return (
     <div>
@@ -105,7 +213,7 @@ const MODULDATENBANK = () => {
             style={{ width: "100%" }}
             value="Please select the study program"
           >
-            Please select the study programre
+            Please select the study program
           </option>
           <option value="FinTaxAcc">FinTaxAcc</option>
           <option value="MathEcoStat">MathEcoStat</option>
@@ -124,151 +232,78 @@ const MODULDATENBANK = () => {
           >
             Edited modules from other universities
           </p>
-
           <div
             style={{
-              marginTop: "50px",
-              width: "100%",
               display: "flex",
-              flexDirection: "column",
               justifyContent: "center",
-              alignItems: "center",
+              marginTop: "20px",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                marginBottom: "20px",
-              }}
-            >
-              <input
-                className="dynamic-input-element"
-                style={{ width: "400px", height: "44px" }}
-              ></input>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="dynamic-input-element"
+              style={{ width: "250px", height: "44px" }}
+            ></input>
+            <button className="course-manage-btn course-manage-btn-primary">
+              <i className="fas fa-search fa-lg"></i>
+            </button>
+            <div>
               <button
-                onClick={console.log("clicked")}
-                className="course-manage-btn"
-              >
-                <i className="fas fa-search fa-lg"></i>
-              </button>
-              <button
-                onClick={console.log("clicked")}
-                className="course-manage-btn"
+                className="btn btn-secondary dropdown-toggle"
+                type="button"
+                id="dropdownMenuButton"
+                data-bs-toggle="dropdown"
+                onClick={() => setShowDropdown(!showDropdown)}
+                aria-expanded="false"
+                style={{ width: "45px", borderColor: "grey", height: "44px" }}
               >
                 <i className="fas fa-caret-down fa-lg"></i>
               </button>
-            </div>
-            <div style={{ width: "1500px" }}>
-              <TableContainer component={Paper}>
-                <Table
-                  sx={{ minWidth: 650 }}
-                  aria-label="subject details table"
-                >
-                  <TableHead>
-                    <TableRow>
-                      <TableCell
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("Status")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("University")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("Module Name")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("Accepted For")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("Credits")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("level")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("Last Updated")}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        style={{ fontWeight: "bold", fontSize: "18px" }}
-                      >
-                        {t("Features")}
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-
-                  <TableBody>
-                    {rows.map((row, index) => (
-                      <TableRow
-                        key={index}
-                        sx={{
-                          "&:last-child td, &:last-child th": { border: 0 },
-                        }}
-                      >
-                        <TableCell style={{ fontSize: "18px" }}>
-                          {row.status}
-                        </TableCell>
-                        <TableCell align="center" style={{ fontSize: "18px" }}>
-                          {row.university}
-                        </TableCell>
-                        <TableCell align="center" style={{ fontSize: "18px" }}>
-                          {row.moduleName}
-                        </TableCell>
-                        <TableCell align="center" style={{ fontSize: "18px" }}>
-                          {row.acceptedFor}
-                        </TableCell>
-                        <TableCell align="center" style={{ fontSize: "18px" }}>
-                          {row.credits}
-                        </TableCell>
-                        <TableCell align="center" style={{ fontSize: "18px" }}>
-                          {row.level}
-                        </TableCell>
-                        <TableCell align="center" style={{ fontSize: "18px" }}>
-                          {row.lastUpdated}
-                        </TableCell>
-                        <TableCell align="center" style={{ fontSize: "18px" }}>
-                          {row.features}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
+              {showDropdown && (
+                <ul className="dropdown-menu" style={{ padding: "10px" }}>
+                  {columns.map((col) => (
+                    <div key={col.field}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={columnsVisibility[col.field]}
+                          onChange={() => handleCheckboxChange(col.field)}
+                          style={{ margin: "5px" }}
+                        />
+                        {col.label}
+                      </label>
+                    </div>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
+          <div>
+            <DynamicTable
+              columns={columns.filter((col) => col.visible)}
+              rows={rowsWithFeatures}
+              page={page}
+              totalPages={totalPages}
+              handleFirstPage={handleFirstPage}
+              handleLastPage={handleLastPage}
+              handlePreviousPage={handlePreviousPage}
+              handleNextPage={handleNextPage}
+              handlePageClick={handlePageClick}
+              sortable={true}
+            />
+          </div>
         </div>
+        <div style={{ width: "100%", height: "200px" }}></div>
+        <EnterModule
+          open={openForm}
+          onClose={handleCloseForm}
+          selectedCourse={selectedCourse}
+          onSave={handleSaveFormData}
+        />
       </div>
     </div>
   );
 };
 
 export default MODULDATENBANK;
-
-{
-  /** <input
-          value={moduleName}
-          onChange={(e) => setModuleName(e.target.value)}
-          className="dynamic-input-element"
-          style={{ width: "100%", minWidth: "300px" }}
-        /> */
-}

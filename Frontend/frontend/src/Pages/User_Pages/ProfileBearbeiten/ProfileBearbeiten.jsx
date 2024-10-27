@@ -130,8 +130,8 @@ const ProfileBearbeiten = () => {
       <FormProvider {...methods}>
         <div style={{ display: "flex", justifyContent: "center" }}>
           <form onSubmit={methods.handleSubmit(onSubmit)}>
-            <PersonalData />
-            <UniData />
+            <PersonalData isReadOnly={false} sec_heading={t("PERSONAL_DATA")} />
+            <UniData isReadOnly={false} sec_heading={t("DEGREE_SEC_HEADING")} />
             <DegreeData />
             <StudyData />
             <CertificateData />

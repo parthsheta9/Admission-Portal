@@ -5,11 +5,14 @@ import EnglishLogo from "../../../../Resources/gb.png";
 
 const HeaderPage = ({ headerText, centerElements }) => {
   const { changeLanguage } = useCommonFormContext();
+
   return (
     <div className="header-text">
       <div className="info-text">
-        {headerText && <div className="center-text">{headerText}</div>}
-        {centerElements && (
+        {/* Render header text if present */}
+        {headerText && <p className="center-text">{headerText}</p>}
+
+        {centerElements && centerElements.length > 0 && (
           <div className="center-elements">
             {centerElements.map((element, index) => (
               <div key={index} className="center-element">
@@ -18,12 +21,14 @@ const HeaderPage = ({ headerText, centerElements }) => {
             ))}
           </div>
         )}
+
+        {/* Language switch buttons */}
         <div className="nav-elements">
           <div className="nav-element" onClick={() => changeLanguage("de")}>
-            <img className="language-option" src={GermanLogo} />
+            <img className="language-option" src={GermanLogo} alt="German" />
           </div>
           <div className="nav-element" onClick={() => changeLanguage("en")}>
-            <img className="language-option" src={EnglishLogo} />
+            <img className="language-option" src={EnglishLogo} alt="English" />
           </div>
         </div>
       </div>

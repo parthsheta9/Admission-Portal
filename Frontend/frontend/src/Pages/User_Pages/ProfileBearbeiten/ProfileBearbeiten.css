@@ -85,7 +85,6 @@
   border: 1px solid #ccc;
   border-radius: 4px;
 }
-
 .header-text {
   margin-top: 3px;
   max-height: 100%;
@@ -111,13 +110,14 @@
 .center-text {
   width: 100%;
   height: 100%;
-  flex-grow: 1;
   display: flex;
   justify-content: center;
+  font-weight: bold;
+  text-align: center;
+  flex-grow: 1;
 }
 
 .center-elements {
-  flex-grow: 1;
   display: flex;
   justify-content: center;
   gap: 30px;
@@ -202,6 +202,18 @@
   background-color: #eeeeee;
   height: auto;
   width: 1300px;
+}
+/* Apply background color to read-only inputs */
+input[readonly],
+select[disabled] {
+  background-color: #eeeeee; /* Light gray background */
+  cursor: not-allowed; /* Stop sign cursor */
+}
+
+/* Apply stop sign cursor when hovering over read-only inputs */
+input[readonly]:hover,
+select[disabled]:hover {
+  cursor: not-allowed; /* Stop sign on hover */
 }
 
 /* Large screens (desktops) */

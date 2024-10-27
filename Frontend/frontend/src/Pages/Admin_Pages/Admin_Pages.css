@@ -73,3 +73,21 @@
   justify-content: center;
   align-items: center;
 }
+.border {
+  border: 1px #ddd solid;
+  color: #337ab7;
+  background: #fff;
+  width: 55px;
+  height: 56px;
+  text-align: center;
+  font-size: 20px;
+}
+.dropdown-menu {
+  justify-content: center;
+  border: 1px grey solid;
+  width: 100%;
+  padding: 20px;
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+  background-color: #fff;
+}

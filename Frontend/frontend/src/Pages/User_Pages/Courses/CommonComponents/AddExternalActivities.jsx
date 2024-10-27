@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-const AddExternalActivities = () => {
+const AddExternalActivities = ({ isReadOnly }) => {
   const { t } = useTranslation();
   return (
     <div style={{ marginTop: "40px" }}>
@@ -14,6 +14,7 @@ const AddExternalActivities = () => {
           type="text"
           name="input1"
           placeholder={t("EXTERNAL_ACT_INTEREST")}
+          readOnly={isReadOnly}
         />
       </div>
     </div>

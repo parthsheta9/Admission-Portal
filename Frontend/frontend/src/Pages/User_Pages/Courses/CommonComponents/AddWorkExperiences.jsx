@@ -2,7 +2,7 @@ import React from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-const AddWorkExperiences = ({ name }) => {
+const AddWorkExperiences = ({ name, isReadOnly }) => {
   const { control } = useFormContext();
   const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({
@@ -37,6 +37,7 @@ const AddWorkExperiences = ({ name }) => {
                     className="input-design"
                     type="text"
                     placeholder={t("COMPANY_NAME")}
+                    readOnly={isReadOnly}
                   />
                 )}
               />
@@ -53,6 +54,7 @@ const AddWorkExperiences = ({ name }) => {
                     className="input-design"
                     type="text"
                     placeholder={t("PLEASE_SELECT")}
+                    readOnly={isReadOnly}
                   />
                 )}
               />
@@ -69,6 +71,7 @@ const AddWorkExperiences = ({ name }) => {
                     className="input-design"
                     type="text"
                     placeholder={t("PLEASE_SELECT")}
+                    readOnly={isReadOnly}
                   />
                 )}
               />
@@ -85,6 +88,7 @@ const AddWorkExperiences = ({ name }) => {
                     className="input-design"
                     type="number"
                     placeholder={t("DURATION")}
+                    readOnly={isReadOnly}
                   />
                 )}
               />
@@ -96,7 +100,7 @@ const AddWorkExperiences = ({ name }) => {
                 name={`workExperience.${index}.description`}
                 control={control}
                 render={({ field }) => (
-                  <textarea
+                  <input
                     {...field}
                     style={{
                       width: "100%",
@@ -105,11 +109,12 @@ const AddWorkExperiences = ({ name }) => {
                       boxSizing: "border-box",
                     }}
                     placeholder={t("ACTIVITY_DESCRIPTION")}
+                    readOnly={isReadOnly}
                   />
                 )}
               />
 
-              {index !== 0 && (
+              {!isReadOnly && index !== 0 && (
                 <div className="delete-button-wrapper">
                   <button
                     type="button"
@@ -123,28 +128,30 @@ const AddWorkExperiences = ({ name }) => {
             </div>
           </div>
         ))}
-        <div className="dynamic-input-btn-container">
-          <button
-            type="button"
-            className="dynamic-input-btn"
-            style={{
-              marginRight: "65px",
+        {!isReadOnly && (
+          <div className="dynamic-input-btn-container">
+            <button
+              type="button"
+              className="dynamic-input-btn"
+              style={{
+                marginRight: "65px",
 
-              marginLeft: "40px",
-            }}
-            onClick={() =>
-              append({
-                company: "",
-                branch: "",
-                activity: "",
-                duration: "",
-                description: "",
-              })
-            }
-          >
-            {t("ADD_PRO_EXP")}
-          </button>
-        </div>
+                marginLeft: "40px",
+              }}
+              onClick={() =>
+                append({
+                  company: "",
+                  branch: "",
+                  activity: "",
+                  duration: "",
+                  description: "",
+                })
+              }
+            >
+              {t("ADD_PRO_EXP")}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

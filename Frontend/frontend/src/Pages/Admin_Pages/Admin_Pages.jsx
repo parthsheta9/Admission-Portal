@@ -11,6 +11,12 @@ import NACKRÜCKVERFAHREN from "./Nackrückverfahren/NACKRÜCKVERFAHREN";
 import KOMMISSION from "./Kommission/KOMMISSION";
 import LOGOUT from "./Logout/LOGOUT";
 import { Navbar } from "./NavBar/NavBar";
+import UserPages from "../User_Pages/UserPages";
+import AdminPersonalData from "./Bewerbungsverwaltung/AdminPersonalData";
+import WorkRelatedData from "./Bewerbungsverwaltung/WorkRelatedData";
+import ModuleCertificate from "./Bewerbungsverwaltung/ModuleCertificate";
+import UploadedDocuments from "./Bewerbungsverwaltung/UploadedDocuments";
+import ListOfRequirements from "./Bewerbungsverwaltung/ListOfRequirements";
 
 const Admin_Pages = () => {
   return (
@@ -28,12 +34,34 @@ const Admin_Pages = () => {
           path="/Bewerbungsverwaltung"
           element={<BEWERBUNGSVERWALTUNG />}
         />
+        <Route
+          path="Bewerbungsverwaltung/admin-personal-data"
+          element={<AdminPersonalData />}
+        />
+        <Route
+          path="Bewerbungsverwaltung/work-related-data"
+          element={<WorkRelatedData />}
+        />
+        <Route
+          path="Bewerbungsverwaltung/module-certificate"
+          element={<ModuleCertificate />}
+        />
+        <Route
+          path="Bewerbungsverwaltung/uploaded-data"
+          element={<UploadedDocuments />}
+        />
+
+        <Route
+          path="Bewerbungsverwaltung/list-of-requirements"
+          element={<ListOfRequirements />}
+        />
         <Route path="/Auswahlgespräche" element={<AUSWAHLGESPRÄCHE />} />
         <Route path="/Double_Degree" element={<DOUBLEDEGREE />} />
         <Route path="/Monitoring" element={<MONITORING />} />
         <Route path="/Nackrückverfahren" element={<NACKRÜCKVERFAHREN />} />
         <Route path="/Kommission" element={<KOMMISSION />} />
         <Route path="/Logout" element={<LOGOUT />} />
+        <Route path="/UserPages" element={<UserPages />} />
       </Routes>
     </div>
   );

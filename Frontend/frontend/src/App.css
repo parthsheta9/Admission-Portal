@@ -20,4 +20,13 @@ body {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+
+  cursor: default; /* Set the cursor appearance to default */
+  caret-color: transparent;
+  /* Hide the arrows in WebKit browsers (Chrome, Safari, Edge) */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 }

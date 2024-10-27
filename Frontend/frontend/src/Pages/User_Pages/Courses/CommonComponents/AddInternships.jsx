@@ -1,13 +1,25 @@
-import React, { useState } from "react";
+import React from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-const AddInternships = ({ name }) => {
+const AddInternships = ({ name, isReadOnly }) => {
   const { control } = useFormContext();
   const { t } = useTranslation();
+
   const { fields, append, remove } = useFieldArray({
     control,
     name,
+    defaultValues: [
+      {
+        company: "",
+        branch: "",
+        activity: "",
+        city: "",
+        country: "",
+        duration: "",
+        description: "",
+      },
+    ],
   });
 
   return (
@@ -40,6 +52,7 @@ const AddInternships = ({ name }) => {
                       className="input-design"
                       type="text"
                       placeholder={t("COMPANY_NAME")}
+                      readOnly={isReadOnly}
                     />
                   )}
                 />
@@ -56,6 +69,7 @@ const AddInternships = ({ name }) => {
                       className="input-design"
                       type="text"
                       placeholder={t("PLEASE_SELECT")}
+                      readOnly={isReadOnly}
                     />
                   )}
                 />
@@ -72,6 +86,7 @@ const AddInternships = ({ name }) => {
                       className="input-design"
                       type="text"
                       placeholder={t("PLEASE_SELECT")}
+                      readOnly={isReadOnly}
                     />
                   )}
                 />
@@ -86,6 +101,7 @@ const AddInternships = ({ name }) => {
                       className="input-design"
                       type="text"
                       placeholder={t("CITY")}
+                      readOnly={isReadOnly}
                     />
                   )}
                 />
@@ -102,6 +118,7 @@ const AddInternships = ({ name }) => {
                       className="input-design"
                       type="text"
                       placeholder={t("PLEASE_SELECT")}
+                      readOnly={isReadOnly}
                     />
                   )}
                 />
@@ -118,6 +135,7 @@ const AddInternships = ({ name }) => {
                       className="input-design"
                       type="number"
                       placeholder={t("DURATION")}
+                      readOnly={isReadOnly}
                     />
                   )}
                 />
@@ -129,7 +147,7 @@ const AddInternships = ({ name }) => {
                   name={`internships.${index}.description`}
                   control={control}
                   render={({ field }) => (
-                    <textarea
+                    <input
                       {...field}
                       style={{
                         width: "100%",
@@ -138,10 +156,11 @@ const AddInternships = ({ name }) => {
                         boxSizing: "border-box",
                       }}
                       placeholder={t("ACTIVITY_DESCRIPTION")}
+                      readOnly={isReadOnly}
                     />
                   )}
                 />
-                {index !== 0 && (
+                {!isReadOnly && index !== 0 && (
                   <div className="delete-button-wrapper">
                     <button
                       type="button"
@@ -155,26 +174,27 @@ const AddInternships = ({ name }) => {
               </div>
             </div>
           ))}
-
-          <div className="dynamic-input-btn-container">
-            <button
-              type="button"
-              className="dynamic-input-btn"
-              onClick={() =>
-                append({
-                  company: "",
-                  industry: "",
-                  activity: "",
-                  city: "",
-                  country: "",
-                  duration: "",
-                  description: "",
-                })
-              }
-            >
-              {t("ADD_INTERNSHIP")}
-            </button>
-          </div>
+          {!isReadOnly && (
+            <div className="dynamic-input-btn-container">
+              <button
+                type="button"
+                className="dynamic-input-btn"
+                onClick={() =>
+                  append({
+                    company: "",
+                    branch: "",
+                    activity: "",
+                    city: "",
+                    country: "",
+                    duration: "",
+                    description: "",
+                  })
+                }
+              >
+                {t("ADD_INTERNSHIP")}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -129,6 +129,14 @@ const EditCourseForm = ({ open, onClose, selectedCourse, onSave }) => {
 
           <div className="EditCourseButton">
             <button
+              className="dynamic-input-btn"
+              type="button"
+              onClick={() => reset()}
+              style={{ background: "#D9534F" }}
+            >
+              Reset
+            </button>
+            <button
               type="button"
               className="dynamic-input-btn"
               style={{
@@ -146,14 +154,6 @@ const EditCourseForm = ({ open, onClose, selectedCourse, onSave }) => {
               style={{ background: "#337AB7" }}
             >
               Save
-            </button>
-            <button
-              className="dynamic-input-btn"
-              type="button"
-              onClick={() => reset()}
-              style={{ background: "#D9534F" }}
-            >
-              Reset
             </button>
           </div>
         </form>

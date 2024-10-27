@@ -3,7 +3,7 @@ import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import "./ProfileBearbeiten.css";
 
-const UniData = () => {
+const UniData = ({ isReadOnly, sec_heading }) => {
   const { register } = useFormContext();
   const { t, i18n } = useTranslation();
   const options = [
@@ -25,7 +25,7 @@ const UniData = () => {
   return (
     <div className="centerAll">
       <div className="profile-form">
-        <p className="sec-header">{t("DEGREE_SEC_HEADING")}</p>
+        <p className="sec-header">{sec_heading}</p>
         <div className="subtle-line"></div>
         <div className="form-group">
           <label htmlFor="degreeType">{t("TYPE_DEGREE")}</label>
@@ -34,6 +34,7 @@ const UniData = () => {
             id="degreeType"
             {...register("degreeType")}
             onChange={handleDegreeChange}
+            disabled={isReadOnly}
           >
             <option value="previousBachelor">
               Previous selection: Bachelor
@@ -51,6 +52,7 @@ const UniData = () => {
               {...register("degreeOther")}
               placeholder="If other, which?"
               className="input-design"
+              readOnly={isReadOnly}
             />
           </div>
         )}
@@ -63,6 +65,7 @@ const UniData = () => {
             id="degreeProgramName"
             {...register("degreeProgramName")}
             placeholder="Name of Degree Program"
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="collegeName">{t("NAME_UNI")}</label>
@@ -72,6 +75,7 @@ const UniData = () => {
             id="collegeName"
             {...register("collegeName")}
             placeholder="Name of College or University"
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="collegePlace">{t("PLACE_UNI")}</label>
@@ -81,6 +85,7 @@ const UniData = () => {
             id="collegePlace"
             {...register("collegePlace")}
             placeholder="Place of the College or University"
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="collegeType">{t("TYPE_UNI")}</label>
@@ -89,6 +94,7 @@ const UniData = () => {
             id="collegeType"
             {...register("collegeType")}
             onChange={handleCollegeTypeChange}
+            disabled={isReadOnly}
           >
             <option value="previousUniversity">
               Previous selection: Wissenschaftliche Hochschule (Universität /
@@ -117,6 +123,7 @@ const UniData = () => {
             id="collegeCountry"
             className="input"
             {...register("collegeCountry")}
+            disabled={isReadOnly}
           >
             <option value="" disabled>
               Please select the Country

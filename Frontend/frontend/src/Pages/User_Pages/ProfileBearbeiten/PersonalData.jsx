@@ -3,7 +3,7 @@ import { useFormContext } from "react-hook-form";
 import "./ProfileBearbeiten.css";
 import { useTranslation } from "react-i18next";
 
-const PersonalData = () => {
+const PersonalData = ({ isReadOnly, sec_heading }) => {
   const { t, i18n } = useTranslation();
   const [options, setOptions] = useState([]);
   const [selectedOption, setSelectedOption] = useState("");
@@ -34,7 +34,7 @@ const PersonalData = () => {
   return (
     <div className="centerAll">
       <div className="profile-form">
-        <p className="sec-header">{t("PERSONAL_DATA")} </p>
+        <p className="sec-header">{sec_heading} </p>
         <div class="subtle-line"></div>
         <div className="form-group">
           <label htmlFor="lastName">{t("LASTNAME")}</label>
@@ -46,6 +46,7 @@ const PersonalData = () => {
             {...register("lastname", {
               required: {},
             })}
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="firstName">{t("FIRSTNAME")}</label>
@@ -57,6 +58,7 @@ const PersonalData = () => {
             {...register("firstname", {
               required: {},
             })}
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="gender">{t("GENDER")}:</label>
@@ -67,6 +69,7 @@ const PersonalData = () => {
             {...register("gender", {
               required: {},
             })}
+            disabled={isReadOnly}
           >
             <option value="">Select Gender</option>
             <option value="male">Male</option>
@@ -81,6 +84,7 @@ const PersonalData = () => {
             type="date"
             id="dateOfBirth"
             {...register("dateOfBirth")}
+            readOnly={isReadOnly}
           />
 
           <label>{t("BIRTHCOUNTRY")}</label>
@@ -89,6 +93,7 @@ const PersonalData = () => {
             type="text"
             id="countryOfBirth"
             {...register("countryOfBirth")}
+            disabled={isReadOnly}
             placeholder="Country of Birth"
           >
             <option value="" disabled>
@@ -109,6 +114,7 @@ const PersonalData = () => {
             id="placeOfBirth"
             {...register("placeOfBirth")}
             placeholder="Place of Birth"
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="nationality">{t("CITIZENSHIP")}</label>
@@ -118,6 +124,7 @@ const PersonalData = () => {
             id="nationality"
             {...register("nationality")}
             placeholder="Nationality"
+            disabled={isReadOnly}
           >
             <option value="" disabled>
               Please select your nationality
@@ -137,6 +144,7 @@ const PersonalData = () => {
             id="streetAndNumber"
             placeholder="Street and Number"
             {...register("streetAndNumber")}
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="addressAddition">{t("ADDRESS")}</label>
@@ -146,6 +154,7 @@ const PersonalData = () => {
             id="addressAddition"
             placeholder="Addition to address (c/o, apartment number, etc.)"
             {...register("addressAddition")}
+            readOnly={isReadOnly}
           />
 
           <label>{t("COUNTRY")}</label>
@@ -155,6 +164,7 @@ const PersonalData = () => {
             id="country"
             {...register("country")}
             placeholder="Country of Birth"
+            disabled={isReadOnly}
           >
             <option value="" disabled>
               Please select your Country
@@ -174,6 +184,7 @@ const PersonalData = () => {
             id="postalCode"
             placeholder="Postal code"
             {...register("postalCode")}
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="city">{t("PLACE")}</label>
@@ -183,6 +194,7 @@ const PersonalData = () => {
             id="city"
             {...register("city")}
             placeholder="City"
+            readOnly={isReadOnly}
           />
 
           <label htmlFor="phoneNumber">{t("PHONE_NUMBER")}</label>
@@ -192,6 +204,7 @@ const PersonalData = () => {
             id="phoneNumber"
             placeholder="Telephone / mobile number"
             {...register("phoneNumber")}
+            readOnly={isReadOnly}
           />
         </div>
       </div>

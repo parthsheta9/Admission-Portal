@@ -11,7 +11,6 @@ import "../Admin_Pages.css";
 import Header from "../AdminCommonComponents/Header";
 import EditCourseForm from "../../../components/EditCourseForm/EditCourseForm";
 
-import { text } from "@fortawesome/fontawesome-svg-core";
 
 let render_count = 0;
 

@@ -2,7 +2,7 @@ import React from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-const AddStuddyAbroad = ({ name }) => {
+const AddStuddyAbroad = ({ name, isReadOnly }) => {
   const { control } = useFormContext();
   const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({
@@ -34,6 +34,7 @@ const AddStuddyAbroad = ({ name }) => {
                         className="input-design"
                         type="number"
                         placeholder={t("DURATION_IN_MONTHS")}
+                        readOnly={isReadOnly}
                       />
                     )}
                   />
@@ -48,6 +49,7 @@ const AddStuddyAbroad = ({ name }) => {
                         className="input-design"
                         type="text"
                         placeholder={t("NAME_UNI")}
+                        readOnly={isReadOnly}
                       />
                     )}
                   />
@@ -62,6 +64,7 @@ const AddStuddyAbroad = ({ name }) => {
                         className="input-design"
                         type="text"
                         placeholder={t("FACULTY")}
+                        readOnly={isReadOnly}
                       />
                     )}
                   />
@@ -76,6 +79,7 @@ const AddStuddyAbroad = ({ name }) => {
                         className="input-design"
                         type="text"
                         placeholder={t("CITY")}
+                        readOnly={isReadOnly}
                       />
                     )}
                   />
@@ -90,6 +94,7 @@ const AddStuddyAbroad = ({ name }) => {
                         className="input-design"
                         type="text"
                         placeholder={t("COUNTRY")}
+                        readOnly={isReadOnly}
                       />
                     )}
                   />
@@ -99,7 +104,11 @@ const AddStuddyAbroad = ({ name }) => {
                     name={`studyAbroad.${index}.studyType`}
                     control={control}
                     render={({ field }) => (
-                      <select {...field} className="input-design">
+                      <select
+                        {...field}
+                        className="input-design"
+                        disabled={isReadOnly}
+                      >
                         <option value="">{t("PLEASE_SELECT")}</option>
                         <option value="Voluntary">Voluntary</option>
                         <option value="Mandatory">Mandatory</option>

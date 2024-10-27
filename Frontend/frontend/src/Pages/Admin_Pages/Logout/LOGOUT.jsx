@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 const LOGOUT = () => {
-  return (
-    <div>LOGOUT</div>
-  )
-}
+  return <div>LOGOUT</div>;
+};
 
-export default LOGOUT
+export default LOGOUT;

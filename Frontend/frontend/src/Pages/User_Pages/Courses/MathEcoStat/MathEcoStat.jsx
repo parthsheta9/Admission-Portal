@@ -165,10 +165,10 @@ const MathEcoStat = () => {
             <AddModules name="MathEcoStatModules2" />
             <CRFModule5 errors={errors} />
             <CRFModule6 errors={errors} />
-            <AddStuddyAbroad name="Study_Abroad" />
-            <AddInternships name="Internship" />
+            <AddStuddyAbroad isReadOnly={false} name="Study_Abroad" />
+            <AddInternships isReadOnly={false} name="Internship" />
             <MESModule5 />
-            <AddWorkExperiences name="Work_Experience" />
+            <AddWorkExperiences isReadOnly={false} name="Work_Experience" />
             <CRFModule7 />
 
             <div className="center-button">

@@ -10,7 +10,7 @@ import Admin_Pages from "./Pages/Admin_Pages/Admin_Pages";
 function App() {
   return (
     <div>
-      <UserPages />
+      <Admin_Pages />
     </div>
   );
 }
