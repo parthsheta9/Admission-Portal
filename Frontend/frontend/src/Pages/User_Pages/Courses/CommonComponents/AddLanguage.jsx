@@ -17,7 +17,7 @@ const AddLanguage = ({}) => {
   const handleClick = () => {
     setData([
       ...data,
-      { Language: "", Language_level: "", Proof_Certificate: "" },
+      { language: "", language_level: "", proof_certificate: "" },
     ]);
   };
 

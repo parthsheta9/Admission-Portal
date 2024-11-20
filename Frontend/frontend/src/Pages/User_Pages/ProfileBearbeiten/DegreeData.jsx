@@ -80,18 +80,15 @@ const DegreeData = () => {
                     ></p>
                   </p>
                   <div className="form-group">
-                    <label
-                      style={{ fontWeight: "normal" }}
-                      htmlFor="finalGrade"
-                    >
+                    <label style={{ fontWeight: "normal" }} htmlFor="grade">
                       {t("FINAL_GRADE")}
                     </label>
                     <input
                       className="input-design"
                       type="text"
                       placeholder="Final Grade (GPA)"
-                      id="finalGrade"
-                      {...register("finalGrade")}
+                      id="grade"
+                      {...register("grade")}
                     />
                   </div>
                 </div>
@@ -106,7 +103,7 @@ const DegreeData = () => {
                   <div className="form-group">
                     <label
                       style={{ fontWeight: "normal" }}
-                      htmlFor="finalGradeNumeric"
+                      htmlFor="grade_numerical"
                     >
                       {t("FINAL_GRADE")}
                     </label>
@@ -114,26 +111,28 @@ const DegreeData = () => {
                       className="input-design"
                       type="number"
                       placeholder="Final Grade (GPA)"
-                      id="finalGradeNumeric"
-                      {...register("finalGradeNumeric")}
+                      id="grade_numerical"
+                      {...register("grade_numerical")}
                       min="0"
                     />
-                    <label htmlFor="highestPossibleGrade">
+                    <label htmlFor="grade_numerical_best">
                       {t("HIGH_SCORE")}
                     </label>
                     <input
                       className="input-design"
                       type="number"
-                      id="highestPossibleGradeNumeric"
-                      {...register("highestPossibleGradeNumeric")}
+                      id="grade_numerical_best"
+                      {...register("grade_numerical_best")}
                       placeholder="Highest Possible Grade"
                     />
-                    <label htmlFor="lowestPassingGrade">{t("LOW_SCORE")}</label>
+                    <label htmlFor="grade_numerical_min">
+                      {t("LOW_SCORE")}
+                    </label>
                     <input
                       className="input-design"
                       type="number"
-                      id="lowestPassingGradeNumeric"
-                      {...register("lowestPossibleGradeNumeric")}
+                      id="grade_numerical_min"
+                      {...register("grade_numerical_min")}
                       placeholder="Lowest Passing Grade"
                     />
                   </div>
@@ -151,33 +150,31 @@ const DegreeData = () => {
                   <div className="form-group">
                     <label
                       style={{ fontWeight: "normal" }}
-                      htmlFor="finalGradeAlphaNumeric"
+                      htmlFor="grade_other"
                     >
                       {t("FINAL_GRADE")}
                     </label>
                     <input
                       className="input-design"
                       type="text"
-                      id="finalGradeAlphaNumeric"
+                      id="grade_other"
                       placeholder="Final Grade (GPA)"
-                      {...register("finalGradeAlphaNumeric")}
+                      {...register("grade_other")}
                     />
-                    <label htmlFor="highestPossibleGrade">
-                      {t("HIGH_SCORE")}
-                    </label>
+                    <label htmlFor="grade_other_best">{t("HIGH_SCORE")}</label>
                     <input
                       className="input-design"
                       type="text"
-                      id="highestPossibleGradeAN"
-                      {...register("highestPossibleGradeAN")}
+                      id="grade_other_best"
+                      {...register("grade_other_best")}
                       placeholder="Highest Possible Grade"
                     />
-                    <label htmlFor="lowestPassingGrade">{t("LOW_SCORE")}</label>
+                    <label htmlFor="grade_other_min">{t("LOW_SCORE")}</label>
                     <input
                       className="input-design"
                       type="text"
-                      id="lowestPassingGradeAN"
-                      {...register("lowestPassingGradeAN")}
+                      id="grade_other_min"
+                      {...register("grade_other_min")}
                       placeholder="Lowest Passing Grade"
                     />
                   </div>

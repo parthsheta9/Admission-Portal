@@ -28,11 +28,11 @@ const UniData = ({ isReadOnly, sec_heading }) => {
         <p className="sec-header">{sec_heading}</p>
         <div className="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="degreeType">{t("TYPE_DEGREE")}</label>
+          <label htmlFor="degree_type">{t("TYPE_DEGREE")}</label>
           <select
             className="input"
-            id="degreeType"
-            {...register("degreeType")}
+            id="degree_type"
+            {...register("degree_type")}
             onChange={handleDegreeChange}
             disabled={isReadOnly}
           >
@@ -45,11 +45,11 @@ const UniData = ({ isReadOnly, sec_heading }) => {
         </div>
         {showDegreeOther && (
           <div className="form-group">
-            <label htmlFor="degreeOther">Which?</label>
+            <label htmlFor="degree_type_other">Which?</label>
             <input
               type="text"
-              id="degreeOther"
-              {...register("degreeOther")}
+              id="degree_type_other"
+              {...register("degree_type_other")}
               placeholder="If other, which?"
               className="input-design"
               readOnly={isReadOnly}
@@ -58,41 +58,41 @@ const UniData = ({ isReadOnly, sec_heading }) => {
         )}
 
         <div className="form-group">
-          <label htmlFor="degreeProgramName">{t("NAME_DEGREE")}</label>
+          <label htmlFor="study_program_name">{t("NAME_DEGREE")}</label>
           <input
             className="input-design"
             type="text"
-            id="degreeProgramName"
-            {...register("degreeProgramName")}
+            id="study_program_name"
+            {...register("study_program_name")}
             placeholder="Name of Degree Program"
             readOnly={isReadOnly}
           />
 
-          <label htmlFor="collegeName">{t("NAME_UNI")}</label>
+          <label htmlFor="university">{t("NAME_UNI")}</label>
           <input
             className="input-design"
             type="text"
-            id="collegeName"
-            {...register("collegeName")}
+            id="university"
+            {...register("university")}
             placeholder="Name of College or University"
             readOnly={isReadOnly}
           />
 
-          <label htmlFor="collegePlace">{t("PLACE_UNI")}</label>
+          <label htmlFor="university_city">{t("PLACE_UNI")}</label>
           <input
             className="input-design"
             type="text"
-            id="collegePlace"
-            {...register("collegePlace")}
+            id="university_city"
+            {...register("university_city")}
             placeholder="Place of the College or University"
             readOnly={isReadOnly}
           />
 
-          <label htmlFor="collegeType">{t("TYPE_UNI")}</label>
+          <label htmlFor="university_type">{t("TYPE_UNI")}</label>
           <select
             className="input"
-            id="collegeType"
-            {...register("collegeType")}
+            id="university_type"
+            {...register("university_type")}
             onChange={handleCollegeTypeChange}
             disabled={isReadOnly}
           >
@@ -112,17 +112,17 @@ const UniData = ({ isReadOnly, sec_heading }) => {
             <input
               className="input-design"
               type="text"
-              id="collegeTypeOther"
-              {...register("collegeTypeOther")}
+              id="university_type_other"
+              {...register("university_type_other")}
               placeholder="Specify College Type"
             />
           )}
 
-          <label htmlFor="collegeCountry">{t("COUNTRY_UNI")}</label>
+          <label htmlFor="university_country">{t("COUNTRY_UNI")}</label>
           <select
-            id="collegeCountry"
+            id="university_country"
             className="input"
-            {...register("collegeCountry")}
+            {...register("university_country")}
             disabled={isReadOnly}
           >
             <option value="" disabled>

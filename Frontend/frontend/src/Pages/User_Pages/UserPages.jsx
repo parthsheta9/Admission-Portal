@@ -14,6 +14,7 @@ import { CourseExtraRequirementsProvider } from "../../contexts/CourseExtraRequi
 import FTADocUpload from "./Courses/FinTaxAcc/FTADocUpload";
 import { FinTaxAccContextProvider } from "../../contexts/FinTaxAccContext";
 import "../../Utility/i18n_language";
+import DynamicForm from "./Courses/DynamicForm";
 
 const UserPages = () => {
   return (
@@ -32,6 +33,7 @@ const UserPages = () => {
               </FinTaxAccContextProvider>
             }
           />
+          <Route path="/testing" element={<DynamicForm />}></Route>
           <Route
             path="/FinTaxAcc/further-information"
             element={<FTAFurtherInformation />}

@@ -4,26 +4,7 @@ import axios from "axios";
 const CourseExtraRequirementsContext = createContext();
 
 export const CourseExtraRequirementsProvider = ({ children }) => {
-  const [additionalFields, setAdditionalFields] = useState([
-    {
-      name: "additionalModule1",
-      label: "Additional Module 1 Credits",
-      options: [
-        { value: "", label: "Select" },
-        { value: "yes", label: "Yes" },
-        { value: "no", label: "No" },
-      ],
-    },
-    {
-      name: "additionalModule2",
-      label: "Additional Module 2 Credits",
-      options: [
-        { value: "", label: "Select" },
-        { value: "yes", label: "Yes" },
-        { value: "no", label: "No" },
-      ],
-    },
-  ]);
+  const [additionalFields, setAdditionalFields] = useState([]);
 
   useEffect(() => {
     async function fetchFields() {
@@ -46,3 +27,26 @@ export const CourseExtraRequirementsProvider = ({ children }) => {
 
 export const useExtraRequirementsFormFields = () =>
   useContext(CourseExtraRequirementsContext);
+
+{
+  /**
+   * in useState
+   *  {
+      name: "additionalModule1",
+      label: "Additional Module 1 Credits",
+      options: [
+        { value: "", label: "Select" },
+        { value: "yes", label: "Yes" },
+        { value: "no", label: "No" },
+      ],
+    },
+    {
+      name: "additionalModule2",
+      label: "Additional Module 2 Credits",                                                             
+      options: [
+        { value: "", label: "Select" },                                                                                                                                                                                                                                                                                                                             
+        { value: "yes", label: "Yes" },                                 
+        { value: "no", label: "No" },
+      ],
+    }, */
+}

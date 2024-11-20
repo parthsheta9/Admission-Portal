@@ -18,7 +18,7 @@ const StudyData = () => {
           {t("PROGRESS_STUDY")}
         </p>
         <div className="credit-group">
-          <label htmlFor="degreeCompleted" style={{ fontSize: "20px" }}>
+          <label htmlFor="finished_thesis" style={{ fontSize: "20px" }}>
             {t("COURSE_COMPLETION")}
           </label>
           <select
@@ -26,8 +26,8 @@ const StudyData = () => {
               width: "100%",
               height: "50px",
             }}
-            id="degreeCompleted"
-            {...register("degreeCompleted")}
+            id="finished_thesis"
+            {...register("finished_thesis")}
           >
             <option value="Yes">Yes</option>
             <option value="No">No</option>

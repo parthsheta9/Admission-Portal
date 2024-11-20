@@ -78,12 +78,12 @@ const PersonalData = ({ isReadOnly, sec_heading }) => {
             <option value="other">Not Specified</option>
           </select>
 
-          <label htmlFor="dateOfBirth">{t("BIRTHDATE")}</label>
+          <label htmlFor="date_of_birth">{t("BIRTHDATE")}</label>
           <input
             className="input-design"
             type="date"
-            id="dateOfBirth"
-            {...register("dateOfBirth")}
+            id="date_of_birth"
+            {...register("date_of_birth")}
             readOnly={isReadOnly}
           />
 
@@ -91,8 +91,8 @@ const PersonalData = ({ isReadOnly, sec_heading }) => {
           <select
             className="input"
             type="text"
-            id="countryOfBirth"
-            {...register("countryOfBirth")}
+            id="country_of_birth"
+            {...register("country_of_birth")}
             disabled={isReadOnly}
             placeholder="Country of Birth"
           >
@@ -111,8 +111,8 @@ const PersonalData = ({ isReadOnly, sec_heading }) => {
           <input
             className="input-design"
             type="text"
-            id="placeOfBirth"
-            {...register("placeOfBirth")}
+            id="city_of_birth"
+            {...register("city_of_birth")}
             placeholder="Place of Birth"
             readOnly={isReadOnly}
           />
@@ -137,23 +137,23 @@ const PersonalData = ({ isReadOnly, sec_heading }) => {
           </select>
           {selectedChoice && <p>Selected {selectedChoice}</p>}
 
-          <label htmlFor="streetAndNumber">{t("STREET_AND_HOUSENUMBER")}</label>
+          <label htmlFor="address">{t("STREET_AND_HOUSENUMBER")}</label>
           <input
             className="input-design"
             type="text"
-            id="streetAndNumber"
+            id="address"
             placeholder="Street and Number"
-            {...register("streetAndNumber")}
+            {...register("address")}
             readOnly={isReadOnly}
           />
 
-          <label htmlFor="addressAddition">{t("ADDRESS")}</label>
+          <label htmlFor="addition_to_address">{t("ADDRESS")}</label>
           <input
             className="input-design"
             type="text"
-            id="addressAddition"
+            id="addition_to_address"
             placeholder="Addition to address (c/o, apartment number, etc.)"
-            {...register("addressAddition")}
+            {...register("addition_to_address")}
             readOnly={isReadOnly}
           />
 
@@ -161,8 +161,8 @@ const PersonalData = ({ isReadOnly, sec_heading }) => {
           <select
             type="text"
             className="input"
-            id="country"
-            {...register("country")}
+            id="address_country"
+            {...register("address_country")}
             placeholder="Country of Birth"
             disabled={isReadOnly}
           >
@@ -177,13 +177,13 @@ const PersonalData = ({ isReadOnly, sec_heading }) => {
           </select>
           {country && <p>country: {country}</p>}
 
-          <label htmlFor="postalCode">{t("PINCODE")}</label>
+          <label htmlFor="postal_code">{t("PINCODE")}</label>
           <input
             className="input-design"
             type="text"
-            id="postalCode"
+            id="postal_code"
             placeholder="Postal code"
-            {...register("postalCode")}
+            {...register("postal_code")}
             readOnly={isReadOnly}
           />
 
@@ -201,9 +201,9 @@ const PersonalData = ({ isReadOnly, sec_heading }) => {
           <input
             className="input-design"
             type="tel"
-            id="phoneNumber"
+            id="telephone"
             placeholder="Telephone / mobile number"
-            {...register("phoneNumber")}
+            {...register("telephone")}
             readOnly={isReadOnly}
           />
         </div>

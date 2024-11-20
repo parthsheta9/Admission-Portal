@@ -1,16 +1,18 @@
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import "./App.css";
-
 import UserPages from "./Pages/User_Pages/UserPages";
-import Logo from "./components/Logo/Logo";
-import { Navbar } from "./Pages/Admin_Pages/NavBar/NavBar";
 import Admin_Pages from "./Pages/Admin_Pages/Admin_Pages";
+
+const queryClient = new QueryClient();
 
 function App() {
   return (
     <div>
-      <Admin_Pages />
+      <QueryClientProvider client={queryClient}>
+        <Admin_Pages />
+      </QueryClientProvider>
     </div>
   );
 }

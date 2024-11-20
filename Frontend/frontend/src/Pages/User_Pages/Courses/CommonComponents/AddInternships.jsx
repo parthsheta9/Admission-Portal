@@ -40,7 +40,7 @@ const AddInternships = ({ name, isReadOnly }) => {
                 {index + 1}. {t("INTERNSHIP")}
               </p>
               <div className="form-group">
-                <label htmlFor={`internships.${index}.company`}>
+                <label htmlFor="{`internships.${index}.company`}">
                   {t("COMPANY_NAME")}
                 </label>
                 <Controller

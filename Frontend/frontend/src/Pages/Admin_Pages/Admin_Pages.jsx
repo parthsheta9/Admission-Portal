@@ -17,6 +17,9 @@ import WorkRelatedData from "./Bewerbungsverwaltung/WorkRelatedData";
 import ModuleCertificate from "./Bewerbungsverwaltung/ModuleCertificate";
 import UploadedDocuments from "./Bewerbungsverwaltung/UploadedDocuments";
 import ListOfRequirements from "./Bewerbungsverwaltung/ListOfRequirements";
+import ModuleRequirements from "./Studiengangsverwaltung/ModuleRequirements";
+import DocumentRequirements from "./Studiengangsverwaltung/DocumentRequirements";
+import DoubleDegreeRequirements from "./Studiengangsverwaltung/DoubleDegreeRequirements";
 
 const Admin_Pages = () => {
   return (
@@ -28,6 +31,18 @@ const Admin_Pages = () => {
         <Route
           path="/Studiengangsverwaltung"
           element={<STUDIENGANGSVERWALTUNG />}
+        />
+        <Route
+          path="Studiengangsverwaltung/module-requirements"
+          element={<ModuleRequirements />}
+        />
+        <Route
+          path="Studiengangsverwaltung/document-requirements"
+          element={<DocumentRequirements />}
+        />
+        <Route
+          path="Studiengangsverwaltung/double-degree-requirements"
+          element={<DoubleDegreeRequirements />}
         />
         <Route path="/Moduledatenbank" element={<MODULDATENBANK />} />
         <Route
@@ -50,7 +65,6 @@ const Admin_Pages = () => {
           path="Bewerbungsverwaltung/uploaded-data"
           element={<UploadedDocuments />}
         />
-
         <Route
           path="Bewerbungsverwaltung/list-of-requirements"
           element={<ListOfRequirements />}

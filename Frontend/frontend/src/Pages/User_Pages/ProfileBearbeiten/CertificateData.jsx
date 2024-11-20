@@ -13,13 +13,15 @@ const CertificateData = () => {
         <p className="sec-header">{t("SECONDARY_SCHOOL_CERTIFICATE")}</p>
         <div class="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="certificateCountry">{t("COUNTRY_CERTIFICATE")}</label>
+          <label htmlFor="qualification_country">
+            {t("COUNTRY_CERTIFICATE")}
+          </label>
 
           <select
             type="text"
             className="input"
-            id="certificateCountry"
-            {...register("certificateCountry")}
+            id="qualification_country"
+            {...register("qualification_country")}
             placeholder="Country"
           >
             <option value="" disabled>
@@ -38,38 +40,38 @@ const CertificateData = () => {
             </p>
           )}
 
-          <label htmlFor="certificateType">{t("TYPE_CERTIFICATE")}</label>
+          <label htmlFor="qualification_type">{t("TYPE_CERTIFICATE")}</label>
           <input
             className="input-design"
             type="text"
-            id="certificateType"
-            {...register("certificateType")}
+            id="qualification_type"
+            {...register("qualification_type")}
             placeholder="Type of Certificate"
           />
 
-          <label htmlFor="awardDate">{t("DATE_OF_AWARD")}</label>
+          <label htmlFor="qualification_date">{t("DATE_OF_AWARD")}</label>
           <input
             className="input-design"
             type="date"
-            id="awardDate"
-            {...register("awardDate")}
+            id="qualification_date"
+            {...register("qualification_date")}
           />
 
-          <label htmlFor="schoolName">{t("SCHOOL_NAME")}</label>
+          <label htmlFor="qualification_school">{t("SCHOOL_NAME")}</label>
           <input
             className="input-design"
             type="text"
-            id="schoolName"
-            {...register("schoolName")}
+            id="qualification_school"
+            {...register("qualification_school")}
             placeholder="Name of the School"
           />
 
-          <label htmlFor="placeOfAcquisition">{t("ACQUISITION_PLACE")}</label>
+          <label htmlFor="qualification_city">{t("ACQUISITION_PLACE")}</label>
           <input
             className="input-design"
             type="text"
-            id="placeOfAcquisition"
-            {...register("placeOfAcquisition")}
+            id="qualification_city"
+            {...register("qualification_city")}
             placeholder="Place of Acquisition"
           />
 

@@ -10,7 +10,6 @@ const SaveDataPopup = ({
   setIsDialogOpen,
   navPath,
 }) => {
-  console.log(navPath, buttonColor);
   const navigate = useNavigate();
   const [isClosing, setIsClosing] = useState(false);
 

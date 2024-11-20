@@ -26,8 +26,8 @@ const CourseRegistrationForm = () => {
       creditsInTest3: "",
       successfulModules20Credits: "",
       selectedLanguage: "",
-      modules1: [{ moduleTitle: "", nameOfTheUniversity: "", credits: "" }],
-      modules2: [{ moduleTitle: "", nameOfTheUniversity: "", credits: "" }],
+      modules1: [{ module_title: "", uni_name: "", credits: "" }],
+      modules2: [{ module_title: "", uni_name: "", credits: "" }],
     },
   });
   const {
@@ -168,7 +168,6 @@ const CourseRegistrationForm = () => {
                 und Steuern
               </p>
               <div className="line"></div>
-
               <CRFModule1 errors={errors} />
               <AddModules name="modules1" />
               <CRFModule3 errors={errors} />
@@ -190,8 +189,8 @@ const CourseRegistrationForm = () => {
                 headerText="Your data will now be temporarily stored until the application has been sent."
                 bodyText={[
                   "The module services you entered are shown below:",
-                  `In the first section of mathematics, statistics or econometrics you have so far entered ${totalCreditsModules1} credits of the minimum 12 credits required.`,
-                  `In the second section of business administration and economics, you have so far entered ${totalCreditsModules2} credits of the minimum required 60 credits.`,
+                  " In the first section of mathematics, statistics or econometrics you have so far entered ${totalCreditsModules1} credits of the minimum 12 credits required.",
+                  " In the second section of business administration and economics, you have so far entered ${totalCreditsModules2} credits of the minimum required 60 credits.",
                   "After saving you will be redirected to the last page of the application form.",
                 ]}
                 isDialogOpen={isDialogOpen}

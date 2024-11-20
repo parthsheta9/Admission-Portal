@@ -17,7 +17,6 @@ function createCourseInfo(masterProgramName, term, application, status) {
 }
 
 const CourseSelection = () => {
-  const { changeLanguage } = useCommonFormContext();
   const { t, i18n } = useTranslation();
 
   const rows = [
