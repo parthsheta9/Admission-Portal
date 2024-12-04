@@ -44,7 +44,7 @@ const CourseSelection = () => {
     createCourseInfo(
       "Course Reg Form",
       "WiSe 2023",
-      <div className="apply-btn-container">
+      <div className="apply-btn-container"><em></em>
         <Link to="/CourseRegForm" className="apply-btn">
           {t("APPLY")}
         </Link>

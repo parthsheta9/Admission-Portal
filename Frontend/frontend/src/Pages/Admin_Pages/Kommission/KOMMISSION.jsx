@@ -3,6 +3,7 @@ import Header from "../AdminCommonComponents/Header";
 
 const KOMMISSION = () => {
   const handleEnterModule = () => {
+    const moduleName = "FinTax";
     console.log("Module saved:", moduleName, moduleCategory);
   };
   const [moduleCategory, setModuleCategory] = useState(

@@ -15,6 +15,10 @@ import FTADocUpload from "./Courses/FinTaxAcc/FTADocUpload";
 import { FinTaxAccContextProvider } from "../../contexts/FinTaxAccContext";
 import "../../Utility/i18n_language";
 import DynamicForm from "./Courses/DynamicForm";
+import CourseSelect from "./CourseSelection/CourseSelect";
+import ApplicationPage1 from "./ApplicationPages/ApplicationPage1";
+import ApplicationPage2 from "./ApplicationPages/ApplicationPage2";
+import ApplicationPage3 from "./ApplicationPages/ApplicationPage3";
 
 const UserPages = () => {
   return (
@@ -23,6 +27,10 @@ const UserPages = () => {
       <>
         <Routes>
           <Route path="/" element={<LoginPage />} />
+          <Route path="/course" element={<CourseSelect />} />
+          <Route path="/course/page1" element={<ApplicationPage1 />} />
+          <Route path="/course/page2" element={<ApplicationPage2 />} />
+          <Route path="/course/page3" element={<ApplicationPage3 />} />
           <Route path="/Course-Selection" element={<CourseSelection />} />
           <Route path="/edit-profile" element={<ProfileBearbeiten />} />
           <Route

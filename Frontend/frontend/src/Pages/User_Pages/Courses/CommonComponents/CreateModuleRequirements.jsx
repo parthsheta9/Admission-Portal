@@ -1,12 +1,18 @@
+// CreateModuleRequirements.js
+
 import React from "react";
 import { useFormContext } from "react-hook-form";
+import PropTypes from "prop-types";
 
 const CreateModuleRequirements = ({ data, errors, prefix = "default" }) => {
   const { register } = useFormContext();
 
   return (
-    <form>
-      <b>{data.description_de}</b>
+    <div style={{ marginTop: "10px" }}>
+      {/* Display dynamic requirement number */}
+      <b style={{ marginTop: "30px" }}>
+        {data.id}. {data.description_de}
+      </b>
       <div style={{ marginTop: "40px" }} className="form-group">
         <label>
           {data.name_de} to the extent of a total of at least {data.credits}{" "}
@@ -16,7 +22,7 @@ const CreateModuleRequirements = ({ data, errors, prefix = "default" }) => {
           name={`${prefix}_successfulModules`}
           {...register(`${prefix}_successfulModules`)}
           style={{
-            backgroundColor: errors[`${prefix}_successfulModules`]
+            backgroundColor: errors?.[`${prefix}_successfulModules`]
               ? "#F8E4E4"
               : "white",
             borderColor: errors?.[`${prefix}_successfulModules`]
@@ -28,6 +34,11 @@ const CreateModuleRequirements = ({ data, errors, prefix = "default" }) => {
           <option value="true">Yes</option>
           <option value="false">No</option>
         </select>
+        {errors?.[`${prefix}_successfulModules`] && (
+          <p style={{ color: "#a94442" }}>
+            {errors[`${prefix}_successfulModules`].message}
+          </p>
+        )}
       </div>
 
       {data.part_name_de && (
@@ -39,7 +50,7 @@ const CreateModuleRequirements = ({ data, errors, prefix = "default" }) => {
             name={`${prefix}_partCredits`}
             {...register(`${prefix}_partCredits`)}
             style={{
-              backgroundColor: errors[`${prefix}_partCredits`]
+              backgroundColor: errors?.[`${prefix}_partCredits`]
                 ? "#F8E4E4"
                 : "white",
               borderColor: errors?.[`${prefix}_partCredits`]
@@ -51,6 +62,11 @@ const CreateModuleRequirements = ({ data, errors, prefix = "default" }) => {
             <option value="true">Yes</option>
             <option value="false">No</option>
           </select>
+          {errors?.[`${prefix}_partCredits`] && (
+            <p style={{ color: "#a94442" }}>
+              {errors[`${prefix}_partCredits`].message}
+            </p>
+          )}
         </div>
       )}
 
@@ -63,7 +79,7 @@ const CreateModuleRequirements = ({ data, errors, prefix = "default" }) => {
             name={`${prefix}_subPartCredits`}
             {...register(`${prefix}_subPartCredits`)}
             style={{
-              backgroundColor: errors[`${prefix}_subPartCredits`]
+              backgroundColor: errors?.[`${prefix}_subPartCredits`]
                 ? "#F8E4E4"
                 : "white",
               borderColor: errors?.[`${prefix}_subPartCredits`]
@@ -75,9 +91,14 @@ const CreateModuleRequirements = ({ data, errors, prefix = "default" }) => {
             <option value="true">Yes</option>
             <option value="false">No</option>
           </select>
+          {errors?.[`${prefix}_subPartCredits`] && (
+            <p style={{ color: "#a94442" }}>
+              {errors[`${prefix}_subPartCredits`].message}
+            </p>
+          )}
         </div>
       )}
-    </form>
+    </div>
   );
 };
 

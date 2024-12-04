@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Header from "../AdminCommonComponents/Header";
 
 const AUSWAHLGESPRÄCHE = () => {
+  const moduleName = "FinTax";
   const handleEnterModule = () => {
     console.log("Module saved:", moduleName, moduleCategory);
   };

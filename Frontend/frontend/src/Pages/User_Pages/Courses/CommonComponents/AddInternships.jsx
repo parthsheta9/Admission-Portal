@@ -166,6 +166,7 @@ const AddInternships = ({ name, isReadOnly }) => {
                       type="button"
                       onClick={() => remove(index)}
                       className="dynamic-input-element delete-btn"
+                      style={{ height: "50px" }}
                     >
                       {t("DELETE_INTERNSHIP")}
                     </button>
