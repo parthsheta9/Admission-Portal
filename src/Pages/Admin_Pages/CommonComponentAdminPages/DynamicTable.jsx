@@ -21,6 +21,7 @@ const DynamicTable = ({
   handleNextPage,
   handlePageClick,
   sortable = false, // Add a prop to indicate if sorting is enabled
+  tableWidth = "1500px", // Allow setting a custom table width
 }) => {
   const [sortConfig, setSortConfig] = useState(null);
   const [hoveredColumn, setHoveredColumn] = useState(null); // State to track hovered column
@@ -64,9 +65,12 @@ const DynamicTable = ({
         alignItems: "center",
       }}
     >
-      <div style={{ width: "1500px" }}>
+      <div style={{ width: tableWidth }}>
         <TableContainer component={Paper}>
-          <Table sx={{ minWidth: 650 }} aria-label="dynamic table">
+          <Table
+            sx={{ tableLayout: "fixed", minWidth: 650 }} // Ensure fixed table layout
+            aria-label="dynamic table"
+          >
             <TableHead>
               <TableRow>
                 {columns.map((column, index) => (
@@ -76,7 +80,7 @@ const DynamicTable = ({
                     style={{
                       fontWeight: "bold",
                       fontSize: "18px",
-                      position: "relative",
+                      width: column.width || `${100 / columns.length}%`, // Distribute column widths evenly
                     }}
                     onMouseEnter={() => setHoveredColumn(column.field)} // Set hovered column on mouse enter
                     onMouseLeave={() => setHoveredColumn(null)} // Clear hovered column on mouse leave
@@ -115,7 +119,10 @@ const DynamicTable = ({
                     <TableCell
                       key={colIndex}
                       align="center" // Center the row content
-                      style={{ fontSize: "18px" }}
+                      style={{
+                        fontSize: "18px",
+                        width: column.width || `${100 / columns.length}%`, // Ensure consistent column width
+                      }}
                     >
                       {row[column.field]}
                     </TableCell>

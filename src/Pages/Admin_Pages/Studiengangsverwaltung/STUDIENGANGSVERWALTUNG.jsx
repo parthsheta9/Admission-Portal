@@ -1,305 +1,287 @@
-import React, { useState, useEffect } from "react";
+// STUDIENGANGSVERWALTUNG.jsx
+import React, { useState } from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
-import { useTranslation } from "react-i18next";
 import "../Admin_Pages.css";
 import Header from "../AdminCommonComponents/Header";
 import EditCourseForm from "./EditCourseForm";
 import { Link } from "react-router-dom";
-import ModuleRequirements from "./ModuleRequirements";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getCourses,
+  updateCourse,
+  cloneApplicationForm,
+} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 
 let render_count = 0;
 
-const mockBackendData = [
-  {
-    id: 1,
-    name_de: "Finanzen, Rechnungswesen und Steuern",
-    name_en: "Finance, accounting and taxes",
-    application_forms: {
-      semester: "WiSe 24/25",
-      program: "Finanzen, Rechnungswesen und Steuern",
-      form_start: "2023-09-01T00:00:00Z",
-      form_end: "2023-12-31T23:59:59Z",
-      active: true,
-      archived: false,
-    },
-    moduleRequirements: [],
-  },
-  {
-    id: 2,
-    name_de: "MathEcoStat",
-    name_en: "Math, Economics, and Statistics",
-    application_forms: {
-      semester: "WiSe 23/24",
-      program: "MathEcoStat",
-      form_start: "2023-09-01T00:00:00Z",
-      form_end: "2023-12-31T23:59:59Z",
-      active: true,
-      archived: false,
-    },
-    moduleRequirements: [],
-  },
-  {
-    id: 3,
-    name_de: "Course Reg Form",
-    name_en: "Course Registration Form",
-    application_forms: {
-      semester: "WiSe 23/24",
-      program: "Course Reg Form",
-      form_start: "2023-09-01T00:00:00Z",
-      form_end: "2023-12-31T23:59:59Z",
-      active: true,
-      archived: false,
-    },
-    moduleRequirements: [],
-  },
-  {
-    id: 4,
-    name_de: "Archived Course",
-    name_en: "Archived Course",
-    application_forms: {
-      semester: "WiSe 22/23",
-      program: "Archived Course",
-      form_start: "2023-01-08T00:00:00Z",
-      form_end: "2023-04-30T23:59:59Z",
-      active: false,
-      archived: true,
-    },
-    moduleRequirements: [],
-  },
-];
-
 const STUDIENGANGSVERWALTUNG = () => {
   render_count++;
-  const { t } = useTranslation();
-  const [editCourseForm, seteditCourseFrom] = useState(false);
+  const queryClient = useQueryClient();
+  const [editCourseForm, setEditCourseForm] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [showArchived, setShowArchived] = useState(false);
-  const [newCourseName, setNewCourseName] = useState("");
-  const [courses, setCourses] = useState([]);
-  const [moduleRequirementsVisible, setModuleRequirementsVisible] =
-    useState(false);
+  const [hoveredCourseId, setHoveredCourseId] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      // Replace this logic with API call when backend is ready
-      const data = await new Promise((resolve) =>
-        setTimeout(() => resolve(mockBackendData), 500)
-      );
-      setCourses(data);
-    };
+  // Fetch data from the given endpoint using react-query and axios
+  const {
+    data: responseData = {},
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["courses"],
+    queryFn: getCourses,
+  });
 
-    fetchData();
-  }, []);
+  // Save course mutation
+  const saveCourseMutation = useMutation({
+    mutationFn: async (updatedCourse) => {
+      if (!updatedCourse) {
+        console.error("updatedCourse is undefined in mutation function.");
+        throw new Error("Invalid payload: updatedCourse is undefined.");
+      }
+
+      return updateCourse(updatedCourse.id, updatedCourse); // Pass both courseId and updated data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["courses"]); // Refetch courses
+      setEditCourseForm(false);
+      setSelectedCourse(null);
+    },
+    onError: (error) => {
+      console.error("Error updating course:", error);
+    },
+  });
+
+  const courses = Array.isArray(responseData.data) ? responseData.data : [];
+
+  // Extract unique semester__short_name values from all application forms
+  const semesters = Array.from(
+    new Set(
+      courses.flatMap((course) =>
+        course.application_forms.map((form) => form.semester__short_name)
+      )
+    )
+  );
 
   const handleStatusClick = (courseName) => {
-    console.log(courseName);
+    // Implement status handling logic here
   };
 
-  const handleFormClick = (courseName) => {
-    const course = courses.find(
-      (c) => c.application_forms.program === courseName
-    );
-    setSelectedCourse(course);
-    seteditCourseFrom(true);
-  };
-
-  const handleCloseForm = () => {
-    seteditCourseFrom(false);
-  };
-
-  const handleDeleteRow = (courseName) => {
-    setCourses(
-      courses.filter(
-        (course) => course.application_forms.program !== courseName
-      )
-    );
-  };
-
-  const handleSaveFormData = (updatedCourse) => {
-    setCourses((prevCourses) =>
-      prevCourses.map((course) =>
-        course.id === updatedCourse.id
-          ? {
-              ...course,
-              application_forms: { ...updatedCourse.application_forms },
-            }
-          : course
-      )
-    );
-    seteditCourseFrom(false);
-  };
-
-  const handleCreateCourse = () => {
-    if (newCourseName.trim()) {
-      const newCourse = {
-        id: Date.now(),
-        name_de: newCourseName,
-        name_en: newCourseName,
-        application_forms: {
-          semester: "WiSe 24/25",
-          program: newCourseName,
-          form_start: "2023-10-01T00:00:00Z",
-          form_end: "2024-05-20T23:59:59Z",
-          active: true,
-          archived: false,
-        },
-        moduleRequirements: [],
-      };
-
-      setCourses((prevCourses) => [...prevCourses, newCourse]);
-      setNewCourseName("");
-      setSelectedCourse(newCourse);
-      seteditCourseFrom(true);
+  /**
+   * handleFormClick is updated to accept both courseName and formId
+   * It finds the specific course and the specific form within that course
+   * and sets them in the selectedCourse state
+   */
+  const handleFormClick = (courseName, formId) => {
+    const course = courses.find((c) => c.name_de === courseName);
+    if (course) {
+      const form = course.application_forms.find((f) => f.id === formId);
+      if (form) {
+        // Pass both course and the specific form to the EditCourseForm
+        setSelectedCourse({ ...course, selectedForm: form });
+        setEditCourseForm(true);
+      } else {
+        console.error("Form not found for course:", courseName, formId);
+      }
+    } else {
+      console.error("Course not found:", courseName);
     }
   };
 
+  const formatToLocalTime = (utcDate) => {
+    if (!utcDate) return "";
+    const date = new Date(utcDate);
+    return date.toLocaleString(); // Converts to the user's local time and date format
+  };
+
+  //Closes the form
+  const handleCloseForm = () => {
+    setEditCourseForm(false);
+    setSelectedCourse(null);
+  };
+
+  //Saving the updated fields
+  const handleSaveFormData = (updatedCourse) => {
+    saveCourseMutation.mutate(updatedCourse);
+    setEditCourseForm(false);
+    setSelectedCourse(null);
+    //  update the program data in your state or make an API call
+  };
+
+  //Changing the archived status of the program
   const handleToggleArchivedView = () => {
     setShowArchived((prev) => !prev);
   };
 
-  const handleModuleRequirementsClick = (courseId) => {
-    const course = courses.find((c) => c.id === courseId);
-    setSelectedCourse(course);
-    setModuleRequirementsVisible(true);
-  };
-
-  const handleCloseModuleRequirements = () => {
-    setModuleRequirementsVisible(false);
-    setSelectedCourse(null);
-  };
-
-  const handleSaveModuleRequirements = (courseId, updatedRequirements) => {
-    setCourses((prevCourses) =>
-      prevCourses.map((course) =>
-        course.id === courseId
-          ? { ...course, moduleRequirements: updatedRequirements }
-          : course
-      )
-    );
-    setModuleRequirementsVisible(false);
-  };
-
   const handleReactivateCourse = (courseName) => {
-    setCourses((prevCourses) =>
-      prevCourses.map((course) =>
-        course.application_forms.program === courseName
-          ? {
-              ...course,
-              application_forms: {
-                ...course.application_forms,
-                active: true,
-                archived: false,
-              },
-            }
-          : course
-      )
-    );
+    // Implement reactivation logic
+  };
+  const cloneSettingsMutation = useMutation({
+    mutationFn: cloneApplicationForm,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["courses"]);
+    },
+    onError: (error) => {
+      console.error(
+        "Error cloning course settings:",
+        console.error("Error cloning course settings:", {
+          message: error.message,
+          response: error.response?.data,
+          status: error.response?.status,
+          details: error.response?.data?.detail,
+        })
+      );
+    },
+  });
+  const handleCloneSettings = (formId) => {
+    cloneSettingsMutation.mutate(formId);
   };
 
+  // Filter courses based on showArchived
   const filteredCourses = showArchived
-    ? courses.filter((course) => course.application_forms.archived)
-    : courses.filter((course) => course.application_forms.active);
+    ? courses.filter((course) =>
+        course.application_forms.some((f) => f.archived)
+      )
+    : courses.filter((course) =>
+        course.application_forms.some((f) => f.active)
+      );
 
-  const rows = filteredCourses.map((course) => ({
-    program: course.application_forms.program,
-    semester: course.application_forms.semester,
-    form_start: course.application_forms.form_start,
-    form_end: course.application_forms.form_end,
-    features: showArchived ? (
-      <button
-        onClick={() => handleReactivateCourse(course.application_forms.program)}
-        className="course-manage-btn course-manage-btn-primary"
-        style={{
-          background: "#5CB85C",
-          width: "150px",
-          borderColor: "#5CB85C",
-          fontSize: "17px",
-        }}
-      >
-        Reactivate {""} {""}
-        <i className="fas fa-cloud-upload fa-lg"></i>
-      </button>
-    ) : (
-      <div className="feature-elements-container">
-        <Link>
-          <button
-            onClick={() => handleStatusClick(course.application_forms.program)}
-            className="course-manage-btn"
-          >
-            <i className="fas fa-question fa-lg"></i>
-          </button>
-        </Link>
+  /**
+   * Generate table rows for each course and its application forms
+   * When a form is hovered, show all forms; otherwise, show only the first form
+   */
+  const rows = filteredCourses.flatMap((course, courseIndex) => {
+    const courseNameRow = {
+      type: "course_name",
+      courseId: course.id,
+      name_de: course.name_de, // Keeping this as it's part of the UI
+    };
 
-        <Link>
-          <button
-            onClick={() => handleFormClick(course.application_forms.program)}
-            className="course-manage-btn course-manage-btn-info"
-          >
-            <i className="fas fa-calendar fa-lg"></i>
-          </button>
-        </Link>
-        <Link
-          to={{
-            pathname: `/Studiengangsverwaltung/module-requirements`,
-            state: { courseId: course.id }, // Pass courseId through state
+    const headerRow = {
+      type: "header",
+      courseId: course.id,
+    };
+
+    const isHovered = hoveredCourseId === course.id;
+    const formsToShow = isHovered
+      ? course.application_forms
+      : [course.application_forms[0]];
+
+    const semesterRows = formsToShow.map((form) => ({
+      type: "data",
+      courseId: course.id,
+      semester__short_name: form.semester__short_name,
+      form_start: form.application_start || form.form_start,
+      form_end: form.application_end || form.form_end,
+      features: showArchived ? (
+        <button
+          onClick={() => handleReactivateCourse(course.name_de)}
+          className="course-manage-btn course-manage-btn-primary"
+          style={{
+            background: "#5CB85C",
+            width: "150px",
+            borderColor: "#5CB85C",
+            fontSize: "17px",
           }}
         >
-          <button className="course-manage-btn course-manage-btn-primary ">
-            <i className="fas fa-list fa-lg"></i>
-          </button>
-        </Link>
-        <Link to="/Studiengangsverwaltung/document-requirements">
-          <button className="course-manage-btn course-manage-btn-primary">
-            <i className="fas fa-file fa-lg"></i>
-          </button>
-        </Link>
-
-        <Link to="/Studiengangsverwaltung/double-degree-requirements">
-          <button className="course-manage-btn course-manage-btn-primary">
-            <i className="fas fa-graduation-cap fa-lg"></i>
-          </button>
-        </Link>
-
-        <button
-          onClick={() => handleDeleteRow(course.application_forms.program)}
-          className="course-manage-btn course-manage-btn-danger"
-        >
-          <i className="fas fa-trash fa-lg"></i>
+          Reactivate <i className="fas fa-cloud-upload fa-lg"></i>
         </button>
+      ) : (
+        <div className="feature-elements-container">
+          <Link>
+            <button
+              onClick={() => handleStatusClick(course.name_de)}
+              className="course-manage-btn"
+            >
+              <i className="fas fa-question fa-lg"></i>
+            </button>
+          </Link>
+
+          <Link>
+            <button
+              onClick={() => handleFormClick(course.name_de, form.id)}
+              className="course-manage-btn course-manage-btn-info"
+            >
+              <i className="fas fa-calendar fa-lg"></i>
+            </button>
+          </Link>
+          <Link
+            to="/Studiengangsverwaltung/module-requirements"
+            state={{ application_form_id: form.id }}
+          >
+            <button className="course-manage-btn course-manage-btn-primary ">
+              <i className="fas fa-list fa-lg"></i>
+            </button>
+          </Link>
+          <Link
+            to="/Studiengangsverwaltung/document-requirements"
+            state={{ application_form_id: form.id, semesters: semesters }}
+          >
+            <button className="course-manage-btn course-manage-btn-primary">
+              <i className="fas fa-file fa-lg"></i>
+            </button>
+          </Link>
+
+          <Link
+            to="/Studiengangsverwaltung/double-degree-requirements"
+            state={{ application_form_id: form.id, semesters: semesters }}
+          >
+            <button className="course-manage-btn course-manage-btn-primary">
+              <i className="fas fa-graduation-cap fa-lg"></i>
+            </button>
+          </Link>
+
+          <button
+            onClick={() => handleCloneSettings(form.id)}
+            className="course-manage-btn course-manage-btn-primary"
+          >
+            <i className="fas fa-copy fa-lg"></i>
+          </button>
+        </div>
+      ),
+    }));
+
+    const courseRows = [courseNameRow, headerRow, ...semesterRows];
+
+    if (courseIndex < filteredCourses.length - 1) {
+      courseRows.push({ type: "spacer" });
+    }
+
+    return courseRows;
+  });
+
+  if (isLoading) {
+    return (
+      <div>
+        <LoadingAnimation />
       </div>
-    ),
-  }));
+    );
+  }
+
+  if (isError) {
+    return <div>There is an Error</div>;
+  }
 
   return (
     <div>
       <h1>render count: {render_count}</h1>
       <Header
-        headerDescription="Administration of study program in the applicant portal"
+        headerDescription="Administration der Studiengänge im Bewerberportal"
         buttons={[
-          {
-            text: "Create",
-            onClick: handleCreateCourse,
-          },
           {
             text: showArchived ? "Back" : "Archive",
             bgColor: "#337AB7",
             onClick: handleToggleArchivedView,
           },
         ]}
-      >
-        <input
-          value={newCourseName}
-          onChange={(e) => setNewCourseName(e.target.value)}
-          className="dynamic-input-element"
-          style={{ width: "100%", minWidth: "300px" }}
-        ></input>
-      </Header>
+      ></Header>
 
       <div
         style={{
@@ -310,63 +292,110 @@ const STUDIENGANGSVERWALTUNG = () => {
           alignItems: "center",
         }}
       >
-        <div style={{ width: "1500px" }}>
+        <div style={{ minWidth: "1200px" }}>
           <TableContainer component={Paper}>
-            <Table sx={{ minWidth: 650 }} aria-label="subject details table">
-              <TableHead>
-                <TableRow>
-                  <TableCell style={{ fontWeight: "bold", fontSize: "18px" }}>
-                    {t("Name of the course")}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    style={{ fontWeight: "bold", fontSize: "18px" }}
-                  >
-                    {t("About the semester")}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    style={{ fontWeight: "bold", fontSize: "18px" }}
-                  >
-                    {t("Planned launch")}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    style={{ fontWeight: "bold", fontSize: "18px" }}
-                  >
-                    {t("Planned end")}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    style={{ fontWeight: "bold", fontSize: "18px" }}
-                  >
-                    {t("Features")}
-                  </TableCell>
-                </TableRow>
-              </TableHead>
+            <Table sx={{ minWidth: 650 }} aria-label="course details table">
               <TableBody>
-                {rows.map((row) => (
-                  <TableRow
-                    key={row.program}
-                    sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                  >
-                    <TableCell style={{ fontSize: "18px" }}>
-                      {row.program}
-                    </TableCell>
-                    <TableCell align="center" style={{ fontSize: "18px" }}>
-                      {row.semester}
-                    </TableCell>
-                    <TableCell align="center" style={{ fontSize: "18px" }}>
-                      {row.form_start}
-                    </TableCell>
-                    <TableCell align="center" style={{ fontSize: "18px" }}>
-                      {row.form_end}
-                    </TableCell>
-                    <TableCell align="center" style={{ fontSize: "18px" }}>
-                      {row.features}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {rows.map((row, index) => {
+                  if (row.type === "course_name") {
+                    return (
+                      <TableRow
+                        key={index}
+                        onMouseEnter={() => setHoveredCourseId(row.courseId)}
+                        onMouseLeave={() => setHoveredCourseId(null)}
+                      >
+                        <TableCell
+                          colSpan={4}
+                          style={{
+                            fontWeight: "bold",
+                            fontSize: "20px",
+                            textAlign: "center",
+                            backgroundColor: "#f5f5f5",
+                            padding: "20px",
+                          }}
+                        >
+                          {row.name_de}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  }
+
+                  if (row.type === "header") {
+                    return (
+                      <TableRow
+                        key={index}
+                        style={{ backgroundColor: "#ddd" }}
+                        onMouseEnter={() => setHoveredCourseId(row.courseId)}
+                        onMouseLeave={() => setHoveredCourseId(null)}
+                      >
+                        <TableCell
+                          align="center"
+                          style={{ fontWeight: "bold", fontSize: "18px" }}
+                        >
+                          Zum Semester
+                        </TableCell>
+                        <TableCell
+                          align="center"
+                          style={{ fontWeight: "bold", fontSize: "18px" }}
+                        >
+                          Geplanter Start:
+                        </TableCell>
+                        <TableCell
+                          align="center"
+                          style={{ fontWeight: "bold", fontSize: "18px" }}
+                        >
+                          Geplantes Ende:
+                        </TableCell>
+                        <TableCell
+                          align="center"
+                          style={{ fontWeight: "bold", fontSize: "18px" }}
+                        >
+                          Funktionen
+                        </TableCell>
+                      </TableRow>
+                    );
+                  }
+
+                  if (row.type === "data") {
+                    return (
+                      <TableRow
+                        key={index}
+                        onMouseEnter={() => setHoveredCourseId(row.courseId)}
+                        onMouseLeave={() => setHoveredCourseId(null)}
+                      >
+                        <TableCell align="center" style={{ fontSize: "18px" }}>
+                          {row.semester__short_name}
+                        </TableCell>
+                        <TableCell align="center" style={{ fontSize: "18px" }}>
+                          {formatToLocalTime(row.form_start)}
+                        </TableCell>
+                        <TableCell align="center" style={{ fontSize: "18px" }}>
+                          {formatToLocalTime(row.form_end)}
+                        </TableCell>
+
+                        <TableCell align="center" style={{ fontSize: "18px" }}>
+                          {row.features}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  }
+
+                  if (row.type === "spacer") {
+                    return (
+                      <TableRow
+                        key={index}
+                        onMouseLeave={() => setHoveredCourseId(null)}
+                      >
+                        <TableCell
+                          colSpan={4}
+                          style={{ height: "60px", border: "none" }}
+                        ></TableCell>
+                      </TableRow>
+                    );
+                  }
+
+                  return null;
+                })}
               </TableBody>
             </Table>
           </TableContainer>
@@ -379,17 +408,9 @@ const STUDIENGANGSVERWALTUNG = () => {
           onClose={handleCloseForm}
           selectedCourse={selectedCourse}
           onSave={handleSaveFormData}
+          semesters={semesters}
+          applicationFormId={selectedCourse?.selectedForm?.id}
         />
-      </div>
-      <div>
-        {moduleRequirementsVisible && selectedCourse && (
-          <ModuleRequirements
-            courseId={selectedCourse.id}
-            initialRequirements={selectedCourse.moduleRequirements}
-            onClose={handleCloseModuleRequirements}
-            onSave={handleSaveModuleRequirements}
-          />
-        )}
       </div>
     </div>
   );

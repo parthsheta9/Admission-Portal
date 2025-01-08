@@ -1,18 +1,27 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import "./ProfileBearbeiten.css";
+import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { useCountryData } from "../../../contexts/CountryData";
+import { useUniversityData } from "../../../contexts/UniversityData";
 
-const UniData = ({ isReadOnly, sec_heading }) => {
-  const { register } = useFormContext();
+const UniData = ({
+  isReadOnly,
+  sec_heading,
+  university_country_id,
+  university_id,
+}) => {
+  const { register, watch, setValue } = useFormContext();
   const { t, i18n } = useTranslation();
-  const options = [
-    { id: 1, value: "Munich", label: "Munich" },
-    { id: 2, value: "Berlin", label: "Berlin" },
-  ];
-  const [collegeCountry, setCollegeCountry] = useState("");
+
   const [showDegreeOther, setShowDegreeOther] = useState(false);
   const [showCollegeTypeOther, setShowCollegeTypeOther] = useState(false);
+  const [showUniversityOther, setShowUniversityOther] = useState(false);
+
+  const { mappedCountryOptions, countryList, countryLoading, countryError } =
+    useCountryData();
+  const { mappedUniOptions, universityList } = useUniversityData();
 
   const handleDegreeChange = (event) => {
     setShowDegreeOther(event.target.value === "other");
@@ -21,6 +30,49 @@ const UniData = ({ isReadOnly, sec_heading }) => {
   const handleCollegeTypeChange = (event) => {
     setShowCollegeTypeOther(event.target.value === "other");
   };
+  const handleUniversityChange = (event) => {
+    setShowUniversityOther(event.target.value === "other");
+  };
+
+  useEffect(() => {
+    // Set university_country_id if it exists
+    if (university_country_id) {
+      const selectedCountry = countryList?.find(
+        (country) => country.id === university_country_id
+      );
+      if (selectedCountry) {
+        setValue("university_country_id", selectedCountry.id); // Set the ID directly
+      }
+    }
+    if (university_id) {
+      const selectedUni = universityList?.find(
+        (uni) => uni.id === university_id
+      );
+      if (selectedUni) {
+        setValue("university_id", selectedUni.id); // Set the ID directly
+      }
+    }
+  }, [
+    i18n.language,
+    university_country_id,
+    setValue,
+    mappedCountryOptions,
+    mappedUniOptions,
+    countryList,
+    universityList,
+  ]);
+
+  if (countryLoading) {
+    return (
+      <div>
+        <LoadingAnimation />
+      </div>
+    );
+  }
+
+  if (countryError) {
+    return <div>There is an Error</div>;
+  }
 
   return (
     <div className="centerAll">
@@ -28,7 +80,7 @@ const UniData = ({ isReadOnly, sec_heading }) => {
         <p className="sec-header">{sec_heading}</p>
         <div className="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="degree_type">{t("TYPE_DEGREE")}</label>
+          <label htmlFor="degree_type">{t("TYPE_DEGREE")} :</label>
           <select
             className="input"
             id="degree_type"
@@ -36,16 +88,16 @@ const UniData = ({ isReadOnly, sec_heading }) => {
             onChange={handleDegreeChange}
             disabled={isReadOnly}
           >
-            <option value="previousBachelor">
-              Previous selection: Bachelor
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
             </option>
-            <option value="bachelor">Bachelor</option>
+            <option value="Bachelor">Bachelor</option>
             <option value="other">Other</option>
           </select>
         </div>
         {showDegreeOther && (
           <div className="form-group">
-            <label htmlFor="degree_type_other">Which?</label>
+            <label htmlFor="degree_type_other">{t("WHICH")}</label>
             <input
               type="text"
               id="degree_type_other"
@@ -58,7 +110,7 @@ const UniData = ({ isReadOnly, sec_heading }) => {
         )}
 
         <div className="form-group">
-          <label htmlFor="study_program_name">{t("NAME_DEGREE")}</label>
+          <label htmlFor="study_program_name">{t("NAME_DEGREE")} :</label>
           <input
             className="input-design"
             type="text"
@@ -68,17 +120,38 @@ const UniData = ({ isReadOnly, sec_heading }) => {
             readOnly={isReadOnly}
           />
 
-          <label htmlFor="university">{t("NAME_UNI")}</label>
-          <input
+          <label htmlFor="university_id">{t("NAME_UNI")} :</label>
+          <select
             className="input-design"
             type="text"
-            id="university"
-            {...register("university")}
+            id="university_id"
+            {...register("university_id")}
+            onChange={handleUniversityChange}
             placeholder="Name of College or University"
-            readOnly={isReadOnly}
-          />
+            disabled={isReadOnly}
+          >
+            <option value="">{t("PLEASE_SELECT")}</option>
+            {mappedUniOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.uni_name}
+              </option>
+            ))}
+            <option value="other">Other</option>
+          </select>
+          {showUniversityOther && (
+            <>
+              <label htmlFor="university_name_other">{t("WHICH")}</label>
+              <input
+                type="text"
+                id="university_name_other"
+                {...register("university_name_other")}
+                placeholder={t("WHICH")}
+                className="input-design"
+              />
+            </>
+          )}
 
-          <label htmlFor="university_city">{t("PLACE_UNI")}</label>
+          <label htmlFor="university_city">{t("PLACE_UNI")} :</label>
           <input
             className="input-design"
             type="text"
@@ -88,7 +161,7 @@ const UniData = ({ isReadOnly, sec_heading }) => {
             readOnly={isReadOnly}
           />
 
-          <label htmlFor="university_type">{t("TYPE_UNI")}</label>
+          <label htmlFor="university_type">{t("TYPE_UNI")}:</label>
           <select
             className="input"
             id="university_type"
@@ -96,47 +169,43 @@ const UniData = ({ isReadOnly, sec_heading }) => {
             onChange={handleCollegeTypeChange}
             disabled={isReadOnly}
           >
-            <option value="previousUniversity">
-              Previous selection: Wissenschaftliche Hochschule (Universität /
-              Technische Hochschule)
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
             </option>
-            <option value="universityTechnical">
-              University / Technical College
-            </option>
-            <option value="universityAppliedScience">
-              University of Applied Science
-            </option>
+            <option value="universityTechnical">{t("UNI_TECH")}</option>
+            <option value="universityAppliedScience">{t("UNI_APPLIED")}</option>
             <option value="other">Other</option>
           </select>
           {showCollegeTypeOther && (
-            <input
-              className="input-design"
-              type="text"
-              id="university_type_other"
-              {...register("university_type_other")}
-              placeholder="Specify College Type"
-            />
+            <>
+              <label htmlFor="university_type_other">{t("WHICH")}</label>
+              <input
+                className="input-design"
+                type="text"
+                id="university_type_other"
+                {...register("university_type_other")}
+                placeholder="Specify College Type"
+              />
+            </>
           )}
-
-          <label htmlFor="university_country">{t("COUNTRY_UNI")}</label>
-          <select
-            id="university_country"
-            className="input"
-            {...register("university_country")}
-            disabled={isReadOnly}
-          >
-            <option value="" disabled>
-              Please select the Country
-            </option>
-            {options.map((option) => (
-              <option key={option.id} value={option.value}>
-                {option.label}
+          <>
+            <label htmlFor="university_country_id">{t("COUNTRY_UNI")} :</label>
+            <select
+              id="university_country_id"
+              className="input"
+              {...register("university_country_id")}
+              disabled={isReadOnly}
+            >
+              <option value="" disabled hidden>
+                {t("PLEASE_SELECT")}
               </option>
-            ))}
-          </select>
-          {collegeCountry && (
-            <p>country of the college or university: {collegeCountry}</p>
-          )}
+              {mappedCountryOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.country_name}
+                </option>
+              ))}
+            </select>
+          </>
         </div>
       </div>
     </div>

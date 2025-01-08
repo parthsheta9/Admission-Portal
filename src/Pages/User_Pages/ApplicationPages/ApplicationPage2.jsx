@@ -48,6 +48,8 @@ const ApplicationPage2 = () => {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false); // Controls SaveDataPopup visibility
   const [loading, setLoading] = useState(true);
+  const [otherMaster, setOtherMaster] = useState(""); // Track the "otherMaster" field
+
   const {
     register,
     handleSubmit,
@@ -78,6 +80,10 @@ const ApplicationPage2 = () => {
     if (e.target.value !== "yes") {
       clearErrors("uniCourseData2");
     }
+  };
+  const otherMasterChange = (e) => {
+    setOtherMaster(e.target.value);
+    clearErrors("otherMasterInput");
   };
 
   const FormValidations = (data) => {
@@ -315,20 +321,42 @@ const ApplicationPage2 = () => {
                     </div>
                   )}
                 </div>
-                <div style={{ marginTop: "30px" }}>
-                  <p style={{ fontSize: "22px" }}>
-                    Further voluntary information
-                  </p>
-                  <div className="line"></div>
-                  <div className="form-group" style={{ marginTop: "20px" }}>
-                    <label>{backendData.labels.otherMaster}</label>
-                    <select name="otherMaster" {...register("otherMaster")}>
-                      <option value="">Select</option>
-                      <option value="yes">Yes</option>
-                      <option value="no">No</option>
-                    </select>
-                  </div>
+                <div className="form-group" style={{ marginTop: "20px" }}>
+                  <label>{backendData.labels.otherMaster}</label>
+                  <select
+                    name="otherMaster"
+                    {...register("otherMaster")}
+                    onChange={otherMasterChange}
+                  >
+                    <option value="">Select</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
                 </div>
+                {otherMaster === "yes" && (
+                  <div className="form-group">
+                    <label>
+                      <img
+                        src="http://134.76.17.234/img/arrow.png"
+                        style={{ width: "20px", height: "15px" }}
+                        alt="arrow"
+                      ></img>
+                      Which other study programs are you applying for (name of
+                      program, name of university or college)?
+                    </label>
+                    <input
+                      type="text"
+                      name="otherMasterInput"
+                      {...register("otherMasterInput")}
+                      placeholder="Enter program and university details"
+                      style={{
+                        minHeight: "80px",
+                        minWidth: "570px",
+                      }}
+                    />
+                  </div>
+                )}
+
                 <div style={{ marginTop: "30px" }}>
                   <p style={{ fontSize: "22px" }}>
                     Complete and truthful information

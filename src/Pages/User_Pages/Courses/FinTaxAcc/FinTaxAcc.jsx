@@ -8,7 +8,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import NavBarUserPages from "../../NavBarUserPages/NavBarUserPages";
-import { useFinTaxAccData } from "../../../../contexts/FinTaxAccContext";
+
 import { useTranslation } from "react-i18next";
 import HeaderPage from "../CommonComponents/HeaderPage";
 
@@ -16,25 +16,9 @@ const FinTaxAcc = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { t } = useTranslation();
 
-  const {
-    formData,
-    setFormData,
-    totalCreditsModules1FinTaxAcc,
-    setTotalCreditsModules1FinTaxAcc,
-    totalCreditsModules2FinTaxAcc,
-    setTotalCreditsModules2FinTaxAcc,
-    totalCreditsModules3FinTaxAcc,
-    setTotalCreditsModules3FinTaxAcc,
-  } = useFinTaxAccData();
-
   const methods = useForm({
-    defaultValues: {
-      formData,
-    },
+    defaultValues: {},
   });
-  useEffect(() => {
-    methods.reset(formData);
-  }, [formData, methods]);
 
   const {
     handleSubmit,
@@ -123,29 +107,7 @@ const FinTaxAcc = () => {
       return;
     }
 
-    const totalCreditsModules1FinTaxAcc = data.FinTaxAccModules1.reduce(
-      (total, current) => total + (parseInt(current.credits) || 0),
-      0
-    );
-    const totalCreditsModules2FinTaxAcc = data.FinTaxAccModules2.reduce(
-      (total, current) => total + (parseInt(current.credits) || 0),
-      0
-    );
-    const totalCreditsModules3FinTaxAcc = data.FinTaxAccModules3.reduce(
-      (total, current) => total + (parseInt(current.credits) || 0),
-      0
-    );
-
-    console.log("Total Credits Module 1:", totalCreditsModules1FinTaxAcc);
-    console.log("Total Credits Module 2:", totalCreditsModules2FinTaxAcc);
-    console.log("Total Credits Module 3:", totalCreditsModules3FinTaxAcc);
-
-    setTotalCreditsModules1FinTaxAcc(totalCreditsModules1FinTaxAcc);
-    setTotalCreditsModules2FinTaxAcc(totalCreditsModules2FinTaxAcc);
-    setTotalCreditsModules3FinTaxAcc(totalCreditsModules3FinTaxAcc);
-
     setIsDialogOpen(true);
-    setFormData(data);
 
     console.log(data);
   };
@@ -187,22 +149,7 @@ const FinTaxAcc = () => {
             <SaveDataPopup
               headerText="Your data will now be temporarily stored until the application
                 has been sent."
-              bodyText={[
-                "The module services you entered are shown below:",
-                t("FIRST_SEC_FTA", {
-                  credits: totalCreditsModules1FinTaxAcc,
-                  subject: "Finance, Accounting and Tax",
-                }),
-                t("SECOND_SEC_FTA", {
-                  credits: totalCreditsModules2FinTaxAcc,
-                  subject: "Finance, Accounting and Tax",
-                }),
-                t("THIRD_SEC_FTA", {
-                  credits: totalCreditsModules3FinTaxAcc,
-                  subject: "Finance, Accounting and Tax",
-                }),
-                "After saving you will be redirected to the last page of the application form.",
-              ]}
+              bodyText={[]}
               isDialogOpen={isDialogOpen}
               setIsDialogOpen={setIsDialogOpen}
               buttonColor="#3370B7"

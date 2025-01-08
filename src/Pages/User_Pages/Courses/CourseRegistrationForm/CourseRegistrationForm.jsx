@@ -5,20 +5,19 @@ import "react-toastify/dist/ReactToastify.css";
 import CRFModule1 from "./CRFModule1";
 import AddModules from "../CommonComponents/AddModules";
 import CRFModule3 from "./CRFModule3";
-import CRFModule5 from "./CRFModule5";
+import CRFModule5 from "../CommonComponents/AddGermanProficiency";
 import CRFModule6 from "../CommonComponents/AddLanguage";
 import CRFModule7 from "../CommonComponents/AddExternalActivities";
-import { useCommonFormContext } from "../../../../contexts/CommonFormContext";
+
 import SaveDataPopup from "../CommonComponents/SaveDataPopup";
 import NavBarUserPages from "../../NavBarUserPages/NavBarUserPages";
-import { useExtraRequirementsFormFields } from "../../../../contexts/CourseExtraRequirementContext";
 import HeaderPage from "../CommonComponents/HeaderPage";
 import { useTranslation } from "react-i18next";
 
 const CourseRegistrationForm = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { t } = useTranslation();
-  const { additionalFields } = useExtraRequirementsFormFields();
+  const { additionalFields } = [];
   const methods = useForm({
     defaultValues: {
       successfulModules30Credits: "",
@@ -36,12 +35,6 @@ const CourseRegistrationForm = () => {
     clearErrors,
     formState: { errors },
   } = methods;
-  const {
-    setTotalCreditsModules1,
-    setTotalCreditsModules2,
-    totalCreditsModules1,
-    totalCreditsModules2,
-  } = useCommonFormContext();
 
   const showError = (message) => {
     toast.error(message, {
@@ -117,7 +110,7 @@ const CourseRegistrationForm = () => {
     } else {
       clearErrors("selectedLanguage");
     }
-    additionalFields.forEach((field) => {
+    additionalFields?.forEach((field) => {
       if (!data[field.name] || data[field.name] === "") {
         setError(field.name, {
           type: "manual",
@@ -134,17 +127,6 @@ const CourseRegistrationForm = () => {
       return;
     }
 
-    const totalCreditsModules1 = data.modules1.reduce(
-      (total, current) => total + (parseInt(current.credits) || 0),
-      0
-    );
-    const totalCreditsModules2 = data.modules2.reduce(
-      (total, current) => total + (parseInt(current.credits) || 0),
-      0
-    );
-
-    setTotalCreditsModules1(totalCreditsModules1);
-    setTotalCreditsModules2(totalCreditsModules2);
     setIsDialogOpen(true);
   };
 
@@ -189,8 +171,8 @@ const CourseRegistrationForm = () => {
                 headerText="Your data will now be temporarily stored until the application has been sent."
                 bodyText={[
                   "The module services you entered are shown below:",
-                  " In the first section of mathematics, statistics or econometrics you have so far entered ${totalCreditsModules1} credits of the minimum 12 credits required.",
-                  " In the second section of business administration and economics, you have so far entered ${totalCreditsModules2} credits of the minimum required 60 credits.",
+                  " In the first section of mathematics, statistics or econometrics you have so far entered ${} credits of the minimum 12 credits required.",
+                  " In the second section of business administration and economics, you have so far entered ${} credits of the minimum required 60 credits.",
                   "After saving you will be redirected to the last page of the application form.",
                 ]}
                 isDialogOpen={isDialogOpen}

@@ -9,9 +9,14 @@ const SaveDataPopup = ({
   isDialogOpen,
   setIsDialogOpen,
   navPath,
+  confirmButtonText,
+  cancelButtonText,
+  handleConfirm,
 }) => {
-  const navigate = useNavigate();
   const [isClosing, setIsClosing] = useState(false);
+
+  {
+    /** 
 
   const handleConfirm = () => {
     setIsClosing(true);
@@ -23,6 +28,8 @@ const SaveDataPopup = ({
       console.log("Data saved");
     }, 500);
   };
+  */
+  }
 
   const handleCancel = () => {
     setIsClosing(true);
@@ -51,10 +58,11 @@ const SaveDataPopup = ({
             <div className="modal-content-header">
               <p
                 style={{
-                  fontSize: "20px",
+                  fontSize: "22px",
                   lineHeight: "1.42857143",
                   marginTop: "10px",
                   textAlign: "center",
+                  fontWeight: "bold",
                 }}
               >
                 {headerText}
@@ -68,7 +76,13 @@ const SaveDataPopup = ({
               {bodyText.map((text, index) => (
                 <p
                   key={index}
-                  style={{ margin: "30px" }}
+                  style={{
+                    margin: "30px",
+                    textAlign: "center",
+                    textJustify: "inter-word",
+                    overflowWrap: "break-word",
+                    fontSize: "22px",
+                  }}
                   className="modal-content-body-text"
                 >
                   {text}
@@ -85,9 +99,10 @@ const SaveDataPopup = ({
                     backgroundColor: "white",
                     border: "1px solid grey",
                     color: "#333333",
+                    width: "130px",
                   }}
                 >
-                  Back
+                  {cancelButtonText}
                 </button>
               </div>
               <div>
@@ -98,9 +113,10 @@ const SaveDataPopup = ({
                     marginBottom: "0px",
                     marginTop: "0px",
                     backgroundColor: buttonColor,
+                    width: "130px",
                   }}
                 >
-                  Confirm
+                  {confirmButtonText}
                 </button>
               </div>
             </div>

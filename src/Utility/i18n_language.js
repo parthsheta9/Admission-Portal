@@ -8,6 +8,8 @@ const resources = {
   en: {
     //Profilebearbeiten
     translation: {
+      PROFILE_INFO_HEAD: "Application profile data",
+      PROFILE_INFO: `The information about your person, your degree and your university entrance qualification form the basic data of your application and will be saved for further applications. The profile data can be deleted on the homepage via the button "Delete profile data"`,
       "DELETE PROFILE": "Delete Profile",
       "EDIT PROFILE": "Edit Profile",
       LOGOUT: "Logout",
@@ -21,6 +23,7 @@ const resources = {
       FIRSTNAME: "First Name according to Identity card or passport",
       GENDER: "Gender",
       BIRTHDATE: "Date of birth",
+      PLEASE_SELECT: "Please Select",
       BIRTHCOUNTRY: "Country of birth",
       BIRTHPLACE: "Place of birth",
       CITIZENSHIP: "Nationality",
@@ -29,7 +32,7 @@ const resources = {
       COUNTRY: "Country",
       PINCODE: "Postal Code",
       PLACE: "City",
-      PHONE_NUMBER: "Telephon-/mobile number",
+      PHONE_NUMBER: "Telephon -/ Mobile number",
       MATH_ECO_STAT: "Math_Eco_Stat",
       MASTER_STUDY: "Master's program",
       APPLICATION: "Application",
@@ -49,9 +52,10 @@ const resources = {
       NUMERIC: "Numerical Scale",
       ALPHABRIC: "Alphabetical Scale",
       GERMAN: "German",
+      ENGLISH: "English",
       GRADE_DESC:
         'Please fill in the following field if the grade was awarded according to the<strong>"german"  grading system </strong> with the grade 1.0 as the best grade and 4.0 as the worst grade for passing:',
-      FINAL_GRADE: "Final Grade (GPA):",
+      FINAL_GRADE: "Final Grade (GPA)",
       HIGH_SCORE: "Bestmögliche Note",
       LOW_SCORE: "Note, die mind. zum Bestehen notwendig ist",
       GRADE_DESC_NUM:
@@ -68,11 +72,11 @@ const resources = {
       WHICH: "Which?",
       SECONDARY_SCHOOL_CERTIFICATE: "Secondary School Certificate",
       COUNTRY_CERTIFICATE: "In which country did you acquire your certificate?",
-      TYPE_CERTIFICATE: "Type of Certificate:",
-      DATE_OF_AWARD: "Date of Award:",
-      SCHOOL_NAME: "Name of the School:",
-      ACQUISITION_PLACE: "Place of Acquisition:",
-      EDUCATION_DURATION: "Duration of Education (in years):",
+      TYPE_CERTIFICATE: "Type of Certificate",
+      DATE_OF_AWARD: "Date of Award (Year)",
+      SCHOOL_NAME: "Name of the School",
+      ACQUISITION_PLACE: "Place of Acquisition",
+      EDUCATION_DURATION: "Duration of Education (in years)",
       SAVE: "Save",
 
       //FinTaxAcc
@@ -95,7 +99,7 @@ const resources = {
         'Please indicate whether you have already successfully completed the required achievements according to § 2 of the regulations on entry requirements and admission to the Master\'s degree program "Finance, Accounting and Taxes" to the corresponding extent:',
       FTA_SEC_3:
         "Query on completed modules in unicorn research (requirements)",
-      CONTINUE: "Continue",
+      CONTINUE_SAVE: "Save & Continue",
       FIRST_SEC_FTA:
         "In the first section of Mathematics, Statisctics and Economics you have so far entered {{credits}} credits of the minimum required 12 credits.",
       SECOND_SEC_FTA:
@@ -115,6 +119,7 @@ const resources = {
       DELETE_STUDY_ABROAD: "Delete Study Abroad",
       LANGUAGE_KNOWN: "Linguistic proficiency",
       GERMAN_LEVEL: "German (Level / Proof)",
+      ENGLISH_LEVEL: "English (Level / Proof)",
       ADDITIONAL_LANG_SKILLS: "Additional language skills",
       LANGUAGE: "Language",
       LANGUAGE_LEVEL: "Language Level",
@@ -135,7 +140,9 @@ const resources = {
       TRAINING_COMPANY: "Ausbildungsbetrieb",
       PRO_EXPERIENCE_OUT_TRAINING:
         "Professional experience (outside vocational training)",
-      PRO_EXPERIENCE: "Professional experience",
+      PRO_TRAINING: "Professional Training",
+      PART_ERROR: `This field cannot be remain empty or be selected as "NO"`,
+      PART_ERROR_NORMAL: `This field cannot be remain empty`,
       PRO_ACT_DESC:
         "Brief description of the activity (e.g. customer advice, administrative work)",
       ADD_PRO_EXP: "Add professional experience",
@@ -157,12 +164,22 @@ const resources = {
       SAVE_DATA_DES: "The module achievements you entered are shown below:",
       SAVE_DATA_END:
         "After saving, you will be redirected to the last page of the application form.",
+      UNI_TECH: "University / Technical College",
+      UNI_APPLIED: "University of Applied Science",
+      REQ_DES_1: "Query about completed modules in",
+      REQ_DES_2: "Requirements",
+      YES: "Yes",
+      NO: "No",
     },
   },
 
   de: {
     //Profilebearbeiten
     translation: {
+      PART_ERROR: `Dieses Feld kann nicht leer bleiben oder als „NEIN“ ausgewählt werden.`,
+      PART_ERROR_NORMAL: `Dieses Feld kann nicht leer werden.`,
+      PROFILE_INFO_HEAD: "Daten zum Bewerbungsprofil",
+      PROFILE_INFO: `Die Angaben zu Ihrer Person, Ihrem Abschluss und Ihrer Hochschulzugangsberechtigung bilden die Basisdaten Ihrer Bewerbung und werden für weitere Bewerbungen gespeichert. Die Profildaten können auf der Homepage über den Button "Profildaten löschen" gelöscht werden.`,
       "DELETE PROFILE": "Profil löschen",
       "EDIT PROFILE": "Profil bearbeiten",
       LOGOUT: "Abmelden",
@@ -175,6 +192,7 @@ const resources = {
       LASTNAME: "Name lt. Personalausweis oder Reisepass",
       FIRSTNAME: "Vorname lt. Personalausweis oder Reisepass",
       GENDER: "Geschlecht",
+      PLEASE_SELECT: "Bitte Auswahl",
       BIRTHDATE: "Geburtsdatum",
       BIRTHCOUNTRY: "Geburtsland",
       BIRTHPLACE: "Geburtsort",
@@ -184,7 +202,7 @@ const resources = {
       COUNTRY: "Land",
       PINCODE: "Postleitzahl",
       PLACE: "Ort",
-      PHONE_NUMBER: "Telefon-/Handynummer",
+      PHONE_NUMBER: "Telefon -/ Handynummer",
       MATH_ECO_STAT: "Mathematik und  Ökonomen und Statistik",
       MASTER_STUDY: "Master-Studiengang",
       APPLICATION: "Bewerbung",
@@ -204,6 +222,7 @@ const resources = {
       NUMERIC: "Numerische Skala",
       ALPHABRIC: "Alphabetische Skala",
       GERMAN: "Deutsch",
+      ENGLISH: "Englisch",
       GRADE_DESC:
         'Bitte folgendes Feld ausfüllen, wenn die Note nach dem <strong>"deutschen" Notensystem</strong>  mit der Note 1,0 als beste Note und 4,0 als schlechteste Note zum Bestehen vergeben wurde',
       FINAL_GRADE: "Eigene Note",
@@ -223,12 +242,16 @@ const resources = {
       WHICH: "Welche?",
       SECONDARY_SCHOOL_CERTIFICATE: "Hochschulzugangsberechtigung (HZB)",
       COUNTRY_CERTIFICATE: "In welchem Land haben Sie ihre HZB erworben?",
-      TYPE_CERTIFICATE: "Art der HZB:",
-      DATE_OF_AWARD: "Datum des Erwerbs der HZB:",
-      SCHOOL_NAME: "Name der Schule:",
-      ACQUISITION_PLACE: "Ort des Erwerbs der HZB:",
-      EDUCATION_DURATION: "Dauer der schulischen Ausbildung (in Jahren):",
+      TYPE_CERTIFICATE: "Art der HZB",
+      DATE_OF_AWARD: "Datum des Erwerbs der HZB (Jahr)",
+      SCHOOL_NAME: "Name der Schule",
+      ACQUISITION_PLACE: "Ort des Erwerbs der HZB",
+      EDUCATION_DURATION: "Dauer der schulischen Ausbildung (in Jahren)",
       SAVE: "Speichern",
+      REQ_DES_1: "Abfrage zu absolvierten Modulen in",
+      REQ_DES_2: "Voraussetzungen",
+      YES: "Ja",
+      NO: "Nein",
 
       //FinTaxAcc
 
@@ -252,7 +275,7 @@ const resources = {
         'Bitte geben Sie an, ob Sie die nach § 2 der Ordnung über die Zugangsvoraussetzungen und über die Zulassung für den Master-Studiengang "Finanzen, Rechnungswesen und Steuern" erforderlichen Leistungen im entsprechenden Umfang bereits erfolgreich absolviert haben:',
       FTA_SEC_3:
         "Abfrage zu absolvierten Modulen in EInhornforschung (Voraussetzungen)",
-      CONTINUE: "Weiter",
+      CONTINUE_SAVE: "Speichern & Weiter",
       FIRST_SEC_FTA:
         "Im 1. Abschnitt Mathematik, Statistik oder Ökonometrie  haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
       SECOND_SEC_FTA:
@@ -272,6 +295,7 @@ const resources = {
       ADD_STUDY_ABROAD: "Auslandsstudium Hinzufügen",
       LANGUAGE_KNOWN: "Sprachkenntnisse",
       GERMAN_LEVEL: "Deutsch (Level / Nachweis)",
+      ENGLISH_LEVEL: "Englisch (Level / Nachweis)",
       ADDITIONAL_LANG_SKILLS: "Weitere Sprachkenntnisse",
       LANGUAGE: "Sprache",
       LANGUAGE_LEVEL: "Sprachniveau",
@@ -299,7 +323,7 @@ const resources = {
       TRAINING_COMPANY: "Ausbildungsbetrieb",
       PRO_EXPERIENCE_OUT_TRAINING:
         "Berufserfahrungen (außerhalb der beruflichen Ausbildung)",
-      PRO_EXPERIENCE: "Berufserfahrung",
+      PRO_TRAINING: "Berufliche Ausbildung",
       PRO_ACT_DESC:
         "Kurzbeschreibung der Tätigkeit (z. B. Kundenberatung, Verwaltungstätigkeit)",
       ADD_PRO_EXP: "Berufser Erfahrung Hinzufügen",
@@ -322,6 +346,9 @@ const resources = {
         "Im Folgenden sind ihre eingegeben Modulleistungen aufgezeigt:",
       SAVE_DATA_END:
         "Nach dem Speichern werden Sie auf die letzte Seite des Bewerbungsformulares weitergeleitet.",
+      UNI_TECH:
+        "Wissenschaftliche Hochschule (Technische Universität / Hochschule) ",
+      UNI_APPLIED: "Fachhochschule (University of Applied Sciences)",
     },
   },
 };

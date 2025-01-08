@@ -1,90 +1,121 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { useCountryData } from "../../../contexts/CountryData";
 
-const CertificateData = () => {
-  const { register } = useFormContext();
-  const { t } = useTranslation();
-  const options = ["Bonn", "Cologne"];
-  const [certificateCountry, setCertificateCountry] = useState("");
+const CertificateData = ({ qualification_country_id }) => {
+  const { register, setValue, formState } = useFormContext(); // Access formState directly
+  const { t, i18n } = useTranslation();
+
+  const { mappedCountryOptions, countryList, isLoading, isError } =
+    useCountryData();
+
+  if (isLoading) {
+    return (
+      <div>
+        <LoadingAnimation />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return <div>There is an Error</div>;
+  }
+
   return (
     <div className="centerAll">
-      <form className="profile-form">
+      <div className="profile-form">
         <p className="sec-header">{t("SECONDARY_SCHOOL_CERTIFICATE")}</p>
-        <div class="subtle-line"></div>
+        <div className="subtle-line"></div>
         <div className="form-group">
           <label htmlFor="qualification_country">
             {t("COUNTRY_CERTIFICATE")}
           </label>
-
           <select
             type="text"
             className="input"
             id="qualification_country"
-            {...register("qualification_country")}
+            {...register("qualification_country_id")}
             placeholder="Country"
           >
-            <option value="" disabled>
-              Please select the Country
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
             </option>
-            {options.map((option) => (
-              <option key={option.id} value={option.value}>
-                {option.label}
+            {mappedCountryOptions.map((option) => (
+              <option
+                key={option.id}
+                value={option.id}
+                selected={option.id === qualification_country_id}
+              >
+                {option.country_name}
               </option>
             ))}
           </select>
-          {certificateCountry && (
-            <p>
-              In which country did you acquire your certificate? :
-              {certificateCountry}
-            </p>
-          )}
 
-          <label htmlFor="qualification_type">{t("TYPE_CERTIFICATE")}</label>
+          <label htmlFor="qualification_type">{t("TYPE_CERTIFICATE")}:</label>
           <input
-            className="input-design"
             type="text"
             id="qualification_type"
             {...register("qualification_type")}
-            placeholder="Type of Certificate"
+            placeholder={t("TYPE_CERTIFICATE")}
           />
 
-          <label htmlFor="qualification_date">{t("DATE_OF_AWARD")}</label>
+          <label htmlFor="qualification_date">{t("DATE_OF_AWARD")}:</label>
           <input
-            className="input-design"
-            type="date"
+            type="number"
             id="qualification_date"
-            {...register("qualification_date")}
+            onKeyDown={(e) => {
+              if (
+                e.key === "e" ||
+                e.key === "E" ||
+                e.key === "+" ||
+                e.key === "-"
+              ) {
+                e.preventDefault();
+              }
+            }}
+            onInput={(e) =>
+              (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+            }
+            {...register("qualification_date", {
+              min: {
+                value: 1900,
+              },
+              max: {
+                value: new Date().getFullYear(),
+                message: "Year cannot be in the future.",
+              },
+            })}
+            placeholder={t("DATE_OF_AWARD")}
+            step="1"
           />
+          {formState.errors.qualification_date && (
+            <>
+              <p style={{ color: "red" }}>
+                {formState.errors.qualification_date.message}
+              </p>
+              <div></div>
+            </>
+          )}
 
-          <label htmlFor="qualification_school">{t("SCHOOL_NAME")}</label>
+          <label htmlFor="qualification_school">{t("SCHOOL_NAME")}:</label>
           <input
-            className="input-design"
             type="text"
             id="qualification_school"
             {...register("qualification_school")}
-            placeholder="Name of the School"
+            placeholder={t("SCHOOL_NAME")}
           />
 
-          <label htmlFor="qualification_city">{t("ACQUISITION_PLACE")}</label>
+          <label htmlFor="qualification_city">{t("ACQUISITION_PLACE")}:</label>
           <input
-            className="input-design"
             type="text"
             id="qualification_city"
             {...register("qualification_city")}
-            placeholder="Place of Acquisition"
-          />
-
-          <label htmlFor="educationDuration">{t("EDUCATION_DURATION")}</label>
-          <input
-            className="input-design"
-            type="number"
-            id="educationDuration"
-            {...register("educationDuration")}
-            placeholder="Duration in Years"
+            placeholder={t("ACQUISITION_PLACE")}
           />
         </div>
-      </form>
+      </div>
     </div>
   );
 };

@@ -21,7 +21,6 @@ const LoadingAnimation = () => {
           />
         </g>
       </svg>
-      <p style={{ textAlign: "center" }}>Ihre Dokumente werden hochladen...</p>
     </div>
   );
 };

@@ -1,92 +1,97 @@
-import React, { useState } from "react";
-import "./Module.css";
-import "../../ProfileBearbeiten/ProfileBearbeiten.css";
+import React, { useEffect } from "react";
+import { useFormContext, useFieldArray, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import "./Module.css";
 
-const AddLanguage = ({}) => {
-  const [data, setData] = useState([
-    {
-      Language: "",
-      Language_level: "",
-      Proof_Certificate: "",
-    },
-  ]);
-
+const AddLanguage = ({ name }) => {
+  const { control, register } = useFormContext();
   const { t } = useTranslation();
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name,
+  });
 
-  const handleClick = () => {
-    setData([
-      ...data,
-      { language: "", language_level: "", proof_certificate: "" },
-    ]);
-  };
-
-  const handleDelete = (index) => {
-    if (index >= 1) {
-      const updatedData = data.filter((_, i) => i !== index);
-      setData(updatedData);
+  useEffect(() => {
+    if (fields.length === 0) {
+      append({ name: "", level: "", certificate: "" });
     }
-  };
+  }, [fields.length, append]);
 
   return (
     <div style={{ marginTop: "70px" }}>
-      <p style={{ fontSize: "22px" }}>Additional language skills</p>
+      <div className="CRFModule2-container">
+        <div>{t("LANGUAGE")}</div>
+        <div>{t("LANGUAGE_LEVEL")}</div>
+        <div>{t("PROOF_CERTIFICATE")}</div>
+      </div>
       <div className="line"></div>
-      <div style={{ marginTop: "40px" }}>
-        <div className="CRFModule2-container">
-          <div>{t("LANGUAGE")}</div>
-          <div>{t("LANGUAGE_LEVEL")} </div>
-          <div>{t("PROOF_CERTIFICATE")}</div>
-        </div>
-        {data.map((item, index) => (
-          <div className="dynamic-input" key={index}>
-            <input
-              className="dynamic-input-element"
-              name="Language"
-              placeholder={t("LANGUAGE_NAME")}
-              value={item.Language}
-            />
+      {fields.map((item, index) => (
+        <div className="dynamic-input" key={item.id}>
+          <input
+            className="dynamic-input-element"
+            placeholder={t("LANGUAGE_NAME")}
+            {...register(`${name}[${index}].name`)}
+          />
 
-            <select
+          <select
+            className="dynamic-input-element"
+            {...register(`${name}[${index}].level`)}
+          >
+            <option value="">{t("PLEASE_SELECT")}</option>
+            <option value="Level 1">I (Introduction)</option>
+            <option value="Level 2">II (Intermediate)</option>
+            <option value="Level 3">III (Advanced)</option>
+            <option value="Level 4">IV (Mother Language)</option>
+          </select>
+
+          <input
+            className="dynamic-input-element"
+            placeholder={t("NAME_CERTIFICATE")}
+            {...register(`${name}[${index}].certificate`)}
+          />
+
+          {index === 0 ? (
+            <button
+              style={{ maxWidth: "100%" }}
+              type="button"
               className="dynamic-input-element"
-              name="Language_level"
-              value={item.Language_level}
+              disabled
             >
-              <option value="">{t("PLEASE_SELECT")}</option>
-              <option value="I">I (Introduction)</option>
-              <option value="II">II (Intermediate)</option>
-              <option value="III">III (Advanced)</option>
-              <option value="IV">Mother Language</option>
-            </select>
-
-            <input
-              className="dynamic-input-element"
-              name="Proof_Certificate"
-              placeholder={t("NAME_CERTIFICATE")}
-              value={item.Proof_Certificate}
-            />
-            {index === 0 ? (
-              <button className="dynamic-input-element" disabled>
-                -
-              </button>
-            ) : (
-              <button
-                className="dynamic-input-element delete-btn"
-                onClick={() => handleDelete(index)}
-              >
-                {t("DELETE_LANGUAGE")}
-              </button>
-            )}
-          </div>
-        ))}
-        <div
-          className="dynamic-input-btn-container"
-          style={{ marginTop: "40px" }}
-        >
-          <button className="dynamic-input-btn" onClick={handleClick}>
-            {t("ADD_LANGUAGE")}
-          </button>
+              -
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="dynamic-input-element delete-btn"
+              onClick={() => remove(index)}
+            >
+              Delete
+            </button>
+          )}
         </div>
+      ))}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <button
+          type="button"
+          className="dynamic-input-btn"
+          onClick={() =>
+            append({ language: "", languageLevel: "", proofCertificate: "" })
+          }
+          style={{
+            margin: "40px 65px 0px 40px",
+            height: "50px",
+            width: "350px",
+            fontSize: "22px",
+          }}
+        >
+          {t("ADD_LANGUAGE")}
+        </button>
       </div>
     </div>
   );

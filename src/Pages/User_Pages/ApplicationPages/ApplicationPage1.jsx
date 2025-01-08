@@ -14,6 +14,120 @@ import { useNavigate } from "react-router-dom";
 
 const ApplicationPage1 = () => {
   // Initialize useState with your provided data
+  const [skills, setSkills] = useState([
+    {
+      id: "9ab05e5c-1d2d-40c3-aef5-725ba33fa97a",
+      application_id: "154e2ba7-e397-4d12-8073-3b1ed3de7e02",
+      applicant_id: "13bab5e1-68ee-439f-be59-e614a8a4678f",
+      german_proficiency_id: "56f57061-0de9-4de5-8eb7-dd89203bc175",
+      english_proficiency_id: null,
+      interests: "Viele",
+      original: true,
+      editing_locked: true,
+      last_edited: "2024-12-12T11:23:08Z",
+      editor_id: null,
+      german_proficiency: true,
+      english_proficiency: true,
+      german_or_english_proficiency: true,
+      further_languages: true,
+      study_abroad: true,
+      internship: true,
+      work_experience: true,
+      volunteering_and_leisure: true,
+      requirements: [
+        {
+          id: "f0ec4fa2-f63a-4a69-9f8b-0b2a71bd7d90",
+          application_form_id: "9ab05e5c-1d2d-40c3-aef5-725ba33fa97a",
+          ranking: false,
+          name_de: "Betriebswirtschaftslehre und Volkswirtschaftslehre",
+          name_en: "Business administration and economics",
+          part_show: true,
+          part_ranking: true,
+          part_name_de:
+            "Finanzwirtschaft, Controlling, externe Rechnungslegung/Wirtschaftsprüfung, Unternehmensbesteuerung, Mikroökonomik und Finanzwissenschaft",
+          part_name_en:
+            "Finance, controlling, external accounting/auditing, corporate taxation, microeconomics and finance",
+          sub_part_show: true,
+          sub_part_ranking: true,
+          sub_part_name_de:
+            "Kapitalmarkttheorie, Finanzmanagement, wert- und finanzorientiertes Controlling, kapitalmarktorientierte Rechnungslegung und Betriebwirtschaftliche Steuerlehre",
+          sub_part_name_en:
+            "Capital market theory, financial management, value and finance-oriented controlling, capital market-oriented accounting and business taxation",
+          description_de: "",
+          description_en: "",
+          part_description_de: "",
+          part_description_en: "",
+          credits: 60,
+          part_credits: 30,
+          sub_part_credits: 18,
+          completed_modules: [
+            {
+              id: "99270ac4-0bce-4007-b9d3-72dff7859254",
+              university__name: "Georg",
+              module_name: "Steuern",
+              credits: 6,
+            },
+          ],
+        },
+      ],
+      language_skills: [
+        {
+          id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          name: "English",
+          level: "Level 2",
+          certificate: "Certificate name",
+        },
+      ],
+      studies_abroad: [
+        {
+          id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          university_id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          duration: 6,
+          faculty_name: "Faculty of Science",
+          city: "Ljubljana",
+          country_id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          mandatory: true,
+        },
+      ],
+      internships: [
+        {
+          id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          company_name: "ABC Corp",
+          branch: "IT",
+          department: "Software Development",
+          city: "Berlin",
+          country_id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          duration: 3,
+          description: "Developed software solutions",
+        },
+      ],
+      trainings: [
+        {
+          id: "996c3b28-5769-4821-bd66-1406cc113588",
+          skills_id: "dd34b8b2-3096-4b17-b820-ad95175c6449",
+          type_id: "804b579a-8f2e-4a60-b4d9-b727d283baa6",
+          department_id: "123b0283-21ea-4600-9fcc-2ee202e94718",
+          industry_id: "213678cf-2ef3-4f51-accf-ee96cf7cb2f5",
+          company_name: "Zufall",
+          city: "Göttingen",
+          country_id: "baf2776c-b713-45ce-9946-04f0b3fd6fd1",
+          duration: "1",
+        },
+      ],
+      experiences: [
+        {
+          id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          company_name: "Volunteer Org",
+          branch: "Non-profit",
+          department: "Community Service",
+          city: "Berlin",
+          country_id: "35475880-f904-5991-9f6f-c7cd61f71149",
+          duration: 12,
+          description: "Worked on various community service projects",
+        },
+      ],
+    },
+  ]);
   const [data, setData] = useState({
     intership: true,
     work_experience: true,

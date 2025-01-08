@@ -1,87 +1,103 @@
-import React, { useState } from "react";
+// ModuleRequirements.jsx
+import React, { useState, useEffect } from "react";
 import Header from "../AdminCommonComponents/Header";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import EditPreRequisites from "./EditPreRequisites";
 import { useForm } from "react-hook-form";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
+import {
+  getRequirements,
+  deleteRequirement,
+} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+import useHandleBack from "./useHandleBack";
+import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import SaveDataPopup from "../../User_Pages/Courses/CommonComponents/SaveDataPopup";
+import { Margin, Padding } from "@mui/icons-material";
 
 const ModuleRequirements = () => {
-  const { register, handleSubmit, setValue, reset } = useForm();
+  const navigateBack = useHandleBack();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const application_form_id = location.state?.application_form_id;
+
+  const {
+    data: requirementsResponse,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["requirements", application_form_id],
+    queryFn: () => getRequirements(application_form_id),
+    enabled: Boolean(application_form_id),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteRequirement,
+    onSuccess: (_, id) => {
+      setRows((prevRows) => prevRows.filter((row) => row.id !== id));
+      queryClient.invalidateQueries(["requirements", application_form_id]); // Refetch data
+      setIsDialogOpen(false); // Close the popup
+    },
+    onError: (error) => {
+      console.error("Mutation error:", error);
+    },
+  });
+
   const columns = [
-    { field: "series", label: "Series", align: "center" },
+    { field: "series", label: "Reihenfolge", align: "center" },
     {
-      field: "subject",
-      label: "subject / subjects (total)",
+      field: "name_de",
+      label: "Fach/Fächer (Gesamt)",
       align: "center",
     },
     {
       field: "credits",
-      label: "Credits (Total)",
+      label: "Credits (Gesamt)",
       align: "center",
     },
     {
-      field: "subject_part",
-      label: "subject / subjects (part)",
+      field: "part_name_de",
+      label: "Fach/Fächer (Teil)",
       align: "center",
     },
     {
       field: "part_credits",
-      label: "Credits (part)",
+      label: "Credits (Teil)",
       align: "center",
     },
     {
       field: "functions",
-      label: "Functions",
+      label: "Funktionen",
       align: "center",
     },
   ];
 
-  const [rows, setRows] = useState([
-    {
-      id: 1,
-      series: 1,
-      subject: "Maths",
-      credits: "20",
-      subject_part: 5,
-      part_credits: "52",
-    },
-    {
-      id: 2,
-      series: 2,
-      subject: "Science",
-      credits: "12",
-      subject_part: 4,
-      part_credits: "24",
-    },
-    {
-      id: 3,
-      series: 3,
-      subject: "History",
-      credits: "53",
-      subject_part: 6,
-      part_credits: "12",
-    },
-    {
-      id: 4,
-      series: 4,
-      subject: "Informatik",
-      credits: "22",
-      subject_part: 5,
-      part_credits: "40",
-    },
-    {
-      id: 5,
-      series: 5,
-      subject: "Business Administration",
-      credits: "54",
-      subject_part: 4,
-      part_credits: "20",
-    },
-  ]);
-
+  const [rows, setRows] = useState([]);
   const [editPreRequisiteForm, setEditPreRequisiteForm] = useState(false);
   const [selectedModule, setSelectedModule] = useState(null);
-  const [newSubject, setNewSubject] = useState("");
-  const [newCredits, setNewCredits] = useState("");
+  const [deleteTargetRow, setDeleteTargetRow] = useState(null);
+
+  // Once data is fetched, map it to the rows structure
+  useEffect(() => {
+    if (requirementsResponse?.data) {
+      const fetchedRequirements = requirementsResponse.data;
+
+      // Map fetched requirements to your row structure
+      const mappedRows = fetchedRequirements.map((req, index) => ({
+        id: req.id,
+        series: index + 1,
+        name_de: req.name_de || "N/A",
+        credits: req.credits !== null ? req.credits : "N/A",
+        part_name_de: req.part_name_de || "N/A",
+        part_credits: req.part_credits !== null ? req.part_credits : "N/A",
+        // Add any other fields you need
+      }));
+
+      setRows(mappedRows);
+    }
+  }, [requirementsResponse]);
 
   const handleEditClick = (module) => {
     setSelectedModule(module);
@@ -93,91 +109,117 @@ const ModuleRequirements = () => {
   };
 
   const handleSaveFormData = (updatedModule) => {
+    if (!selectedModule) {
+      console.error("Selected module is null or undefined.");
+      return;
+    }
+
+    // Update the row in state
     setRows((prevRows) =>
       prevRows.map((row) =>
         row.id === selectedModule.id ? { ...row, ...updatedModule } : row
       )
     );
     setEditPreRequisiteForm(false);
+    setSelectedModule(null);
+
+    // Here you would also call an API to save the updated data
   };
 
-  const handleDelete = (id) => {
-    setRows((prevRows) => prevRows.filter((row) => row.id !== id));
+  const handleDelete = (row) => {
+    setDeleteTargetId(row.id); // Set the target ID for deletion
+    setDeleteTargetRow(row); // Store the entire row for further reference if needed
+    setIsDialogOpen(true); // Open the confirmation dialog
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTargetId) {
+      console.error("No deleteTargetId set. Cannot proceed with deletion.");
+      return;
+    }
+
+    deleteMutation.mutate(deleteTargetId, {
+      onSuccess: () => {
+        setRows((prevRows) =>
+          prevRows.filter((row) => row.id !== deleteTargetId)
+        );
+        setIsDialogOpen(false); // Close the popup
+      },
+      onError: (error) => {
+        console.error("Error deleting the requirement:", error);
+        setIsDialogOpen(false); // Close the popup on error as well
+      },
+    });
   };
 
   const handleAddPrerequisite = () => {
     const newModule = {
-      id: Date.now(),
+      id: null, // Backend expects null for new entries
       series: rows.length + 1,
-      subject: newSubject || "N/A",
-      credits: newCredits || "N/A",
-      subject_part: 0, // Default part value
-      part_credits: "0", // Default part credits
+      name_de: "",
+      credits: "",
+      part_name_de: "",
+      part_credits: "",
     };
 
-    console.log(`Subject: ${newSubject}, Credits: ${newCredits}`);
-
     setRows((prevRows) => [...prevRows, newModule]);
-    setNewSubject("");
-    setNewCredits("");
     setSelectedModule(newModule);
     setEditPreRequisiteForm(true);
   };
 
-  const rowsWithFeatures = rows.map((row) => ({
-    ...row,
-    functions: (
-      <div className="feature-elements-container">
-        <button
-          className="course-manage-btn"
-          onClick={() => handleEditClick(row)}
-          style={{ background: "#5BC0DE" }}
-        >
-          <i style={{ color: "#fff" }} className="fas fa-tasks fa-lg"></i>
-        </button>
-        <button
-          onClick={() => handleDelete(row.id)}
-          className="course-manage-btn course-manage-btn-danger"
-        >
-          <i className="fas fa-trash fa-lg"></i>
-        </button>
-      </div>
-    ),
-  }));
+  const rowsWithFeatures =
+    requirementsResponse?.data?.map((row, index) => ({
+      ...row,
+      series: index + 1,
+      name_de: row.name_de || "N/A",
+      credits: row.credits !== null ? row.credits : "N/A",
+      part_name_de: row.part_name_de || "N/A",
+      part_credits: row.part_credits !== null ? row.part_credits : "N/A",
+      functions: (
+        <div className="feature-elements-container">
+          <button
+            className="course-manage-btn"
+            onClick={() => handleEditClick(row)}
+            style={{ background: "#5BC0DE" }}
+          >
+            <i style={{ color: "#fff" }} className="fas fa-tasks fa-lg"></i>
+          </button>
+          <button
+            onClick={() => handleDelete(row)}
+            className="course-manage-btn course-manage-btn-danger"
+          >
+            <i className="fas fa-trash fa-lg"></i>
+          </button>
+        </div>
+      ),
+    })) || [];
+
+  if (isLoading) {
+    return <LoadingAnimation />;
+  }
+
+  if (isError) {
+    return <div>There was an error loading the requirements.</div>;
+  }
 
   return (
     <div>
       <div>
         <Header
-          headerDescription="management of the requirements"
+          headerDescription="Verwaltung der Voraussetzungen"
           buttons={[
             {
-              text: "Add Prerequistine",
-              style: { width: "200px" },
+              text: "Voraussetzungen hinzufügen",
+              style: { width: "300px" },
               onClick: handleAddPrerequisite,
             },
             {
-              text: "Back",
+              text: "Zurück",
+              onClick: navigateBack,
               style: { width: "150px" },
             },
           ]}
-        >
-          <input
-            className="dynamic-input-element"
-            style={{ width: "100%", minWidth: "300px" }}
-            placeholder="Specify Subject(s)"
-            value={newSubject}
-            onChange={(e) => setNewSubject(e.target.value)}
-          ></input>
-          <input
-            className="dynamic-input-element"
-            style={{ width: "100%", minWidth: "300px" }}
-            placeholder="Specify the number of credit(s)"
-            value={newCredits}
-            type="number"
-            onChange={(e) => setNewCredits(e.target.value)}
-          ></input>
-        </Header>
+        ></Header>
       </div>
       <div>
         <DynamicTable
@@ -191,6 +233,22 @@ const ModuleRequirements = () => {
           onClose={handleCloseForm}
           selectedModule={selectedModule}
           onSave={handleSaveFormData}
+          application_form_id={application_form_id}
+          requirement_id={selectedModule?.id}
+        />
+        <SaveDataPopup
+          headerText="Löschung bestätigen"
+          bodyText={[
+            "Sind Sie sicher, dass Sie diese Anforderung löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+          ]}
+          buttonColor="#D9534F"
+          isDialogOpen={isDialogOpen}
+          setIsDialogOpen={setIsDialogOpen}
+          navPath="#" // No navigation for delete
+          handleConfirm={confirmDelete}
+          handleCancel={() => setIsDialogOpen(false)}
+          confirmButtonText="Bestätigen" //
+          cancelButtonText="Zurück" //
         />
       </div>
     </div>

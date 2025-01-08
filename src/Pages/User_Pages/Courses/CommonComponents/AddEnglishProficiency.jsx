@@ -3,25 +3,29 @@ import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 import { useTranslation } from "react-i18next";
 
-const CRFModule5 = ({ errors }) => {
+const AddEnglishProficiency = ({ errors }) => {
   const { register } = useFormContext();
   const { t } = useTranslation();
 
   return (
-    <div style={{ marginTop: "70px" }}>
-      <p style={{ fontSize: "22px" }}>
-        {t("LANGUAGE_KNOWN")}: {t("GERMAN")}
+    <div style={{ marginTop: "90px" }}>
+      <p style={{ fontSize: "35px", fontWeight: "bold" }}>
+        {t("LANGUAGE_KNOWN")}: {t("ENGLISH")}
       </p>
       <div className="line"></div>
       <div className="form-group" style={{ marginTop: "40px" }}>
-        <label>{t("GERMAN_LEVEL")} </label>
+        <label>{t("ENGLISH_LEVEL")} </label>
         <select
-          name="selectedLanguage"
-          {...register("selectedLanguage")}
+          {...register("english_proficiency", {
+            validate: (value) => (value ? true : t("PART_ERROR_NORMAL")),
+          })}
           style={{
-            backgroundColor: errors?.selectedLanguage ? "#F8E4E4" : "white",
-            borderColor: errors?.selectedLanguage ? "#a94442" : "	#696969",
+            backgroundColor: errors?.english_proficiency ? "#F8E4E4" : "white",
+            border: errors?.english_proficiency
+              ? "3px solid #a94442"
+              : "2.5px solid #696969",
           }}
+          aria-invalid={errors?.english_proficiency ? "true" : "false"}
         >
           <option value="">{t("PLEASE_SELECT")}</option>
           <option value="DSH-2">DSH-2</option>
@@ -33,9 +37,14 @@ const CRFModule5 = ({ errors }) => {
           <option value="Other">Other</option>
           <option value="No Knowledge">No Knowledge</option>
         </select>
+        {errors?.english_proficiency && (
+          <p style={{ color: "#a94442" }} role="alert">
+            {errors?.english_proficiency.message || t("PART_ERROR_NORMAL")}
+          </p>
+        )}
       </div>
     </div>
   );
 };
 
-export default CRFModule5;
+export default AddEnglishProficiency;

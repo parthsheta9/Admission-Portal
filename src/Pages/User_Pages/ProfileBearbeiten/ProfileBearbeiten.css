@@ -11,18 +11,19 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 1300px; /* Set a consistent max-width for all profile forms */
+  max-width: 1500px; /* Set a consistent max-width for all profile forms */
   padding: 20px;
   margin: 0 auto; /* Center the form on larger screens */
   width: 100%; /* Ensure it takes the full available width */
   box-sizing: border-box; /* Include padding in width calculations */
+  box-shadow: #285f8f;
 }
 
 .form-group {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   align-items: center;
-  gap: 20px;
+  gap: 25px;
 }
 
 .form-group label {
@@ -30,25 +31,26 @@
   margin: 10px 0;
   min-width: 200px;
   line-height: 1.5;
-  font-size: 18px;
+  font-size: 22px;
   width: 100%;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
-  height: 50px;
+  height: 55px;
   width: 100%;
   padding: 10px;
   box-sizing: border-box;
   margin: 0;
-  font-size: 16px;
+  font-size: 22px;
   color: #555;
   background-color: #fff;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border: 2px solid #ccc;
+  border-radius: 6px;
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
   overflow: hidden;
+  text-align: left;
 }
 
 .form-group select,
@@ -61,8 +63,9 @@
 }
 
 .sec-header {
-  font-size: 22px;
+  font-size: 35px;
   font-weight: bold;
+  margin-top: 10px;
 }
 
 .credit-group {
@@ -85,6 +88,7 @@
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
 .header-text {
   margin-top: 3px;
   max-height: 100%;
@@ -115,6 +119,7 @@
   font-weight: bold;
   text-align: center;
   flex-grow: 1;
+  font-size: 30px;
 }
 
 .center-elements {
@@ -156,13 +161,13 @@
 }
 
 .continue-btn {
-  width: 100px;
-  height: 50px;
+  width: 100%;
+  height: 55px;
   margin-bottom: 200px;
   background-color: #337ab7;
   color: white;
   border: none;
-  font-size: 16px;
+  font-size: 22px;
   border-radius: 5px;
   outline: none;
   cursor: pointer;
@@ -182,8 +187,11 @@
   padding: 10px;
   color: #337ab7;
   border: none;
-  font-size: 18px;
+  font-size: 22px;
   margin-right: 15px;
+  border: 2.5px solid #9c9c9c;
+  border-radius: 20px;
+  font-weight: bold;
 }
 
 .btn-grading:hover {
@@ -192,16 +200,16 @@
 
 .grade-table-row {
   margin-bottom: 10px;
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .grade-container {
-  border: 0.5px solid;
-  border-color: #eeeeee;
-  padding: 15px;
+  border: 2.5px solid #515151;
+  padding: 30px;
   background-color: #eeeeee;
   height: auto;
   width: 1300px;
+  border-radius: 20px;
 }
 /* Apply background color to read-only inputs */
 input[readonly],
@@ -220,18 +228,18 @@ select[disabled]:hover {
 @media screen and (min-width: 1200px) {
   .form-group {
     grid-template-columns: 1fr 1fr;
-    gap: 30px;
+    gap: 50px;
   }
 
   .form-group label {
-    font-size: 20px;
+    font-size: 22px;
     margin-right: 20px;
   }
 
   .form-group input,
   .form-group select,
   .form-group textarea {
-    font-size: 18px;
+    font-size: 22px;
     padding: 12px;
   }
   .grade-container {
@@ -245,13 +253,13 @@ select[disabled]:hover {
   }
 
   .form-group label {
-    font-size: 18px;
+    font-size: 22px;
   }
 
   .form-group input,
   .form-group select,
   .form-group textarea {
-    font-size: 16px;
+    font-size: 22px;
     padding: 10px;
   }
   .grade-container {
@@ -267,13 +275,13 @@ select[disabled]:hover {
   }
 
   .form-group label {
-    font-size: 17px;
+    font-size: 20px;
   }
 
   .form-group input,
   .form-group select,
   .form-group textarea {
-    font-size: 16px;
+    font-size: 20px;
     padding: 8px;
   }
   .grade-container {
@@ -292,13 +300,13 @@ select[disabled]:hover {
   }
 
   .form-group label {
-    font-size: 16px;
+    font-size: 20px;
   }
 
   .form-group input,
   .form-group select,
   .form-group textarea {
-    font-size: 14px;
+    font-size: 20px;
     padding: 8px;
   }
   .grade-container {
@@ -318,13 +326,13 @@ select[disabled]:hover {
   }
 
   .form-group label {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .form-group input,
   .form-group select,
   .form-group textarea {
-    font-size: 14px;
+    font-size: 16px;
     padding: 6px;
   }
   .grade-container {

@@ -1,69 +1,105 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Header from "../AdminCommonComponents/Header";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import EditDocRequirements from "./EditDocRequirements";
+import useHandleBack from "./useHandleBack";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
+import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import {
+  getDocumentRequirements,
+  deleteDocumentRequirements,
+} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+import SaveDataPopup from "../../User_Pages/Courses/CommonComponents/SaveDataPopup";
 
-const DocumentRequirements = ({ courseId, onSave }) => {
+const DocumentRequirements = () => {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const navigateBack = useHandleBack();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const application_form_id = location.state?.application_form_id;
+  const semesters = location.state?.semesters;
+
+  const {
+    data: documentRequirementsResponse,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["documentRequirements", application_form_id],
+    queryFn: () => getDocumentRequirements(application_form_id),
+    enabled: Boolean(application_form_id),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteDocumentRequirements,
+    onSuccess: () => {
+      console.log(
+        `Double degree with ID ${deleteTargetId} deleted successfully.`
+      );
+      setRows((prevRows) =>
+        prevRows.filter((row) => row.id !== deleteTargetId)
+      );
+      setIsDialogOpen(false); // Close the popup
+    },
+    onError: (error) => {
+      console.error("Error deleting the double degree:", error);
+      setIsDialogOpen(false); // Close the popup
+    },
+  });
+
   const columns = [
     {
       field: "name_de",
-      label: "List of documents required for admission",
+      label: "Liste der zur Zulassung benötigten Dokument",
       align: "center",
     },
     {
       field: "type",
-      label: "Type",
+      label: "Art",
       align: "center",
     },
     {
       field: "functions",
-      label: "Functions",
+      label: "Funktionen",
       align: "center",
     },
   ];
 
-  const [rows, setRows] = useState([
-    {
-      id: 1,
-      name_de: "CV",
-      type: "ACB",
-    },
-    {
-      id: 2,
-      name_de: "Transcript",
-      type: "ACB",
-    },
-    {
-      id: 3,
-      name_de: "Certificate",
-      type: "vvv",
-    },
-  ]);
-
+  const [rows, setRows] = useState([]);
   const [editDocsForm, setEditDocForm] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [newDocument, setNewDocument] = useState("");
+
+  useEffect(() => {
+    if (documentRequirementsResponse?.data) {
+      const fetchedDocumentRequirements = documentRequirementsResponse.data;
+
+      const mappedRows = fetchedDocumentRequirements.map((req) => ({
+        id: req.id,
+        name_de: req.name_de,
+        type: req?.type,
+      }));
+      setRows(mappedRows);
+      console.log(fetchedDocumentRequirements, "fetchedDocumentRequirements");
+    }
+  }, [documentRequirementsResponse?.data]);
 
   const handleEditClick = (doc) => {
     setSelectedDoc(doc);
     setEditDocForm(true);
   };
   const handleAddDocument = () => {
-    if (!newDocument.trim()) {
-      return;
-    }
-
     const newDoc = {
-      id: Date.now(),
-      name_de: newDocument,
-      type: "N/A",
+      id: null,
+      name_de: "",
+      type: "",
     };
 
     console.log(`Added Document: ${newDocument}`);
     setRows((prevRows) => [...prevRows, newDoc]);
     setSelectedDoc(newDoc);
     setEditDocForm(true);
-    setNewDocument("");
   };
 
   const handleCloseForm = () => {
@@ -76,17 +112,19 @@ const DocumentRequirements = ({ courseId, onSave }) => {
     );
     setRows(updatedRows);
 
-    if (onSave) {
-      onSave(courseId, updatedRows);
-    }
-
     setEditDocForm(false);
   };
 
   const handleDelete = (id) => {
-    const updatedRows = rows.filter((row) => row.id !== id);
-    setRows(updatedRows);
-    onSave(courseId, updatedRows);
+    console.log("Opening SaveDataPopup for double degree ID:", id);
+    setDeleteTargetId(id); // Set the target ID
+    setIsDialogOpen(true); // Open the confirmation dialog
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTargetId) return;
+
+    deleteMutation.mutate(deleteTargetId);
   };
 
   const rowsWithFeatures = rows.map((row) => ({
@@ -109,31 +147,33 @@ const DocumentRequirements = ({ courseId, onSave }) => {
       </div>
     ),
   }));
+
+  if (isLoading) {
+    return <LoadingAnimation />;
+  }
+
+  if (isError) {
+    return <div>There was an error loading the requirements.</div>;
+  }
+
   return (
     <div>
       <div>
         <Header
-          headerDescription="Management of documents required for admission"
+          headerDescription="Verwaltung der für die Zulassung benötigten Dokumente"
           buttons={[
             {
-              text: "Add Documents",
+              text: "Dokument hinzufügen",
               onClick: handleAddDocument,
-              style: { width: "200px" },
+              style: { width: "250px" },
             },
             {
-              text: "Back",
+              text: "Zurück",
+              onClick: navigateBack,
               style: { width: "150px" },
             },
           ]}
-        >
-          <input
-            className="dynamic-input-element"
-            style={{ width: "100%", minWidth: "300px" }}
-            placeholder="Name of the document"
-            value={newDocument}
-            onChange={(e) => setNewDocument(e.target.value)}
-          ></input>
-        </Header>
+        ></Header>
       </div>
       <div>
         <DynamicTable
@@ -147,6 +187,22 @@ const DocumentRequirements = ({ courseId, onSave }) => {
           onClose={handleCloseForm}
           selectedDoc={selectedDoc}
           onSave={handleSaveFormData}
+          semesters={semesters}
+          application_form_id={application_form_id}
+          relevant_document_id={selectedDoc?.id}
+        />
+        <SaveDataPopup
+          headerText="Löschung bestätigen"
+          bodyText={[
+            "Sind Sie sicher, dass Sie dieses Double-Degree-Programm löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+          ]}
+          buttonColor="#D9534F"
+          isDialogOpen={isDialogOpen}
+          setIsDialogOpen={setIsDialogOpen}
+          handleConfirm={confirmDelete}
+          handleCancel={() => setIsDialogOpen(false)}
+          confirmButtonText="Bestätigen"
+          cancelButtonText="Zurück"
         />
       </div>
     </div>

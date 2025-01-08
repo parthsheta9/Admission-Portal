@@ -10,7 +10,7 @@ import "./CourseSelection.css";
 import { Link } from "react-router-dom";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import { useTranslation } from "react-i18next";
-import { useCommonFormContext } from "../../../contexts/CommonFormContext";
+import "./CourseSelection.css";
 
 function createCourseInfo(masterProgramName, term, application, status) {
   return { masterProgramName, term, application, status };
@@ -44,7 +44,8 @@ const CourseSelection = () => {
     createCourseInfo(
       "Course Reg Form",
       "WiSe 2023",
-      <div className="apply-btn-container"><em></em>
+      <div className="apply-btn-container">
+        <em></em>
         <Link to="/CourseRegForm" className="apply-btn">
           {t("APPLY")}
         </Link>
@@ -65,13 +66,34 @@ const CourseSelection = () => {
 
   const elements = [
     <Link to="/edit-profile" className="nav-element">
-      <p style={{ textTransform: "uppercase" }}>{t("EDIT PROFILE")}</p>
+      <p
+        style={{
+          textTransform: "uppercase",
+          fontWeight: "bold",
+          fontSize: "27px",
+        }}
+      >
+        {t("EDIT PROFILE")}
+      </p>
     </Link>,
 
     <a type="button" onClick={handleDeleteProfile} className="nav-element">
-      <p style={{ textTransform: "uppercase" }}>{t("DELETE PROFILE")}</p>
+      <p
+        style={{
+          textTransform: "uppercase",
+          fontWeight: "bold",
+          fontSize: "27px",
+        }}
+      >
+        {t("DELETE PROFILE")}
+      </p>
     </a>,
-    <a type="button" onClick={handleLogout} className="nav-element">
+    <a
+      type="button"
+      onClick={handleLogout}
+      className="nav-element"
+      style={{ fontWeight: "bold", fontSize: "27px" }}
+    >
       LOGOUT
     </a>,
   ];
@@ -88,12 +110,19 @@ const CourseSelection = () => {
               <TableContainer component={Paper}>
                 <Table sx={{ minWidth: 650 }} aria-label="simple table">
                   <TableHead>
-                    <TableRow>
+                    <TableRow
+                      style={{
+                        border: "2px solid #D3D3D3",
+                        padding: "10px",
+                        height: "85px",
+                        borderRadius: "4px",
+                      }}
+                    >
                       <TableCell
                         className="table-metadata"
                         style={{
                           fontWeight: "bold",
-                          fontSize: "18px",
+                          fontSize: "22px",
                         }}
                       >
                         {t("MASTER_STUDY")}
@@ -105,7 +134,7 @@ const CourseSelection = () => {
                         style={{
                           fontWeight: "bold",
                           textAlign: "center",
-                          fontSize: "18px",
+                          fontSize: "22px",
                         }}
                       >
                         Term
@@ -117,7 +146,7 @@ const CourseSelection = () => {
                         style={{
                           fontWeight: "bold",
                           textAlign: "center",
-                          fontSize: "18px",
+                          fontSize: "22px",
                         }}
                       >
                         {t("APPLICATION")}
@@ -129,7 +158,7 @@ const CourseSelection = () => {
                         style={{
                           fontWeight: "bold",
                           textAlign: "center",
-                          fontSize: "18px",
+                          fontSize: "22px",
                         }}
                       >
                         {t("STATUS")}
@@ -139,30 +168,49 @@ const CourseSelection = () => {
                   <TableBody>
                     {rows.map((row) => (
                       <TableRow
+                        style={{
+                          border: "2px solid #D3D3D3",
+                          backgroundColor: "#eeeeee",
+                          padding: "10px",
+                          height: "85px",
+                        }}
                         key={row.masterProgramName}
                         sx={{
                           "&:last-child td, &:last-child th": { border: 0 },
                         }}
                       >
                         <TableCell
-                          style={{ fontSize: "18px" }}
+                          style={{
+                            fontSize: "22px",
+                          }}
                           component="th"
                           scope="row"
                         >
                           {row.masterProgramName}
                         </TableCell>
                         <TableCell
-                          style={{ textAlign: "center", fontSize: "18px" }}
+                          style={{
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
                           align="right"
                         >
                           {row.term}
                         </TableCell>
-                        <TableCell style={{ fontSize: "18px" }} align="right">
+
+                        <TableCell
+                          style={{
+                            fontSize: "22px",
+                          }}
+                          align="right"
+                        >
                           {row.application}
                         </TableCell>
                         <TableCell
-                          className="statusApplication-btn"
-                          style={{ textAlign: "center", fontSize: "18px" }}
+                          style={{
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
                           align="right"
                         >
                           <button className="glyphicon">?</button>

@@ -109,7 +109,11 @@ export const Navbar = () => {
 
   return (
     <div>
-      <HeaderPage headerText={headerText} centerElements={centerElements} />
+      <HeaderPage
+        headerText={headerText}
+        centerElements={centerElements}
+        hideLanguageSwitch={true}
+      />
     </div>
   );
 };

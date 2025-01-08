@@ -10,15 +10,16 @@ import FTAFurtherInformation from "./Courses/FinTaxAcc/FTAFurtherInformation";
 import CreateAccount from "./CreateAccount";
 import LoginPage from "./LoginPage";
 import ForgotPassword from "./ForgotPassword";
-import { CourseExtraRequirementsProvider } from "../../contexts/CourseExtraRequirementContext";
 import FTADocUpload from "./Courses/FinTaxAcc/FTADocUpload";
-import { FinTaxAccContextProvider } from "../../contexts/FinTaxAccContext";
 import "../../Utility/i18n_language";
 import DynamicForm from "./Courses/DynamicForm";
 import CourseSelect from "./CourseSelection/CourseSelect";
 import ApplicationPage1 from "./ApplicationPages/ApplicationPage1";
 import ApplicationPage2 from "./ApplicationPages/ApplicationPage2";
 import ApplicationPage3 from "./ApplicationPages/ApplicationPage3";
+import Page1 from "./ApplicationPages/Page1";
+import Page2 from "./ApplicationPages/Page2";
+import Page3 from "./ApplicationPages/Page3";
 
 const UserPages = () => {
   return (
@@ -28,19 +29,15 @@ const UserPages = () => {
         <Routes>
           <Route path="/" element={<LoginPage />} />
           <Route path="/course" element={<CourseSelect />} />
+          <Route path="/course/App_page1" element={<Page1 />} />
+          <Route path="/course/App_page2" element={<Page2 />} />
+          <Route path="/course/App_page3" element={<Page3 />} />
           <Route path="/course/page1" element={<ApplicationPage1 />} />
           <Route path="/course/page2" element={<ApplicationPage2 />} />
           <Route path="/course/page3" element={<ApplicationPage3 />} />
           <Route path="/Course-Selection" element={<CourseSelection />} />
           <Route path="/edit-profile" element={<ProfileBearbeiten />} />
-          <Route
-            path="/FinTaxAcc"
-            element={
-              <FinTaxAccContextProvider>
-                <FinTaxAcc />
-              </FinTaxAccContextProvider>
-            }
-          />
+          <Route path="/FinTaxAcc" element={<FinTaxAcc />} />
           <Route path="/testing" element={<DynamicForm />}></Route>
           <Route
             path="/FinTaxAcc/further-information"
@@ -52,14 +49,7 @@ const UserPages = () => {
           />
           <Route path="/MathEcoStat" element={<MathEcoStat />} />
 
-          <Route
-            path="/CourseRegForm"
-            element={
-              <CourseExtraRequirementsProvider>
-                <CourseRegistrationForm />
-              </CourseExtraRequirementsProvider>
-            }
-          />
+          <Route path="/CourseRegForm" element={<CourseRegistrationForm />} />
 
           <Route path="/Create-an-account" element={<CreateAccount />} />
           <Route path="/Forgot-Password" element={<ForgotPassword />} />

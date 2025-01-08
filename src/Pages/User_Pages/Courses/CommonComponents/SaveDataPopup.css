@@ -79,7 +79,7 @@
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 21px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1;
   color: lightgray;
@@ -107,4 +107,11 @@
   gap: 25px;
   padding: 20px;
   justify-content: flex-end;
+}
+/* Target ordered and unordered lists inside the CKEditor */
+.ck-content ol,
+.ck-content ul {
+  margin-left: 10px; /* Add margin to the left for better visibility */
+  padding-left: 10px; /* Add padding to ensure numbers are visible */
+  list-style-position: outside; /* Ensure numbers or bullets are inside the content box */
 }

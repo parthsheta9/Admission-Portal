@@ -20,6 +20,8 @@ import ListOfRequirements from "./Bewerbungsverwaltung/ListOfRequirements";
 import ModuleRequirements from "./Studiengangsverwaltung/ModuleRequirements";
 import DocumentRequirements from "./Studiengangsverwaltung/DocumentRequirements";
 import DoubleDegreeRequirements from "./Studiengangsverwaltung/DoubleDegreeRequirements";
+import Testing from "./Testing";
+import "./Admin_Pages.css";
 
 const Admin_Pages = () => {
   return (
@@ -32,6 +34,8 @@ const Admin_Pages = () => {
           path="/Studiengangsverwaltung"
           element={<STUDIENGANGSVERWALTUNG />}
         />
+
+        <Route path="/demo" element={<Testing></Testing>}></Route>
         <Route
           path="Studiengangsverwaltung/module-requirements"
           element={<ModuleRequirements />}

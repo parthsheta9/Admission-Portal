@@ -6,19 +6,19 @@ const StudyData = () => {
   const { register, watch } = useFormContext();
   const { t } = useTranslation();
 
-  const degreeCompleted = watch("degreeCompleted", "Yes"); // default value is "Yes"
-  const otherDegrees = watch("otherDegrees", "Yes"); // default value is "Yes"
+  const degreeCompleted = watch("finished_degree", "Yes"); // default value is "Yes"
+  const furtherDegrees = watch("further_degrees", "No"); // default value is "Yes"
 
   return (
     <div className="centerAll">
       <div className="profile-form">
         <p
-          style={{ fontWeight: "bold", marginBottom: "10px", fontSize: "20px" }}
+          style={{ fontWeight: "bold", marginBottom: "10px", fontSize: "35px" }}
         >
           {t("PROGRESS_STUDY")}
         </p>
-        <div className="credit-group">
-          <label htmlFor="finished_thesis" style={{ fontSize: "20px" }}>
+        <div className="form-group">
+          <label htmlFor="finished_thesis" style={{ fontSize: "22px" }}>
             {t("COURSE_COMPLETION")}
           </label>
           <select
@@ -26,40 +26,61 @@ const StudyData = () => {
               width: "100%",
               height: "50px",
             }}
-            id="finished_thesis"
-            {...register("finished_thesis")}
+            id="finished_degree"
+            {...register("finished_degree")}
           >
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
+            </option>
             <option value="Yes">Yes</option>
             <option value="No">No</option>
           </select>
+        </div>
 
-          {degreeCompleted === "No" && (
+        {degreeCompleted === "No" && (
+          <div style={{ display: "flex", flexDirection: "column" }}>
             <div className="form-group">
-              <label htmlFor="creditsAccomplished" style={{ fontSize: "20px" }}>
+              <label htmlFor="credits" style={{ fontSize: "22px" }}>
                 <img
                   src="http://134.76.17.234/img/arrow.png"
                   style={{ width: "20px", height: "15px" }}
                   alt="arrow"
                 ></img>
+                {""} {""}
                 {t("HOW_MANY_CREDIT")}
               </label>
               <input
                 type="number"
-                id="creditsAccomplished"
-                {...register("creditsAccomplished")}
-                placeholder="Number of Credits"
+                onKeyDown={(e) => {
+                  if (
+                    e.key === "e" ||
+                    e.key === "E" ||
+                    e.key === "+" ||
+                    e.key === "-"
+                  ) {
+                    e.preventDefault();
+                  }
+                }}
+                onInput={(e) =>
+                  (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                }
+                id="credits"
+                {...register("credits")}
+                placeholder="Credits"
                 style={{
                   width: "100%",
                   height: "50px",
                 }}
               />
-
-              <label htmlFor="degreeCertificate" style={{ fontSize: "20px" }}>
+            </div>
+            <div className="form-group">
+              <label htmlFor="finished_thesis" style={{ fontSize: "22px" }}>
                 <img
                   src="http://134.76.17.234/img/arrow.png"
                   style={{ width: "20px", height: "15px" }}
                   alt="arrow"
                 ></img>
+                {""} {""}
                 {t("BACHELOR_COMPLETION")}
               </label>
               <select
@@ -67,17 +88,20 @@ const StudyData = () => {
                   width: "100%",
                   height: "50px",
                 }}
-                className="input-design"
-                id="degreeCertificate"
-                {...register("degreeCertificate")}
+                id="finished_degree"
+                {...register("finished_thesis")}
               >
+                <option value="" disabled hidden>
+                  {t("PLEASE_SELECT")}
+                </option>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
               </select>
             </div>
-          )}
-
-          <label htmlFor="otherDegrees" style={{ fontSize: "20px" }}>
+          </div>
+        )}
+        <div className="form-group">
+          <label htmlFor="further_degrees" style={{ fontSize: "22px" }}>
             {t("OTHER_QUALIFICATION")}
           </label>
           <select
@@ -85,33 +109,34 @@ const StudyData = () => {
               width: "100%",
               height: "50px",
             }}
-            className="input-design"
-            id="otherDegrees"
-            {...register("otherDegrees")}
+            id="further_degrees"
+            {...register("further_degrees")}
           >
-            <option value="Yes">Please Select</option>
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
+            </option>
             <option value="Yes">Yes</option>
             <option value="No">No</option>
           </select>
-
-          {otherDegrees === "Yes" && (
-            <>
-              <label htmlFor="otherDegreeDetails" style={{ fontSize: "20px" }}>
-                {t("WHICH")}
-              </label>
-              <input
-                type="text"
-                id="otherDegreeDetails"
-                {...register("otherDegreeDetails")}
-                placeholder="Details of other degrees"
-                style={{
-                  width: "100%",
-                  height: "50px",
-                }}
-              />
-            </>
-          )}
         </div>
+
+        {furtherDegrees === "Yes" && (
+          <div className="form-group">
+            <label htmlFor="further_degrees_yes" style={{ fontSize: "22px" }}>
+              {t("WHICH")}
+            </label>
+            <input
+              type="text"
+              id="further_degrees_yes"
+              {...register("further_degrees_yes")}
+              placeholder={t("WHICH")}
+              style={{
+                width: "100%",
+                height: "50px",
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

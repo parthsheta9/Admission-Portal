@@ -3,7 +3,7 @@ import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import Header from "../AdminCommonComponents/Header";
 import EnterModule from "../Moduledatenbank/EnterModule";
 
-const MODULDATENBANK = () => {
+const NACKRÜCKVERFAHREN = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
@@ -19,6 +19,9 @@ const MODULDATENBANK = () => {
   const [moduleCategory, setModuleCategory] = useState(
     "Please select the study program"
   );
+
+  const handleCheckboxChange = () => {};
+
   // Initial rows data
   const [moduleDatabankRow, setModuleDatabankRow] = useState([
     {
@@ -204,7 +207,7 @@ const MODULDATENBANK = () => {
               handleNextPage={handleNextPage}
               handlePageClick={handlePageClick}
             />
-          </div>{" "}
+          </div>
         </div>
         <div style={{ width: "100%", height: "200px" }}></div>
         <EnterModule
@@ -218,4 +221,4 @@ const MODULDATENBANK = () => {
   );
 };
 
-export default MODULDATENBANK;
+export default NACKRÜCKVERFAHREN;

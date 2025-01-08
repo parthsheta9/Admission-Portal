@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Header from "../AdminCommonComponents/Header";
 
 const MONITORING = () => {
-  const moduleName = "FinTax";
+  const moduleName = "";
   const handleEnterModule = () => {
     console.log("Module saved:", moduleName, moduleCategory);
   };

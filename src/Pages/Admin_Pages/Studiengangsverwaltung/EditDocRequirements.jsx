@@ -1,47 +1,157 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  getEditDocRequirementData,
+  editDocRequirements,
+} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 
-const EditDocRequirements = ({ open, onClose, selectedDoc, onSave }) => {
+const EditDocRequirements = ({
+  open,
+  onClose,
+  selectedDoc,
+  onSave,
+  application_form_id,
+  relevant_document_id,
+}) => {
   const { register, handleSubmit, setValue, reset } = useForm();
 
+  const [closing, setClosing] = useState(false);
+
+  const queryClient = useQueryClient();
+
+  const {
+    data: editDocRequirementResponse,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["editDocRequirement", relevant_document_id],
+    queryFn: () => getEditDocRequirementData(relevant_document_id),
+    enabled: Boolean(relevant_document_id),
+  });
   useEffect(() => {
-    if (selectedDoc) {
-      setValue("name_de", selectedDoc.name_de || "");
-      setValue("description_de", selectedDoc.description_de || "");
-      setValue("description_en", selectedDoc.description_en || "");
+    if (editDocRequirementResponse?.data) {
+      console.log(
+        editDocRequirementResponse?.data,
+        "editDocRequirementResponse"
+      );
+      setValue("name_de", editDocRequirementResponse?.data.name_de || "");
+      setValue("name_en", editDocRequirementResponse?.data.name_en || "");
+      setValue(
+        "description_de",
+        editDocRequirementResponse?.data.description_de || ""
+      );
+      setValue(
+        "description_en",
+        editDocRequirementResponse?.data.description_en || ""
+      );
+      setValue("type", editDocRequirementResponse?.data.type || "");
+      setValue(
+        "mandatory",
+        editDocRequirementResponse?.data.mandatory ? "yes" : "no"
+      );
     } else {
       reset();
     }
-  }, [selectedDoc, setValue, reset]);
+  }, [editDocRequirementResponse?.data, setValue, reset]);
+
+  const mutation = useMutation({
+    mutationFn: editDocRequirements,
+    onSuccess: (data) => {
+      console.log("Successfully updated requirement:", data);
+      onSave(data);
+      onClose();
+    },
+    onError: (error) => {
+      console.error("Error updating requirement:", error);
+    },
+  });
 
   const onSubmit = (data) => {
-    console.log("Saved Data:", data);
+    const isNew = !relevant_document_id;
+
+    const payload = {
+      document_id: isNew ? null : relevant_document_id,
+      application_form_id,
+      name_de: data.name_de || "",
+      name_en: data.name_en || "",
+      description_de: data.description_de || "",
+      description_en: data.description_en || "",
+      mandatory: data.mandatory === "yes",
+    };
+    console.log(payload, "payload");
+    mutation.mutate(payload, {
+      onSuccess: () => {
+        queryClient.invalidateQueries([
+          "documentRequirements",
+          application_form_id,
+        ]);
+        onSave(data);
+        onClose();
+      },
+    });
+    console.log(payload, "payload");
+
     onSave(data);
     onClose();
   };
-  if (!open) return null;
+
+  const handleClose = () => {
+    setClosing(true); // Trigger closing animation
+    setTimeout(() => {
+      setClosing(false);
+      onClose(); // Call the onClose prop after animation ends
+    }, 500); // Match the duration of the fade-out animation
+  };
+
+  if (!open && !closing) return null;
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content">
-        <h2>Edit document</h2>
+      <div className={`modal-content ${closing ? "closing" : ""}`}>
+        <div className="modal-content-header">
+          <h2>Dokument bearbeiten</h2>
+          <button className="close-button" onClick={handleClose}>
+            ×
+          </button>
+        </div>
+
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="modal-body">
-            <label>Name of the document</label>
+            <label>Name des Dokuments:</label>
             <input type="text" {...register("name_de")} />
 
-            <label>Description text: (German)</label>
+            <label>Name des Dokuments (Englisch):</label>
+            <input type="text" {...register("name_en")} />
+
+            <label>Mandatory:</label>
+            <select {...register("mandatory")}>
+              <option value="" disabled hidden>
+                Bitte auswählen
+              </option>
+              <option value="yes">Ja</option>
+              <option value="no">Nein</option>
+            </select>
+
+            <label>Art des Dokuments:</label>
+            <input
+              placeholder="Art des Dokuments"
+              {...register("type")}
+            ></input>
+
+            <label>Beschreibungstext: (Deutsch):</label>
             <textarea
               style={{ height: "150px" }}
               {...register("description_de")}
-              placeholder="Any text can be inserted here to describe the requirement."
+              placeholder="Hier kann beliebiger Text eingefügt werden, der als Beschreibung für die Voraussetzung dient."
             />
 
-            <label>Description text: (English)</label>
+            <label>Beschreibungstext: (Englisch):</label>
             <textarea
               style={{ height: "150px" }}
               {...register("description_en")}
-              placeholder="Any text can be inserted here to describe the requirement."
+              placeholder="Hier kann beliebiger Text eingefügt werden, der als Beschreibung für die Voraussetzung dient."
             />
 
             <div className="EditCourseButton" style={{ padding: "0px" }}>
@@ -53,16 +163,16 @@ const EditDocRequirements = ({ open, onClose, selectedDoc, onSave }) => {
                   color: "#333333",
                   border: "1px grey solid",
                 }}
-                onClick={onClose}
+                onClick={handleClose}
               >
-                Close
+                Schließen
               </button>
               <button
                 className="dynamic-input-btn"
                 style={{ background: "#337AB7" }}
                 type="submit"
               >
-                Save
+                Speichern
               </button>
             </div>
           </div>

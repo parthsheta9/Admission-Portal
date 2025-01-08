@@ -1,11 +1,10 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
-import { useExtraRequirementsFormFields } from "../../../../contexts/CourseExtraRequirementContext";
 
 const CRFModule1 = ({ errors }) => {
   const { register } = useFormContext();
-  const { additionalFields } = useExtraRequirementsFormFields();
+  const { additionalFields } = [];
 
   return (
     <form>
@@ -32,7 +31,7 @@ const CRFModule1 = ({ errors }) => {
           <option value="no">No</option>
         </select>
       </div>
-      {additionalFields.map((field) => (
+      {additionalFields?.map((field) => (
         <div
           key={field.name}
           style={{ marginTop: "20px" }}

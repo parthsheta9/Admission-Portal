@@ -4,15 +4,21 @@ import { useTranslation } from "react-i18next";
 import "./Module.css";
 
 const AddModules = ({ name }) => {
-  const { control } = useFormContext();
+  const { control, register } = useFormContext();
   const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({
     control,
     name,
   });
 
+  useEffect(() => {
+    if (fields.length === 0) {
+      append({ module_name: "", university__name: "", credits: null });
+    }
+  }, [fields.length, append]);
+
   return (
-    <div style={{ marginTop: "70px" }}>
+    <div style={{ marginTop: "70px", marginBottom: "20px" }}>
       <div className="CRFModule2-container">
         <div>{t("MODULE_TITEL")}</div>
         <div>{t("UNI_NAME")}</div>
@@ -21,41 +27,39 @@ const AddModules = ({ name }) => {
       <div className="line"></div>
       {fields.map((item, index) => (
         <div className="dynamic-input" key={item.id}>
-          <Controller
-            name={`${name}.${index}.moduleTitle`}
-            control={control}
-            render={({ field }) => (
-              <input
-                {...field}
-                className="dynamic-input-element"
-                placeholder={t("MODULE_NAME")}
-              />
-            )}
+          <input
+            className="dynamic-input-element"
+            placeholder={t("MODULE_NAME")}
+            {...register(`${name}[${index}].module_name`)}
           />
-          <Controller
-            name={`${name}.${index}.nameOfTheUniversity`}
-            control={control}
-            render={({ field }) => (
-              <input
-                {...field}
-                className="dynamic-input-element"
-                placeholder="Sonstige"
-              />
-            )}
+
+          <input
+            className="dynamic-input-element"
+            placeholder="Sonstige"
+            {...register(`${name}[${index}].university__name`)}
           />
-          <Controller
-            name={`${name}.${index}.credits`}
-            control={control}
-            render={({ field }) => (
-              <input
-                {...field}
-                type="number"
-                min="0"
-                className="dynamic-input-element"
-                placeholder={t("NO_OF_CREDITS")}
-              />
-            )}
+
+          <input
+            type="number"
+            onKeyDown={(e) => {
+              if (
+                e.key === "e" ||
+                e.key === "E" ||
+                e.key === "+" ||
+                e.key === "-"
+              ) {
+                e.preventDefault();
+              }
+            }}
+            onInput={(e) =>
+              (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+            }
+            min="0"
+            className="dynamic-input-element"
+            placeholder={t("NO_OF_CREDITS")}
+            {...register(`${name}[${index}].credits`)}
           />
+
           {index === 0 ? (
             <button
               style={{ maxWidth: "100%" }}
@@ -87,9 +91,14 @@ const AddModules = ({ name }) => {
           type="button"
           className="dynamic-input-btn"
           onClick={() =>
-            append({ moduleTitle: "", nameOfTheUniversity: "", credits: "" })
+            append({ module_name: "", university__name: "", credits: null })
           }
-          style={{ marginTop: "40px" }}
+          style={{
+            margin: "40px 65px 0px 40px",
+            width: "240px",
+            height: "50px",
+            fontSize: "22px",
+          }}
         >
           {t("ADD_MODULE")}
         </button>

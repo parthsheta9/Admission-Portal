@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Header from "../AdminCommonComponents/Header";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import { useNavigate } from "react-router-dom";
+import CreditsTable from "./CreditsTable";
 
 const ModuleCertificate = () => {
   const navigate = useNavigate();
@@ -107,6 +108,7 @@ const ModuleCertificate = () => {
           </select>
         </Header>
       </div>
+
       <div
         style={{
           maxWidth: "1250px",
@@ -133,20 +135,7 @@ const ModuleCertificate = () => {
           >
             Modules by Lennard Wigbers pending examination So far,
           </p>
-          <p style={{ textAlign: "justify", marginTop: "10px" }}>
-            have been confirmed in the area of ​​mathematics, statistics or
-            econometrics and there are 10 credits of requirements. The area is
-            therefore fulfilled. So far, 13/60 have been confirmed in the area
-            of ​​business administration and economics and there are 18 credits
-            of requirements. This means that 29 credits are missing . So far,
-            12/10 have been confirmed in the area of ​​unicorn research and
-            there are 1 credit of requirements. The area is therefore fulfilled.
-            So far, 0/23 have been confirmed in the area of ​​xxx and there are
-            0 credits of requirements. This means that 23 credits are missing .
-            So far, 0/6 have been confirmed in the area of ​​capitalism research
-            and there are 0 credits of requirements. This means that 6 credits
-            are missing. A total of 34 credits are missing .
-          </p>
+          <CreditsTable />
         </div>
         <div
           style={{

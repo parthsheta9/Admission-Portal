@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import MESModule1 from "./MESModule1";
 import AddModules from "../CommonComponents/AddModules";
 import MESModule2 from "./MESModule2";
-import CRFModule5 from "../CourseRegistrationForm/CRFModule5";
+import CRFModule5 from "../CommonComponents/AddGermanProficiency";
 import CRFModule6 from "../CommonComponents/AddLanguage";
 import AddStuddyAbroad from "../CommonComponents/AddStuddyAbroad";
 import AddInternships from "../CommonComponents/AddInternships";
@@ -13,19 +13,13 @@ import { FormProvider, useForm } from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import NavBarUserPages from "../../NavBarUserPages/NavBarUserPages";
-import { useCommonFormContext } from "../../../../contexts/CommonFormContext";
+
 import SaveDataPopup from "../CommonComponents/SaveDataPopup";
 import HeaderPage from "../CommonComponents/HeaderPage";
 
 const MathEcoStat = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [errors, setErrors] = useState({});
-  const {
-    totalCreditsModules1MathEcoStat,
-    totalCreditsModules2MathEcoStat,
-    setTotalCreditsModules1MathEcoStat,
-    setTotalCreditsModules2MathEcoStat,
-  } = useCommonFormContext();
 
   const methods = useForm({
     defaultValues: {
@@ -124,18 +118,6 @@ const MathEcoStat = () => {
 
     setErrors({});
 
-    const totalCreditsModules1MathEcoStat = data.MathEcoStatModules1.reduce(
-      (total, current) => total + (parseInt(current.credits) || 0),
-      0
-    );
-    const totalCreditsModules2MathEcoStat = data.MathEcoStatModules2.reduce(
-      (total, current) => total + (parseInt(current.credits) || 0),
-      0
-    );
-
-    setTotalCreditsModules1MathEcoStat(totalCreditsModules1MathEcoStat);
-    setTotalCreditsModules2MathEcoStat(totalCreditsModules2MathEcoStat);
-
     setIsDialogOpen(true);
   };
 
@@ -183,13 +165,6 @@ const MathEcoStat = () => {
             <SaveDataPopup
               headerText="Your data will now be temporarily stored until the application
                 has been sent."
-              bodyText={[
-                "The module services you entered are shown below:",
-                `In the first section of mathematics, statistics or econometrics you have so far entered ${totalCreditsModules1MathEcoStat} credits of the minimum 12 credits required.`,
-                `In the second section of business administration and economics, you have so far entered ${totalCreditsModules2MathEcoStat} credits of the minimum required 60 credits.`,
-
-                "After saving you will be redirected to the last page of the application form.",
-              ]}
               isDialogOpen={isDialogOpen}
               setIsDialogOpen={setIsDialogOpen}
               buttonColor="#3370B7"

@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import Header from "../AdminCommonComponents/Header";
 
 const KOMMISSION = () => {
+   const moduleName=""
   const handleEnterModule = () => {
-    const moduleName = "FinTax";
     console.log("Module saved:", moduleName, moduleCategory);
   };
   const [moduleCategory, setModuleCategory] = useState(

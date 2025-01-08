@@ -9,23 +9,19 @@ const DegreeData = () => {
   const { register, setValue, watch } = useFormContext();
   const { t } = useTranslation();
 
-  const gradingGerman = watch("gradingGerman");
-  const gradingNumeric = watch("gradingNumeric");
-  const gradingAlphaNumeric = watch("gradingAlphaNumeric");
+  const gradeGerman = watch("gradeGerman");
+  const gradeNumerical = watch("gradeNumerical");
+  const gradeOther = watch("gradeOther");
 
   const handleGradeChange = (gradingSystem) => {
     // Reset all grading systems
-    setValue("gradingGerman", false);
-    setValue("gradingNumeric", false);
-    setValue("gradingAlphaNumeric", false);
+    setValue("gradeGerman", false);
+    setValue("gradeNumerical", false);
+    setValue("gradeOther", false);
 
     // Set the selected grading system
     setValue(gradingSystem, true);
   };
-
-  useEffect(() => {
-    setValue("gradingGerman", true);
-  }, [setValue]);
 
   return (
     <div>
@@ -46,7 +42,7 @@ const DegreeData = () => {
                       <button
                         className="btn-grading"
                         type="button"
-                        onClick={() => handleGradeChange("gradingGerman")}
+                        onClick={() => handleGradeChange("gradeGerman")}
                       >
                         {t("GRADING")} : {t("GERMAN")}
                       </button>
@@ -55,7 +51,7 @@ const DegreeData = () => {
                       <button
                         className="btn-grading"
                         type="button"
-                        onClick={() => handleGradeChange("gradingNumeric")}
+                        onClick={() => handleGradeChange("gradeNumerical")}
                       >
                         {t("GRADING")} ({t("NUMERIC")})
                       </button>
@@ -64,7 +60,7 @@ const DegreeData = () => {
                       <button
                         className="btn-grading"
                         type="button"
-                        onClick={() => handleGradeChange("gradingAlphaNumeric")}
+                        onClick={() => handleGradeChange("gradeOther")}
                       >
                         {t("GRADING")} ({t("ALPHABRIC")})
                       </button>
@@ -72,30 +68,33 @@ const DegreeData = () => {
                   </tr>
                 </tbody>
               </table>
-              {gradingGerman && (
+              {gradeGerman && (
                 <div style={{ marginTop: "15px" }}>
-                  <p style={{ margin: "15px" }}>
+                  <p style={{ marginTop: "25px", marginBottom: "25px" }}>
                     <p
                       dangerouslySetInnerHTML={{ __html: t("GRADE_DESC") }}
                     ></p>
                   </p>
                   <div className="form-group">
-                    <label style={{ fontWeight: "normal" }} htmlFor="grade">
-                      {t("FINAL_GRADE")}
+                    <label
+                      style={{ fontWeight: "normal" }}
+                      htmlFor="grade_german"
+                    >
+                      {t("FINAL_GRADE")} :
                     </label>
                     <input
                       className="input-design"
                       type="text"
-                      placeholder="Final Grade (GPA)"
-                      id="grade"
-                      {...register("grade")}
+                      placeholder={t("FINAL_GRADE")}
+                      id="grade_german"
+                      {...register("grade_german")}
                     />
                   </div>
                 </div>
               )}
-              {gradingNumeric && (
+              {gradeNumerical && (
                 <div style={{ marginTop: "15px" }}>
-                  <p style={{ margin: "15px" }}>
+                  <p style={{ marginTop: "25px", marginBottom: "25px" }}>
                     <p
                       dangerouslySetInnerHTML={{ __html: t("GRADE_DESC_NUM") }}
                     ></p>
@@ -105,42 +104,81 @@ const DegreeData = () => {
                       style={{ fontWeight: "normal" }}
                       htmlFor="grade_numerical"
                     >
-                      {t("FINAL_GRADE")}
+                      {t("FINAL_GRADE")} :
                     </label>
                     <input
                       className="input-design"
                       type="number"
-                      placeholder="Final Grade (GPA)"
-                      id="grade_numerical"
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "e" ||
+                          e.key === "E" ||
+                          e.key === "+" ||
+                          e.key === "-"
+                        ) {
+                          e.preventDefault();
+                        }
+                      }}
+                      onInput={(e) =>
+                        (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                      }
+                      placeholder={t("FINAL_GRADE")}
+                      id="Final Grade (GPA)"
                       {...register("grade_numerical")}
                       min="0"
                     />
                     <label htmlFor="grade_numerical_best">
-                      {t("HIGH_SCORE")}
+                      {t("HIGH_SCORE")} :
                     </label>
                     <input
                       className="input-design"
                       type="number"
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "e" ||
+                          e.key === "E" ||
+                          e.key === "+" ||
+                          e.key === "-"
+                        ) {
+                          e.preventDefault();
+                        }
+                      }}
+                      onInput={(e) =>
+                        (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                      }
                       id="grade_numerical_best"
                       {...register("grade_numerical_best")}
-                      placeholder="Highest Possible Grade"
+                      placeholder={t("HIGH_SCORE")}
                     />
                     <label htmlFor="grade_numerical_min">
-                      {t("LOW_SCORE")}
+                      {t("LOW_SCORE")} :
                     </label>
                     <input
                       className="input-design"
                       type="number"
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "e" ||
+                          e.key === "E" ||
+                          e.key === "+" ||
+                          e.key === "-"
+                        ) {
+                          e.preventDefault();
+                        }
+                      }}
+                      onInput={(e) =>
+                        (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                      }
                       id="grade_numerical_min"
                       {...register("grade_numerical_min")}
-                      placeholder="Lowest Passing Grade"
+                      placeholder={t("LOW_SCORE")}
                     />
                   </div>
                 </div>
               )}
-              {gradingAlphaNumeric && (
+              {gradeOther && (
                 <div style={{ marginTop: "15px" }}>
-                  <p style={{ margin: "15px" }}>
+                  <p style={{ marginTop: "25px", marginBottom: "25px" }}>
                     <p
                       dangerouslySetInnerHTML={{
                         __html: t("GRADE_DESC_ALPHA"),
@@ -152,30 +190,32 @@ const DegreeData = () => {
                       style={{ fontWeight: "normal" }}
                       htmlFor="grade_other"
                     >
-                      {t("FINAL_GRADE")}
+                      {t("FINAL_GRADE")} :
                     </label>
                     <input
                       className="input-design"
                       type="text"
                       id="grade_other"
-                      placeholder="Final Grade (GPA)"
+                      placeholder={t("FINAL_GRADE")}
                       {...register("grade_other")}
                     />
-                    <label htmlFor="grade_other_best">{t("HIGH_SCORE")}</label>
+                    <label htmlFor="grade_other_best">
+                      {t("HIGH_SCORE")} :
+                    </label>
                     <input
                       className="input-design"
                       type="text"
                       id="grade_other_best"
                       {...register("grade_other_best")}
-                      placeholder="Highest Possible Grade"
+                      placeholder={t("HIGH_SCORE")}
                     />
-                    <label htmlFor="grade_other_min">{t("LOW_SCORE")}</label>
+                    <label htmlFor="grade_other_min">{t("LOW_SCORE")} :</label>
                     <input
                       className="input-design"
                       type="text"
                       id="grade_other_min"
                       {...register("grade_other_min")}
-                      placeholder="Lowest Passing Grade"
+                      placeholder={t("LOW_SCORE")}
                     />
                   </div>
                 </div>
