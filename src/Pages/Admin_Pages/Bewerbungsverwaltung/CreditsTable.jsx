@@ -1,0 +1,99 @@
+import React, { useState } from "react";
+import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
+import Header from "../AdminCommonComponents/Header";
+
+const CreditsTable = () => {
+  const [page, setPage] = useState(0);
+  const rowsPerPage = 10;
+  const [search, setSearch] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const [columns, setColumns] = useState({
+    subjectName: true,
+    subjectCandidateCredit: true,
+    requiredCredit: true,
+    remainingCredit: true,
+    fulfilledRequirement: true,
+  });
+
+  const [creditData, setCreditData] = useState([
+    {
+      subjectName: "Mathematics",
+      subjectCandidateCredit: 25,
+      requiredCredit: 30,
+      remainingCredit: 5,
+      fulfilledRequirement: false,
+    },
+    {
+      subjectName: "Accounting",
+      subjectCandidateCredit: 35,
+      requiredCredit: 30,
+      remainingCredit: 0,
+      fulfilledRequirement: true,
+    },
+    {
+      subjectName: "Economics",
+      subjectCandidateCredit: 20,
+      requiredCredit: 25,
+      remainingCredit: 5,
+      fulfilledRequirement: false,
+    },
+  ]);
+
+  const totalPages = Math.ceil(creditData.length / rowsPerPage);
+  const paginatedRows = creditData.slice(
+    page * rowsPerPage,
+    (page + 1) * rowsPerPage
+  );
+
+  const rowsWithFeatures = paginatedRows.map((row) => ({
+    ...row,
+    fulfilledRequirement: row.fulfilledRequirement ? (
+      <i
+        className="fas fa-check-circle"
+        style={{ color: "green", fontSize: "1.2rem" }}
+        title="Fulfilled"
+      ></i>
+    ) : (
+      <i
+        className="fas fa-times-circle"
+        style={{ color: "red", fontSize: "1.2rem" }}
+        title="Not Fulfilled"
+      ></i>
+    ),
+  }));
+
+  const handleCheckboxChange = (column) => {
+    setColumns((prev) => ({ ...prev, [column]: !prev[column] }));
+  };
+
+  return (
+    <div>
+      <div>
+        <DynamicTable
+          columns={Object.entries(columns)
+            .filter(([, isVisible]) => isVisible)
+            .map(([field]) => ({
+              label: field
+                .replace(/([A-Z])/g, " $1")
+                .replace(/^./, (str) => str.toUpperCase()),
+              field,
+            }))}
+          rows={rowsWithFeatures}
+          page={page}
+          totalPages={totalPages}
+          sortable={true}
+          handleFirstPage={() => setPage(0)}
+          handleLastPage={() => setPage(totalPages - 1)}
+          handlePreviousPage={() => setPage((prev) => Math.max(prev - 1, 0))}
+          handleNextPage={() =>
+            setPage((prev) => Math.min(prev + 1, totalPages - 1))
+          }
+          handlePageClick={(pageNumber) => setPage(pageNumber)}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default CreditsTable;

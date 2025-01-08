@@ -1,0 +1,257 @@
+import React, { useState, useEffect } from "react";
+import { useFormContext } from "react-hook-form";
+import "./ProfileBearbeiten.css";
+import { useTranslation } from "react-i18next";
+import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { useCountryData } from "../../../contexts/CountryData";
+
+const PersonalData = ({
+  isReadOnly,
+  sec_heading,
+  country_of_birth_id,
+  nationality_id,
+  address_country_id,
+}) => {
+  const { t, i18n } = useTranslation();
+
+  const { register, setValue } = useFormContext();
+  const { mappedCountryOptions, countryList, isLoading, isError } =
+    useCountryData();
+
+  useEffect(() => {
+    // Initialize country values if IDs are provided and countryList is available
+    if (countryList?.length > 0) {
+      if (country_of_birth_id) {
+        const birthCountry = countryList.find(
+          (country) => country.id === country_of_birth_id
+        );
+        if (birthCountry) {
+          setValue("country_of_birth_id", birthCountry.id);
+        }
+      }
+
+      if (nationality_id) {
+        const nationalityCountry = countryList.find(
+          (country) => country.id === nationality_id
+        );
+        if (nationalityCountry) {
+          setValue("nationality_id", nationalityCountry.id);
+        }
+      }
+
+      if (address_country_id) {
+        const addressCountry = countryList.find(
+          (country) => country.id === address_country_id
+        );
+        if (addressCountry) {
+          setValue("address_country_id", addressCountry.id);
+        }
+      }
+    }
+  }, [
+    mappedCountryOptions,
+    countryList,
+    country_of_birth_id,
+    nationality_id,
+    address_country_id,
+    setValue,
+  ]);
+
+  if (isLoading) {
+    return <LoadingAnimation />;
+  }
+
+  if (isError) {
+    return <div>There is an Error</div>;
+  }
+
+  return (
+    <div className="centerAll">
+      <div className="profile-form">
+        <b style={{ fontSize: "35px" }} className="sec-header">
+          {t("PROFILE_INFO_HEAD")}
+        </b>
+        <div className="subtle-line"></div>
+        <p style={{ margin: "10px 0px 30px 0px", fontSize: "22px" }}>
+          {t("PROFILE_INFO")}
+        </p>
+        <p style={{ fontSize: "35px" }} className="sec-header">
+          {sec_heading}{" "}
+        </p>
+        <div className="subtle-line"></div>
+        <div className="form-group">
+          <label htmlFor="lastname">{t("LASTNAME")} :</label>
+          <input
+            className="input-design"
+            type="text"
+            id="lastname"
+            placeholder={t("LASTNAME")}
+            {...register("lastname", {
+              required: {},
+            })}
+            readOnly={isReadOnly}
+          />
+
+          <label htmlFor="firstname">{t("FIRSTNAME")} :</label>
+          <input
+            className="input-design"
+            type="text"
+            id="firstname"
+            placeholder={t("FIRSTNAME")}
+            {...register("firstname", {
+              required: {},
+            })}
+            readOnly={isReadOnly}
+          />
+
+          <label htmlFor="gender">{t("GENDER")} :</label>
+          <select
+            className="input"
+            id="gender"
+            placeholder={t("GENDER")}
+            {...register("gender", {
+              required: {},
+            })}
+            disabled={isReadOnly}
+          >
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
+            </option>
+            <option value="M">Male</option>
+            <option value="W">Female</option>
+            <option value="U">Diverse</option>
+          </select>
+
+          <label htmlFor="birthdate">{t("BIRTHDATE")} :</label>
+          <input
+            className="input-design"
+            type="date"
+            id="birthdate"
+            placeholder={t("BIRTHDATE")}
+            {...register("birthdate")}
+            readOnly={isReadOnly}
+          />
+
+          <label>{t("BIRTHCOUNTRY")} :</label>
+          <select
+            className="input"
+            type="text"
+            id="country_of_birth_id"
+            {...register("country_of_birth_id")}
+            disabled={isReadOnly}
+            placeholder={t("BIRTHCOUNTRY")}
+          >
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
+            </option>
+            {mappedCountryOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.country_name}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="city_of_birth">{t("BIRTHPLACE")} :</label>
+          <input
+            className="input-design"
+            type="text"
+            id="city_of_birth"
+            {...register("city_of_birth")}
+            placeholder={t("BIRTHPLACE")}
+            readOnly={isReadOnly}
+          />
+
+          <label htmlFor="nationality_id">{t("CITIZENSHIP")} :</label>
+          <select
+            className="input"
+            type="text"
+            id="nationality_id"
+            {...register("nationality_id", {})}
+            placeholder={t("CITIZENSHIP")}
+            disabled={isReadOnly}
+          >
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
+            </option>
+            {mappedCountryOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.country_name}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="address">{t("STREET_AND_HOUSENUMBER")} :</label>
+          <input
+            className="input-design"
+            type="text"
+            id="address"
+            placeholder={t("STREET_AND_HOUSENUMBER")}
+            {...register("address")}
+            readOnly={isReadOnly}
+          />
+
+          <label htmlFor="addition_to_address">{t("ADDRESS")} :</label>
+          <input
+            className="input-design"
+            type="text"
+            id="addition_to_address"
+            placeholder={t("ADDRESS")}
+            {...register("addition_to_address")}
+            readOnly={isReadOnly}
+          />
+
+          <label>{t("COUNTRY")} :</label>
+          <select
+            type="text"
+            className="input"
+            id="address_country_id"
+            {...register("address_country_id", {})}
+            placeholder={t("COUNTRY")}
+            disabled={isReadOnly}
+          >
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
+            </option>
+            {mappedCountryOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.country_name}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="postal_code">{t("PINCODE")} :</label>
+          <input
+            className="input-design"
+            type="text"
+            id="postal_code"
+            placeholder={t("PINCODE")}
+            {...register("postal_code")}
+            readOnly={isReadOnly}
+          />
+
+          <label htmlFor="city">{t("PLACE")} :</label>
+          <input
+            className="input-design"
+            type="text"
+            id="city"
+            {...register("city")}
+            placeholder={t("PLACE")}
+            readOnly={isReadOnly}
+          />
+
+          <label htmlFor="telephone">{t("PHONE_NUMBER")} :</label>
+          <input
+            className="input-design"
+            type="number"
+            id="telephone"
+            placeholder={t("PHONE_NUMBER")}
+            {...register("telephone")}
+            readOnly={isReadOnly}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PersonalData;

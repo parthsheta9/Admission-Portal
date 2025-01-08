@@ -1,0 +1,145 @@
+.navbar-default {
+  background-color: #f8f8f8;
+  border-color: #e7e7e7;
+}
+.navbar-container {
+  position: relative;
+  min-height: 50px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+}
+.container-fluid {
+  padding-right: 15px;
+  padding-left: 15px;
+  margin-right: auto;
+  margin-left: auto;
+}
+.navbar-header {
+  display: flex;
+  gap: 40px;
+}
+.navbar-headerText {
+  color: #777777;
+  width: 100%;
+  white-space: nowrap;
+  margin-top: 8px;
+  font-size: 25px;
+}
+.navbar-button-container {
+  display: flex;
+  gap: 25px;
+}
+.course-manage-btn {
+  display: inline-block;
+  padding: 6px 12px;
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.42857143;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  -ms-touch-action: manipulation;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  width: 50px;
+  height: 44px;
+}
+.course-manage-btn-info {
+  color: #fff;
+  background-color: #5bc0de;
+  border-color: #46b8da;
+}
+.course-manage-btn-primary {
+  color: #fff;
+  background-color: #337ab7;
+  border-color: #2e6da4;
+}
+.course-manage-btn-danger {
+  color: #fff;
+  background-color: #d9534f;
+  border-color: #d43f3a;
+}
+.feature-elements-container {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+}
+.border {
+  border: 1px #ddd solid;
+  color: #337ab7;
+  background: #fff;
+  width: 55px;
+  height: 56px;
+  text-align: center;
+  font-size: 20px;
+}
+.dropdown-menu {
+  justify-content: center;
+  border: 1px grey solid;
+  width: 100%;
+  padding: 20px;
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+  background-color: #fff;
+}
+
+/* Hide header and data rows by default */
+.group-header,
+.group-data {
+  display: none;
+}
+
+/* Show group rows when the parent row is hovered */
+.course-group:hover + .group-header,
+.course-group:hover + .group-header + .group-data {
+  display: table-row;
+}
+
+/* Ensure visibility when hovering over header or data */
+.group-header:hover,
+.group-data:hover {
+  display: table-row;
+}
+
+.dropdown-list {
+  position: absolute;
+  margin-top: 5px; /* Add spacing between the input and dropdown */
+  width: 100%; /* Match the width of the input field */
+  max-height: 150px; /* Limit height for scrollable dropdown */
+  overflow-y: auto; /* Enable scrolling for long lists */
+  background-color: #fff; /* White background for better visibility */
+  border: 1px solid #ccc; /* Subtle border to define the dropdown */
+  border-radius: 4px; /* Rounded corners for better aesthetics */
+  z-index: 1000; /* Ensure it appears above other content */
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Add a subtle shadow */
+  padding: 0;
+  list-style-type: none;
+}
+
+.dropdown-list li {
+  padding: 10px 15px; /* Space inside each list item */
+  cursor: pointer; /* Change cursor to pointer for clickable items */
+  font-size: 22px; /* Adjust font size for readability */
+  transition: background-color 0.2s; /* Smooth background color change */
+}
+
+.dropdown-list li:hover {
+  background-color: #eeeeee; /* Highlight background on hover */
+}
+
+.dropdown-list li:active {
+  background-color: #e0e0e0; /* Slightly darker color on active click */
+}
+
+input[type="text"]:focus + .dropdown-list {
+  display: block; /* Ensure dropdown is visible when input is focused */
+}

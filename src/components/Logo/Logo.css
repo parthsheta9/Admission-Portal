@@ -1,0 +1,173 @@
+/* Large screens (default) */
+.header-container {
+  width: 100%;
+  background-color: #13306a;
+  height: 200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 5%;
+}
+
+.background-image {
+  width: 40%;
+  max-width: 650px;
+  height: auto;
+  object-fit: contain;
+}
+
+.image-container {
+  position: relative;
+  width: 50%;
+  height: 200px;
+  overflow: hidden;
+}
+
+.image-container h3 {
+  position: absolute;
+  bottom: 20px;
+  right: 5%;
+  color: white;
+  font-size: 30px;
+  margin: 0;
+  text-align: center;
+  width: 90%;
+}
+
+.overlay-image {
+  width: 100%;
+  height: 200%;
+  object-fit: contain;
+  object-position: top;
+  position: absolute;
+  top: 20px;
+}
+
+/* Medium screens */
+@media screen and (max-width: 1200px) {
+  .header-container {
+    height: 200px;
+  }
+
+  .background-image {
+    width: 35%;
+  }
+
+  .image-container h3 {
+    font-size: 20px;
+  }
+  .overlay-image {
+    width: 430px;
+    height: 360px;
+    object-fit: contain;
+    object-position: top;
+    position: absolute;
+    top: 20px;
+    overflow: hidden;
+  }
+}
+
+/* Small screens */
+@media screen and (max-width: 768px) {
+  .header-container {
+    height: auto;
+    padding: 20px 5%;
+  }
+
+  .background-image {
+    width: 80%;
+    max-width: 300px;
+    margin-bottom: 20px;
+  }
+
+  .image-container {
+    width: 100%;
+    height: 150px;
+  }
+
+  .image-container h3 {
+    font-size: 18px;
+    bottom: 10px;
+  }
+
+  .overlay-image {
+    width: 95%;
+    left: 5%;
+    height: 400px;
+  }
+}
+@media screen and (max-width: 650px) {
+  .header-container {
+    height: auto;
+    padding: 20px 5%;
+  }
+
+  .background-image {
+    width: 80%;
+    max-width: 300px;
+    margin-bottom: 20px;
+  }
+
+  .image-container {
+    width: 100%;
+    height: 150px;
+  }
+
+  .image-container h3 {
+    font-size: 18px;
+    bottom: 10px;
+  }
+
+  .overlay-image {
+    width: 90%;
+    height: 395px;
+    top: 20px;
+  }
+}
+@media screen and (max-width: 550px) {
+  .background-image {
+    width: 90%;
+    max-width: 200px;
+  }
+
+  .image-container {
+    height: 120px;
+  }
+
+  .image-container h3 {
+    font-size: 14px;
+    bottom: 5px;
+  }
+  .overlay-image {
+    width: 90%;
+    left: 5%;
+    height: 390px;
+  }
+}
+
+/* Extra small screens */
+@media screen and (max-width: 480px) {
+  .header-container {
+    height: auto;
+    flex-direction: column;
+  }
+
+  .background-image {
+    width: 90%;
+    max-width: 200px;
+  }
+
+  .image-container {
+    height: 120px;
+  }
+
+  .image-container h3 {
+    font-size: 14px;
+    bottom: 5px;
+  }
+  .overlay-image {
+    width: 200px;
+    left: 20%;
+    height: 380px;
+  }
+}

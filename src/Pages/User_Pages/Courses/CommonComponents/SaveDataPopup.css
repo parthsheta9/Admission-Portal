@@ -1,0 +1,117 @@
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes fadeOutDown {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60%);
+  }
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black background */
+  z-index: 50; /* Make sure this is below the dialog but above other content */
+}
+
+.confirmation-dialog {
+  position: fixed;
+  max-width: 680px;
+  top: 27%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: white;
+  border: 2px solid #ccc;
+  z-index: 100;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.confirmation-dialog.closing {
+  animation: fadeOutDown 0.5s ease-out;
+}
+
+.modal-content {
+  position: relative;
+  background-color: #fff;
+  -webkit-background-clip: padding-box;
+  background-clip: padding-box;
+  border: 1px solid #999;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  outline: 0;
+  -webkit-box-shadow: 0 3px 9px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content-header {
+  display: flex;
+  gap: 10px;
+  padding: 20px;
+  border-bottom: 1px solid #e5e5e5;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.close-button {
+  position: absolute;
+  top: 7px;
+  right: 18px;
+  bottom: 2px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: lightgray;
+  text-shadow: 0 1px 0 #fff;
+  width: 20px;
+}
+
+.close-button:hover {
+  color: black;
+}
+
+.modal-content-body {
+  padding: 20px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.modal-content-body-text {
+  text-align: center;
+  color: #333333;
+}
+
+.modal-content-footer {
+  width: 100%;
+  display: flex;
+  gap: 25px;
+  padding: 20px;
+  justify-content: flex-end;
+}
+/* Target ordered and unordered lists inside the CKEditor */
+.ck-content ol,
+.ck-content ul {
+  margin-left: 10px; /* Add margin to the left for better visibility */
+  padding-left: 10px; /* Add padding to ensure numbers are visible */
+  list-style-position: outside; /* Ensure numbers or bullets are inside the content box */
+}
