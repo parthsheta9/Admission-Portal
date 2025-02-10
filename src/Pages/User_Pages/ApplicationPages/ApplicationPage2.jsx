@@ -1,10 +1,10 @@
 // ApplicationPage2.js
-
 import React, { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import SaveDataPopup from "../Courses/CommonComponents/SaveDataPopup";
+import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import { useNavigate } from "react-router-dom";
 
 const ApplicationPage2 = () => {
@@ -32,8 +32,6 @@ const ApplicationPage2 = () => {
         "Have you already failed a master's degree program that is closely related and have lost your right to take the exam?",
       otherMaster:
         "Are you applying for other master's programs at this and/or other universities?",
-      privacyPolicy:
-        "I am applying in accordance with the information provided above. I certify that I have provided the information in this application completely and truthfully. I am aware that I must show original documents upon request. I am aware that negligently or intentionally providing false information is an administrative offense and - if discovered after admission - will lead to the revocation of the admission, i.e., to exmatriculation. By submitting this form you confirm that you have read and accept our privacy policy.",
     },
     userData: {
       applyForDoubleDegree: "no",
@@ -171,19 +169,23 @@ const ApplicationPage2 = () => {
         <LoadingAnimation />
       ) : (
         <div>
-          <NavBarUserPages
-            coursePage="/FinTaxAcc"
-            navBarBackgroundColor="#8ab8cf"
-          />
-          <div className="module-container" style={{ marginBottom: "50px" }}>
+          <NavBarUserPages coursePage="" navBarBackgroundColor="#8ab8cf" />
+          <HeaderPage headerText="ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN FINANCE, ACCOUNTING, AND TAXES" />
+          <div
+            className="module-container"
+            style={{ marginBottom: "50px", marginTop: "50px" }}
+          >
             <div className="component-container">
-              <form onSubmit={handleSubmit(FormValidations)}>
+              <form
+                onSubmit={handleSubmit(FormValidations)}
+                style={{ marginBottom: "120px" }}
+              >
                 <div>
-                  <p style={{ fontSize: "22px" }}>
+                  <p style={{ fontSize: "40px" }}>
                     {backendData.programInfo.title}
                   </p>
                   <div className="line"></div>
-                  <p>
+                  <p style={{ marginTop: "25px" }}>
                     {backendData.programInfo.description}
                     <a href={backendData.programInfo.link.url}>
                       {backendData.programInfo.link.text}
@@ -194,6 +196,7 @@ const ApplicationPage2 = () => {
                     <select
                       name="applyForDoubleDegree"
                       {...register("applyForDoubleDegree")}
+                      style={{ borderColor: "#696969" }}
                     >
                       <option value="">Select</option>
                       <option value="yes">Yes</option>
@@ -202,7 +205,7 @@ const ApplicationPage2 = () => {
                   </div>
                 </div>
                 <div style={{ marginTop: "30px" }}>
-                  <p style={{ fontSize: "22px" }}>
+                  <p style={{ fontSize: "40px", marginTop: "25px" }}>
                     Further mandatory information
                   </p>
                   <div className="line"></div>
@@ -233,14 +236,25 @@ const ApplicationPage2 = () => {
                   </div>
                   {successfulCompMaster === "yes" && (
                     <div className="form-group">
-                      <label>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "row",
+                          gap: "20px",
+                        }}
+                      >
                         <img
                           src="http://134.76.17.234/img/arrow.png"
-                          style={{ width: "20px", height: "15px" }}
+                          style={{
+                            width: "20px",
+                            height: "15px",
+                            marginTop: "17px",
+                          }}
                           alt="arrow"
                         ></img>
-                        Which course at which university?
-                      </label>
+                        <label>Which course at which university?</label>
+                      </div>
+
                       <input
                         placeholder="Closely related master degree program"
                         type="text"
@@ -289,14 +303,25 @@ const ApplicationPage2 = () => {
                   </div>
                   {failedMaster === "yes" && (
                     <div className="form-group">
-                      <label>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "row",
+                          gap: "20px",
+                        }}
+                      >
                         <img
                           src="http://134.76.17.234/img/arrow.png"
-                          style={{ width: "20px", height: "15px" }}
+                          style={{
+                            width: "20px",
+                            height: "15px",
+                            marginTop: "17px",
+                          }}
                           alt="arrow"
                         ></img>
-                        Which course at which university?
-                      </label>
+                        <label>Which course at which university?</label>
+                      </div>
+
                       <input
                         placeholder="Closely related master degree program"
                         name="uniCourseData2"
@@ -321,70 +346,118 @@ const ApplicationPage2 = () => {
                     </div>
                   )}
                 </div>
-                <div className="form-group" style={{ marginTop: "20px" }}>
-                  <label>{backendData.labels.otherMaster}</label>
-                  <select
-                    name="otherMaster"
-                    {...register("otherMaster")}
-                    onChange={otherMasterChange}
-                  >
-                    <option value="">Select</option>
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                  </select>
-                </div>
-                {otherMaster === "yes" && (
-                  <div className="form-group">
-                    <label>
-                      <img
-                        src="http://134.76.17.234/img/arrow.png"
-                        style={{ width: "20px", height: "15px" }}
-                        alt="arrow"
-                      ></img>
-                      Which other study programs are you applying for (name of
-                      program, name of university or college)?
-                    </label>
-                    <input
-                      type="text"
-                      name="otherMasterInput"
-                      {...register("otherMasterInput")}
-                      placeholder="Enter program and university details"
-                      style={{
-                        minHeight: "80px",
-                        minWidth: "570px",
-                      }}
-                    />
-                  </div>
-                )}
 
                 <div style={{ marginTop: "30px" }}>
-                  <p style={{ fontSize: "22px" }}>
+                  <p style={{ fontSize: "40px", marginTop: "25px" }}>
+                    Further voluntary information
+                  </p>
+                  <div className="line"></div>
+
+                  <div className="form-group" style={{ marginTop: "20px" }}>
+                    <label>{backendData.labels.otherMaster}</label>
+                    <select
+                      name="otherMaster"
+                      {...register("otherMaster")}
+                      onChange={otherMasterChange}
+                      style={{ borderColor: "#696969" }}
+                    >
+                      <option value="">Select</option>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                    </select>
+                  </div>
+                  {otherMaster === "yes" && (
+                    <div className="form-group">
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "row",
+                          gap: "20px",
+                        }}
+                      >
+                        <img
+                          src="http://134.76.17.234/img/arrow.png"
+                          style={{
+                            width: "20px",
+                            height: "15px",
+                            marginTop: "17px",
+                          }}
+                          alt="arrow"
+                        ></img>
+                        <label>
+                          Which other study programs are you applying for (name
+                          of program, name of university or college)?
+                        </label>
+                      </div>
+                      <input
+                        type="text"
+                        name="otherMasterInput"
+                        {...register("otherMasterInput")}
+                        placeholder="Enter program and university details"
+                        style={{
+                          minHeight: "110px",
+                          minWidth: "570px",
+                          borderColor: "#696969",
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+                <div style={{ marginTop: "30px" }}>
+                  <p style={{ fontSize: "40px" }}>
                     Complete and truthful information
                   </p>
                   <div className="line"></div>
                   <div
                     style={{
                       display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
+                      gap: "20px",
+                      marginTop: "25px",
                     }}
                   >
                     <input
                       type="checkbox"
                       name="privacyPolicy"
                       {...register("privacyPolicy", { required: true })}
-                    ></input>
-                    <p
                       style={{
-                        color: errors.privacyPolicy ? "#a94442" : "black",
+                        minWidth: "20px",
+                        height: "30px",
                       }}
-                    >
-                      {backendData.labels.privacyPolicy}{" "}
-                      <a href="http://134.76.17.234/Datenschutzverordnung.pdf">
-                        privacy policy
-                      </a>
-                      .
-                    </p>
+                    ></input>
+                    <div>
+                      <p
+                        style={{
+                          color: errors.privacyPolicy ? "#a94442" : "black",
+                          textAlign: "justify",
+                        }}
+                      >
+                        I am applying in accordance with the information
+                        provided above. I certify that I have provided the
+                        information in this application completely and
+                        truthfully. I am aware that I must show original
+                        documents upon request. I am aware that negligently or
+                        intentionally providing false information is an
+                        administrative offense and - if discovered after
+                        admission - will lead to the revocation of the
+                        admission, i.e., to exmatriculation.
+                      </p>
+                      <p
+                        style={{
+                          marginTop: "20px",
+                        }}
+                      >
+                        By submitting this form, you confirm that you have read
+                        and accept our {""}
+                        <a
+                          style={{ color: "#337AB7" }}
+                          href="http://134.76.17.234/Datenschutzverordnung.pdf"
+                          target="_blank"
+                        >
+                          privacy policy
+                        </a>
+                        .
+                      </p>
+                    </div>
                   </div>
                   {errors.privacyPolicy && (
                     <p style={{ color: "#a94442" }}>
@@ -402,14 +475,18 @@ const ApplicationPage2 = () => {
                 >
                   <button
                     className="delete-btn"
-                    style={{ width: "100px", height: "50px" }}
+                    style={{
+                      width: "100px",
+                      height: "50px",
+                      borderRadius: "5px",
+                    }}
                     onClick={goBack}
                     type="button"
                   >
                     Back
                   </button>
                   <button
-                    style={{ margin: "0px", width: "230px" }}
+                    style={{ margin: "0px", width: "270px" }}
                     className="continue-btn"
                     type="submit"
                   >
@@ -417,6 +494,7 @@ const ApplicationPage2 = () => {
                   </button>
                 </div>
               </form>
+
               <SaveDataPopup
                 headerText="Submit application?"
                 bodyText={[

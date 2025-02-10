@@ -16,6 +16,7 @@ export const getCourses = async () => {
 };
 
 export const updateCourse = async (updatedCourse) => {
+  console.log(updatedCourse, "updatedCourse");
   try {
     const { data } = await axios.post(
       `${BASE_URL}/edit_application_form`,
@@ -119,6 +120,16 @@ export const getDocumentRequirements = async (application_form_id) => {
     return data;
   } catch (error) {
     console.error("Error fetching getDocumentRequirements data:", error);
+    throw error;
+  }
+};
+
+export const getDocList = async () => {
+  try {
+    const { data } = await axios.get(`${BASE_URL}/get_documents/true`);
+    return data;
+  } catch (error) {
+    console.error("Error fetching get doc list data:", error);
     throw error;
   }
 };

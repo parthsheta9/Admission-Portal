@@ -20,32 +20,29 @@ import ListOfRequirements from "./Bewerbungsverwaltung/ListOfRequirements";
 import ModuleRequirements from "./Studiengangsverwaltung/ModuleRequirements";
 import DocumentRequirements from "./Studiengangsverwaltung/DocumentRequirements";
 import DoubleDegreeRequirements from "./Studiengangsverwaltung/DoubleDegreeRequirements";
-import Testing from "./Testing";
 import "./Admin_Pages.css";
 
 const Admin_Pages = () => {
   return (
     <div>
-      <Logo />
       <Navbar />
       <Routes>
         <Route path="/" element={<STUDIENGANGSVERWALTUNG />} />
         <Route
-          path="/Studiengangsverwaltung"
+          path="/admin/Studiengangsverwaltung"
           element={<STUDIENGANGSVERWALTUNG />}
         />
 
-        <Route path="/demo" element={<Testing></Testing>}></Route>
         <Route
-          path="Studiengangsverwaltung/module-requirements"
+          path="/Studiengangsverwaltung/module-requirements/:application_form_id"
           element={<ModuleRequirements />}
         />
         <Route
-          path="Studiengangsverwaltung/document-requirements"
+          path="/Studiengangsverwaltung/document-requirements/:application_form_id"
           element={<DocumentRequirements />}
         />
         <Route
-          path="Studiengangsverwaltung/double-degree-requirements"
+          path="/Studiengangsverwaltung/double-degree-requirements/:application_form_id"
           element={<DoubleDegreeRequirements />}
         />
         <Route path="/Moduledatenbank" element={<MODULDATENBANK />} />

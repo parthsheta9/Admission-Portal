@@ -112,13 +112,12 @@
 }
 
 .center-text {
-  width: 100%;
   height: 100%;
   display: flex;
   justify-content: center;
   font-weight: bold;
   text-align: center;
-  flex-grow: 1;
+  margin-right: 30px;
   font-size: 30px;
 }
 
@@ -126,10 +125,8 @@
   display: flex;
   justify-content: center;
   gap: 30px;
-  width: 100%;
   flex-wrap: wrap;
-  margin-left: 200px;
-  margin-right: 200px;
+  margin-right: 40px;
 }
 
 .center-element {
@@ -222,6 +219,16 @@ select[disabled] {
 input[readonly]:hover,
 select[disabled]:hover {
   cursor: not-allowed; /* Stop sign on hover */
+}
+
+/* Change success toast icon to white */
+.Toastify__toast--success .Toastify__toast-icon svg {
+  fill: white !important;
+}
+/* Change the progress bar to white */
+.custom-progress-bar {
+  background: #eeeeee !important;
+  height: 10px !important;
 }
 
 /* Large screens (desktops) */

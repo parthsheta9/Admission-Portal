@@ -9,19 +9,21 @@ import { useLocation } from "react-router-dom";
 import {
   getRequirements,
   deleteRequirement,
-} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+} from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import useHandleBack from "./useHandleBack";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import SaveDataPopup from "../../User_Pages/Courses/CommonComponents/SaveDataPopup";
 import { Margin, Padding } from "@mui/icons-material";
+import { useParams } from "react-router-dom";
 
 const ModuleRequirements = () => {
   const navigateBack = useHandleBack();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
-  const location = useLocation();
+
   const queryClient = useQueryClient();
-  const application_form_id = location.state?.application_form_id;
+  const { application_form_id } = useParams();
+  console.log("Received application_form_id:", application_form_id);
 
   const {
     data: requirementsResponse,

@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CountryDataProvider } from "./contexts/CountryData";
 import { UniversityDataProvider } from "./contexts/UniversityData";
 import { IndDepTrainingDataProvider } from "./contexts/IndDepTrainingData";
+import { AuthProvider } from "./contexts/AuthContext";
 
 // Create a QueryClient instance
 const queryClient = new QueryClient();
@@ -16,13 +17,15 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>
-      <CountryDataProvider>
-        <UniversityDataProvider>
-          <IndDepTrainingDataProvider>
-            <App />
-          </IndDepTrainingDataProvider>
-        </UniversityDataProvider>
-      </CountryDataProvider>
+      <AuthProvider>
+        <CountryDataProvider>
+          <UniversityDataProvider>
+            <IndDepTrainingDataProvider>
+              <App />
+            </IndDepTrainingDataProvider>
+          </UniversityDataProvider>
+        </CountryDataProvider>
+      </AuthProvider>
     </BrowserRouter>
   </QueryClientProvider>
 );

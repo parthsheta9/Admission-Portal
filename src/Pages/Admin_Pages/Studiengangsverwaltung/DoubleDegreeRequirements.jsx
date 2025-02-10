@@ -8,16 +8,20 @@ import { useLocation } from "react-router-dom";
 import {
   getDoubleDegreeRequirements,
   deleteDoubleDegreeRequirements,
-} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+} from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import SaveDataPopup from "../../User_Pages/Courses/CommonComponents/SaveDataPopup";
 import { useUniversityData } from "../../../contexts/UniversityData";
+import { useParams } from "react-router-dom";
 
 const DoubleDegreeRequirements = () => {
   const navigateBack = useHandleBack();
   const location = useLocation();
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const { application_form_id } = useParams();
+  console.log("Received application_form_id:", application_form_id);
 
   const { universityList, mappedUniOptions, getUniversityName } =
     useUniversityData();
@@ -25,7 +29,6 @@ const DoubleDegreeRequirements = () => {
   console.log(universityList, "universityList");
   console.log(mappedUniOptions, "mappedUniOptions");
 
-  const application_form_id = location.state?.application_form_id;
   const semesters = location.state?.semesters;
 
   const {
@@ -249,7 +252,7 @@ const DoubleDegreeRequirements = () => {
           ]}
           buttonColor="#D9534F"
           isDialogOpen={isDialogOpen}
-          setIsDialogOpen={setIsDialogOpen} 
+          setIsDialogOpen={setIsDialogOpen}
           handleConfirm={confirmDelete}
           handleCancel={() => setIsDialogOpen(false)}
           confirmButtonText="Bestätigen"

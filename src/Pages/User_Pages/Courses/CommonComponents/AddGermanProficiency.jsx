@@ -2,10 +2,21 @@ import React from "react";
 import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 import { useTranslation } from "react-i18next";
+import { getGermanProficiency } from "../../../../Apis/User_Apis/CommonDataApplicants_APIs";
+import { useQuery } from "@tanstack/react-query";
 
 const AddGermanProficiency = ({ errors }) => {
-  const { register } = useFormContext();
+  const { register, watch } = useFormContext();
   const { t, i18n } = useTranslation();
+
+  const {
+    data: germanProficiencyDataResponse,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["german_proficiency"],
+    queryFn: getGermanProficiency,
+  });
 
   return (
     <div style={{ marginTop: "90px" }}>
@@ -17,7 +28,7 @@ const AddGermanProficiency = ({ errors }) => {
         <label>{t("GERMAN_LEVEL")} </label>
         <select
           {...register("german_proficiency", {
-            validate: (value) => (value ? true : t("PART_ERROR_NORMAL")),
+            required: t("PART_ERROR_NORMAL"),
           })}
           style={{
             backgroundColor: errors?.german_proficiency ? "#F8E4E4" : "white",
@@ -27,15 +38,14 @@ const AddGermanProficiency = ({ errors }) => {
           }}
           aria-invalid={errors?.german_proficiency ? "true" : "false"}
         >
-          <option value="">{t("PLEASE_SELECT")}</option>
-          <option value="DSH-2">DSH-2</option>
-          <option value="TestDaF-TDN4">TestDaF-TDN4</option>
-          <option value="Successfully completed German language course of study">
-            Successfully completed German language course of study
+          <option value="" hidden>
+            {t("PLEASE_SELECT")}
           </option>
-          <option value="Native Speaker">Native Speaker</option>
-          <option value="Other">Other</option>
-          <option value="No Knowledge">No Knowledge</option>
+          {germanProficiencyDataResponse?.data?.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
         </select>
         {errors?.german_proficiency && (
           <p style={{ color: "#a94442" }} role="alert">

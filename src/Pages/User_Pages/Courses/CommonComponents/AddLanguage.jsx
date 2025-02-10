@@ -37,7 +37,9 @@ const AddLanguage = ({ name }) => {
             className="dynamic-input-element"
             {...register(`${name}[${index}].level`)}
           >
-            <option value="">{t("PLEASE_SELECT")}</option>
+            <option value="" disabled>
+              {t("PLEASE_SELECT")}
+            </option>
             <option value="Level 1">I (Introduction)</option>
             <option value="Level 2">II (Intermediate)</option>
             <option value="Level 3">III (Advanced)</option>

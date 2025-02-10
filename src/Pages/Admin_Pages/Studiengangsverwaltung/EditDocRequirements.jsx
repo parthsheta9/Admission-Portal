@@ -4,7 +4,8 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import {
   getEditDocRequirementData,
   editDocRequirements,
-} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+  getDocList,
+} from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 
 const EditDocRequirements = ({
@@ -18,8 +19,14 @@ const EditDocRequirements = ({
   const { register, handleSubmit, setValue, reset } = useForm();
 
   const [closing, setClosing] = useState(false);
+  const [docOptions, setDocOptions] = useState([]);
 
   const queryClient = useQueryClient();
+
+  const { data: getDocListData } = useQuery({
+    queryKey: ["getDocList"],
+    queryFn: () => getDocList(),
+  });
 
   const {
     data: editDocRequirementResponse,
@@ -30,6 +37,7 @@ const EditDocRequirements = ({
     queryFn: () => getEditDocRequirementData(relevant_document_id),
     enabled: Boolean(relevant_document_id),
   });
+
   useEffect(() => {
     if (editDocRequirementResponse?.data) {
       console.log(
@@ -46,7 +54,7 @@ const EditDocRequirements = ({
         "description_en",
         editDocRequirementResponse?.data.description_en || ""
       );
-      setValue("type", editDocRequirementResponse?.data.type || "");
+      setValue("type", editDocRequirementResponse?.data.id || "");
       setValue(
         "mandatory",
         editDocRequirementResponse?.data.mandatory ? "yes" : "no"
@@ -55,6 +63,17 @@ const EditDocRequirements = ({
       reset();
     }
   }, [editDocRequirementResponse?.data, setValue, reset]);
+
+  useEffect(() => {
+    if (getDocListData?.data) {
+      setDocOptions(
+        getDocListData.data.map((doc) => ({
+          value: doc.id,
+          label: doc.name_de,
+        }))
+      );
+    }
+  }, [getDocListData]);
 
   const mutation = useMutation({
     mutationFn: editDocRequirements,
@@ -69,10 +88,8 @@ const EditDocRequirements = ({
   });
 
   const onSubmit = (data) => {
-    const isNew = !relevant_document_id;
-
     const payload = {
-      document_id: isNew ? null : relevant_document_id,
+      document_id: data.type,
       application_form_id,
       name_de: data.name_de || "",
       name_en: data.name_en || "",
@@ -106,6 +123,9 @@ const EditDocRequirements = ({
   };
 
   if (!open && !closing) return null;
+  if (isLoading) {
+    <LoadingAnimation />;
+  }
 
   return (
     <div className="modal-overlay">
@@ -135,10 +155,16 @@ const EditDocRequirements = ({
             </select>
 
             <label>Art des Dokuments:</label>
-            <input
-              placeholder="Art des Dokuments"
-              {...register("type")}
-            ></input>
+            <select {...register("type")}>
+              <option value="" disabled hidden>
+                Bitte auswählen
+              </option>
+              {docOptions.map((doc) => (
+                <option key={doc.value} value={doc.value}>
+                  {doc.label}
+                </option>
+              ))}
+            </select>
 
             <label>Beschreibungstext: (Deutsch):</label>
             <textarea

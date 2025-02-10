@@ -8,7 +8,16 @@ import { faUniversity } from "@fortawesome/free-solid-svg-icons";
 import { faFolder } from "@fortawesome/free-solid-svg-icons";
 import "./NavBarUserPages.css";
 
-const NavBarUserPages = ({ coursePage, navBarBackgroundColor }) => {
+const NavBarUserPages = ({
+  Nav1,
+  Nav2,
+  Nav3,
+  editProfile,
+  AddressCard,
+  MortarBoard,
+  University,
+  Folder,
+}) => {
   return (
     <div className="iconBar">
       <div className="NavBarUserPages-element">
@@ -16,8 +25,11 @@ const NavBarUserPages = ({ coursePage, navBarBackgroundColor }) => {
           <FontAwesomeIcon className="icon-size" icon={faHome} color="white" />
         </Link>
       </div>
-      <div className="NavBarUserPages-element">
-        <Link to="/edit-profile">
+      <div
+        className="NavBarUserPages-element"
+        style={{ backgroundColor: AddressCard }}
+      >
+        <Link to={editProfile}>
           <FontAwesomeIcon
             className="icon-size"
             icon={faAddressCard}
@@ -27,9 +39,9 @@ const NavBarUserPages = ({ coursePage, navBarBackgroundColor }) => {
       </div>
       <div
         className="NavBarUserPages-element"
-        style={{ backgroundColor: "#8ab8cf" }}
+        style={{ backgroundColor: MortarBoard }}
       >
-        <Link to={coursePage}>
+        <Link to={Nav1}>
           <FontAwesomeIcon
             className="icon-size"
             icon={faMortarBoard}
@@ -39,9 +51,9 @@ const NavBarUserPages = ({ coursePage, navBarBackgroundColor }) => {
       </div>
       <div
         className="NavBarUserPages-element"
-        style={{ backgroundColor: navBarBackgroundColor }}
+        style={{ backgroundColor: University }}
       >
-        <Link>
+        <Link to={Nav2}>
           <FontAwesomeIcon
             className="icon-size"
             icon={faUniversity}
@@ -51,9 +63,9 @@ const NavBarUserPages = ({ coursePage, navBarBackgroundColor }) => {
       </div>
       <div
         className="NavBarUserPages-element"
-        style={{ backgroundColor: "#C8C8C8" }}
+        style={{ backgroundColor: Folder }}
       >
-        <Link>
+        <Link to={Nav3}>
           <FontAwesomeIcon
             className="icon-size"
             icon={faFolder}

@@ -1,23 +1,129 @@
-import React, { useContext } from "react";
+// ForgotPassword.jsx
+import React, { useState } from "react";
 import "./LoginPage.css";
-import EnglishLogo from "../../Resources/gb.png";
-import GermanLogo from "../../Resources/ger.png";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFacebookF } from "@fortawesome/free-brands-svg-icons";
 import { fab } from "@fortawesome/free-brands-svg-icons";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import FooterImage from "../../Resources/footer.png";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../../contexts/AuthContext";
+import EnglishLogo from "../../Resources/gb.png";
+import GermanLogo from "../../Resources/ger.png";
+import { useForgotPassword } from "../../Hooks/useAuth";
+import { toast, ToastContainer } from "react-toastify";
 
 const ForgotPassword = () => {
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { changeLanguage } = useAuth();
+  const navigate = useNavigate();
   library.add(fab);
+  const { t } = useTranslation();
+  const forgotPassword = useForgotPassword();
+
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.trim()) {
+      return t("EMAIL_REQUIRED");
+    }
+    if (!emailRegex.test(email)) {
+      return t("INVALID_EMAIL");
+    }
+    return "";
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setEmailError("");
+
+    // Prevent multiple submissions
+    if (isSubmitting) {
+      return;
+    }
+
+    const validationError = validateEmail(email);
+    if (validationError) {
+      setEmailError(validationError);
+      toast.error(validationError, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: {
+          backgroundColor: "#F8E4E4",
+          color: "#a94442",
+        },
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await forgotPassword.mutateAsync(email.trim());
+
+      toast.success(t("Reset email sent Successfully"), {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progressClassName: "custom-progress-bar",
+        style: {
+          backgroundColor: "green",
+          color: "white",
+          fontWeight: "bold",
+          width: "100%",
+          "--toastify-icon-color-error": "white",
+        },
+      });
+
+      // Redirect to login page after successful submission
+      setTimeout(() => {
+        navigate("/");
+      }, 3000);
+    } catch (error) {
+      let errorMessage = t("Reset email failed, Please try again");
+
+      // Handle specific error cases
+      if (error.response?.status === 404) {
+        errorMessage = t("EMAIL_NOT_FOUND");
+      } else if (error.response?.status === 429) {
+        errorMessage = t("TOO_MANY_ATTEMPTS");
+      } else if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      }
+
+      setEmailError(errorMessage);
+      toast.error(errorMessage, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: {
+          backgroundColor: "#F8E4E4",
+          color: "#a94442",
+        },
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div>
       <div className="loginPage-container">
         <div className="login-form-container">
           <div>
             <svg
-              style={{ height: "129px", width: "270px", marginTop: "30px" }}
+              style={{ height: "200px", width: "420px", marginTop: "30px" }}
               width="210mm"
               viewBox="0 60 210 100"
               version="1.1"
@@ -50,7 +156,7 @@ const ForgotPassword = () => {
               fontWeight: "normal",
             }}
           >
-            Recover Password
+            {t("RECOVER_PASSWORD")}
           </h2>
           <div>
             <p
@@ -58,24 +164,15 @@ const ForgotPassword = () => {
                 color: "#31708f",
                 textAlign: "center",
                 fontWeight: "14px",
+                padding: "20px",
               }}
             >
-              You can have an email
-            </p>
-
-            <p
-              style={{
-                color: "#31708f",
-                textAlign: "center",
-                fontWeight: "14px",
-                margin: "0px 10px",
-              }}
-            >
-              sent to you with information about resetting your password.
+              {t("PASS_DES")}.
             </p>
           </div>
 
           <form
+            onSubmit={handleSubmit}
             style={{
               display: "flex",
               flexDirection: "column",
@@ -95,26 +192,74 @@ const ForgotPassword = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "383px", height: "40px" }}>
-                Enter E-mail Address
+              <label style={{ width: "420px", height: "40px" }}>
+                E-mail Address
               </label>
-              <input className="input" type="text"></input>
+              <input
+                className="input"
+                type="email"
+                style={{
+                  width: "420px",
+                  fontSize: "22px",
+                  border: "2.5px solid rgb(105, 105, 105)",
+                }}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              {emailError && (
+                <p
+                  style={{
+                    color: "#a94442",
+                    marginTop: "5px",
+                    fontSize: "14px",
+                  }}
+                  role="alert"
+                >
+                  {emailError}
+                </p>
+              )}
             </div>
 
             <div>
               <button
+                type="submit"
                 className="save-btn"
                 style={{
                   backgroundColor: "#56baed",
-                  height: "58px",
-                  width: "383px",
-                  borderRadius: "5px",
+                  height: "65px",
+                  width: "420px",
+                  borderRadius: "10px",
+                  marginTop: "20px",
+                  fontSize: "22px",
                 }}
+                disabled={isSubmitting}
               >
-                SEND REQUEST
+                {isSubmitting ? t("SENDING") : t("SEND_REQUEST")}
               </button>
             </div>
           </form>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "15px",
+              justifyContent: "center",
+              alignItems: "center",
+              padding: "25px",
+            }}
+          >
+            <div className="nav-element" onClick={() => changeLanguage("de")}>
+              <img className="language-option" src={GermanLogo} alt="German" />
+            </div>
+            <div className="nav-element" onClick={() => changeLanguage("en")}>
+              <img
+                className="language-option"
+                src={EnglishLogo}
+                alt="English"
+              />
+            </div>
+          </div>
           <div
             style={{
               display: "flex",
@@ -124,29 +269,19 @@ const ForgotPassword = () => {
               width: "100%",
             }}
           >
-            {/**
-             *
-             *
-             *
-             */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                fontSize: "16px",
+                fontSize: "22px",
                 height: "100px",
               }}
             >
               <Link to="/" className="account-details">
-                BACK TO LOGIN
+                {t("BACK_TO_LOGIN")}
               </Link>
             </div>
-            {/**
-             *
-             *
-             *
-             */}
           </div>
         </div>
       </div>
@@ -181,6 +316,7 @@ const ForgotPassword = () => {
           </div>
         </div>
       </footer>
+      <ToastContainer />
     </div>
   );
 };

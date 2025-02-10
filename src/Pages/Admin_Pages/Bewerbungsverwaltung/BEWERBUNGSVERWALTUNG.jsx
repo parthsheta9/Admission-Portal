@@ -76,27 +76,27 @@ const BEWERBUNGSVERWALTUNG = () => {
 
   const renderEditingButtons = (index) => (
     <div className="feature-elements-container">
-      <Link to="/Bewerbungsverwaltung/admin-personal-data">
+      <Link to="/admin/Bewerbungsverwaltung/admin-personal-data">
         <button className="course-manage-btn" style={{ background: "#5Cb85C" }}>
           <i style={{ color: "#fff" }} className="fas fa-user fa-lg"></i>
         </button>
       </Link>
-      <Link to="/Bewerbungsverwaltung/work-related-data">
+      <Link to="/admin/Bewerbungsverwaltung/work-related-data">
         <button className="course-manage-btn" style={{ background: "#5Cb85C" }}>
           <i style={{ color: "#fff" }} className="fas fa-briefcase fa-lg"></i>
         </button>
       </Link>
-      <Link to="/Bewerbungsverwaltung/module-certificate">
+      <Link to="/admin/Bewerbungsverwaltung/module-certificate">
         <button className="course-manage-btn" style={{ background: "#337AB7" }}>
           <i style={{ color: "#fff" }} className="fas fa-list fa-lg"></i>
         </button>
       </Link>
-      <Link to="/Bewerbungsverwaltung/uploaded-data">
+      <Link to="/admin/Bewerbungsverwaltung/uploaded-data">
         <button className="course-manage-btn" style={{ background: "#337AB7" }}>
           <i style={{ color: "#fff" }} className="fas fa-folder-open fa-lg"></i>
         </button>
       </Link>
-      <Link to="/Bewerbungsverwaltung/list-of-requirements">
+      <Link to="/admin/Bewerbungsverwaltung/list-of-requirements">
         <button className="course-manage-btn" style={{ background: "#5bc0de" }}>
           <i style={{ color: "#fff" }} className="fas fa-font fa-lg"></i>
         </button>
@@ -249,6 +249,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           rows={rowsWithFeatures}
           page={page}
           totalPages={totalPages}
+          tableWidth="1500px"
           sortable={true}
           handleFirstPage={() => setPage(0)}
           handleLastPage={() => setPage(totalPages - 1)}

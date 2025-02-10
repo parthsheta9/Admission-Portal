@@ -5,7 +5,7 @@ import { useCountryData } from "../../../../contexts/CountryData";
 import { useIndDepTrainingData } from "../../../../contexts/IndDepTrainingData";
 
 const AddInternships = ({ name, isReadOnly }) => {
-  const { control, register, setValue, watch } = useFormContext();
+  const { control, register, setValue, watch, reset } = useFormContext();
   const { t } = useTranslation();
   const { mappedCountryOptions, countryList } = useCountryData();
   const {
@@ -24,9 +24,19 @@ const AddInternships = ({ name, isReadOnly }) => {
   useEffect(() => {
     const defaultValues = watch(name);
     if (fields.length === 0 && defaultValues?.length > 0) {
-      defaultValues.forEach((item) => append(item));
+      reset({ [name]: defaultValues }); // ✅ Set values without appending multiple times
+    } else if (fields.length === 0) {
+      append({
+        company_name: "",
+        industry_id: "",
+        department_id: "",
+        city: "",
+        country_id: "",
+        duration: "",
+        description: "",
+      });
     }
-  }, [fields, watch, name, append]);
+  }, [watch, name, fields.length, append, reset]);
 
   useEffect(() => {
     if (fields.length) {
@@ -229,11 +239,11 @@ const AddInternships = ({ name, isReadOnly }) => {
                 className="dynamic-input-btn"
                 onClick={() =>
                   append({
-                    company: "",
-                    branch: "",
-                    activity: "",
+                    company_name: "",
+                    industry_id: "",
+                    department_id: "",
                     city: "",
-                    country: "",
+                    country_id: "",
                     duration: "",
                     description: "",
                   })

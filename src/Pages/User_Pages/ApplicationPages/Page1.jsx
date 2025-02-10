@@ -4,7 +4,6 @@ import AddInternships from "../Courses/CommonComponents/AddInternships";
 import CreateModuleRequirements from "../Courses/CommonComponents/CreateModuleRequirements";
 import AddModules from "../Courses/CommonComponents/AddModules";
 import AddWorkExperiences from "../Courses/CommonComponents/AddWorkExperiences";
-import AddLanguage from "../Courses/CommonComponents/AddLanguage";
 import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import SaveDataPopup from "../Courses/CommonComponents/SaveDataPopup";
@@ -16,13 +15,18 @@ import AddEnglishProficiency from "../Courses/CommonComponents/AddEnglishProfici
 import { useTranslation } from "react-i18next";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { getModuleRequirements } from "../../../components/Apis/User_Apis/Course_Apis";
+import {
+  getModuleRequirements,
+  editSkillsData,
+} from "../../../Apis/User_Apis/Course_Apis";
 import { useQuery } from "@tanstack/react-query";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { useMutation } from "@tanstack/react-query";
 
-const Page1 = () => {
+const ApplicationPage1 = ({ userId }) => {
   const { t } = useTranslation();
   const [skills, setSkills] = useState([]);
+  console.log(userId);
   const application_id = "f7bf4dce-a39f-4284-a8e4-b36daa455085";
 
   const {
@@ -37,11 +41,9 @@ const Page1 = () => {
 
   useEffect(() => {
     if (moduleRequirementsResponse?.data) {
-      console.log(
-        moduleRequirementsResponse.data,
-        "moduleRequirementsResponse"
-      );
       setSkills(moduleRequirementsResponse.data);
+
+      console.log(moduleRequirementsResponse.data);
     }
   }, [moduleRequirementsResponse?.data]);
 
@@ -52,16 +54,32 @@ const Page1 = () => {
     const defaultValues = {};
 
     skills.requirements?.forEach((requirement, reqIndex) => {
+      // Set the modules
       defaultValues[`requirement_${reqIndex}_modules`] =
         requirement.completed_modules?.length > 0
           ? requirement.completed_modules
           : [{ module_name: "", university__name: "", credits: null }];
 
-      defaultValues[`requirement_${reqIndex}_accepted`] = "";
-      defaultValues[`requirement_${reqIndex}_part_accepted`] = "";
-      defaultValues[`requirement_${reqIndex}_sub_part_accepted`] = "";
+      // If there are completed modules, set all acceptance fields to true
+      if (requirement.completed_modules?.length > 0) {
+        defaultValues[`requirement_${reqIndex}_accepted`] = "true";
+
+        // Only set part and sub-part if they are shown in the requirement
+        if (requirement.part_show) {
+          defaultValues[`requirement_${reqIndex}_part_accepted`] = "true";
+        }
+
+        if (requirement.sub_part_show) {
+          defaultValues[`requirement_${reqIndex}_sub_part_accepted`] = "true";
+        }
+      } else {
+        defaultValues[`requirement_${reqIndex}_accepted`] = "";
+        defaultValues[`requirement_${reqIndex}_part_accepted`] = "";
+        defaultValues[`requirement_${reqIndex}_sub_part_accepted`] = "";
+      }
     });
 
+    // Rest of your default values
     defaultValues["language_skills"] = skills.language_skills || [
       { name: "", level: "", certificate: "" },
     ];
@@ -82,8 +100,8 @@ const Page1 = () => {
       {
         id: "",
         company_name: "",
-        branch_id: "",
-        department: "",
+        industry_id: "",
+        department_id: "",
         city: "",
         country_id: "",
         duration: "",
@@ -91,19 +109,16 @@ const Page1 = () => {
       },
     ];
 
-    defaultValues["training"] = skills.trainings?.[0] || [
-      {
-        id: "",
-        city: "",
-        company_name: "",
-        country_id: "",
-        department_id: "",
-        duration: "",
-        industry_id: "",
-        skills_id: "",
-        type_id: "",
-      },
-    ];
+    defaultValues["training"] = skills.trainings?.[0] || {
+      id: "",
+      type_id: "",
+      company_name: "",
+      industry_id: "",
+      department_id: "",
+      duration: "",
+      city: "",
+      country_id: "",
+    };
 
     defaultValues["work_experience"] = skills.experiences || [
       {
@@ -118,12 +133,10 @@ const Page1 = () => {
       },
     ];
 
-    defaultValues["volunteering_and_leisure"] =
-      skills.volunteering_and_leisure || [{ id: "", description: "" }];
-
+    defaultValues["interests"] = skills.interests || "";
     defaultValues["german_proficiency"] = skills.german_proficiency || false;
     defaultValues["english_proficiency"] = skills.english_proficiency || false;
-    console.log(defaultValues, "defaultValues");
+
     return defaultValues;
   }, [skills]);
 
@@ -139,6 +152,7 @@ const Page1 = () => {
     handleSubmit,
     formState: { errors },
     reset,
+    setError,
   } = methods;
 
   useEffect(() => {
@@ -231,10 +245,29 @@ const Page1 = () => {
     });
   };
 
-  // Transform logic for backend if needed
   const transformFormDataForBackend = (formData) => {
-    const transformedData = {
+    if (!skills?.requirements) {
+      console.error("Required skills data is not available");
+      return null;
+    }
+
+    const isEmpty = (value) => {
+      if (value == null) return true;
+      if (typeof value === "string") return value.trim() === "";
+      if (typeof value === "object") {
+        return Object.values(value).every((v) => isEmpty(v));
+      }
+      return false;
+    };
+
+    const isEmptyArray = (array) => {
+      if (!Array.isArray(array) || array.length === 0) return true;
+      return array.every((item) => isEmpty(item));
+    };
+
+    const buildBaseStructure = () => ({
       id: skills.id || "",
+      application_id: skills.application_id,
       original: true,
       last_edited: new Date().toISOString(),
       editor_id: skills.editor_id || "",
@@ -242,79 +275,96 @@ const Page1 = () => {
       english_proficiency: formData.english_proficiency || "",
       interests: formData.interests || "",
       completed_modules: [],
-      language_skills: [],
       studies_abroad: [],
       internships: [],
       trainings: [],
       experiences: [],
-    };
+    });
+    const transformedData = buildBaseStructure();
 
-    // Map requirements and completed modules
-    skills.requirements?.forEach((req, index) => {
+    if (!isEmptyArray(formData.studies_abroad)) {
+      transformedData.studies_abroad = formData.studies_abroad
+        .filter((study) => !isEmpty(study))
+        .map((study) => ({
+          id: study.id || "",
+          university_id: study.university_id,
+          faculty_name: study.faculty_name,
+          city: study.city,
+          country_id: study.country_id,
+          duration: study.duration,
+          mandatory: study.mandatory,
+        }));
+    }
+
+    if (!isEmptyArray(formData.internships)) {
+      transformedData.internships = formData.internships
+        .filter((internship) => !isEmpty(internship))
+        .map((internship) => ({
+          id: internship.id || "",
+          company_name: internship.company_name,
+          industry_id: internship.industry_id,
+          department_id: internship.department_id,
+          city: internship.city,
+          country_id: internship.country_id,
+          duration: internship.duration,
+          description: internship.description,
+        }));
+    }
+
+    if (!isEmptyArray(formData.work_experience)) {
+      transformedData.experiences = formData.work_experience
+        .filter((experience) => !isEmpty(experience))
+        .map((experience) => ({
+          id: experience.id || "",
+          company_name: experience.company_name,
+          branch: experience.branch,
+          activity: experience.activity,
+          city: experience.city,
+          country_id: experience.country_id,
+          duration: experience.duration,
+          description: experience.description,
+        }));
+    }
+
+    if (!isEmpty(formData.training)) {
+      transformedData.trainings = [
+        {
+          id: formData.training_id || "",
+          type_id: formData.training.type_id,
+          company_name: formData.training.company_name,
+          industry_id: formData.training.industry_id,
+          department_id: formData.training.department_id,
+          duration: formData.training.duration,
+          city: formData.training.city,
+          country_id: formData.training.country_id,
+        },
+      ];
+    }
+
+    // Process module requirements
+    skills.requirements?.forEach((requirement, index) => {
       const modules = formData[`requirement_${index}_modules`] || [];
+
       modules.forEach((module) => {
-        transformedData.completed_modules.push({
-          id: module.id || "", // ID from existing module or empty for new
-          module_name: module.module_name,
-          last_edited: new Date().toISOString(),
-          credits: module.credits,
-          university__name: module.university__name,
-          requirement_id: req.id,
-          requirement_accepted:
-            formData[`requirement_${index}_accepted`] === "true",
-          requirement_part_accepted:
-            formData[`requirement_${index}_part_accepted`] === "true",
-          requirement_sub_part_accepted:
-            formData[`requirement_${index}_sub_part_accepted`] === "true",
-        });
+        if (!isEmpty(module)) {
+          transformedData.completed_modules.push({
+            id: module.id || "",
+            module_name: module.module_name,
+            last_edited: new Date().toISOString(),
+            creator_id: "ff02d474-5a02-4197-8cee-be0eadab04b3",
+            credits: module.credits,
+            university__name: module.university__name,
+            requirement_id: requirement.id,
+            requirement_accepted:
+              formData[`requirement_${index}_accepted`] === "true",
+            requirement_part_accepted:
+              formData[`requirement_${index}_part_accepted`] === "true",
+            requirement_sub_part_accepted:
+              formData[`requirement_${index}_sub_part_accepted`] === "true",
+          });
+        }
       });
     });
-
-    // Map other fields
-    transformedData.language_skills = formData.language_skills?.map((lang) => ({
-      id: lang.id || "",
-      name: lang.name,
-      level: lang.level,
-      certificate: lang.certificate,
-    }));
-
-    transformedData.studies_abroad = formData.studies_abroad?.map((study) => ({
-      id: study.id || "",
-      university_id: study.university_id,
-      faculty_name: study.faculty_name,
-      city: study.city,
-      country_id: study.country_id,
-      duration: study.duration,
-      mandatory: study.mandatory,
-    }));
-
-    transformedData.internships = formData.internships?.map((intern) => ({
-      id: intern.id || "",
-      company_name: intern.company_name,
-      branch: intern.branch,
-      department: intern.department,
-      city: intern.city,
-      country_id: intern.country_id,
-      duration: intern.duration,
-      description: intern.description,
-    }));
-
-    transformedData.experiences = formData.work_experience?.map((exp) => ({
-      id: exp.id || "",
-      company_name: exp.company_name,
-      branch: exp.branch,
-      activity: exp.activity,
-      city: exp.city,
-      country_id: exp.country_id,
-      duration: exp.duration,
-      description: exp.description,
-    }));
-
-    transformedData.volunteering_and_leisure =
-      formData.volunteering_and_leisure?.map((vol) => ({
-        id: vol.id || "",
-        description: vol.description,
-      }));
 
     return transformedData;
   };
@@ -348,8 +398,48 @@ const Page1 = () => {
     </p>,
   ];
 
+  const saveMutation = useMutation({
+    mutationFn: editSkillsData,
+    onSuccess: () => {
+      toast.success("Data saved successfully !", {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progressClassName: "custom-progress-bar",
+        style: {
+          backgroundColor: "green",
+          color: "white",
+          fontWeight: "bold",
+          width: "100%",
+          "--toastify-icon-color-error": "white",
+        },
+      });
+      setIsDialogOpen(true);
+    },
+    onError: (error) => {
+      toast.error("Failed to submit application: " + error.message, {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: {
+          backgroundColor: "red",
+          color: "white",
+          fontWeight: "bold",
+          width: "100%",
+          "--toastify-icon-color-error": "white",
+        },
+      });
+    },
+  });
+
   // onSubmit
-  const onSubmit = (formData) => {
+  const onSubmit = async (formData) => {
     if (!validateGermanOrEnglishProficiency(formData)) {
       toast.error(t("Please select either German or English proficiency."), {
         position: "top-right",
@@ -373,7 +463,7 @@ const Page1 = () => {
     try {
       const transformedData = transformFormDataForBackend(formData);
       console.log("Transformed Data for Backend:", transformedData);
-      setIsDialogOpen(true);
+      await saveMutation.mutateAsync(transformedData);
     } catch (error) {
       console.error("Submit error:", error);
       toast.error("Failed to submit application. Please try again.", {
@@ -392,8 +482,6 @@ const Page1 = () => {
         },
       });
     }
-
-    setIsDialogOpen(true);
   };
 
   // onError
@@ -404,7 +492,7 @@ const Page1 = () => {
   // Popup continue
   const handlePopupContinue = () => {
     setIsDialogOpen(false);
-    navigate("/applicationPage2");
+    navigate("/user/course/App_page2");
   };
 
   if (isLoading) {
@@ -422,8 +510,11 @@ const Page1 = () => {
   return (
     <div>
       <NavBarUserPages
-        coursePage="/FinTaxAcc"
-        navBarBackgroundColor="#C8C8C8"
+        editProfile="/user/edit-profile"
+        AddressCard=""
+        MortarBoard="#8AB8CF"
+        University="#C8C8C8"
+        Folder="#C8C8C8"
       />
       <HeaderPage headerText="ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN FINANCE, ACCOUNTING, AND TAXES" />
 
@@ -476,10 +567,6 @@ const Page1 = () => {
                   </p>
                 )}
 
-              {skills?.language_skills && (
-                <AddLanguage name="language_skills" />
-              )}
-
               {skills?.internships && <AddInternships name="internships" />}
               {skills?.work_experience && (
                 <AddWorkExperiences name1="training" name2="work_experience" />
@@ -493,7 +580,7 @@ const Page1 = () => {
 
               <div className="center-button">
                 <button
-                  style={{ width: "190px", fontSize: "20px" }}
+                  style={{ width: "210px", fontSize: "20px" }}
                   className="continue-btn"
                   type="submit"
                 >
@@ -523,4 +610,4 @@ const Page1 = () => {
   );
 };
 
-export default Page1;
+export default ApplicationPage1;

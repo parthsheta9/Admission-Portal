@@ -43,10 +43,7 @@ const ApplicationPage3 = () => {
 
   return (
     <div>
-      <NavBarUserPages
-        coursePage="/FinTaxAcc"
-        navBarBackgroundColor="#8ab8cf"
-      />
+      <NavBarUserPages coursePage="" navBarBackgroundColor="#8ab8cf" />
       <div>
         <div
           style={{
@@ -56,6 +53,7 @@ const ApplicationPage3 = () => {
             alignItems: "center",
             marginTop: "80px",
             lineHeight: "1.9em",
+            textAlign: "center",
           }}
         >
           <p>Upload the required documents as individual PDF files.</p>
@@ -65,16 +63,43 @@ const ApplicationPage3 = () => {
           </p>
         </div>
         <form onSubmit={handleSubmit}>
-          <div className="FTADocUpload-contianer">
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              width: "100%",
+            }}
+          >
             {documents.map((doc) => (
-              <div key={doc.id}>
-                <div className="docUpload-element">
+              <div
+                key={doc.id}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  width: "50%",
+                  padding: "10px",
+                  border: "1px solid #ccc",
+                  borderRadius: "8px",
+                  marginBottom: "20px",
+                  textAlign: "center",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                  }}
+                >
                   <p>{doc.label}</p>
                   <a>
                     <img src={InfoImage} width="20" height="20" alt="Info" />
                   </a>
                 </div>
-                <div className="docUpload-element">
+                <div>
                   <input
                     type="checkbox"
                     checked={doc.alreadyUploaded}

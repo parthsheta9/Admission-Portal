@@ -61,3 +61,31 @@ export const getTrainingData = async () => {
     throw error; // Rethrow the error so React Query handles it properly
   }
 };
+
+//English Proficiency
+export const getEnglishProficiency = async () => {
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/get_language_proficiencies/english/true`
+    );
+
+    return data;
+  } catch (error) {
+    console.error("Error fetching English Proficiency data:", error);
+    throw error; // Rethrow the error so React Query handles it properly
+  }
+};
+
+//German Proficiency
+export const getGermanProficiency = async () => {
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/get_language_proficiencies/german/false`
+    );
+
+    return data;
+  } catch (error) {
+    console.error("Error fetching German Proficiency data:", error);
+    throw error; // Rethrow the error so React Query handles it properly
+  }
+};

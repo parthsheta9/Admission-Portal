@@ -3,12 +3,42 @@ import { Link, useLocation } from "react-router-dom";
 import "./NavBar.css";
 import HeaderPage from "../../User_Pages/Courses/CommonComponents/HeaderPage";
 import { useNavigate } from "react-router-dom";
+import { useLogout } from "../../../Hooks/useAuth";
+import { toast, ToastContainer } from "react-toastify";
+import { useAuth } from "../../../contexts/AuthContext";
 
 export const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const handleNavigate = () => {
     navigate("/home");
+  };
+
+  const { logout: authLogout } = useAuth();
+
+  const logoutMutation = useLogout();
+
+  const handleLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync();
+
+      // Clear auth context
+      authLogout();
+
+      // Navigate to login
+      navigate("/login");
+
+      toast.success("Logged out successfully!", {
+        position: "top-right",
+        style: { backgroundColor: "#56baed", color: "white" },
+      });
+    } catch (error) {
+      console.error("Logout Error:", error);
+      toast.error("Failed to logout. Please try again.", {
+        position: "top-right",
+        style: { backgroundColor: "red", color: "white" },
+      });
+    }
   };
 
   const getHeaderContent = () => {
@@ -42,7 +72,7 @@ export const Navbar = () => {
             </p>
           </Link>,
           <Link
-            to="/Moduledatenbank"
+            to="/admin/Moduledatenbank"
             className="nav-element"
             key="moduledatenbank"
           >
@@ -51,7 +81,7 @@ export const Navbar = () => {
             </p>
           </Link>,
           <Link
-            to="/Bewerbungsverwaltung"
+            to="/admin/Bewerbungsverwaltung"
             className="nav-element"
             key="bewerbungsverwaltung"
           >
@@ -60,7 +90,7 @@ export const Navbar = () => {
             </p>
           </Link>,
           <Link
-            to="/Auswahlgespräche"
+            to="/admin/Auswahlgespräche"
             className="nav-element"
             key="auswahlgespräche"
           >
@@ -68,18 +98,22 @@ export const Navbar = () => {
               Auswahlgespräche
             </p>
           </Link>,
-          <Link to="/Double_Degree" className="nav-element" key="double_degree">
+          <Link
+            to="/admin/Double_Degree"
+            className="nav-element"
+            key="double_degree"
+          >
             <p style={{ textTransform: "uppercase", fontWeight: "bold" }}>
               Double Degree
             </p>
           </Link>,
-          <Link to="/Monitoring" className="nav-element" key="monitoring">
+          <Link to="/admin/Monitoring" className="nav-element" key="monitoring">
             <p style={{ textTransform: "uppercase", fontWeight: "bold" }}>
               Monitoring
             </p>
           </Link>,
           <Link
-            to="/Nackrückverfahren"
+            to="/admin/Nackrückverfahren"
             className="nav-element"
             key="nackrückverfahren"
           >
@@ -87,14 +121,14 @@ export const Navbar = () => {
               Nackrückverfahren
             </p>
           </Link>,
-          <Link to="/Kommission" className="nav-element" key="kommission">
+          <Link to="/admin/Kommission" className="nav-element" key="kommission">
             <p style={{ textTransform: "uppercase", fontWeight: "bold" }}>
               Kommission
             </p>
           </Link>,
           <Link to="/" className="nav-element" key="logout">
             <p
-              onClick={handleNavigate}
+              onClick={handleLogout}
               style={{ textTransform: "uppercase", fontWeight: "bold" }}
             >
               Logout
@@ -114,6 +148,7 @@ export const Navbar = () => {
         centerElements={centerElements}
         hideLanguageSwitch={true}
       />
+      <ToastContainer />
     </div>
   );
 };

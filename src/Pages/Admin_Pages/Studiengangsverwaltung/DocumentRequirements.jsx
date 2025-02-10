@@ -9,7 +9,8 @@ import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation
 import {
   getDocumentRequirements,
   deleteDocumentRequirements,
-} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+} from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+import { useParams } from "react-router-dom";
 import SaveDataPopup from "../../User_Pages/Courses/CommonComponents/SaveDataPopup";
 
 const DocumentRequirements = () => {
@@ -18,7 +19,9 @@ const DocumentRequirements = () => {
   const navigateBack = useHandleBack();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const application_form_id = location.state?.application_form_id;
+  const { application_form_id } = useParams();
+  console.log("Received application_form_id:", application_form_id);
+
   const semesters = location.state?.semesters;
 
   const {
@@ -30,6 +33,8 @@ const DocumentRequirements = () => {
     queryFn: () => getDocumentRequirements(application_form_id),
     enabled: Boolean(application_form_id),
   });
+
+  console.log(documentRequirementsResponse, "documentRequirementsResponse");
 
   const deleteMutation = useMutation({
     mutationFn: deleteDocumentRequirements,

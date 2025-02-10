@@ -6,7 +6,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import {
   getEditPreRequisitesData,
   editRequirement,
-} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+} from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 
 const EditPreRequisites = ({
@@ -19,7 +19,7 @@ const EditPreRequisites = ({
 }) => {
   const { register, handleSubmit, setValue, reset, watch } = useForm();
   const queryClient = useQueryClient();
-
+  console.log(application_form_id);
   const [closing, setClosing] = useState(false);
 
   const {

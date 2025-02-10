@@ -2,12 +2,11 @@ import React from "react";
 import GermanLogo from "../../../../Resources/ger.png";
 import EnglishLogo from "../../../../Resources/gb.png";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../../../contexts/AuthContext";
 
 const HeaderPage = ({ headerText, centerElements, hideLanguageSwitch }) => {
   const { t, i18n } = useTranslation();
-  const changeLanguage = (lng) => {
-    i18n.changeLanguage(lng);
-  };
+  const { changeLanguage } = useAuth();
 
   return (
     <div className="header-text">

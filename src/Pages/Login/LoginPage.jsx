@@ -1,4 +1,5 @@
-import React, { useContext } from "react";
+// LoginPage.jsx
+import React, { useState } from "react";
 import "./LoginPage.css";
 import EnglishLogo from "../../Resources/gb.png";
 import GermanLogo from "../../Resources/ger.png";
@@ -8,16 +9,120 @@ import { fab } from "@fortawesome/free-brands-svg-icons";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import FooterImage from "../../Resources/footer.png";
 import { Link } from "react-router-dom";
+import { useLogin } from "../../Hooks/useAuth";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../../contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const loginMutation = useLogin();
   library.add(fab);
+  const { t } = useTranslation();
+  const { changeLanguage, login: authLogin } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setEmailError("");
+    setPasswordError("");
+
+    const trimmedEmail = email.trim();
+    const trimmedPassword = password.trim();
+
+    if (!trimmedEmail || !trimmedPassword) {
+      if (!trimmedEmail) setEmailError("Email is required");
+      if (!trimmedPassword) setPasswordError("Password is required");
+
+      toast.error("Please complete all required fields to proceed.", {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: { backgroundColor: "red", color: "white" },
+      });
+      return;
+    }
+
+    try {
+      const response = await loginMutation.mutateAsync({
+        email: trimmedEmail,
+        password: trimmedPassword,
+      });
+
+      if (response?.error === "INVALID_CREDENTIALS") {
+        setEmailError("Invalid email or password");
+        setPasswordError("Invalid email or password");
+        toast.error("Invalid email or password. Please try again.");
+        return;
+      }
+
+      if (response?.data) {
+        authLogin(response.data);
+        if (response?.data?.role === "Applicant") {
+          navigate("/user");
+          toast.success("Login successful! Welcome back.", {
+            position: "top-right",
+            style: { backgroundColor: "#56baed", color: "white" },
+          });
+        } else if (response?.data?.role === "Faculty") {
+          navigate("/admin");
+          toast.success("Login successful! Welcome back.", {
+            position: "top-right",
+            style: { backgroundColor: "#56baed", color: "white" },
+          });
+        } else {
+          console.error("Unexpected user role:", response?.data?.role);
+          toast.error("Login successful but role not recognized", {
+            position: "top-right",
+            style: { backgroundColor: "red", color: "white" },
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Login Error Details:", {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        fullError: error,
+      });
+
+      if (!error.response) {
+        toast.error("Server unreachable. Please try again later.");
+      } else if (error.response.status === 400) {
+        if (error.response.data?.message === "Invalid credentials") {
+          toast.error("Email or password is incorrect. Please try again.", {
+            position: "top-right",
+            style: { backgroundColor: "#F8E4E4", color: "#a94442" },
+          });
+        } else {
+          toast.error(
+            error.response.data?.message ||
+              "Login failed. Please check your credentials."
+          );
+        }
+      } else if (error.response.status === 500) {
+        toast.error("Internal server error. Please try again later.");
+      } else {
+        toast.error(error.message || "Login failed. Please try again.");
+      }
+    }
+  };
+
   return (
     <div>
       <div className="loginPage-container">
         <div className="login-form-container">
           <div>
             <svg
-              style={{ height: "129px", width: "270px", marginTop: "30px" }}
+              style={{ height: "200px", width: "420px", marginTop: "30px" }}
               width="210mm"
               viewBox="0 60 210 100"
               version="1.1"
@@ -43,16 +148,17 @@ const LoginPage = () => {
           </div>
           <h2
             style={{
-              marginBottom: "80px",
+              marginBottom: "100px",
               marginTop: "20px",
               color: "#31708f",
-              fontSize: "30px",
+              fontSize: "50px",
               fontWeight: "normal",
             }}
           >
-            Bewerbung
+            {t("APPLICATION")}
           </h2>
           <form
+            onSubmit={handleSubmit}
             style={{
               display: "flex",
               flexDirection: "column",
@@ -73,12 +179,39 @@ const LoginPage = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "383px", height: "57px" }}>
+              <label style={{ width: "420px", height: "57px" }}>
                 E-Mail Address
               </label>
-              <input className="input" type="text"></input>
+              <input
+                className="input"
+                style={{
+                  fontSize: "22px",
+                  width: "420px",
+                  backgroundColor: emailError ? "#F8E4E4" : "#F6F6F6",
+                  border: emailError
+                    ? "3px solid #a94442"
+                    : "2.5px solid #696969",
+                }}
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError("");
+                }}
+              />
+              {emailError && (
+                <p
+                  style={{
+                    color: "#a94442",
+                    marginTop: "5px",
+                    fontSize: "14px",
+                  }}
+                  role="alert"
+                >
+                  {emailError}
+                </p>
+              )}
             </div>
-
             <div
               style={{
                 display: "flex",
@@ -87,23 +220,60 @@ const LoginPage = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "383px", height: "57px" }}>Password</label>
-              <input className="input" type="password"></input>
+              <label style={{ width: "423px", height: "57px" }}>
+                {t("PASSWORD")}
+              </label>
+              <input
+                className="input"
+                type="password"
+                value={password}
+                style={{
+                  fontSize: "22px",
+                  width: "420px",
+                  backgroundColor: passwordError ? "#F8E4E4" : "#F6F6F6",
+                  border: passwordError
+                    ? "3px solid #a94442"
+                    : "2.5px solid #696969",
+                }}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setPasswordError("");
+                }}
+              />
+              {passwordError && (
+                <p
+                  style={{
+                    color: "#a94442",
+                    marginTop: "5px",
+                    fontSize: "14px",
+                  }}
+                  role="alert"
+                >
+                  {passwordError}
+                </p>
+              )}
             </div>
+
             <div>
               <button
+                type="submit"
                 className="save-btn"
                 style={{
                   backgroundColor: "#56baed",
-                  height: "48px",
-                  width: "383px",
-                  fontSize: "20px",
+                  height: "70px",
+                  width: "420px",
+                  fontSize: "22px",
+                  marginBottom: "50px",
+                  borderRadius: "10px",
+                  boxShadow: "0 10px 30px 0 rgba(95, 186, 233, 0.4)",
                 }}
+                disabled={loginMutation.isPending}
               >
-                Login
+                {loginMutation.isPending ? "Logging in..." : "LOGIN"}
               </button>
             </div>
           </form>
+
           <div
             style={{
               display: "flex",
@@ -116,20 +286,27 @@ const LoginPage = () => {
             <div
               style={{
                 display: "flex",
-                gap: "5px",
+                gap: "15px",
                 justifyContent: "center",
                 alignItems: "center",
                 padding: "25px",
               }}
             >
-              <img className="languange-option" src={GermanLogo} />
-              <img className="languange-option" src={EnglishLogo} />
+              <div className="nav-element" onClick={() => changeLanguage("de")}>
+                <img
+                  className="language-option"
+                  src={GermanLogo}
+                  alt="German"
+                />
+              </div>
+              <div className="nav-element" onClick={() => changeLanguage("en")}>
+                <img
+                  className="language-option"
+                  src={EnglishLogo}
+                  alt="English"
+                />
+              </div>
             </div>
-            {/**
-             *
-             *
-             *
-             */}
             <div
               style={{
                 display: "flex",
@@ -139,18 +316,13 @@ const LoginPage = () => {
               }}
             >
               <Link to="/Create-an-account" className="account-details">
-                ACCOUNT ERSTELLEN
+                {t("CREATE_ACCOUNT")}
               </Link>
               <p className="account-details">/</p>
               <Link to="/Forgot-Password" className="account-details">
-                PASSWORT VERGESSEN?
+                {t("FORGET_PASSWORD")} ?
               </Link>
             </div>
-            {/**
-             *
-             *
-             *
-             */}
             <div
               style={{
                 display: "flex",
@@ -178,12 +350,15 @@ const LoginPage = () => {
                   icon={["fab", "instagram"]}
                 />
               </div>
-              <div className="icon-element">
+              <a
+                href="https://www.uni-goettingen.de/de/2165.html"
+                className="icon-element"
+              >
                 <FontAwesomeIcon
                   style={{ color: "#56baed" }}
                   icon={["fab", "readme"]}
                 />
-              </div>
+              </a>
             </div>
           </div>
         </div>
@@ -219,16 +394,9 @@ const LoginPage = () => {
           </div>
         </div>
       </footer>
+      <ToastContainer />
     </div>
   );
 };
 
 export default LoginPage;
-
-/**
- *  let { loginUser } = useContext(AuthContext);
- *  <form onSubmit={loginUser}>
-        <input type="text" name="username" placeholder="Enter Username" />
-        <input type="password" name="password" placeholder="Enter Password" />
-        <input type="submit" />
-      </form> */

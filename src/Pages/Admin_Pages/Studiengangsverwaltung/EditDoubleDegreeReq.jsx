@@ -6,7 +6,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import {
   getEditDoubleDegreeReqData,
   editDoubleDegreeRequirements,
-} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+} from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import { useUniversityData } from "../../../contexts/UniversityData";
 

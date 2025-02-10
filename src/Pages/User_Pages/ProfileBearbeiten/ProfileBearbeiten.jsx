@@ -14,17 +14,14 @@ import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import {
   getApplicantPersonalData,
   updateApplicantPersonalData,
-} from "../../../components/Apis/User_Apis/ApplicantData_APIs";
+} from "../../../Apis/User_Apis/ApplicantData_APIs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-let render_count = 0;
-
-const ProfileBearbeiten = () => {
+const ProfileBearbeiten = ({ userId }) => {
+  console.log(userId, "userID");
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  render_count++;
-
-  const applicant_id = "97fe7352-3933-4d87-abbb-31d09cc3d4a3";
+  const applicant_id = "ff02d474-5a02-4197-8cee-be0eadab04b3";
   const {
     data: applicantPersonalDataResponse,
     isLoading,
@@ -68,7 +65,12 @@ const ProfileBearbeiten = () => {
     },
   });
 
-  const { setValue, watch, handleSubmit } = methods; // Use setValue from methods
+  const {
+    setValue,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = methods; // Use setValue from methods
 
   //Handing Gender Data
   const genderMapping = {
@@ -223,13 +225,23 @@ const ProfileBearbeiten = () => {
     toast.error(message, {
       position: "top-right",
       autoClose: 5000,
-      hideProgressBar: true,
+      hideProgressBar: false,
       closeOnClick: true,
       pauseOnHover: true,
       draggable: true,
-      progress: undefined,
-      className: "custom-toast",
-      closeButton: <div className="custom-toast-close">✖</div>,
+      style: {
+        backgroundColor: "red",
+        color: "white",
+        fontWeight: "bold",
+        width: "100%",
+        "--toastify-icon-color-error": "white",
+      },
+    });
+  };
+
+  const showValidationErrors = () => {
+    Object.entries(errors).forEach(([key, value]) => {
+      showError(`${key}: ${value.message}`); // Show each validation error in toaster
     });
   };
 
@@ -237,14 +249,21 @@ const ProfileBearbeiten = () => {
     if (!validateGrades()) {
       return; // Prevent form submission if validation fails
     }
+
+    if (Object.keys(errors).length > 0) {
+      showValidationErrors();
+      return; // Stop submission if there are errors
+    }
+
     console.log(data, "ProfileBerbeiten_Data");
 
     const payload = {
-      applicant_id: "6e771525-eb2e-4e8e-90b9-6f6c7ff6f456",
+      applicant_id,
       matriculation_number: data?.matriculation_number,
       firstname: data.firstname,
       lastname: data.lastname,
       gender: data.gender,
+      original: true,
       birthdate: data.birthdate,
       country_of_birth_id: data.country_of_birth_id,
       city_of_birth: data.city_of_birth,
@@ -262,8 +281,8 @@ const ProfileBearbeiten = () => {
       study_degrees: [
         {
           university_id: data.university_id,
-          degree_type: data.degree_type,
-          degree_type_other: data.degree_type_other,
+          type: data.degree_type,
+          type_other: data.degree_type_other,
           university_other: data.university_other,
           university_type: data.university_type,
           university_type_other: data.university_type_other,
@@ -273,7 +292,7 @@ const ProfileBearbeiten = () => {
           finished_degree: data.finished_degree === "yes",
           finished_certificate: data.finished_certificate === "yes",
           further_degrees_yes: data.further_degrees_yes,
-          study_program_name: data.study_program_name,
+          name: data.study_program_name,
           credits: data.credits ? parseInt(data.credits, 10) : null,
           credits_other_university: data.credits_other_university,
           grade_german: data.grade_german
@@ -300,15 +319,43 @@ const ProfileBearbeiten = () => {
         console.log("API Response:", response); // Debug response
         toast.success("Profile updated successfully!", {
           position: "top-right",
-          autoClose: 3000,
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          progressClassName: "custom-progress-bar",
+          style: {
+            backgroundColor: "green",
+            color: "white",
+            fontWeight: "bold",
+            width: "100%",
+            "--toastify-icon-color-error": "white",
+          },
         });
         queryClient.invalidateQueries(["applicantPersonalData", applicant_id]);
       },
       onError: (error) => {
         console.error("API Error:", error?.response?.data || error.message);
-        toast.error("Failed to update profile. Please try again.", {
-          position: "top-right",
-          autoClose: 3000,
+        const errorMessages = error?.response?.data?.errors || [
+            error?.response?.data?.message,
+          ] || [error.message];
+        errorMessages.forEach((err) => {
+          toast.error(` ${err}`, {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            style: {
+              backgroundColor: "red",
+              color: "white",
+              fontWeight: "bold",
+              borderRadius: "8px",
+              padding: "12px",
+            },
+          });
         });
       },
     });
@@ -332,7 +379,6 @@ const ProfileBearbeiten = () => {
           GÖTTINGEN"
       ></HeaderPage>
 
-      <h1>render_count:{render_count}</h1>
       <FormProvider {...methods}>
         <div style={{ display: "flex", justifyContent: "center" }}>
           <form onSubmit={methods.handleSubmit(onSubmit)}>
@@ -354,11 +400,11 @@ const ProfileBearbeiten = () => {
               sec_heading={t("DEGREE_SEC_HEADING")}
               university_country_id={
                 applicantPersonalDataResponse?.data?.study_degrees[0]
-                  .university__country_id
+                  ?.university__country_id
               }
               university_id={
                 applicantPersonalDataResponse?.data?.study_degrees[0]
-                  .university_id
+                  ?.university_id
               }
             />
             <DegreeData />
@@ -369,7 +415,11 @@ const ProfileBearbeiten = () => {
               }
             />
             <div className="center-button">
-              <button type="submit" className="continue-btn">
+              <button
+                type="submit"
+                className="continue-btn"
+                style={{ width: "150px" }}
+              >
                 {t("SAVE")}
               </button>
             </div>

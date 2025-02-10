@@ -9,7 +9,7 @@ const WorkRelatedData = () => {
   const navigate = useNavigate();
 
   const handleBack = () => {
-    navigate("/Bewerbungsverwaltung");
+    navigate("admin/Bewerbungsverwaltung");
   };
   const methods = useForm({
     defaultValues: {
@@ -48,7 +48,7 @@ const WorkRelatedData = () => {
           </p>
           <AddInternships name="Internship_Data" isReadOnly={true} />
           <AddWorkExperiences name="WorkExperiences_Data" isReadOnly={true} />
-          <AddExternalActivities isReadOnly={true} />
+          <AddExternalActivities isReadOnly={true} name="External_Activities" />
           <div
             style={{
               marginTop: "50px",

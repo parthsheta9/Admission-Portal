@@ -1,9 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getIngData } from "../components/Apis/User_Apis/CommonDataApplicants_APIs";
-import { getDepData } from "../components/Apis/User_Apis/CommonDataApplicants_APIs";
-import { getTrainingData } from "../components/Apis/User_Apis/CommonDataApplicants_APIs";
-
+import { getIngData } from "../Apis/User_Apis/CommonDataApplicants_APIs";
+import { getDepData } from "../Apis/User_Apis/CommonDataApplicants_APIs";
+import { getTrainingData } from "../Apis/User_Apis/CommonDataApplicants_APIs";
 
 const IndDepTrainingDataContext = createContext();
 
@@ -97,7 +96,7 @@ export const IndDepTrainingDataProvider = ({ children }) => {
         const selectedItem = list.find((item) => item.id === field[fieldKey]);
         if (selectedItem) {
           setValue(`${name}[${index}].${targetKey}`, selectedItem.id);
-          console.log(`Mapped ${fieldKey} -> ${targetKey}:`, selectedItem);
+          // console.log(`Mapped ${fieldKey} -> ${targetKey}:`, selectedItem);
         }
       }
     });

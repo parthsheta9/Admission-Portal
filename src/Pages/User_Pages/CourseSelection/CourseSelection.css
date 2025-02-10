@@ -168,7 +168,7 @@
 /* Medium Screens (992px and below) */
 @media screen and (max-width: 992px) {
   .nav-element {
-    font-size: 18px;
+    font-size: 22px;
   }
 
   .table-metadata {
@@ -186,13 +186,13 @@
 @media screen and (max-width: 768px) {
   .nav-course-selection {
     gap: 15px;
-    font-size: 16px;
+    font-size: 22px;
     flex-wrap: wrap;
     justify-content: center;
   }
 
   .nav-element {
-    font-size: 16px;
+    font-size: 22px;
   }
 
   .course-table {

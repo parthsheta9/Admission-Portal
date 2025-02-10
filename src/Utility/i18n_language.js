@@ -8,6 +8,13 @@ const resources = {
   en: {
     //Profilebearbeiten
     translation: {
+      CREATE_ACCOUNT: "CREATE ACCOUNT",
+      FORGET_PASSWORD: "FORGOT PASSWORD",
+      ALREADY_ACCOUNT: "DO YOU ALREADY HAVE AN ACCOUNT",
+      RECOVER_PASSWORD: "RECOVER PASSWORD",
+      PASS_DES: `You can get an email with information to reset the password`,
+      SEND_REQUEST: "SEND REQUEST",
+      BACK_TO_LOGIN: "BACK TO LOGIN",
       PROFILE_INFO_HEAD: "Application profile data",
       PROFILE_INFO: `The information about your person, your degree and your university entrance qualification form the basic data of your application and will be saved for further applications. The profile data can be deleted on the homepage via the button "Delete profile data"`,
       "DELETE PROFILE": "Delete Profile",
@@ -35,8 +42,8 @@ const resources = {
       PHONE_NUMBER: "Telephon -/ Mobile number",
       MATH_ECO_STAT: "Math_Eco_Stat",
       MASTER_STUDY: "Master's program",
-      APPLICATION: "Application",
       STATUS: "Status of Application",
+      FINAL_GRADE: "Final Grade",
       PERSONAL_DATA: "Personal Data",
       DEGREE_SEC_HEADING: "Degree with which you are applying",
       TYPE_DEGREE: "Type of degree (e.g. bachelor)",
@@ -45,7 +52,6 @@ const resources = {
       TYPE_UNI: "Type of the college or university",
       PLACE_UNI: "Place of the college or university",
       COUNTRY_UNI: "Country of the college or university",
-      FINAL_GRADE: "Final Grade",
       GRADE_INSTRUCTION:
         "(In case the study program has not been finished yet, please fill in the interim GPA)",
       GRADING: "Grading System",
@@ -55,7 +61,7 @@ const resources = {
       ENGLISH: "English",
       GRADE_DESC:
         'Please fill in the following field if the grade was awarded according to the<strong>"german"  grading system </strong> with the grade 1.0 as the best grade and 4.0 as the worst grade for passing:',
-      FINAL_GRADE: "Final Grade (GPA)",
+
       HIGH_SCORE: "Bestmögliche Note",
       LOW_SCORE: "Note, die mind. zum Bestehen notwendig ist",
       GRADE_DESC_NUM:
@@ -113,7 +119,7 @@ const resources = {
       DURATION_IN_MONTHS: "Duration of the study abroad in months",
       FACULTY: "Faculty / Institute",
       CITY: "City",
-      COUNTRY: "Country",
+
       STUDY_ABROAD_TYPE: "Type of study abroad",
       ADD_STUDY_ABROAD: "Add Study Abroad",
       DELETE_STUDY_ABROAD: "Delete Study Abroad",
@@ -125,7 +131,6 @@ const resources = {
       LANGUAGE_LEVEL: "Language Level",
       PROOF_CERTIFICATE: "Proof/Certificate",
       LANGUAGE_NAME: "Name of the Language",
-      PLEASE_SELECT: "Please Select",
       NAME_CERTIFICATE: "Name of the proof/Certificate",
       COMPANY_NAME: "Name of the company / institution",
       BRANCH: "Branch",
@@ -170,12 +175,80 @@ const resources = {
       REQ_DES_2: "Requirements",
       YES: "Yes",
       NO: "No",
+      PASSWORD: "Password",
+      REP_PASSWORD: "Repeat Password",
+      COMPLETE_TRUTHFUL: "Complete and Truthful Information",
+      PRIVACY: `
+I am applying in accordance with the information provided above. I certify that I have provided the information in this application completely and truthfully. I am aware that I must show original documents upon request. I am aware that negligently or intentionally providing false information is an administrative offense and - if discovered after admission - will lead to the revocation of the admission, i.e., to exmatriculation.`,
+      PRIVACY_TWO:
+        "By submitting this form, you confirm that you have read and accept our privacy policy.",
+      FURTHER_MANDATORY: "Further Mandatory Information",
+      DEGREE_COMPLETE:
+        "Have you already successfully completed a closely related master's degree program?",
+      FAILED_DEGREE:
+        "Have you already failed a closely related Master's degree program and lost your right to take the exam?",
+      WHICH_COURSE: "Which course of study at which university?",
+      INVALID_TOKEN: "Invalid Token",
+      PRIORITY: "Priority (Number)",
+      WITHDRAW: "Withdraw",
+      APP_START: "Application Start",
+      INVALID_TOKEN: "Invalid Token ",
+      RESET_PASSWORD: "Reset Password",
+      NEW_PASSWORD: "New Password",
+      CONFIRM_PASSWORD: "Confirm Password",
+      APP_END: "Application End",
+      SUBMIT_APPLICATION: "Submit Application",
+      UPLOAD_DOC_DES_1: `Upload each of the required documents as a single PDF file.`,
+      DOC_UPLOAD: "Upload Documents",
+      UPLOAD_DOC_DES_2: `If you have multiple individual files for any of the proofs, they must be converted to one PDF file in advance.`,
+      CLOSELY_RELATED_MASTER: "Closely related master degree program",
+      DOUBLE_DEGREE_APPLY:
+        "Would you like to apply for the double degree program?",
+      PRIVACY_TWO:
+        "By submitting this form, you confirm that you have read and accept our <a href='http://134.76.17.234/Datenschutzverordnung.pdf' target='_blank' style='color: blue; text-decoration: underline;'>privacy policy</a>.",
     },
   },
 
   de: {
     //Profilebearbeiten
     translation: {
+      PRIORITY: "Priorität (Nummer)",
+      DOC_UPLOAD: "Dokumente Hochladen",
+      UPLOAD_DOC_DES_1: `Laden Sie die benötigten Dokumente jeweils als einzelnes PDF-Datei hoch.`,
+      UPLOAD_DOC_DES_2: `Sollten Sie mehrere einzelne Dateien für einen der Nachweise haben, müssen diese vorab ein eine PDF-Datei konvertiert werden.`,
+      INVALID_TOKEN: "Ungültiges Token ",
+      SUBMIT_APPLICATION: "Bewerbung Einreichen",
+      RESET_PASSWORD: "Passwort Zurücksetzen",
+      CONFIRM_PASSWORD: "Passwort Bestätigen",
+      APP_START: "Bewerbungsstart",
+      NEW_PASSWORD: "Neues Passwort",
+      APP_END: "Bewerbungsende",
+      WITHDRAW: "Zurückziehen",
+      COMPLETE_TRUTHFUL: "Vollständige und wahrheitsgemäße Angabe",
+      DOUBLE_DEGREE_APPLY:
+        "Möchten Sie sich für das Double Degree Programm bewerben?",
+
+      CLOSELY_RELATED_MASTER: "eng verwandter Master-Studiengang",
+      DEGREE_COMPLETE:
+        "Haben Sie bereits einen fachlich eng verwandten Master-Studiengang erfolgreich beendet?",
+      FAILED_DEGREE:
+        "Sind Sie bereits durch einen fachlich eng verwandten Master-Studiengang endgültig durchgefallen und haben ihren Prüfungsanspruch verloren?",
+      FURTHER_MANDATORY: "Weitere Pflichtangaben",
+      WHICH_COURSE: "Welchen Studiengang an welcher Hochschule?",
+      PRIVACY:
+        "Ich bewerbe mich nach Maßgabe meiner vorstehenden Angaben. Ich versichere, dass ich die Angaben in dieser Bewerbung vollständig und wahrheitsgemäß gemacht habe. Mir ist bewusst, dass ich Originaldokumente auf Nachfrage vorzeigen muss. Mir ist bekannt, dass fahrlässig oder vorsätzlich falsche Angaben ordnungswidrig sind und - bei Feststellung nach der Zulassung - zum Widerruf der Zulassung führen, d. h. zur Exmatrikulation.",
+      PRIVACY_TWO:
+        "Mit dem Absenden dieses Formulars bestätigen Sie, dass Sie unsere <a href='http://134.76.17.234/Datenschutzverordnung.pdf' target='_blank' style='color: blue; text-decoration: underline;'>Datenschutzerklärung</a> gelesen haben und akzeptieren.",
+
+      CREATE_ACCOUNT: "ACCOUNT ERSTELLEN",
+      FORGET_PASSWORD: "PASSWORD VERGESSEN",
+      ALREADY_ACCOUNT: "HAST DU BEREITS EINEN ACCOUNT",
+      RECOVER_PASSWORD: "PASSWORT WIEDERHERSTELLEN",
+      PASSWORD: "Passwort",
+      REP_PASSWORD: "Passwort Wiederholen",
+      PASS_DES: `Sie können sich eine E-Mail mit Informationen zum Zurücksetzen des Passwortes zusenden lassen`,
+      SEND_REQUEST: "ANFRAGE SENDEN",
+      BACK_TO_LOGIN: "ZURÜCK ZUM LOGIN",
       PART_ERROR: `Dieses Feld kann nicht leer bleiben oder als „NEIN“ ausgewählt werden.`,
       PART_ERROR_NORMAL: `Dieses Feld kann nicht leer werden.`,
       PROFILE_INFO_HEAD: "Daten zum Bewerbungsprofil",
@@ -192,20 +265,17 @@ const resources = {
       LASTNAME: "Name lt. Personalausweis oder Reisepass",
       FIRSTNAME: "Vorname lt. Personalausweis oder Reisepass",
       GENDER: "Geschlecht",
-      PLEASE_SELECT: "Bitte Auswahl",
       BIRTHDATE: "Geburtsdatum",
       BIRTHCOUNTRY: "Geburtsland",
       BIRTHPLACE: "Geburtsort",
       CITIZENSHIP: "Land der Staatsangehörigkeit",
       STREET_AND_HOUSENUMBER: "Straße und Hausnummer",
       ADDRESS: "Zusatz (c/o, Zimmer, App. usw.)",
-      COUNTRY: "Land",
       PINCODE: "Postleitzahl",
       PLACE: "Ort",
       PHONE_NUMBER: "Telefon -/ Handynummer",
       MATH_ECO_STAT: "Mathematik und  Ökonomen und Statistik",
       MASTER_STUDY: "Master-Studiengang",
-      APPLICATION: "Bewerbung",
       STATUS: "Status der Bewerbung",
       PERSONAL_DATA: "Angaben zur Person",
       DEGREE_SEC_HEADING: "Studienabschluss, mit dem Sie sich bewerben",
@@ -215,7 +285,6 @@ const resources = {
       TYPE_UNI: "Art der Hochschule",
       PLACE_UNI: "Ort der Hochschule",
       COUNTRY_UNI: "Land der Hochschule",
-      FINAL_GRADE: "Abschlussnote",
       GRADE_INSTRUCTION:
         "(Falls noch nicht alle Leistungen erbracht sind, geben Sie bitte die aus den bislang erreichten Prüfungsleistungen ermittelte Durchschnittsnote an)",
       GRADING: "Notensystem",

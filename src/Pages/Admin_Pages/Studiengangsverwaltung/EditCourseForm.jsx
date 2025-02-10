@@ -6,7 +6,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { format, parseISO } from "date-fns";
 import "../Admin_Pages.css";
 import { useQuery } from "@tanstack/react-query";
-import { getApplicationFormData } from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+import { getApplicationFormData } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 
 const EditCourseForm = ({
@@ -234,11 +234,6 @@ const EditCourseForm = ({
 
   if (!open && !closing) return null;
   if (isLoading) {
-    return (
-      <div>
-        <LoadingAnimation />
-      </div>
-    );
   }
 
   if (isError) {

@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import "./SaveDataPopup.css";
 
 const SaveDataPopup = ({
@@ -7,23 +6,20 @@ const SaveDataPopup = ({
   bodyText = [],
   buttonColor,
   isDialogOpen,
+  navpath,
   setIsDialogOpen,
-  navPath,
   confirmButtonText,
   cancelButtonText,
   handleConfirm,
 }) => {
   const [isClosing, setIsClosing] = useState(false);
-
   {
     /** 
-
   const handleConfirm = () => {
     setIsClosing(true);
     setTimeout(() => {
       setIsDialogOpen(false);
       setIsClosing(false);
-
       navigate(navPath);
       console.log("Data saved");
     }, 500);

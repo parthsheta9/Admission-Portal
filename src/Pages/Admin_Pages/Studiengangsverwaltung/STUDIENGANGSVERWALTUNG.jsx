@@ -15,29 +15,27 @@ import {
   getCourses,
   updateCourse,
   cloneApplicationForm,
-} from "../../../components/Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
+} from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
-let render_count = 0;
-
 const STUDIENGANGSVERWALTUNG = () => {
-  render_count++;
   const queryClient = useQueryClient();
   const [editCourseForm, setEditCourseForm] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [showArchived, setShowArchived] = useState(false);
   const [hoveredCourseId, setHoveredCourseId] = useState(null);
 
-  // Fetch data from the given endpoint using react-query and axios
   const {
-    data: responseData = {},
+    data: courseData = {},
     isLoading,
     isError,
   } = useQuery({
     queryKey: ["courses"],
     queryFn: getCourses,
   });
+
+  console.log(courseData, "courseData");
 
   // Save course mutation
   const saveCourseMutation = useMutation({
@@ -47,7 +45,7 @@ const STUDIENGANGSVERWALTUNG = () => {
         throw new Error("Invalid payload: updatedCourse is undefined.");
       }
 
-      return updateCourse(updatedCourse.id, updatedCourse); // Pass both courseId and updated data
+      return updateCourse(updatedCourse); // Pass both courseId and updated data
     },
     onSuccess: () => {
       queryClient.invalidateQueries(["courses"]); // Refetch courses
@@ -59,7 +57,7 @@ const STUDIENGANGSVERWALTUNG = () => {
     },
   });
 
-  const courses = Array.isArray(responseData.data) ? responseData.data : [];
+  const courses = Array.isArray(courseData?.data) ? courseData?.data : [];
 
   // Extract unique semester__short_name values from all application forms
   const semesters = Array.from(
@@ -74,11 +72,6 @@ const STUDIENGANGSVERWALTUNG = () => {
     // Implement status handling logic here
   };
 
-  /**
-   * handleFormClick is updated to accept both courseName and formId
-   * It finds the specific course and the specific form within that course
-   * and sets them in the selectedCourse state
-   */
   const handleFormClick = (courseName, formId) => {
     const course = courses.find((c) => c.name_de === courseName);
     if (course) {
@@ -180,6 +173,7 @@ const STUDIENGANGSVERWALTUNG = () => {
       semester__short_name: form.semester__short_name,
       form_start: form.application_start || form.form_start,
       form_end: form.application_end || form.form_end,
+
       features: showArchived ? (
         <button
           onClick={() => handleReactivateCourse(course.name_de)}
@@ -203,7 +197,6 @@ const STUDIENGANGSVERWALTUNG = () => {
               <i className="fas fa-question fa-lg"></i>
             </button>
           </Link>
-
           <Link>
             <button
               onClick={() => handleFormClick(course.name_de, form.id)}
@@ -212,17 +205,18 @@ const STUDIENGANGSVERWALTUNG = () => {
               <i className="fas fa-calendar fa-lg"></i>
             </button>
           </Link>
+
           <Link
-            to="/Studiengangsverwaltung/module-requirements"
-            state={{ application_form_id: form.id }}
+            to={`/admin/Studiengangsverwaltung/module-requirements/${form.id}`}
           >
-            <button className="course-manage-btn course-manage-btn-primary ">
+            <button className="course-manage-btn course-manage-btn-primary">
               <i className="fas fa-list fa-lg"></i>
             </button>
           </Link>
+
           <Link
-            to="/Studiengangsverwaltung/document-requirements"
-            state={{ application_form_id: form.id, semesters: semesters }}
+            to={`/admin/Studiengangsverwaltung/document-requirements/${form.id}`}
+            state={{ semesters: semesters }}
           >
             <button className="course-manage-btn course-manage-btn-primary">
               <i className="fas fa-file fa-lg"></i>
@@ -230,14 +224,13 @@ const STUDIENGANGSVERWALTUNG = () => {
           </Link>
 
           <Link
-            to="/Studiengangsverwaltung/double-degree-requirements"
-            state={{ application_form_id: form.id, semesters: semesters }}
+            to={`/admin/Studiengangsverwaltung/double-degree-requirements/${form.id}`}
+            state={{ semesters: semesters }}
           >
             <button className="course-manage-btn course-manage-btn-primary">
               <i className="fas fa-graduation-cap fa-lg"></i>
             </button>
           </Link>
-
           <button
             onClick={() => handleCloneSettings(form.id)}
             className="course-manage-btn course-manage-btn-primary"
@@ -271,7 +264,6 @@ const STUDIENGANGSVERWALTUNG = () => {
 
   return (
     <div>
-      <h1>render count: {render_count}</h1>
       <Header
         headerDescription="Administration der Studiengänge im Bewerberportal"
         buttons={[

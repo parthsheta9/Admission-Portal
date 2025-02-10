@@ -6,7 +6,7 @@ import { useUniversityData } from "../../../../contexts/UniversityData";
 import { useIndDepTrainingData } from "../../../../contexts/IndDepTrainingData";
 
 const AddStuddyAbroad = ({ name, isReadOnly }) => {
-  const { control, register, setValue } = useFormContext();
+  const { control, register, setValue, watch, reset } = useFormContext();
   const { t } = useTranslation();
   const { mappedCountryOptions, countryList } = useCountryData();
   const { mappedIndOptions, indList, depList, mapFieldValues } =
@@ -19,7 +19,10 @@ const AddStuddyAbroad = ({ name, isReadOnly }) => {
   });
 
   useEffect(() => {
-    if (fields.length === 0) {
+    const defaultValues = watch(name);
+    if (fields.length === 0 && defaultValues?.length > 0) {
+      reset({ [name]: defaultValues }); // ✅ Set values without appending multiple times
+    } else if (fields.length === 0) {
       append({
         duration: "",
         uniName: "",
@@ -29,7 +32,7 @@ const AddStuddyAbroad = ({ name, isReadOnly }) => {
         studyType: "",
       });
     }
-  }, [fields.length, append]);
+  }, [watch, name, fields.length, append, reset]);
 
   useEffect(() => {
     if (fields.length) {
@@ -165,15 +168,25 @@ const AddStuddyAbroad = ({ name, isReadOnly }) => {
 
                   <label>{t("STUDY_ABROAD_TYPE")}</label>
 
-                  <select
-                    className="input-design"
-                    disabled={isReadOnly}
-                    {...register(`${name}[${index}].mandatory`)}
-                  >
-                    <option value="">{t("PLEASE_SELECT")}</option>
-                    <option value="Voluntary">Voluntary</option>
-                    <option value="Mandatory">Mandatory</option>
-                  </select>
+                  <Controller
+                    name={`${name}[${index}].mandatory`}
+                    control={control}
+                    render={({ field: { onChange, value, ...rest } }) => (
+                      <select
+                        className="input-design"
+                        disabled={isReadOnly}
+                        value={value?.toString()} // Ensure correct selection state
+                        onChange={(e) => onChange(e.target.value === "true")} // ✅ Convert to boolean
+                        {...rest}
+                      >
+                        <option value="" hidden disabled>
+                          {t("PLEASE_SELECT")}
+                        </option>
+                        <option value="false">Voluntary</option>
+                        <option value="true">Mandatory</option>
+                      </select>
+                    )}
+                  />
                 </div>
               </div>
 

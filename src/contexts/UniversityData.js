@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getUniversityData } from "../components/Apis/User_Apis/CommonDataApplicants_APIs";
+import { getUniversityData } from "../Apis/User_Apis/CommonDataApplicants_APIs";
 
 const UniversityDataContext = createContext();
 

@@ -5,7 +5,7 @@ import { useIndDepTrainingData } from "../../../../contexts/IndDepTrainingData";
 import { useCountryData } from "../../../../contexts/CountryData";
 
 const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
-  const { control, register, watch, setValue } = useFormContext();
+  const { control, register, watch, setValue, reset } = useFormContext();
   const { mappedCountryOptions, countryList } = useCountryData();
 
   const {
@@ -24,25 +24,39 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
   });
 
   useEffect(() => {
-    if (fields.length === 0) {
+    const trainingData = watch(name1);
+    if (
+      !trainingData ||
+      Object.values(trainingData).every((val) => val === "")
+    ) {
+      setValue(name1, {
+        type_id: "",
+        company_name: "",
+        industry_id: "",
+        department_id: "",
+        duration: "",
+        city: "",
+        country_id: "",
+      });
+    }
+  }, [watch, name1, setValue]);
+
+  useEffect(() => {
+    const defaultValues = watch(name2);
+    if (fields.length === 0 && defaultValues?.length > 0) {
+      reset({ [name2]: defaultValues }); // ✅ Set values without appending multiple times
+    } else if (fields.length === 0) {
       append({
         company_name: "",
-        industry_id: "", // Match the field name used in the form
-        department_id: "", // Match the field name used in the form
+        industry_id: "",
+        department_id: "",
         duration: "",
         description: "",
         city: "",
         country_id: "",
       });
     }
-  }, [fields.length, append]);
-
-  useEffect(() => {
-    const defaultValues = watch(name2);
-    if (fields.length === 0 && defaultValues?.length > 0) {
-      defaultValues.forEach((item) => append(item));
-    }
-  }, [fields, watch, name2, append]);
+  }, [watch, name2, fields.length, append, reset]);
 
   useEffect(() => {
     if (fields.length) {
@@ -79,8 +93,6 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
             <label htmlFor={`training.type`}>{t("TYPE_TRAINING")}</label>
 
             <select
-              className="input-design"
-              type="text"
               readOnly={isReadOnly}
               placeholder={t("PLEASE_SELECT")}
               {...register(`${name1}.type_id`)}

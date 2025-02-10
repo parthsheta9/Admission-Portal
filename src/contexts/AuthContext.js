@@ -1,106 +1,49 @@
-import { createContext, useState, useEffect } from "react";
-import { jwtDecode } from "jwt-decode";
-import { useNavigate } from "react-router-dom";
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
-const AuthContext = createContext();
-
-export default AuthContext;
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  let [authTokens, setAuthTokens] = useState(() =>
-    localStorage.getItem("authTokens")
-      ? JSON.parse(localStorage.getItem("authTokens"))
-      : null
-  );
-  let [user, setUser] = useState(() =>
-    localStorage.getItem("authTokens")
-      ? jwtDecode(localStorage.getItem("authTokens"))
-      : null
-  );
-  let [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => {
+    // Initialize from sessionStorage
+    const savedUser = sessionStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
 
-  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
 
-  let loginUser = async (e) => {
-    e.preventDefault();
-    let response = await fetch("APICALL", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username: e.target.username.value,
-        password: e.target.password.value,
-      }),
-    });
-    let data = await response.json();
-
-    if (response.status === 200) {
-      setAuthTokens(data);
-      setUser(jwtDecode(data.access));
-      localStorage.setItem("authTokens", JSON.stringify(data));
-      navigate("/"); // Updated navigation
-    } else {
-      alert("Something went wrong!");
-    }
+  const login = (data) => {
+    const userData = {
+      id: data.id,
+      role: data.role,
+    };
+    setUser(userData);
+    sessionStorage.setItem("user", JSON.stringify(userData));
   };
 
-  let logoutUser = () => {
-    setAuthTokens(null);
+  const logout = () => {
     setUser(null);
-    localStorage.removeItem("authTokens");
-    navigate("/login"); // Updated navigation
+    sessionStorage.removeItem("user");
   };
 
-  let updateToken = async () => {
-    let response = await fetch("/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ refresh: authTokens?.refresh }),
-    });
-
-    let data = await response.json();
-
-    if (response.status === 200) {
-      setAuthTokens(data);
-      setUser(jwtDecode(data.access));
-      localStorage.setItem("authTokens", JSON.stringify(data));
-    } else {
-      logoutUser();
-    }
-
-    if (loading) {
-      setLoading(false);
-    }
+  const changeLanguage = (lng) => {
+    i18n.changeLanguage(lng);
   };
 
-  let contextData = {
-    user: user,
-    authTokens: authTokens,
-    loginUser: loginUser,
-    logoutUser: logoutUser,
+  const value = {
+    user,
+    login,
+    logout,
+    changeLanguage,
   };
 
-  useEffect(() => {
-    if (loading) {
-      updateToken();
-    }
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
 
-    let fourMinutes = 1000 * 60 * 4;
-
-    let interval = setInterval(() => {
-      if (authTokens) {
-        updateToken();
-      }
-    }, fourMinutes);
-    return () => clearInterval(interval);
-  }, [authTokens, loading]);
-
-  return (
-    <AuthContext.Provider value={contextData}>
-      {loading ? null : children}
-    </AuthContext.Provider>
-  );
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider");
+  }
+  return context;
 };

@@ -88,7 +88,7 @@ const UniData = ({
             onChange={handleDegreeChange}
             disabled={isReadOnly}
           >
-            <option value="" disabled hidden>
+            <option value="" disabled>
               {t("PLEASE_SELECT")}
             </option>
             <option value="Bachelor">Bachelor</option>
