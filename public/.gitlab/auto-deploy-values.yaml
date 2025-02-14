@@ -1,0 +1,13 @@
+service:
+  enabled: true
+  name: web
+  type: ClusterIP
+  url: http://masterbewerberportal.wiwi.uni-goettingen.de
+  additionalHosts:
+  commonName:
+  externalPort: 80
+  internalPort: 80
+  
+ingress:
+  annotations:
+    cert-manager.io/cluster-issuer: acme-cluster-issuer
