@@ -38,12 +38,19 @@ const ModuleRequirements = () => {
   const deleteMutation = useMutation({
     mutationFn: deleteRequirement,
     onSuccess: (_, id) => {
-      setRows((prevRows) => prevRows.filter((row) => row.id !== id));
-      queryClient.invalidateQueries(["requirements", application_form_id]); // Refetch data
+      queryClient.setQueryData(
+        ["requirements", application_form_id],
+        (oldData) => {
+          if (!oldData) return oldData;
+          return {
+            ...oldData,
+            data: oldData.data.filter((row) => row.id !== id),
+          };
+        }
+      );
+
+      queryClient.invalidateQueries(["requirements", application_form_id]); // Ensure fresh data
       setIsDialogOpen(false); // Close the popup
-    },
-    onError: (error) => {
-      console.error("Mutation error:", error);
     },
   });
 
@@ -60,13 +67,13 @@ const ModuleRequirements = () => {
       align: "center",
     },
     {
-      field: "part_name_de",
-      label: "Fach/Fächer (Teil)",
+      field: "credits_scientific_level",
+      label: "Credits wissenschaftliches Niveau",
       align: "center",
     },
     {
-      field: "part_credits",
-      label: "Credits (Teil)",
+      field: "ranking",
+      label: "Ranking",
       align: "center",
     },
     {
@@ -85,6 +92,7 @@ const ModuleRequirements = () => {
   useEffect(() => {
     if (requirementsResponse?.data) {
       const fetchedRequirements = requirementsResponse.data;
+      console.log(requirementsResponse.data);
 
       // Map fetched requirements to your row structure
       const mappedRows = fetchedRequirements.map((req, index) => ({
@@ -92,10 +100,17 @@ const ModuleRequirements = () => {
         series: index + 1,
         name_de: req.name_de || "N/A",
         credits: req.credits !== null ? req.credits : "N/A",
-        part_name_de: req.part_name_de || "N/A",
-        part_credits: req.part_credits !== null ? req.part_credits : "N/A",
+        credits_scientific_level:
+          req.credits_scientific_level !== null
+            ? req.credits_scientific_level
+            : "N/A",
+        ranking:
+          req.ranking === true ? "Ja" : req.ranking === false ? "Nein" : "N/A",
+
         // Add any other fields you need
       }));
+
+      console.log(mappedRows);
 
       setRows(mappedRows);
     }
@@ -160,8 +175,8 @@ const ModuleRequirements = () => {
       series: rows.length + 1,
       name_de: "",
       credits: "",
-      part_name_de: "",
-      part_credits: "",
+      credits_scientific_level: "",
+      ranking: null,
     };
 
     setRows((prevRows) => [...prevRows, newModule]);
@@ -175,8 +190,12 @@ const ModuleRequirements = () => {
       series: index + 1,
       name_de: row.name_de || "N/A",
       credits: row.credits !== null ? row.credits : "N/A",
-      part_name_de: row.part_name_de || "N/A",
-      part_credits: row.part_credits !== null ? row.part_credits : "N/A",
+      credits_scientific_level:
+        row.credits_scientific_level !== null
+          ? row.credits_scientific_level
+          : "N/A",
+      ranking:
+        row.ranking === true ? "Ja" : row.ranking === false ? "Nein" : "N/A",
       functions: (
         <div className="feature-elements-container">
           <button
@@ -229,6 +248,7 @@ const ModuleRequirements = () => {
           rows={rowsWithFeatures}
           page={0}
           totalPages={1}
+          tableWidth={1600}
         />
         <EditPreRequisites
           open={editPreRequisiteForm}

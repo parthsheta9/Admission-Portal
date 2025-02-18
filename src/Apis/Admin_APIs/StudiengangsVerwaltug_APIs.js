@@ -8,9 +8,21 @@ export const getCourses = async () => {
     const { data } = await axios.get(
       `${BASE_URL}/get_programs_with_application_forms/wiwi`
     );
+
     return data;
   } catch (error) {
     console.error("Error fetching getCourses data:", error);
+    throw error;
+  }
+};
+
+export const getSemesters = async () => {
+  try {
+    const { data } = await axios.get(`${BASE_URL}/get_current_semesters`);
+    console.log(data);
+    return data;
+  } catch (error) {
+    console.error("Error fetching current semesters data:", error);
     throw error;
   }
 };
@@ -136,9 +148,11 @@ export const getDocList = async () => {
 
 export const deleteDocumentRequirements = async (id) => {
   try {
+    console.log(id, "delete Document id");
     const response = await axios.post(`${BASE_URL}/delete_relevant_document`, {
       id,
     });
+
     return response.data;
   } catch (error) {
     console.error("Error deleteDocumentRequirements data:", error);

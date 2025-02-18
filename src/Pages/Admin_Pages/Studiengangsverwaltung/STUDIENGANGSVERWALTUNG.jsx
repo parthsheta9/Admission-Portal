@@ -18,6 +18,8 @@ import {
 } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import "@fortawesome/fontawesome-free/css/all.min.css";
+import { useStudiengangVerwaltungData } from "../../../contexts/StudiengangVerwaltungContext";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const STUDIENGANGSVERWALTUNG = () => {
   const queryClient = useQueryClient();
@@ -25,6 +27,9 @@ const STUDIENGANGSVERWALTUNG = () => {
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [showArchived, setShowArchived] = useState(false);
   const [hoveredCourseId, setHoveredCourseId] = useState(null);
+  const { semestersData } = useStudiengangVerwaltungData();
+  const { showToastError, showToastSuccess } = useToastError();
+  console.log(semestersData);
 
   const {
     data: courseData = {},
@@ -49,6 +54,7 @@ const STUDIENGANGSVERWALTUNG = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(["courses"]); // Refetch courses
+      showToastSuccess("Data updated successfully!");
       setEditCourseForm(false);
       setSelectedCourse(null);
     },
@@ -207,7 +213,7 @@ const STUDIENGANGSVERWALTUNG = () => {
           </Link>
 
           <Link
-            to={`/admin/Studiengangsverwaltung/module-requirements/${form.id}`}
+            to={`/faculty/Studiengangsverwaltung/module-requirements/${form.id}`}
           >
             <button className="course-manage-btn course-manage-btn-primary">
               <i className="fas fa-list fa-lg"></i>
@@ -215,7 +221,7 @@ const STUDIENGANGSVERWALTUNG = () => {
           </Link>
 
           <Link
-            to={`/admin/Studiengangsverwaltung/document-requirements/${form.id}`}
+            to={`/faculty/Studiengangsverwaltung/document-requirements/${form.id}`}
             state={{ semesters: semesters }}
           >
             <button className="course-manage-btn course-manage-btn-primary">
@@ -224,7 +230,7 @@ const STUDIENGANGSVERWALTUNG = () => {
           </Link>
 
           <Link
-            to={`/admin/Studiengangsverwaltung/double-degree-requirements/${form.id}`}
+            to={`/faculty/Studiengangsverwaltung/double-degree-requirements/${form.id}`}
             state={{ semesters: semesters }}
           >
             <button className="course-manage-btn course-manage-btn-primary">
@@ -401,6 +407,7 @@ const STUDIENGANGSVERWALTUNG = () => {
           selectedCourse={selectedCourse}
           onSave={handleSaveFormData}
           semesters={semesters}
+          semestersData={semestersData}
           applicationFormId={selectedCourse?.selectedForm?.id}
         />
       </div>

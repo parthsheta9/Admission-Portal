@@ -12,6 +12,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
+import { useToastError } from "../../contexts/ToastErrorContext";
 
 const CreateAccount = () => {
   const [email, setEmail] = useState("");
@@ -21,6 +22,7 @@ const CreateAccount = () => {
   const { changeLanguage } = useAuth();
   library.add(fab);
   const { t } = useTranslation();
+  const { showToastError, showToastSuccess } = useToastError();
   const signup = useSignup();
 
   const validateForm = () => {
@@ -53,18 +55,7 @@ const CreateAccount = () => {
     e.preventDefault();
 
     if (!validateForm()) {
-      toast.error("Please correct all errors before submitting.", {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "#F8E4E4",
-          color: "#a94442",
-        },
-      });
+      showToastError("Please correct all errors before submitting.");
       return;
     }
 
@@ -74,22 +65,10 @@ const CreateAccount = () => {
         email: email,
         password: password, // Just log length for security
       });
-      toast.success("Account created successfully!", {
-        position: "top-right",
-        style: {
-          backgroundColor: "#56baed",
-          color: "white",
-        },
-      });
+      showToastSuccess("Account created successfully!");
     } catch (error) {
       console.log(error.response?.data?.message, "Signup Error");
-      toast.error(error.response?.data?.message || "Signup failed", {
-        position: "top-right",
-        style: {
-          backgroundColor: "#F8E4E4",
-          color: "#a94442",
-        },
-      });
+      showToastError(error.response?.data?.message || "Signup failed");
     }
   };
 

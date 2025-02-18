@@ -2,7 +2,6 @@ import React from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import AddInternships from "../../User_Pages/Courses/CommonComponents/AddInternships";
 import AddWorkExperiences from "../../User_Pages/Courses/CommonComponents/AddWorkExperiences";
-import AddExternalActivities from "../../User_Pages/Courses/CommonComponents/AddExternalActivities";
 import { useNavigate } from "react-router-dom";
 
 const WorkRelatedData = () => {
@@ -48,7 +47,7 @@ const WorkRelatedData = () => {
           </p>
           <AddInternships name="Internship_Data" isReadOnly={true} />
           <AddWorkExperiences name="WorkExperiences_Data" isReadOnly={true} />
-          <AddExternalActivities isReadOnly={true} name="External_Activities" />
+
           <div
             style={{
               marginTop: "50px",

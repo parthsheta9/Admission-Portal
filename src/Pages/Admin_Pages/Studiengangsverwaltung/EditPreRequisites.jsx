@@ -219,10 +219,6 @@ const EditPreRequisites = ({
 
   if (!open && !closing) return null;
 
-  if (isLoading) {
-    return <LoadingAnimation />;
-  }
-
   if (isError) {
     return <div>There was an error loading the requirements.</div>;
   }

@@ -16,9 +16,9 @@ const UserPages = ({ userId }) => {
         <Routes>
           <Route path="/" element={<CourseSelect userId={userId} />} />
           <Route path="/course" element={<CourseSelect userId={userId} />} />
-          <Route path="/course/App_page1" element={<Page1 userId={userId} />} />
-          <Route path="/course/App_page2" element={<Page2 userId={userId} />} />
-          <Route path="/course/App_page3" element={<Page3 userId={userId} />} />
+          <Route path="course/App_page1" element={<Page1 userId={userId} />} />
+          <Route path="course/App_page2" element={<Page2 userId={userId} />} />
+          <Route path="course/App_page3" element={<Page3 userId={userId} />} />
 
           <Route
             path="/edit-profile"

@@ -1,8 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
-import { School } from "@mui/icons-material";
-import { Trans } from "react-i18next";
 
 const resources = {
   en: {
@@ -97,6 +95,8 @@ const resources = {
       UNI_NAME: "Name of the University	",
       CREDITS: "Credits",
       ADD_MODULE: "Add Module",
+      ADD_STUDY_DEGREE: "Add Study Degree",
+      DELETE_STUDY_DEGREE: "Delete Study Degree",
       MODULE_NAME: "Name of the Module",
       NO_OF_CREDITS: "Number of Credits",
       FTA_SEC_2:
@@ -119,6 +119,7 @@ const resources = {
       DURATION_IN_MONTHS: "Duration of the study abroad in months",
       FACULTY: "Faculty / Institute",
       CITY: "City",
+      OTHER: "Other",
 
       STUDY_ABROAD_TYPE: "Type of study abroad",
       ADD_STUDY_ABROAD: "Add Study Abroad",
@@ -197,11 +198,18 @@ I am applying in accordance with the information provided above. I certify that 
       NEW_PASSWORD: "New Password",
       CONFIRM_PASSWORD: "Confirm Password",
       APP_END: "Application End",
+      GENERAL_UNI: "General University Entrance Qualification'",
+      SUBJECT_RELATED_UNI: "Subject-related University Entrance Qualification",
+      UNI_OF_APPLIED: "University of Applied Sciences Entrance Qualification",
       SUBMIT_APPLICATION: "Submit Application",
+      AT_LEAST: "at least",
+      EXTEND_MINIMUM: "to the extent of a total of at least ",
       UPLOAD_DOC_DES_1: `Upload each of the required documents as a single PDF file.`,
       DOC_UPLOAD: "Upload Documents",
       UPLOAD_DOC_DES_2: `If you have multiple individual files for any of the proofs, they must be converted to one PDF file in advance.`,
       CLOSELY_RELATED_MASTER: "Closely related master degree program",
+      MATRICULATION:
+        "Matriculation number of the University of Göttingen (only if already available)",
       DOUBLE_DEGREE_APPLY:
         "Would you like to apply for the double degree program?",
       PRIVACY_TWO:
@@ -214,6 +222,11 @@ I am applying in accordance with the information provided above. I certify that 
     translation: {
       PRIORITY: "Priorität (Nummer)",
       DOC_UPLOAD: "Dokumente Hochladen",
+      AT_LEAST: "mindestens",
+      OTHER: "Sonstige",
+      MATRICULATION:
+        "Matrikelnummer der Universität Göttingen (nur, sofern bereits vorhanden)",
+      EXTEND_MINIMUM: "im Umfang von insgesamt mindestens",
       UPLOAD_DOC_DES_1: `Laden Sie die benötigten Dokumente jeweils als einzelnes PDF-Datei hoch.`,
       UPLOAD_DOC_DES_2: `Sollten Sie mehrere einzelne Dateien für einen der Nachweise haben, müssen diese vorab ein eine PDF-Datei konvertiert werden.`,
       INVALID_TOKEN: "Ungültiges Token ",
@@ -321,6 +334,9 @@ I am applying in accordance with the information provided above. I certify that 
       REQ_DES_2: "Voraussetzungen",
       YES: "Ja",
       NO: "Nein",
+      GENERAL_UNI: "Allgemeine Hochschulreife",
+      SUBJECT_RELATED_UNI: "Fachgebundene Hochschulreife",
+      UNI_OF_APPLIED: "Fachhochschulreife",
 
       //FinTaxAcc
 
@@ -334,6 +350,8 @@ I am applying in accordance with the information provided above. I certify that 
       MODULE_TITEL: "Modultitel",
       UNI_NAME: "Name der Universität	",
       CREDITS: "Credits",
+      ADD_STUDY_DEGREE: "Study Degree hinzufügen",
+      DELETE_STUDY_DEGREE: "Study Degree Löschen",
       ADD_MODULE: "Module hinzufügen",
       DELETE_MODULE: "Module Löschen",
       MODULE_NAME: "Modulname",
@@ -430,6 +448,9 @@ i18n
     fallbackLng: "de", // Use English if the detected language is not available
     interpolation: {
       escapeValue: false, // React already does escaping
+    },
+    react: {
+      useSuspense: false, // This is important to prevent the toggle error
     },
   });
 

@@ -10,17 +10,19 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import FooterImage from "../../Resources/footer.png";
 import { Link } from "react-router-dom";
 import { useLogin } from "../../Hooks/useAuth";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useToastError } from "../../contexts/ToastErrorContext";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const { showToastError, showToastSuccess } = useToastError();
   const loginMutation = useLogin();
   library.add(fab);
   const { t } = useTranslation();
@@ -39,15 +41,8 @@ const LoginPage = () => {
       if (!trimmedEmail) setEmailError("Email is required");
       if (!trimmedPassword) setPasswordError("Password is required");
 
-      toast.error("Please complete all required fields to proceed.", {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: { backgroundColor: "red", color: "white" },
-      });
+      showToastError("Please complete all required fields to proceed.");
+
       return;
     }
 
@@ -60,7 +55,8 @@ const LoginPage = () => {
       if (response?.error === "INVALID_CREDENTIALS") {
         setEmailError("Invalid email or password");
         setPasswordError("Invalid email or password");
-        toast.error("Invalid email or password. Please try again.");
+        showToastError("Invalid email or password. Please try again.");
+
         return;
       }
 
@@ -68,22 +64,13 @@ const LoginPage = () => {
         authLogin(response.data);
         if (response?.data?.role === "Applicant") {
           navigate("/user");
-          toast.success("Login successful! Welcome back.", {
-            position: "top-right",
-            style: { backgroundColor: "#56baed", color: "white" },
-          });
+          showToastSuccess("Login successful! Welcome back.");
         } else if (response?.data?.role === "Faculty") {
           navigate("/admin");
-          toast.success("Login successful! Welcome back.", {
-            position: "top-right",
-            style: { backgroundColor: "#56baed", color: "white" },
-          });
+          showToastSuccess("Login successful! Welcome back.");
         } else {
           console.error("Unexpected user role:", response?.data?.role);
-          toast.error("Login successful but role not recognized", {
-            position: "top-right",
-            style: { backgroundColor: "red", color: "white" },
-          });
+          showToastError("Login successful but role not recognized");
         }
       }
     } catch (error) {
@@ -95,23 +82,20 @@ const LoginPage = () => {
       });
 
       if (!error.response) {
-        toast.error("Server unreachable. Please try again later.");
+        showToastError("Server unreachable. Please try again later.");
       } else if (error.response.status === 400) {
         if (error.response.data?.message === "Invalid credentials") {
-          toast.error("Email or password is incorrect. Please try again.", {
-            position: "top-right",
-            style: { backgroundColor: "#F8E4E4", color: "#a94442" },
-          });
+          showToastError("Email or password is incorrect. Please try again.");
         } else {
-          toast.error(
+          showToastError(
             error.response.data?.message ||
               "Login failed. Please check your credentials."
           );
         }
       } else if (error.response.status === 500) {
-        toast.error("Internal server error. Please try again later.");
+        showToastError("Internal server error. Please try again later.");
       } else {
-        toast.error(error.message || "Login failed. Please try again.");
+        showToastError(error.message || "Login failed. Please try again.");
       }
     }
   };
@@ -394,7 +378,6 @@ const LoginPage = () => {
           </div>
         </div>
       </footer>
-      <ToastContainer />
     </div>
   );
 };

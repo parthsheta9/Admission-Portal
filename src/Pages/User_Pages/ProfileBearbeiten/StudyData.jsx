@@ -2,7 +2,7 @@ import React from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-const StudyData = () => {
+const StudyData = ({ index }) => {
   const { register, watch } = useFormContext();
   const { t } = useTranslation();
 
@@ -98,43 +98,6 @@ const StudyData = () => {
                 <option value="No">No</option>
               </select>
             </div>
-          </div>
-        )}
-        <div className="form-group">
-          <label htmlFor="further_degrees" style={{ fontSize: "22px" }}>
-            {t("OTHER_QUALIFICATION")}
-          </label>
-          <select
-            style={{
-              width: "100%",
-              height: "50px",
-            }}
-            id="further_degrees"
-            {...register("further_degrees")}
-          >
-            <option value="" disabled hidden>
-              {t("PLEASE_SELECT")}
-            </option>
-            <option value="Yes">Yes</option>
-            <option value="No">No</option>
-          </select>
-        </div>
-
-        {furtherDegrees === "Yes" && (
-          <div className="form-group">
-            <label htmlFor="further_degrees_yes" style={{ fontSize: "22px" }}>
-              {t("WHICH")}
-            </label>
-            <input
-              type="text"
-              id="further_degrees_yes"
-              {...register("further_degrees_yes")}
-              placeholder={t("WHICH")}
-              style={{
-                width: "100%",
-                height: "50px",
-              }}
-            />
           </div>
         )}
       </div>

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useCountryData } from "../../../contexts/CountryData";
 
-const CertificateData = ({ qualification_country_id }) => {
+const CertificateData = ({}) => {
   const { register, setValue, formState } = useFormContext(); // Access formState directly
   const { t, i18n } = useTranslation();
 
@@ -29,9 +29,7 @@ const CertificateData = ({ qualification_country_id }) => {
         <p className="sec-header">{t("SECONDARY_SCHOOL_CERTIFICATE")}</p>
         <div className="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="qualification_country">
-            {t("COUNTRY_CERTIFICATE")}
-          </label>
+          <label htmlFor="qualification_country">{t("COUNTRY")}</label>
           <select
             type="text"
             className="input"
@@ -43,23 +41,34 @@ const CertificateData = ({ qualification_country_id }) => {
               {t("PLEASE_SELECT")}
             </option>
             {mappedCountryOptions.map((option) => (
-              <option
-                key={option.id}
-                value={option.id}
-                selected={option.id === qualification_country_id}
-              >
+              <option key={option.id} value={option.id}>
                 {option.country_name}
               </option>
             ))}
           </select>
 
-          <label htmlFor="qualification_type">{t("TYPE_CERTIFICATE")}:</label>
+          <label htmlFor="qualification_city">{t("ACQUISITION_PLACE")}:</label>
           <input
             type="text"
+            id="qualification_city"
+            {...register("qualification_city")}
+            placeholder={t("ACQUISITION_PLACE")}
+          ></input>
+
+          <label htmlFor="qualification_type">{t("TYPE_CERTIFICATE")}:</label>
+          <select
             id="qualification_type"
             {...register("qualification_type")}
             placeholder={t("TYPE_CERTIFICATE")}
-          />
+          >
+            <option value="" disabled>
+              {t("PLEASE_SELECT")}
+            </option>
+            <option value="1"> {t("GENERAL_UNI")}</option>
+            <option value="2"> {t("SUBJECT_RELATED_UNI")}</option>
+            <option value="3"> {t("UNI_OF_APPLIED")}</option>
+            <option value="4"> {t("OTHER")}</option>
+          </select>
 
           <label htmlFor="qualification_date">{t("DATE_OF_AWARD")}:</label>
           <input
@@ -98,22 +107,6 @@ const CertificateData = ({ qualification_country_id }) => {
               <div></div>
             </>
           )}
-
-          <label htmlFor="qualification_school">{t("SCHOOL_NAME")}:</label>
-          <input
-            type="text"
-            id="qualification_school"
-            {...register("qualification_school")}
-            placeholder={t("SCHOOL_NAME")}
-          />
-
-          <label htmlFor="qualification_city">{t("ACQUISITION_PLACE")}:</label>
-          <input
-            type="text"
-            id="qualification_city"
-            {...register("qualification_city")}
-            placeholder={t("ACQUISITION_PLACE")}
-          />
         </div>
       </div>
     </div>

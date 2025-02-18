@@ -8,7 +8,6 @@ import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import SaveDataPopup from "../Courses/CommonComponents/SaveDataPopup";
 import { useNavigate } from "react-router-dom";
-import AddExternalActivities from "../Courses/CommonComponents/AddExternalActivities";
 import AddStuddyAbroad from "../Courses/CommonComponents/AddStuddyAbroad";
 import AddGermanProficiency from "../Courses/CommonComponents/AddGermanProficiency";
 import AddEnglishProficiency from "../Courses/CommonComponents/AddEnglishProficiency";
@@ -22,11 +21,16 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useMutation } from "@tanstack/react-query";
+import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const ApplicationPage1 = ({ userId }) => {
+  const { applicationId } = useApplicationForm();
+  const { showToastError, showToastSuccess } = useToastError();
   const { t } = useTranslation();
   const [skills, setSkills] = useState([]);
   console.log(userId);
+  // const application_id = applicationId;
   const application_id = "f7bf4dce-a39f-4284-a8e4-b36daa455085";
 
   const {
@@ -164,43 +168,6 @@ const ApplicationPage1 = ({ userId }) => {
   const navigate = useNavigate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const germanOrEnglishProficiency = skills?.german_or_english_proficiency;
-
-  const validateGermanOrEnglishProficiency = (formData) => {
-    if (!germanOrEnglishProficiency) return true; // If not required, skip
-
-    const hasGerman = !!formData.german_proficiency;
-    const hasEnglish = !!formData.english_proficiency;
-
-    return hasGerman || hasEnglish;
-  };
-
-  useEffect(() => {
-    if (germanOrEnglishProficiency) {
-      methods.register("german_proficiency", {
-        validate: (value) => {
-          const englishSelected = methods.getValues("english_proficiency");
-          return (
-            value ||
-            englishSelected ||
-            "Please select either German or English proficiency."
-          );
-        },
-      });
-
-      methods.register("english_proficiency", {
-        validate: (value) => {
-          const germanSelected = methods.getValues("german_proficiency");
-          return (
-            value ||
-            germanSelected ||
-            "Please select either German or English proficiency."
-          );
-        },
-      });
-    }
-  }, [germanOrEnglishProficiency, methods]);
-
   // Scroll to error
   const scrollToError = (errors) => {
     const errorFields = Object.keys(errors);
@@ -227,22 +194,14 @@ const ApplicationPage1 = ({ userId }) => {
       }
     }
 
-    toast.error("Please complete all required fields to proceed.", {
-      position: "top-right",
-      autoClose: 5000,
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
+    showToastError("Please complete all required fields to proceed.");
+  };
 
-      style: {
-        backgroundColor: "red",
-        color: "white",
-        fontWeight: "bold",
-        width: "100%",
-        "--toastify-icon-color-error": "white",
-      },
-    });
+  const scrollToElement = (elementId) => {
+    const element = document.getElementById(elementId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   };
 
   const transformFormDataForBackend = (formData) => {
@@ -401,62 +360,33 @@ const ApplicationPage1 = ({ userId }) => {
   const saveMutation = useMutation({
     mutationFn: editSkillsData,
     onSuccess: () => {
-      toast.success("Data saved successfully !", {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progressClassName: "custom-progress-bar",
-        style: {
-          backgroundColor: "green",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
+      showToastSuccess("Data saved successfully !");
       setIsDialogOpen(true);
     },
     onError: (error) => {
-      toast.error("Failed to submit application: " + error.message, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "red",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
+      showToastError("Failed to submit application: " + error.message);
     },
   });
 
   // onSubmit
   const onSubmit = async (formData) => {
-    if (!validateGermanOrEnglishProficiency(formData)) {
-      toast.error(t("Please select either German or English proficiency."), {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "red",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
-      return;
+    if (skills?.germanOrEnglishProficiency) {
+      const hasGerman = !!data.german_proficiency;
+      const hasEnglish = !!data.english_proficiency;
+
+      if (!hasGerman && !hasEnglish) {
+        setError("german_proficiency", {
+          type: "required",
+          message: "Please select either German or English proficiency.",
+        });
+        setError("english_proficiency", {
+          type: "required",
+          message: "Please select either German or English proficiency.",
+        });
+        // By setting errors, the onError callback will run automatically
+        // and scroll to the first error. Then we stop here.
+        return;
+      }
     }
 
     console.log("Form Data:", formData);
@@ -466,27 +396,25 @@ const ApplicationPage1 = ({ userId }) => {
       await saveMutation.mutateAsync(transformedData);
     } catch (error) {
       console.error("Submit error:", error);
-      toast.error("Failed to submit application. Please try again.", {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "red",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
+      showToastError("Failed to submit application. Please try again.");
     }
   };
 
   // onError
   const onError = (errors) => {
     scrollToError(errors);
+
+    if (errors.german_proficiency) {
+      scrollToElement("germanSelect");
+      showToastError(errors.german_proficiency.message);
+      return; // stop after first error
+    }
+
+    if (errors.english_proficiency) {
+      scrollToElement("englishSelect");
+      showToastError(errors.english_proficiency.message);
+      return;
+    }
   };
 
   // Popup continue
@@ -556,7 +484,7 @@ const ApplicationPage1 = ({ userId }) => {
                 />
               )}
 
-              {germanOrEnglishProficiency &&
+              {skills?.germanOrEnglishProficiency &&
                 errors.german_or_english_proficiency && (
                   <p
                     style={{ color: "#a94442" }}
@@ -573,9 +501,6 @@ const ApplicationPage1 = ({ userId }) => {
               )}
               {skills?.studies_abroad && (
                 <AddStuddyAbroad name="studies_abroad" />
-              )}
-              {skills?.volunteering_and_leisure && (
-                <AddExternalActivities name="volunteering_and_leisure" />
               )}
 
               <div className="center-button">

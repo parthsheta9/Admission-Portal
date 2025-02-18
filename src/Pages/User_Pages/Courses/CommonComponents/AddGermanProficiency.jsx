@@ -6,7 +6,7 @@ import { getGermanProficiency } from "../../../../Apis/User_Apis/CommonDataAppli
 import { useQuery } from "@tanstack/react-query";
 
 const AddGermanProficiency = ({ errors }) => {
-  const { register, watch } = useFormContext();
+  const { register, watch, clearErrors } = useFormContext();
   const { t, i18n } = useTranslation();
 
   const {
@@ -27,9 +27,8 @@ const AddGermanProficiency = ({ errors }) => {
       <div className="form-group" style={{ marginTop: "40px" }}>
         <label>{t("GERMAN_LEVEL")} </label>
         <select
-          {...register("german_proficiency", {
-            required: t("PART_ERROR_NORMAL"),
-          })}
+          {...register("german_proficiency", {})}
+          id="germanSelect"
           style={{
             backgroundColor: errors?.german_proficiency ? "#F8E4E4" : "white",
             border: errors?.german_proficiency

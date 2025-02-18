@@ -22,7 +22,6 @@ const AddEnglishProficiency = ({}) => {
     queryFn: getEnglishProficiency,
   });
 
-  const selectedValue = watch(`english_proficiency`, "");
   return (
     <div style={{ marginTop: "90px" }}>
       <p style={{ fontSize: "35px", fontWeight: "bold", marginBottom: "20px" }}>
@@ -32,10 +31,8 @@ const AddEnglishProficiency = ({}) => {
       <div className="form-group" style={{ marginTop: "40px" }}>
         <label>{t("ENGLISH_LEVEL")} </label>
         <select
-          {...register(`english_proficiency`, {
-            required: t("PART_ERROR_NORMAL"),
-          })}
-          value={selectedValue}
+          {...register(`english_proficiency`, {})}
+          id="englishSelect"
           style={{
             backgroundColor: errors?.english_proficiency ? "#F8E4E4" : "white",
             border: errors?.english_proficiency

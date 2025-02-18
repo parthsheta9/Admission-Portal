@@ -52,8 +52,8 @@ const CreateModuleRequirements = ({
             fontSize: "22px",
           }}
         >
-          {getLocalizedText("name")} to the extent of a total of at least{" "}
-          {data.credits} credits
+          {getLocalizedText("name")} {""} {t("EXTEND_MINIMUM")} {data.credits}{" "}
+          credits
         </label>
         <select
           defaultValue=""
@@ -90,8 +90,8 @@ const CreateModuleRequirements = ({
               fontSize: "22px",
             }}
           >
-            {getLocalizedText("part_name")}: at least {data.part_credits}{" "}
-            credits
+            {getLocalizedText("part_name")}: {""} {t("AT_LEAST")}{" "}
+            {data.part_credits} credits
           </label>
           <select
             defaultValue=""
@@ -130,7 +130,7 @@ const CreateModuleRequirements = ({
               fontSize: "22px",
             }}
           >
-            {getLocalizedText("sub_part_name")}: at least{" "}
+            {getLocalizedText("sub_part_name")}: {""} {t("AT_LEAST")}{" "}
             {data.sub_part_credits} credits
           </label>
           <select

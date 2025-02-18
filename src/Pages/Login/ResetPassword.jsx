@@ -9,10 +9,12 @@ import { useResetPassword } from "../../Hooks/useAuth";
 import FooterImage from "../../Resources/footer.png";
 import EnglishLogo from "../../Resources/gb.png";
 import GermanLogo from "../../Resources/ger.png";
+import { useToastError } from "../../contexts/ToastErrorContext";
 import "./LoginPage.css";
 
 const ResetPassword = () => {
   const [password, setPassword] = useState("");
+  const { showToastError, showToastSuccess } = useToastError();
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState({});
   const [token, setToken] = useState("");
@@ -26,10 +28,7 @@ const ResetPassword = () => {
     const searchParams = new URLSearchParams(location.search);
     const resetToken = searchParams.get("token");
     if (!resetToken) {
-      toast.error(t("INVALID_TOKEN"), {
-        position: "top-right",
-        style: { backgroundColor: "#F8E4E4", color: "#a94442" },
-      });
+      showToastError(t("INVALID_TOKEN"));
       navigate("/");
       return;
     }
@@ -57,10 +56,7 @@ const ResetPassword = () => {
     e.preventDefault();
 
     if (!validateForm()) {
-      toast.error(t("CORRECT_ERRORS"), {
-        position: "top-right",
-        style: { backgroundColor: "#F8E4E4", color: "#a94442" },
-      });
+      showToastError(t("CORRECT_ERRORS"));
       return;
     }
 
@@ -71,19 +67,13 @@ const ResetPassword = () => {
         password_confirmation: confirmPassword,
       });
 
-      toast.success(t("PASSWORD_RESET_SUCCESS"), {
-        position: "top-right",
-        style: { backgroundColor: "#56baed", color: "white" },
-      });
+      showToastSuccess(t("PASSWORD_RESET_SUCCESS"));
     } catch (error) {
       console.error("Password reset error:", error);
 
       const errorMessage =
         error.response?.data?.message || t("PASSWORD_RESET_FAILED");
-      toast.error(errorMessage, {
-        position: "top-right",
-        style: { backgroundColor: "#F8E4E4", color: "#a94442" },
-      });
+      showToastError(errorMessage);
     }
   };
 

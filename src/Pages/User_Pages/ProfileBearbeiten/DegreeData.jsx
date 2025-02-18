@@ -1,11 +1,9 @@
 import React, { useEffect } from "react";
 import "./ProfileBearbeiten.css";
 import { useFormContext } from "react-hook-form";
-import StudyData from "./StudyData";
-import UniData from "./UniData";
 import { useTranslation } from "react-i18next";
 
-const DegreeData = () => {
+const DegreeData = ({ index }) => {
   const { register, setValue, watch } = useFormContext();
   const { t } = useTranslation();
 
@@ -13,16 +11,16 @@ const DegreeData = () => {
   const gradeNumerical = watch("gradeNumerical");
   const gradeOther = watch("gradeOther");
 
+  useEffect(() => {
+    setValue("gradeGerman", true);
+  }, [setValue]);
+
   const handleGradeChange = (gradingSystem) => {
-    // Reset all grading systems
-    setValue("gradeGerman", false);
+    setValue("gradeGerman");
     setValue("gradeNumerical", false);
     setValue("gradeOther", false);
-
-    // Set the selected grading system
     setValue(gradingSystem, true);
   };
-
   return (
     <div>
       <div className="centerAll">
@@ -78,7 +76,7 @@ const DegreeData = () => {
                   <div className="form-group">
                     <label
                       style={{ fontWeight: "normal" }}
-                      htmlFor="grade_german"
+                      htmlFor={`study_degrees.${index}.grade_german`}
                     >
                       {t("FINAL_GRADE")} :
                     </label>
@@ -86,8 +84,15 @@ const DegreeData = () => {
                       className="input-design"
                       type="text"
                       placeholder={t("FINAL_GRADE")}
-                      id="grade_german"
-                      {...register("grade_german")}
+                      id={`study_degrees.${index}.grade_german`}
+                      {...register(`study_degrees.${index}.grade_german`)}
+                      onChange={(e) => {
+                        let formattedValue = e.target.value.replace(".", ",");
+                        setValue(
+                          `study_degrees.${index}.grade_german`,
+                          formattedValue
+                        );
+                      }}
                     />
                   </div>
                 </div>
@@ -102,13 +107,13 @@ const DegreeData = () => {
                   <div className="form-group">
                     <label
                       style={{ fontWeight: "normal" }}
-                      htmlFor="grade_numerical"
+                      htmlFor={`study_degrees.${index}.grade_numerical`}
                     >
                       {t("FINAL_GRADE")} :
                     </label>
                     <input
                       className="input-design"
-                      type="number"
+                      type="text"
                       onKeyDown={(e) => {
                         if (
                           e.key === "e" ||
@@ -119,43 +124,56 @@ const DegreeData = () => {
                           e.preventDefault();
                         }
                       }}
-                      onInput={(e) =>
-                        (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
-                      }
+                      onChange={(e) => {
+                        let formattedValue = e.target.value
+                          .replace(/[^0-9.,]/g, "")
+                          .replace(/,/g, ".");
+                        setValue(
+                          `study_degrees.${index}.grade_numerical`,
+                          formattedValue
+                        );
+                      }}
                       placeholder={t("FINAL_GRADE")}
-                      id="Final Grade (GPA)"
-                      {...register("grade_numerical")}
+                      id={`study_degrees.${index}.grade_numerical`}
+                      {...register(`study_degrees.${index}.grade_numerical`)}
                       min="0"
                     />
-                    <label htmlFor="grade_numerical_best">
+                    <label
+                      htmlFor={`study_degrees.${index}.grade_numerical_best`}
+                    >
                       {t("HIGH_SCORE")} :
                     </label>
                     <input
                       className="input-design"
-                      type="number"
-                      onKeyDown={(e) => {
-                        if (
-                          e.key === "e" ||
-                          e.key === "E" ||
-                          e.key === "+" ||
-                          e.key === "-"
-                        ) {
-                          e.preventDefault();
-                        }
+                      type="text"
+                      onChange={(e) => {
+                        let formattedValue = e.target.value
+                          .replace(/[^0-9.,]/g, "")
+                          .replace(/,/g, ".");
+                        setValue(
+                          `study_degrees.${index}.grade_numerical`,
+                          formattedValue
+                        );
                       }}
-                      onInput={(e) =>
-                        (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
-                      }
-                      id="grade_numerical_best"
-                      {...register("grade_numerical_best")}
+                      onInput={(e) => {
+                        e.target.value = e.target.value
+                          .replace(/[^0-9.,]/g, "")
+                          .replace(/,/g, ".");
+                      }}
+                      id={`study_degrees.${index}.grade_numerical_best`}
+                      {...register(
+                        `study_degrees.${index}.grade_numerical_best`
+                      )}
                       placeholder={t("HIGH_SCORE")}
                     />
-                    <label htmlFor="grade_numerical_min">
+                    <label
+                      htmlFor={`study_degrees.${index}.grade_numerical_min`}
+                    >
                       {t("LOW_SCORE")} :
                     </label>
                     <input
                       className="input-design"
-                      type="number"
+                      type="text"
                       onKeyDown={(e) => {
                         if (
                           e.key === "e" ||
@@ -166,11 +184,15 @@ const DegreeData = () => {
                           e.preventDefault();
                         }
                       }}
-                      onInput={(e) =>
-                        (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
-                      }
-                      id="grade_numerical_min"
-                      {...register("grade_numerical_min")}
+                      onInput={(e) => {
+                        e.target.value = e.target.value
+                          .replace(/[^0-9.,]/g, "")
+                          .replace(/,/g, ".");
+                      }}
+                      id={`study_degrees.${index}.grade_numerical_min`}
+                      {...register(
+                        `study_degrees.${index}.grade_numerical_min`
+                      )}
                       placeholder={t("LOW_SCORE")}
                     />
                   </div>
@@ -188,33 +210,35 @@ const DegreeData = () => {
                   <div className="form-group">
                     <label
                       style={{ fontWeight: "normal" }}
-                      htmlFor="grade_other"
+                      htmlFor={`study_degrees.${index}.grade_other`}
                     >
                       {t("FINAL_GRADE")} :
                     </label>
                     <input
                       className="input-design"
                       type="text"
-                      id="grade_other"
+                      id={`study_degrees.${index}.grade_other`}
                       placeholder={t("FINAL_GRADE")}
-                      {...register("grade_other")}
+                      {...register(`study_degrees.${index}.grade_other`)}
                     />
-                    <label htmlFor="grade_other_best">
+                    <label htmlFor={`study_degrees.${index}.grade_other_best`}>
                       {t("HIGH_SCORE")} :
                     </label>
                     <input
                       className="input-design"
                       type="text"
-                      id="grade_other_best"
-                      {...register("grade_other_best")}
+                      id={`study_degrees.${index}.grade_other_best`}
+                      {...register(`study_degrees.${index}.grade_other_best`)}
                       placeholder={t("HIGH_SCORE")}
                     />
-                    <label htmlFor="grade_other_min">{t("LOW_SCORE")} :</label>
+                    <label htmlFor={`study_degrees.${index}.grade_other_min`}>
+                      {t("LOW_SCORE")} :
+                    </label>
                     <input
                       className="input-design"
                       type="text"
-                      id="grade_other_min"
-                      {...register("grade_other_min")}
+                      id={`study_degrees.${index}.grade_other_min`}
+                      {...register(`study_degrees.${index}.grade_other_min`)}
                       placeholder={t("LOW_SCORE")}
                     />
                   </div>

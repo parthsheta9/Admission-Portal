@@ -7,7 +7,8 @@ import { format, parseISO } from "date-fns";
 import "../Admin_Pages.css";
 import { useQuery } from "@tanstack/react-query";
 import { getApplicationFormData } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
-import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import { useToastError } from "../../../contexts/ToastErrorContext";
+import { useStudiengangVerwaltungData } from "../../../contexts/StudiengangVerwaltungContext";
 
 const EditCourseForm = ({
   open,
@@ -15,6 +16,7 @@ const EditCourseForm = ({
   selectedCourse,
   onSave,
   semesters,
+  semestersData,
 }) => {
   const {
     register,
@@ -25,6 +27,7 @@ const EditCourseForm = ({
   } = useForm();
 
   const [closing, setClosing] = useState(false);
+  const { showToastError, showToastSuccess } = useToastError();
 
   const application_form_id = selectedCourse?.selectedForm?.id;
 
@@ -51,7 +54,6 @@ const EditCourseForm = ({
 
       // Set fields from the selected application form
       const form = selectedCourse.selectedForm;
-      setValue("semester__short_name", form.semester__short_name || "");
       setValue("application_start", toLocalDateTime(form.application_start));
       setValue("application_end", toLocalDateTime(form.application_end));
 
@@ -82,6 +84,7 @@ const EditCourseForm = ({
           "work_experience",
           fetchedApplicationFormData.work_experience ? "Yes" : "No"
         );
+        setValue("semester_id", fetchedApplicationFormData.semester_id || "");
         setValue(
           "volunteering_and_leisure",
           fetchedApplicationFormData.volunteering_and_leisure ? "Yes" : "No"
@@ -122,11 +125,7 @@ const EditCourseForm = ({
         field: "language_proficiency",
         message: "Bitte wählen Sie einen Sprachnachweis aus.",
       },
-      {
-        field: "further_languages",
-        message:
-          "Bitte auswählen, ob weitere Sprachnachweise angezeigt werden sollen.",
-      },
+
       {
         field: "study_abroad",
         message:
@@ -141,11 +140,7 @@ const EditCourseForm = ({
         message:
           "Bitte auswählen, ob Berufserfahrungen abgefragt werden sollen.",
       },
-      {
-        field: "volunteering_and_leisure",
-        message:
-          "Bitte auswählen, ob außerfachliche Interessen abgefragt werden sollen.",
-      },
+
       {
         field: "training",
         message: "Bitte auswählen, ob Training abgefragt werden soll.",
@@ -154,22 +149,7 @@ const EditCourseForm = ({
 
     for (const { field, message } of requiredFields) {
       if (!data[field] || data[field].trim() === "") {
-        toast.error(message, {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-
-          style: {
-            backgroundColor: "red",
-            color: "white",
-            fontWeight: "bold",
-            width: "100%",
-            "--toastify-icon-color-error": "white",
-          },
-        });
+        showToastError(message);
         return;
       }
     }
@@ -177,25 +157,8 @@ const EditCourseForm = ({
     const startTime = new Date(data.application_start);
     const endTime = new Date(data.application_end);
     if (startTime > endTime) {
-      toast.error(
-        "Bewerbungsstart darf nicht nach dem Bewerbungsende liegen.",
-        {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          style: {
-            backgroundColor: "red",
-            color: "white",
-            fontWeight: "bold",
-            width: "100%",
-            "--toastify-icon-color-error": "white",
-          },
-          closeButton: <div className="custom-toast-close">✖</div>,
-        }
+      showToastError(
+        "Bewerbungsstart darf nicht nach dem Bewerbungsende liegen."
       );
       return; // Prevent submission
     }
@@ -205,18 +168,14 @@ const EditCourseForm = ({
 
     const updatedCourse = {
       id: selectedCourse.selectedForm.id, // application form id
-      semester_id: selectedCourse.selectedForm.semester_id,
+      semester_id: data.semester_id,
       program_id: selectedCourse.id, // course id
       application_start: toUTC(data.application_start),
       application_end: toUTC(data.application_end),
       language_proficiency: data.language_proficiency || "",
-      further_languages: convertYesNoToBool(data.further_languages),
       study_abroad: convertYesNoToBool(data.study_abroad),
       internship: convertYesNoToBool(data.internship),
       work_experience: convertYesNoToBool(data.work_experience),
-      volunteering_and_leisure: convertYesNoToBool(
-        data.volunteering_and_leisure
-      ),
       training: convertYesNoToBool(data.training),
     };
 
@@ -261,13 +220,14 @@ const EditCourseForm = ({
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="modal-body">
             <label>Zum Semester:</label>
-            <select type="text" {...register("semester__short_name")}>
+
+            <select type="text" {...register("semester_id")}>
               <option value="" disabled hidden>
                 Bitte Semester auswählen
               </option>
-              {semesters?.map((semester) => (
-                <option key={semester} value={semester}>
-                  {semester}
+              {semestersData?.data?.map((semester) => (
+                <option key={semester.id} value={semester.id}>
+                  {semester.description_de}
                 </option>
               ))}
             </select>
@@ -282,14 +242,6 @@ const EditCourseForm = ({
               <option>Deutsch oder Englisch (Pflicht)</option>
             </select>
 
-            <label>Weitere Sprachnachweise anzeigen:</label>
-            <select {...register("further_languages")}>
-              <option value="" disabled hidden>
-                Bitte auswählen
-              </option>
-              <option value="Yes">Ja</option>
-              <option value="No">Nein</option>
-            </select>
             <label>Auslandsstudium abfragen:</label>
             <select {...register("study_abroad")}>
               <option value="" disabled hidden>
@@ -325,14 +277,6 @@ const EditCourseForm = ({
               <option value="No">Nein</option>
             </select>
 
-            <label>Außerfachliche Interessen und Aktivitäten abfragen:</label>
-            <select {...register("volunteering_and_leisure")}>
-              <option value="" disabled hidden>
-                Bitte auswählen
-              </option>
-              <option value="Yes">Ja</option>
-              <option value="No">Nein</option>
-            </select>
             <label>Bewerbungsstart:</label>
             <input type="datetime-local" {...register("application_start")} />
             <label>Bewerbungsende:</label>
@@ -370,7 +314,6 @@ const EditCourseForm = ({
           </div>
         </form>
       </div>
-      <ToastContainer iconClassName="custom-toast-icon" />
     </div>
   );
 };

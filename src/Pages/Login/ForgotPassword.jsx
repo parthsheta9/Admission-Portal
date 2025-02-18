@@ -12,9 +12,11 @@ import EnglishLogo from "../../Resources/gb.png";
 import GermanLogo from "../../Resources/ger.png";
 import { useForgotPassword } from "../../Hooks/useAuth";
 import { toast, ToastContainer } from "react-toastify";
+import { useToastError } from "../../contexts/ToastErrorContext";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
+  const { showToastError, showToastSuccess } = useToastError();
   const [emailError, setEmailError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { changeLanguage } = useAuth();
@@ -46,18 +48,7 @@ const ForgotPassword = () => {
     const validationError = validateEmail(email);
     if (validationError) {
       setEmailError(validationError);
-      toast.error(validationError, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "#F8E4E4",
-          color: "#a94442",
-        },
-      });
+      showToastError(validationError);
       return;
     }
 
@@ -65,23 +56,7 @@ const ForgotPassword = () => {
 
     try {
       await forgotPassword.mutateAsync(email.trim());
-
-      toast.success(t("Reset email sent Successfully"), {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progressClassName: "custom-progress-bar",
-        style: {
-          backgroundColor: "green",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
+      showToastSuccess(t("Reset email sent Successfully"));
 
       // Redirect to login page after successful submission
       setTimeout(() => {
@@ -100,18 +75,7 @@ const ForgotPassword = () => {
       }
 
       setEmailError(errorMessage);
-      toast.error(errorMessage, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "#F8E4E4",
-          color: "#a94442",
-        },
-      });
+      showToastError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }

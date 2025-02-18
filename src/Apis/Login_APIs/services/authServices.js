@@ -14,10 +14,7 @@ export const authService = {
       };
 
       // Log the request before sending
-      console.log("Sending login request:", {
-        url: "/login",
-        data: { email: requestData.user.email },
-      });
+
       const response = await axiosInstance.post("/login", credentials);
       return response.data;
     } catch (error) {

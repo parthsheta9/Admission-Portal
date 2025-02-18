@@ -118,6 +118,13 @@
   padding: 0;
 }
 
+/* Move the toast notification slightly left while keeping it in the top-right */
+.Toastify__toast-container--top-right {
+  right: 100px !important; /* Moves the toast 100px left */
+  top: 20px !important; /* Ensures it stays at the top */
+  width: 500px !important; /* Adjust width if necessary */
+}
+
 /* Additional changes */
 html,
 body {

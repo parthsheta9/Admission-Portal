@@ -31,7 +31,7 @@ export const CountryDataProvider = ({ children }) => {
       setCountryList(countryListData);
       setMappedCountryOptions(mapped);
     }
-  }, [countryDataResponse, countryList]);
+  }, [countryDataResponse]);
 
   return (
     <CountryDataContext.Provider

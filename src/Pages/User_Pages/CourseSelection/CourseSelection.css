@@ -148,9 +148,10 @@
 }
 
 .table {
-  width: 1370px;
   height: auto;
   min-height: 270px;
+  width: 100%;
+  min-width: 70%;
 }
 
 /* Ensure table container allows horizontal scroll */

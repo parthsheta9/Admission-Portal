@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import PersonalData from "./PersonalData";
 import DegreeData from "./DegreeData";
 import CertificateData from "./CertificateData";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, useFieldArray } from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./ProfileBearbeiten.css";
@@ -16,11 +16,13 @@ import {
   updateApplicantPersonalData,
 } from "../../../Apis/User_Apis/ApplicantData_APIs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const ProfileBearbeiten = ({ userId }) => {
   console.log(userId, "userID");
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const { showToastError, showToastSuccess } = useToastError();
   const applicant_id = "ff02d474-5a02-4197-8cee-be0eadab04b3";
   const {
     data: applicantPersonalDataResponse,
@@ -45,23 +47,27 @@ const ProfileBearbeiten = ({ userId }) => {
 
   const methods = useForm({
     defaultValues: {
-      gradeGerman: true,
-      gradeNumerical: false,
-      gradeOther: false,
-      further_degrees: null,
-      grade_german: null,
-      grade_numerical: null,
-      grade_numerical_best: null,
-      grade_numerical_min: null,
-      grade_other: null,
-      grade_other_best: null,
-      grade_other_min: null,
-      credits: null,
       gender: "",
       country_of_birth_id: "",
       nationality_id: "",
       university_country_id: "",
       degree_type: "",
+      study_degrees: [
+        {
+          gradeGerman: true,
+          gradeNumerical: false,
+          gradeOther: false,
+          further_degrees: null,
+          grade_german: null,
+          grade_numerical: null,
+          grade_numerical_best: null,
+          grade_numerical_min: null,
+          grade_other: null,
+          grade_other_best: null,
+          grade_other_min: null,
+          credits: null,
+        },
+      ],
     },
   });
 
@@ -69,8 +75,14 @@ const ProfileBearbeiten = ({ userId }) => {
     setValue,
     watch,
     handleSubmit,
+    control,
     formState: { errors },
   } = methods; // Use setValue from methods
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "study_degrees",
+  });
 
   //Handing Gender Data
   const genderMapping = {
@@ -82,7 +94,7 @@ const ProfileBearbeiten = ({ userId }) => {
     Other: "U",
   };
 
-  const FutureYear = watch(["qualification_date"]);
+  const FutureYear = watch("qualification_date");
 
   const grades = watch([
     "grade_german",
@@ -94,83 +106,102 @@ const ProfileBearbeiten = ({ userId }) => {
     "grade_other_min",
   ]);
   const validateGrades = () => {
-    const [
-      grade_german,
-      grade_numerical,
-      grade_numerical_best,
-      grade_numerical_min,
-      grade_other,
-      grade_other_best,
-      grade_other_min,
-    ] = grades;
+    const studyDegrees = watch("study_degrees");
 
-    const [qualification_date] = FutureYear;
+    for (let index = 0; index < studyDegrees.length; index++) {
+      const gradeGerman = watch(`study_degrees.${index}.grade_german`);
+      const gradeNumerical = watch(`study_degrees.${index}.grade_numerical`);
+      const gradeNumericalBest = watch(
+        `study_degrees.${index}.grade_numerical_best`
+      );
+      const gradeNumericalMin = watch(
+        `study_degrees.${index}.grade_numerical_min`
+      );
+      const gradeOther = watch(`study_degrees.${index}.grade_other`);
+      const gradeOtherBest = watch(`study_degrees.${index}.grade_other_best`);
+      const gradeOtherMin = watch(`study_degrees.${index}.grade_other_min`);
+      const qualificationDate = watch(
+        `study_degrees.${index}.qualification_date`
+      );
 
-    // Validation rules
-    const rules = [
-      // Ensure at least one grading detail is provided
-      {
-        condition: !grade_german && !grade_numerical && !grade_other,
-        message: "Please provide at least one grading detail.",
-      },
-      // Ensure only one grading system is used
-      {
-        condition:
-          grade_german &&
-          (grade_numerical ||
-            grade_other ||
-            grade_numerical_best ||
-            grade_numerical_min),
-        message: "Please choose only one grading system.",
-      },
-      {
-        condition:
-          grade_numerical &&
-          (grade_german || grade_other || grade_other_best || grade_other_min),
-        message: "Please choose only one grading system.",
-      },
-      {
-        condition:
-          grade_other &&
-          (grade_german ||
-            grade_numerical ||
-            grade_numerical_best ||
-            grade_numerical_min),
-        message: "Please choose only one grading system.",
-      },
-      // Ensure numerical grading completeness
-      {
-        condition:
-          grade_numerical && (!grade_numerical_best || !grade_numerical_min),
-        message:
-          "Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for numerical grading.",
-      },
-      // Ensure other grading completeness
-      {
-        condition: grade_other && (!grade_other_best || !grade_other_min),
-        message:
-          "Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for other grading.",
-      },
-      {
-        condition: qualification_date > new Date().getFullYear(),
-        message: "Please provide correct year",
-      },
-    ];
+      // Ensure at least one grading system is selected
+      if (!gradeGerman && !gradeNumerical && !gradeOther) {
+        showError(
+          `Please provide at least one grading detail for degree ${index + 1}.`
+        );
+        return false;
+      }
 
-    // Iterate over rules and show the first error
-    for (const { condition, message } of rules) {
-      if (condition) {
-        showError(message);
-        return false; // Stop further validation
+      // Ensure only one grading system is used at a time
+      const gradingSystemsSelected = [
+        gradeGerman,
+        gradeNumerical,
+        gradeOther,
+      ].filter(Boolean).length;
+      if (gradingSystemsSelected > 1) {
+        showError(
+          `Please choose only one grading system for degree ${index + 1}.`
+        );
+        return false;
+      }
+
+      // Ensure completeness of numerical grading details
+      if (gradeNumerical) {
+        if (!gradeNumericalBest || !gradeNumericalMin) {
+          showError(
+            `Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for numerical grading in degree ${
+              index + 1
+            }.`
+          );
+          return false;
+        }
+        if (
+          isNaN(gradeNumerical) ||
+          isNaN(gradeNumericalBest) ||
+          isNaN(gradeNumericalMin)
+        ) {
+          showError(
+            `Numerical grades must be valid numbers for degree ${index + 1}.`
+          );
+          return false;
+        }
+      }
+
+      // Ensure completeness of alphabetic grading details
+      if (gradeOther) {
+        if (!gradeOtherBest || !gradeOtherMin) {
+          showError(
+            `Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for alphabetic grading in degree ${
+              index + 1
+            }.`
+          );
+          return false;
+        }
+      }
+
+      // Ensure qualification year is valid
+      const currentYear = new Date().getFullYear();
+      if (qualificationDate && qualificationDate > currentYear) {
+        showError(
+          `Qualification year cannot be in the future for degree ${index + 1}.`
+        );
+        return false;
       }
     }
 
-    return true; // All validations passed
+    return true; // ✅ All validations passed
   };
 
   useEffect(() => {
+    if (fields.length === 0) {
+      append({});
+    }
+  }, [fields, append]);
+
+  useEffect(() => {
     const PersonalData = applicantPersonalDataResponse?.data;
-    const studyDegrees = applicantPersonalDataResponse?.data?.study_degrees;
+    const studyDegrees =
+      applicantPersonalDataResponse?.data?.study_degrees || [];
     const genderAPIValue = PersonalData?.gender; // Direct value from API, e.g., "U"
     const genderUIValue = genderAPIValue || ""; // Default to empty string if undefined
 
@@ -190,53 +221,40 @@ const ProfileBearbeiten = ({ userId }) => {
       setValue("qualification_type", PersonalData.qualification_type || "");
       setValue("qualification_date", PersonalData.qualification_date || "");
       setValue("qualification_city", PersonalData.qualification_city || "");
-      setValue("study_program_name", studyDegrees[0].study_program_name || "");
-      setValue("university_city", studyDegrees[0].university_city || "");
-      setValue("grade_german", studyDegrees[0].grade_german || "");
-      setValue("grade_numerical", studyDegrees[0].grade_numerical || "");
       setValue(
-        "grade_numerical_best",
-        studyDegrees[0].grade_numerical_best || ""
+        "study_degrees",
+        studyDegrees.length > 0
+          ? studyDegrees.map((degree) => ({
+              university_id: degree.university_id || "",
+              university_city: degree.university_city || "",
+              university_country_id: degree.university_country_id || "",
+              university_type: degree.university_type || "",
+              university_type_other: degree.university_type_other || "",
+              degree_type: degree.degree_type || "",
+              degree_type_other: degree.degree_type_other || "",
+              university_other: degree.university_other || "",
+              study_program_name: degree.study_program_name || "",
+              finished_degree: degree.finished_degree ? "Yes" : "No",
+              finished_thesis: degree.finished_thesis ? "Yes" : "No",
+              finished_certificate: degree.finished_certificate ? "Yes" : "No",
+              further_degrees_yes: degree.further_degrees_yes || "",
+              credits: degree.credits ? String(degree.credits) : "",
+              credits_other_university: degree.credits_other_university || "",
+              grade_german: degree.grade_german || "",
+              grade_numerical: degree.grade_numerical || "",
+              grade_numerical_best: degree.grade_numerical_best || "",
+              grade_numerical_min: degree.grade_numerical_min || "",
+              grade_other: degree.grade_other || "",
+              grade_other_best: degree.grade_other_best || "",
+              grade_other_min: degree.grade_other_min || "",
+            }))
+          : [{}] // Initialize with an empty object if no degrees exist
       );
-      setValue(
-        "grade_numerical_min",
-        studyDegrees[0].grade_numerical_min || ""
-      );
-      setValue("grade_other", studyDegrees[0].grade_other || "");
-      setValue("grade_other_best", studyDegrees[0].grade_other_best || "");
-      setValue("grade_other_min", studyDegrees[0].grade_other_min || "");
-      setValue(
-        "finished_degree",
-        studyDegrees[0].finished_degree ? "Yes" : "No"
-      );
-      setValue(
-        "finished_thesis",
-        studyDegrees[0].finished_thesis ? "Yes" : "No"
-      );
-      setValue(
-        "further_degrees_yes",
-        studyDegrees[0].further_degrees_yes || ""
-      );
-      setValue("degree_type", studyDegrees[0].degree_type || "");
     }
   }, [applicantPersonalDataResponse?.data, setValue]);
 
   const showError = (message) => {
-    toast.error(message, {
-      position: "top-right",
-      autoClose: 5000,
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
-      style: {
-        backgroundColor: "red",
-        color: "white",
-        fontWeight: "bold",
-        width: "100%",
-        "--toastify-icon-color-error": "white",
-      },
-    });
+    showToastError(message);
   };
 
   const showValidationErrors = () => {
@@ -278,61 +296,46 @@ const ProfileBearbeiten = ({ userId }) => {
       qualification_type: data.qualification_type,
       qualification_date: data.qualification_date,
       qualification_city: data.qualification_city,
-      study_degrees: [
-        {
-          university_id: data.university_id,
-          type: data.degree_type,
-          type_other: data.degree_type_other,
-          university_other: data.university_other,
-          university_type: data.university_type,
-          university_type_other: data.university_type_other,
-          university_city: data.university_city,
-          university_country_id: data.university_country_id,
-          finished_thesis: data.finished_degree === "yes",
-          finished_degree: data.finished_degree === "yes",
-          finished_certificate: data.finished_certificate === "yes",
-          further_degrees_yes: data.further_degrees_yes,
-          name: data.study_program_name,
-          credits: data.credits ? parseInt(data.credits, 10) : null,
-          credits_other_university: data.credits_other_university,
-          grade_german: data.grade_german
-            ? parseInt(data.grade_german, 10)
-            : null,
-          grade_numerical: data.grade_numerical
-            ? parseInt(data.grade_numerical, 10)
-            : null,
-          grade_numerical_best: data.grade_numerical_best
-            ? parseInt(data.grade_numerical_best, 10)
-            : null,
-          grade_numerical_min: data.grade_numerical_min
-            ? parseInt(data.grade_numerical_min, 10)
-            : null,
-          grade_other_best: data.grade_numerical_best,
-          grade_other_min: data.grade_other_min,
-          further_degrees: data.finished_degree === "yes",
-          further_degrees_yes: data.further_degrees_yes,
-        },
-      ],
+      study_degrees: data.study_degrees.map((degree) => ({
+        university_id: degree.university_id || "",
+        university_city: degree.university_city || "",
+        university_country_id: degree.university_country_id || "",
+        university_type: degree.university_type || "",
+        university_type_other: degree.university_type_other || "",
+        university_other: degree.university_other || "",
+        type: degree.degree_type || "",
+        type_other: degree.degree_type_other || "",
+        name: degree.study_program_name || "",
+        finished_degree: degree.finished_degree === "Yes",
+        finished_thesis: degree.finished_thesis === "Yes",
+        finished_certificate: degree.finished_certificate === "Yes",
+        further_degrees_yes: degree.further_degrees_yes || "",
+        credits: degree.credits ? parseInt(degree.credits, 10) : null,
+        credits_other_university: degree.credits_other_university || "",
+        grade_german: degree.grade_german
+          ? degree.grade_german.replace(".", ",")
+          : null, // Keep German format
+        grade_numerical: degree.grade_numerical
+          ? parseFloat(degree.grade_numerical)
+          : null,
+        grade_numerical_best: degree.grade_numerical_best
+          ? parseFloat(degree.grade_numerical_best)
+          : null,
+        grade_numerical_min: degree.grade_numerical_min
+          ? parseFloat(degree.grade_numerical_min)
+          : null,
+        grade_other: degree.grade_other || "",
+        grade_other_best: degree.grade_other_best || "",
+        grade_other_min: degree.grade_other_min || "",
+      })),
     };
-    mutation.mutate(payload, {
+
+    console.log(payload, "Profile Data sent");
+    {
+      /*  mutation.mutate(payload, {
       onSuccess: (response) => {
         console.log("API Response:", response); // Debug response
-        toast.success("Profile updated successfully!", {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progressClassName: "custom-progress-bar",
-          style: {
-            backgroundColor: "green",
-            color: "white",
-            fontWeight: "bold",
-            width: "100%",
-            "--toastify-icon-color-error": "white",
-          },
-        });
+        showToastSuccess("Profile updated successfully!");
         queryClient.invalidateQueries(["applicantPersonalData", applicant_id]);
       },
       onError: (error) => {
@@ -341,24 +344,11 @@ const ProfileBearbeiten = ({ userId }) => {
             error?.response?.data?.message,
           ] || [error.message];
         errorMessages.forEach((err) => {
-          toast.error(` ${err}`, {
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            style: {
-              backgroundColor: "red",
-              color: "white",
-              fontWeight: "bold",
-              borderRadius: "8px",
-              padding: "12px",
-            },
-          });
+          showToastError(` ${err}`);
         });
       },
-    });
+    });*/
+    }
   };
   if (isLoading) {
     return (
@@ -395,20 +385,93 @@ const ProfileBearbeiten = ({ userId }) => {
                 applicantPersonalDataResponse?.data.address_country_id
               }
             />
-            <UniData
-              isReadOnly={false}
-              sec_heading={t("DEGREE_SEC_HEADING")}
-              university_country_id={
-                applicantPersonalDataResponse?.data?.study_degrees[0]
-                  ?.university__country_id
-              }
-              university_id={
-                applicantPersonalDataResponse?.data?.study_degrees[0]
-                  ?.university_id
-              }
-            />
-            <DegreeData />
-            <StudyData />
+
+            {fields.map((field, index) => (
+              <div key={field.id}>
+                <UniData
+                  isReadOnly={false}
+                  index={index}
+                  sec_heading={t("DEGREE_SEC_HEADING")}
+                  university_country_id={watch(
+                    `study_degrees.${index}.university_country_id`
+                  )}
+                  university_id={watch(`study_degrees.${index}.university_id`)}
+                />
+                <DegreeData index={index} />
+                <StudyData index={index} />
+                {index !== 0 && (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      marginTop: "30px",
+                      marginBottom: "30px",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="dynamic-input-btn delete-btn"
+                      style={{
+                        margin: "30px 65px 0px 40px",
+                        height: "50px",
+                        width: "420px",
+                        fontSize: "22px",
+                      }}
+                      onClick={() => remove(index)}
+                    >
+                      {t("DELETE_STUDY_DEGREE")}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                marginTop: "30px",
+                marginBottom: "30px",
+              }}
+            >
+              <button
+                type="button"
+                className="dynamic-input-btn"
+                style={{
+                  margin: "30px 65px 0px 40px",
+                  height: "50px",
+                  width: "420px",
+                  fontSize: "22px",
+                }}
+                onClick={() =>
+                  append({
+                    university_id: "",
+                    university_city: "",
+                    university_country_id: "",
+                    university_type: "",
+                    university_type_other: "",
+                    degree_type: "",
+                    degree_type_other: "",
+                    university_other: "",
+                    study_program_name: "",
+                    finished_degree: "No",
+                    finished_thesis: "No",
+                    finished_certificate: "No",
+                    further_degrees_yes: "",
+                    credits: "",
+                    credits_other_university: "",
+                    grade_german: "",
+                    grade_numerical: "",
+                    grade_numerical_best: "",
+                    grade_numerical_min: "",
+                  })
+                }
+              >
+                {t("ADD_STUDY_DEGREE")}
+              </button>
+            </div>
             <CertificateData
               qualification_country_id={
                 applicantPersonalDataResponse?.data?.qualification_country_id

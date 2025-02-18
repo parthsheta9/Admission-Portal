@@ -34,6 +34,11 @@ const DocumentRequirements = () => {
     enabled: Boolean(application_form_id),
   });
 
+  const { data: getDocListData } = useQuery({
+    queryKey: ["getDocList"],
+    queryFn: () => getDocList(),
+  });
+
   console.log(documentRequirementsResponse, "documentRequirementsResponse");
 
   const deleteMutation = useMutation({
@@ -77,18 +82,24 @@ const DocumentRequirements = () => {
   const [newDocument, setNewDocument] = useState("");
 
   useEffect(() => {
-    if (documentRequirementsResponse?.data) {
+    if (documentRequirementsResponse?.data && getDocListData?.data) {
       const fetchedDocumentRequirements = documentRequirementsResponse.data;
+
+      const docListMap = getDocListData?.data?.reduce((acc, doc) => {
+        acc[doc.id] = doc?.name_de; // Assuming `name_de` is the document name
+        return acc;
+      }, {});
 
       const mappedRows = fetchedDocumentRequirements.map((req) => ({
         id: req.id,
         name_de: req.name_de,
-        type: req?.type,
+        type: docListMap[req.document_id] || "Unbekanntes Dokument",
+        document_id: req.document_id,
       }));
       setRows(mappedRows);
       console.log(fetchedDocumentRequirements, "fetchedDocumentRequirements");
     }
-  }, [documentRequirementsResponse?.data]);
+  }, [documentRequirementsResponse?.data, getDocListData?.data]);
 
   const handleEditClick = (doc) => {
     setSelectedDoc(doc);
@@ -128,7 +139,7 @@ const DocumentRequirements = () => {
 
   const confirmDelete = () => {
     if (!deleteTargetId) return;
-
+    console.log(deleteTargetId, "delete doc req");
     deleteMutation.mutate(deleteTargetId);
   };
 
@@ -186,6 +197,7 @@ const DocumentRequirements = () => {
           rows={rowsWithFeatures}
           page={0}
           totalPages={1}
+          tableWidth={1600}
         />
         <EditDocRequirements
           open={editDocsForm}

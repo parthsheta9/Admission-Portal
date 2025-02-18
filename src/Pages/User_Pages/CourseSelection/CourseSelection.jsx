@@ -20,9 +20,14 @@ import { useLogout } from "../../../Hooks/useAuth";
 import { useAuth } from "../../../contexts/AuthContext";
 import { ToastContainer, toast } from "react-toastify";
 import { editApplication } from "../../../Apis/User_Apis/Course_Apis";
+import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
+import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const CourseSelection = ({ userId }) => {
   const { t, i18n } = useTranslation();
+  const { setApplicationId } = useApplicationForm();
+  const { showToastError, showToastSuccess } = useToastError();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const logoutMutation = useLogout();
@@ -75,10 +80,7 @@ const CourseSelection = ({ userId }) => {
   const applyMutation = useMutation({
     mutationFn: editApplication,
     onSuccess: () => {
-      toast.success("Application successfully started!", {
-        position: "top-right",
-        style: { backgroundColor: "#56baed", color: "white" },
-      });
+      showToastSuccess("Application successfully started!");
 
       // Refresh the course list
       queryClient.invalidateQueries({
@@ -90,29 +92,15 @@ const CourseSelection = ({ userId }) => {
     },
     onError: (error) => {
       console.error("Apply Error:", error);
-      toast.error("Failed to start application. Please try again.", {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "red",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
+      showToastError("Failed to start application. Please try again.");
     },
   });
 
-  const handleApply = (course) => {
+  const handleApply = async (course) => {
     const backend = course.backendData; // Get backend data from stored reference
 
     if (!backend) {
-      toast.error("Application data is missing. Please try again.");
+      showToastError("Application data is missing. Please try again.");
       return;
     }
     const applicationData = {
@@ -122,7 +110,23 @@ const CourseSelection = ({ userId }) => {
       status: backend?.status,
     };
     console.log(applicationData);
-    applyMutation.mutate(applicationData);
+    try {
+      // Await the mutation to ensure we get the response
+      const response = await applyMutation.mutateAsync(applicationData);
+
+      if (response?.message && response?.data) {
+        console.log("Response from backend:", response);
+        setApplicationId(response.data);
+        // Navigate to the application page after success
+        navigate("/user/course/App_page1");
+      } else {
+        throw new Error("Unexpected API response format");
+      }
+    } catch (error) {
+      console.error("Apply Error:", error);
+
+      showToastError("Failed to start application. Please try again.");
+    }
   };
 
   const handleLogout = async () => {
@@ -135,16 +139,10 @@ const CourseSelection = ({ userId }) => {
       // Navigate to login
       navigate("/login");
 
-      toast.success("Logged out successfully!", {
-        position: "top-right",
-        style: { backgroundColor: "#56baed", color: "white" },
-      });
+      showToastSuccess("Logged out successfully!");
     } catch (error) {
       console.error("Logout Error:", error);
-      toast.error("Failed to logout. Please try again.", {
-        position: "top-right",
-        style: { backgroundColor: "red", color: "white" },
-      });
+      showToastError("Failed to logout. Please try again.");
     }
   };
   const elements = [
@@ -187,185 +185,190 @@ const CourseSelection = ({ userId }) => {
         <div>
           <HeaderPage centerElements={elements} />
         </div>
-        <div style={{ marginTop: "50px" }}>
-          <div className="course-table">
-            <div className="table">
-              <TableContainer component={Paper}>
-                <Table sx={{ minWidth: 650 }} aria-label="simple table">
-                  <TableHead>
-                    <TableRow
-                      style={{
-                        border: "2px solid #D3D3D3",
-                        padding: "10px",
-                        height: "85px",
-                        borderRadius: "4px",
-                      }}
-                    >
-                      <TableCell
-                        className="table-metadata"
-                        style={{
-                          fontWeight: "bold",
-                          fontSize: "22px",
-                        }}
-                      >
-                        {t("MASTER_STUDY")}
-                      </TableCell>
-
-                      <TableCell
-                        align="right"
-                        className="table-metadata"
-                        style={{
-                          fontWeight: "bold",
-                          textAlign: "center",
-                          fontSize: "22px",
-                        }}
-                      >
-                        Term
-                      </TableCell>
-                      <TableCell
-                        align="right"
-                        className="table-metadata"
-                        style={{
-                          fontWeight: "bold",
-                          textAlign: "center",
-                          fontSize: "22px",
-                        }}
-                      >
-                        {t("APP_START")}
-                      </TableCell>
-                      <TableCell
-                        align="right"
-                        className="table-metadata"
-                        style={{
-                          fontWeight: "bold",
-                          textAlign: "center",
-                          fontSize: "22px",
-                        }}
-                      >
-                        {t("APP_END")}
-                      </TableCell>
-
-                      <TableCell
-                        align="right"
-                        className="table-metadata"
-                        style={{
-                          fontWeight: "bold",
-                          textAlign: "center",
-                          fontSize: "22px",
-                        }}
-                      >
-                        {t("APPLICATION")}
-                      </TableCell>
-
-                      <TableCell
-                        align="right"
-                        className="table-metadata"
-                        style={{
-                          fontWeight: "bold",
-                          textAlign: "center",
-                          fontSize: "22px",
-                        }}
-                      >
-                        {t("WITHDRAW")}
-                      </TableCell>
-
-                      <TableCell
-                        align="right"
-                        className="table-metadata"
-                        style={{
-                          fontWeight: "bold",
-                          textAlign: "center",
-                          fontSize: "22px",
-                        }}
-                      >
-                        {t("STATUS")}
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {courses.map((course) => (
+        {isLoading ? (
+          <LoadingAnimation />
+        ) : (
+          <div style={{ marginTop: "50px" }}>
+            <div className="course-table">
+              <div className="table">
+                <TableContainer component={Paper}>
+                  <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                    <TableHead>
                       <TableRow
-                        key={course.id}
-                        sx={{
-                          "&:last-child td, &:last-child th": { border: 0 },
-                        }}
                         style={{
                           border: "2px solid #D3D3D3",
-                          backgroundColor: "#eeeeee",
                           padding: "10px",
                           height: "85px",
+                          borderRadius: "4px",
                         }}
                       >
                         <TableCell
-                          style={{ fontSize: "22px" }}
-                          component="th"
-                          scope="row"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            fontSize: "22px",
+                          }}
                         >
-                          {i18n.language === "de"
-                            ? course.name_de
-                            : course.name_en}
+                          {t("MASTER_STUDY")}
+                        </TableCell>
+
+                        <TableCell
+                          align="right"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
+                        >
+                          Term
                         </TableCell>
                         <TableCell
-                          style={{ textAlign: "center", fontSize: "22px" }}
                           align="right"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
                         >
-                          {i18n.language === "de"
-                            ? course.term_de
-                            : course.term_en}
+                          {t("APP_START")}
                         </TableCell>
                         <TableCell
-                          style={{ textAlign: "center", fontSize: "22px" }}
                           align="right"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
                         >
-                          {course.application_start}
+                          {t("APP_END")}
                         </TableCell>
+
                         <TableCell
-                          style={{ textAlign: "center", fontSize: "22px" }}
                           align="right"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
                         >
-                          {course.application_end}
+                          {t("APPLICATION")}
                         </TableCell>
-                        <TableCell style={{ fontSize: "18px" }} align="right">
-                          <div className="apply-btn-container">
-                            <Link
-                              to={``}
-                              className="apply-btn"
-                              onClick={() => handleApply(course)}
-                            >
-                              {t("APPLY")}
-                            </Link>
-                          </div>
-                        </TableCell>
+
+                        {/* <TableCell
+                          align="right"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
+                        >
+                          {t("WITHDRAW")}
+                        </TableCell>*/}
+
                         <TableCell
-                          style={{ textAlign: "center", fontSize: "22px" }}
                           align="right"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
                         >
-                          <div className="apply-btn-container">
-                            <a
-                              style={{ backgroundColor: "#d43f3a" }}
-                              className="apply-btn"
-                            >
-                              Withdraw
-                            </a>
-                          </div>
-                        </TableCell>
-                        <TableCell
-                          className="statusApplication-btn"
-                          style={{ textAlign: "center", fontSize: "22px" }}
-                          align="right"
-                        >
-                          <button className="glyphicon">{course.status}</button>
+                          {t("STATUS")}
                         </TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
+                    </TableHead>
+                    <TableBody>
+                      {courses.map((course) => (
+                        <TableRow
+                          key={course.id}
+                          sx={{
+                            "&:last-child td, &:last-child th": { border: 0 },
+                          }}
+                          style={{
+                            border: "2px solid #D3D3D3",
+                            backgroundColor: "#eeeeee",
+                            padding: "10px",
+                            height: "85px",
+                          }}
+                        >
+                          <TableCell
+                            style={{ fontSize: "22px" }}
+                            component="th"
+                            scope="row"
+                          >
+                            {i18n.language === "de"
+                              ? course.name_de
+                              : course.name_en}
+                          </TableCell>
+                          <TableCell
+                            style={{ textAlign: "center", fontSize: "22px" }}
+                            align="right"
+                          >
+                            {i18n.language === "de"
+                              ? course.term_de
+                              : course.term_en}
+                          </TableCell>
+                          <TableCell
+                            style={{ textAlign: "center", fontSize: "22px" }}
+                            align="right"
+                          >
+                            {course.application_start}
+                          </TableCell>
+                          <TableCell
+                            style={{ textAlign: "center", fontSize: "22px" }}
+                            align="right"
+                          >
+                            {course.application_end}
+                          </TableCell>
+                          <TableCell style={{ fontSize: "18px" }} align="right">
+                            <div className="apply-btn-container">
+                              <Link
+                                to={``}
+                                className="apply-btn"
+                                onClick={() => handleApply(course)}
+                              >
+                                {t("APPLY")}
+                              </Link>
+                            </div>
+                          </TableCell>
+                          {/* <TableCell
+                            style={{ textAlign: "center", fontSize: "22px" }}
+                            align="right"
+                          >
+                            <div className="apply-btn-container">
+                              <a
+                                style={{ backgroundColor: "#d43f3a" }}
+                                className="apply-btn"
+                              >
+                                Withdraw
+                              </a>
+                            </div>
+                          </TableCell>*/}
+                          <TableCell
+                            className="statusApplication-btn"
+                            style={{ textAlign: "center", fontSize: "22px" }}
+                            align="right"
+                          >
+                            <button className="glyphicon">
+                              {course.status}
+                            </button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
-      <ToastContainer />
     </div>
   );
 };

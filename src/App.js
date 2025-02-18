@@ -10,6 +10,7 @@ import ForgotPassword from "./Pages/Login/ForgotPassword";
 import Logo from "./components/Logo/Logo";
 import { StudiengangVerwaltungDataProvider } from "./contexts/StudiengangVerwaltungContext";
 import ResetPassword from "./Pages/Login/ResetPassword";
+import { ApplicationProvider } from "./contexts/ApplicationFormContext";
 
 const ProtectedRoute = ({ children, allowedRole }) => {
   const { user } = useAuth();
@@ -39,7 +40,9 @@ function App() {
           element={
             user ? (
               <Navigate
-                to={user.role.toLowerCase() === "faculty" ? "/admin" : "/user"}
+                to={
+                  user.role.toLowerCase() === "faculty" ? "/faculty" : "/user"
+                }
               />
             ) : (
               <LoginPage />
@@ -55,12 +58,14 @@ function App() {
           path="/user/*"
           element={
             <ProtectedRoute allowedRole="Applicant">
-              <UserPages />
+              <ApplicationProvider>
+                <UserPages />
+              </ApplicationProvider>
             </ProtectedRoute>
           }
         />
         <Route
-          path="/admin/*"
+          path="/faculty/*"
           element={
             <ProtectedRoute allowedRole="Faculty">
               <StudiengangVerwaltungDataProvider>
@@ -76,7 +81,9 @@ function App() {
           element={
             user ? (
               <Navigate
-                to={user.role.toLowerCase() === "faculty" ? "/admin" : "/user"}
+                to={
+                  user.role.toLowerCase() === "faculty" ? "/faculty" : "/user"
+                }
               />
             ) : (
               <Navigate to="/login" />
@@ -92,7 +99,7 @@ function App() {
               to={
                 user
                   ? user.role.toLowerCase() === "faculty"
-                    ? "/admin"
+                    ? "/faculty"
                     : "/user"
                   : "/login"
               }

@@ -54,7 +54,7 @@ export const IndDepTrainingDataProvider = ({ children }) => {
       setIndList(indListData);
       setMappedIndOptions(mapped);
     }
-  }, [indDataResponse, indList]);
+  }, [indDataResponse]);
 
   useEffect(() => {
     if (depDataResponse?.data) {
@@ -68,7 +68,7 @@ export const IndDepTrainingDataProvider = ({ children }) => {
       setDepList(depListData);
       setMappedDepOptions(mapped);
     }
-  }, [depDataResponse, depList]);
+  }, [depDataResponse]);
   useEffect(() => {
     if (trainingDataResponse?.data) {
       const trainingListData = trainingDataResponse.data;
@@ -81,7 +81,7 @@ export const IndDepTrainingDataProvider = ({ children }) => {
       setTrainingList(trainingListData);
       setMappedTrainingOptions(mapped);
     }
-  }, [trainingDataResponse, trainingList]);
+  }, [trainingDataResponse]);
 
   const mapFieldValues = (
     fields,

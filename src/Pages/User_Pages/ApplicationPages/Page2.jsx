@@ -14,8 +14,11 @@ import {
   editFurtherInformationData,
 } from "../../../Apis/User_Apis/Course_Apis";
 import { useMutation } from "@tanstack/react-query";
+import { useUniversityData } from "../../../contexts/UniversityData";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const ApplicationPage2 = ({}) => {
+  const { showToastError, showToastSuccess } = useToastError();
   const methods = useForm({
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -23,6 +26,8 @@ const ApplicationPage2 = ({}) => {
       english_proficiency: {}, // Initialize as an empty object
     },
   });
+
+  const { getUniversityName } = useUniversityData();
 
   const {
     register,
@@ -43,7 +48,7 @@ const ApplicationPage2 = ({}) => {
   const failedMaster = watch("failedExam");
   const [isDialogOpen, setIsDialogOpen] = useState(false); // Controls SaveDataPopup visibility
   const [englishProficiencyState, setEnglishProficiencyState] = useState({});
-
+  const watchEnglishProficiency = watch("english_proficiency");
   const application_id = "e678b920-7275-4fd5-b20f-79e10a48cbf4";
 
   const {
@@ -56,25 +61,16 @@ const ApplicationPage2 = ({}) => {
     enabled: Boolean(application_id),
   });
 
+  useEffect(() => {
+    if (watchEnglishProficiency) {
+      clearErrors("english_proficiency");
+    }
+  }, [watchEnglishProficiency]);
+
   const mutation = useMutation({
     mutationFn: editFurtherInformationData,
     onSuccess: () => {
-      toast.success("Data saved successfully!", {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progressClassName: "custom-progress-bar",
-        style: {
-          backgroundColor: "green",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
+      showToastSuccess("Data saved successfully!");
       setIsDialogOpen(true);
     },
     onError: (error) => {
@@ -103,21 +99,7 @@ const ApplicationPage2 = ({}) => {
       }
 
       // Displaying detailed error message in toast
-      toast.error(errorMessage, {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        style: {
-          backgroundColor: "red",
-          color: "white",
-          fontWeight: "bold",
-          width: "100%",
-          "--toastify-icon-color-error": "white",
-        },
-      });
+      showToastError(errorMessage);
     },
   });
 
@@ -207,7 +189,7 @@ const ApplicationPage2 = ({}) => {
       (program, index) => {
         if (
           data.doubleDegreeDecision?.[index] === "true" &&
-          !englishProficiencyState[index]
+          !data.english_proficiency?.[index]
         ) {
           setError(`english_proficiency.${index}`, {
             type: "manual",
@@ -241,7 +223,7 @@ const ApplicationPage2 = ({}) => {
     if (errors.length > 0) {
       errors.forEach((error, index) => {
         setTimeout(() => {
-          toast.error(error);
+          showToastError(error);
         }, index * 100);
       });
       return false; // 🚨 Fix: Return `false` when validation fails
@@ -316,18 +298,21 @@ const ApplicationPage2 = ({}) => {
               onSubmit={handleSubmit(onSubmit)}
               style={{ marginBottom: "120px" }}
             >
-              <p style={{ fontSize: "40px", fontWeight: "bold" }}>
-                Double Degree Program
-              </p>
-              <div className="line"></div>
               {furtherInformationDataResponse?.data?.double_degree_applications?.settings?.map(
-                (programInfo, index) => {
+                (programInfo, index, array) => {
                   const doubleDegreeSelected = watch(
                     `doubleDegreeDecision.${index}`
                   );
+                  const isMultiplePrograms = array.length > 1;
 
                   return (
                     <div key={programInfo.id} className="p-4 border-b">
+                      <p style={{ fontSize: "30px", fontWeight: "bold" }}>
+                        Double Degree Program with{" "}
+                        {getUniversityName(programInfo.university_id)} in{" "}
+                        {programInfo.semester_type}
+                      </p>
+                      <div className="line"></div>
                       <ProgramDescription
                         description={
                           i18n.language === "de"
@@ -367,45 +352,43 @@ const ApplicationPage2 = ({}) => {
                           </p>
                         )}
 
-                        <label>{t("SEMESTER")}</label>
-                        <input value={programInfo.semester_type} disabled />
-
                         {/* Priority Input - Only required when "Yes" is selected */}
-                        {doubleDegreeSelected === "true" && (
-                          <>
-                            <label>{t("PRIORITY")}</label>
-                            <input
-                              type="number"
-                              {...register(`priority.${index}`, {
-                                required:
-                                  doubleDegreeSelected === "true"
-                                    ? "Priority is required."
-                                    : false,
-                              })}
-                              onKeyDown={(e) => {
-                                if (["e", "E", "+", "-"].includes(e.key)) {
-                                  e.preventDefault();
-                                }
-                              }}
-                              style={{
-                                minHeight: "40px",
-                                minWidth: "300px",
-                                backgroundColor: errors?.priority?.[index]
-                                  ? "#F8E4E4"
-                                  : "white",
-                                border: errors?.priority?.[index]
-                                  ? "3px solid #a94442"
-                                  : "2.5px solid #696969",
-                                padding: "5px",
-                              }}
-                            />
-                            {errors.priority?.[index] && (
-                              <p style={{ color: "#a94442" }}>
-                                {errors.priority[index].message}
-                              </p>
-                            )}
-                          </>
-                        )}
+                        {isMultiplePrograms &&
+                          doubleDegreeSelected === "true" && (
+                            <>
+                              <label>{t("PRIORITY")}</label>
+                              <input
+                                type="number"
+                                {...register(`priority.${index}`, {
+                                  required:
+                                    doubleDegreeSelected === "true"
+                                      ? "Priority is required."
+                                      : false,
+                                })}
+                                onKeyDown={(e) => {
+                                  if (["e", "E", "+", "-"].includes(e.key)) {
+                                    e.preventDefault();
+                                  }
+                                }}
+                                style={{
+                                  minHeight: "40px",
+                                  minWidth: "300px",
+                                  backgroundColor: errors?.priority?.[index]
+                                    ? "#F8E4E4"
+                                    : "white",
+                                  border: errors?.priority?.[index]
+                                    ? "3px solid #a94442"
+                                    : "2.5px solid #696969",
+                                  padding: "5px",
+                                }}
+                              />
+                              {errors.priority?.[index] && (
+                                <p style={{ color: "#a94442" }}>
+                                  {errors.priority[index].message}
+                                </p>
+                              )}
+                            </>
+                          )}
                       </div>
 
                       {programInfo.english_proficiency &&
