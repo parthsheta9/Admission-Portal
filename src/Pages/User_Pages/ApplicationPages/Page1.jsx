@@ -12,7 +12,6 @@ import AddStuddyAbroad from "../Courses/CommonComponents/AddStuddyAbroad";
 import AddGermanProficiency from "../Courses/CommonComponents/AddGermanProficiency";
 import AddEnglishProficiency from "../Courses/CommonComponents/AddEnglishProficiency";
 import { useTranslation } from "react-i18next";
-import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
   getModuleRequirements,
@@ -21,18 +20,18 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useMutation } from "@tanstack/react-query";
-import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import { useToastError } from "../../../contexts/ToastErrorContext";
+import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 
 const ApplicationPage1 = ({ userId }) => {
   const { applicationId } = useApplicationForm();
   const { showToastError, showToastSuccess } = useToastError();
   const { t } = useTranslation();
   const [skills, setSkills] = useState([]);
+
   console.log(userId);
-  // const application_id = applicationId;
-  //const application_id = "f7bf4dce-a39f-4284-a8e4-b36daa455085";
-  const application_id = "14f639d4-9782-4b0b-8989-20ed360eaac7";
+
+  const application_id = applicationId;
 
   const {
     data: moduleRequirementsResponse,
@@ -48,7 +47,7 @@ const ApplicationPage1 = ({ userId }) => {
     if (moduleRequirementsResponse?.data) {
       setSkills(moduleRequirementsResponse.data);
 
-      console.log(moduleRequirementsResponse.data);
+      console.log(skills);
     }
   }, [moduleRequirementsResponse?.data]);
 
@@ -233,7 +232,6 @@ const ApplicationPage1 = ({ userId }) => {
       editor_id: skills.editor_id || "",
       german_proficiency: formData.german_proficiency || "",
       english_proficiency: formData.english_proficiency || "",
-      interests: formData.interests || "",
       completed_modules: [],
       studies_abroad: [],
       internships: [],
@@ -371,9 +369,9 @@ const ApplicationPage1 = ({ userId }) => {
 
   // onSubmit
   const onSubmit = async (formData) => {
-    if (skills?.germanOrEnglishProficiency) {
-      const hasGerman = !!data.german_proficiency;
-      const hasEnglish = !!data.english_proficiency;
+    if (skills?.german_or_english_proficiency) {
+      const hasGerman = !!formData.german_proficiency;
+      const hasEnglish = !!formData.english_proficiency;
 
       if (!hasGerman && !hasEnglish) {
         setError("german_proficiency", {
@@ -485,22 +483,18 @@ const ApplicationPage1 = ({ userId }) => {
                 />
               )}
 
-              {skills?.germanOrEnglishProficiency &&
-                errors.german_or_english_proficiency && (
-                  <p
-                    style={{ color: "#a94442" }}
-                    role="alert"
-                    id="german-english-error"
-                  >
-                    {t("Please select either German or English proficiency.")}
-                  </p>
-                )}
+              {skills?.german_or_english_proficiency && (
+                <div>
+                  <AddEnglishProficiency name="german_or_english_proficiency" />
+                  <AddGermanProficiency name="german_or_english_proficiency" />
+                </div>
+              )}
 
-              {skills?.internships && <AddInternships name="internships" />}
+              {skills?.internship && <AddInternships name="internships" />}
               {skills?.work_experience && (
                 <AddWorkExperiences name1="training" name2="work_experience" />
               )}
-              {skills?.studies_abroad && (
+              {skills?.study_abroad && (
                 <AddStuddyAbroad name="studies_abroad" />
               )}
 
@@ -530,8 +524,6 @@ const ApplicationPage1 = ({ userId }) => {
         cancelButtonText="Cancel"
         buttonColor="#5bc0de"
       />
-
-      <ToastContainer />
     </div>
   );
 };

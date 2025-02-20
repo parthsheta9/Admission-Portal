@@ -12,6 +12,7 @@ import {
 } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import { useParams } from "react-router-dom";
 import SaveDataPopup from "../../User_Pages/Courses/CommonComponents/SaveDataPopup";
+import { getDocList } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 
 const DocumentRequirements = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);

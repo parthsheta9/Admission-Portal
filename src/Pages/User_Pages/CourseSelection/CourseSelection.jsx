@@ -122,6 +122,7 @@ const CourseSelection = ({ userId }) => {
       if (response?.message && response?.data) {
         console.log("Response from backend:", response);
         setApplicationId(response.data);
+        localStorage.setItem("applicationId", response.data);
         // Navigate to the application page after success
         navigate("/user/course/App_page1");
       } else {

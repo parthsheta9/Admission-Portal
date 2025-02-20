@@ -16,6 +16,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useUniversityData } from "../../../contexts/UniversityData";
 import { useToastError } from "../../../contexts/ToastErrorContext";
+import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 
 const ApplicationPage2 = ({}) => {
   const { showToastError, showToastSuccess } = useToastError();
@@ -49,7 +50,8 @@ const ApplicationPage2 = ({}) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false); // Controls SaveDataPopup visibility
   const [englishProficiencyState, setEnglishProficiencyState] = useState({});
   const watchEnglishProficiency = watch("english_proficiency");
-  const application_id = "e678b920-7275-4fd5-b20f-79e10a48cbf4";
+  const { applicationId } = useApplicationForm();
+  const application_id = applicationId;
 
   const {
     data: furtherInformationDataResponse,
@@ -268,14 +270,6 @@ const ApplicationPage2 = ({}) => {
     console.log(transformedData);
     mutation.mutate(transformedData);
   };
-
-  if (isLoading) return <LoadingAnimation />;
-  if (isError)
-    return (
-      <p style={{ color: "red", textAlign: "center" }}>
-        Error loading data. Please try again.
-      </p>
-    );
 
   return (
     <div>
@@ -557,62 +551,61 @@ const ApplicationPage2 = ({}) => {
                 </div>
               </div>
               {/* Privacy Statement */}
-              {furtherInformationDataResponse?.data?.declarations
-                ?.privacy_statement && (
-                <div style={{ marginTop: "30px" }}>
+
+              <div style={{ marginTop: "30px" }}>
+                <p
+                  style={{
+                    fontSize: "35px",
+                    fontWeight: "bold",
+                    marginBottom: "20px",
+                  }}
+                >
+                  Complete and truthful information
+                </p>
+                <div className="line"></div>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "20px",
+                    marginTop: "25px",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    name="privacyPolicy"
+                    {...register("privacyPolicy")}
+                    style={{
+                      minWidth: "20px",
+                      height: "30px",
+                    }}
+                  ></input>
                   <p
                     style={{
-                      fontSize: "35px",
-                      fontWeight: "bold",
-                      marginBottom: "20px",
+                      color: errors.privacyPolicy ? "#a94442" : "black",
+                      textAlign: "justify",
                     }}
                   >
-                    Complete and truthful information
+                    {t("PRIVACY")}
+                    <div>
+                      <p
+                        style={{
+                          marginTop: "20px",
+                        }}
+                        dangerouslySetInnerHTML={{
+                          __html: t("PRIVACY_TWO"),
+                        }}
+                      />
+                    </div>
                   </p>
-                  <div className="line"></div>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "20px",
-                      marginTop: "25px",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      name="privacyPolicy"
-                      {...register("privacyPolicy")}
-                      style={{
-                        minWidth: "20px",
-                        height: "30px",
-                      }}
-                    ></input>
-                    <p
-                      style={{
-                        color: errors.privacyPolicy ? "#a94442" : "black",
-                        textAlign: "justify",
-                      }}
-                    >
-                      {t("PRIVACY")}
-                      <div>
-                        <p
-                          style={{
-                            marginTop: "20px",
-                          }}
-                          dangerouslySetInnerHTML={{
-                            __html: t("PRIVACY_TWO"),
-                          }}
-                        />
-                      </div>
-                    </p>
-                  </div>
-
-                  {errors.privacyPolicy && (
-                    <p style={{ color: "#a94442" }}>
-                      {errors.privacyPolicy.message}
-                    </p>
-                  )}
                 </div>
-              )}
+
+                {errors.privacyPolicy && (
+                  <p style={{ color: "#a94442" }}>
+                    {errors.privacyPolicy.message}
+                  </p>
+                )}
+              </div>
+
               {/* Submit Section */}
               <div
                 style={{
@@ -657,7 +650,6 @@ const ApplicationPage2 = ({}) => {
           />
         </div>
       </div>
-      <ToastContainer />
     </div>
   );
 };
