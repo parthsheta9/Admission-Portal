@@ -31,7 +31,8 @@ const ApplicationPage1 = ({ userId }) => {
   const [skills, setSkills] = useState([]);
   console.log(userId);
   // const application_id = applicationId;
-  const application_id = "f7bf4dce-a39f-4284-a8e4-b36daa455085";
+  //const application_id = "f7bf4dce-a39f-4284-a8e4-b36daa455085";
+  const application_id = "14f639d4-9782-4b0b-8989-20ed360eaac7";
 
   const {
     data: moduleRequirementsResponse,

@@ -33,7 +33,7 @@ const UniData = ({
       if (selectedUni) {
         setUniversitySearchValue(selectedUni.uni_name);
         setValue(`study_degrees.${index}.university_id`, selectedUni.id);
-        if (selectedUni.id === "b187ad94-53ec-43fc-b1b7-d4122bc0be9f") {
+        if (selectedUni.is_home === true) {
           setShowMatriculation(true);
         } else {
           setShowMatriculation(false);

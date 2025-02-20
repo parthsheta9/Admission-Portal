@@ -29,7 +29,7 @@ const Admin_Pages = () => {
       <Routes>
         <Route path="/" element={<STUDIENGANGSVERWALTUNG />} />
         <Route
-          path="/admin/Studiengangsverwaltung"
+          path="/faculty/Studiengangsverwaltung"
           element={<STUDIENGANGSVERWALTUNG />}
         />
 

@@ -19,7 +19,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const ProfileBearbeiten = ({ userId }) => {
-  console.log(userId, "userID");
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { showToastError, showToastSuccess } = useToastError();
@@ -222,6 +221,10 @@ const ProfileBearbeiten = ({ userId }) => {
       setValue("qualification_date", PersonalData.qualification_date || "");
       setValue("qualification_city", PersonalData.qualification_city || "");
       setValue(
+        "qualification_country_id",
+        PersonalData.qualification_country_id || ""
+      );
+      setValue(
         "study_degrees",
         studyDegrees.length > 0
           ? studyDegrees.map((degree) => ({
@@ -302,13 +305,13 @@ const ProfileBearbeiten = ({ userId }) => {
         university_country_id: degree.university_country_id || "",
         university_type: degree.university_type || "",
         university_type_other: degree.university_type_other || "",
-        university_other: degree.university_other || "",
         type: degree.degree_type || "",
         type_other: degree.degree_type_other || "",
         name: degree.study_program_name || "",
         finished_degree: degree.finished_degree === "Yes",
         finished_thesis: degree.finished_thesis === "Yes",
         finished_certificate: degree.finished_certificate === "Yes",
+        further_degrees: true,
         further_degrees_yes: degree.further_degrees_yes || "",
         credits: degree.credits ? parseInt(degree.credits, 10) : null,
         credits_other_university: degree.credits_other_university || "",
@@ -331,8 +334,7 @@ const ProfileBearbeiten = ({ userId }) => {
     };
 
     console.log(payload, "Profile Data sent");
-    {
-      /*  mutation.mutate(payload, {
+    mutation.mutate(payload, {
       onSuccess: (response) => {
         console.log("API Response:", response); // Debug response
         showToastSuccess("Profile updated successfully!");
@@ -347,8 +349,7 @@ const ProfileBearbeiten = ({ userId }) => {
           showToastError(` ${err}`);
         });
       },
-    });*/
-    }
+    });
   };
   if (isLoading) {
     return (
@@ -487,7 +488,6 @@ const ProfileBearbeiten = ({ userId }) => {
               </button>
             </div>
           </form>
-          <ToastContainer />
         </div>
       </FormProvider>
     </div>

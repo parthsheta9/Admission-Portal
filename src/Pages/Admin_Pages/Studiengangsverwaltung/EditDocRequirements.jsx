@@ -89,6 +89,7 @@ const EditDocRequirements = ({
 
   const onSubmit = (data) => {
     const payload = {
+      id: editDocRequirementResponse?.data?.id,
       document_id: data.type,
       application_form_id,
       name_de: data.name_de || "",

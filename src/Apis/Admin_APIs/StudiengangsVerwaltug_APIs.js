@@ -139,6 +139,7 @@ export const getDocumentRequirements = async (application_form_id) => {
 export const getDocList = async () => {
   try {
     const { data } = await axios.get(`${BASE_URL}/get_documents/true`);
+    console.log(`${BASE_URL}/get_documents/true`);
     return data;
   } catch (error) {
     console.error("Error fetching get doc list data:", error);

@@ -32,18 +32,21 @@ const CourseSelection = ({ userId }) => {
   const queryClient = useQueryClient();
   const logoutMutation = useLogout();
   const { logout: authLogout } = useAuth();
-  const applicant_id = "8c6a79a6-4e71-46cb-b5c5-3f9a06165097";
-  //const applicant_id = userId; // Ensure this is correctly set
+
+  // const applicant_id = "8c6a79a6-4e71-46cb-b5c5-3f9a06165097";
+  const applicant_id = userId; // Ensure this is correctly set
   const application_id = "8c6a79a6-4e71-46cb-b5c5-3f9a06165097";
   const {
     data: getProgramsDataResponse,
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["getProgramsData", application_id],
-    queryFn: () => getPrograms(application_id),
+    queryKey: ["getProgramsData", applicant_id],
+    queryFn: () => getPrograms(applicant_id),
     enabled: Boolean(applicant_id),
   });
+
+  console.log(userId, "userId");
 
   const [courses, setCourses] = useState([]);
 
@@ -52,6 +55,8 @@ const CourseSelection = ({ userId }) => {
       const backendDataArray = Array.isArray(getProgramsDataResponse.data)
         ? getProgramsDataResponse.data
         : [getProgramsDataResponse.data]; // Ensure it's always an array
+
+      console.log(getProgramsDataResponse.data);
 
       const transformedCourses = backendDataArray.map((backendData) => ({
         backendData,
@@ -98,18 +103,18 @@ const CourseSelection = ({ userId }) => {
 
   const handleApply = async (course) => {
     const backend = course.backendData; // Get backend data from stored reference
+    console.log(backend, "backend data");
 
     if (!backend) {
       showToastError("Application data is missing. Please try again.");
       return;
     }
     const applicationData = {
-      id: backend?.id,
+      id: backend?.application_id,
       applicant_id: applicant_id,
-      application_form_id: backend?.program.id,
-      status: backend?.status,
+      application_form_id: backend?.id,
     };
-    console.log(applicationData);
+    console.log(applicationData, "applicationData");
     try {
       // Await the mutation to ensure we get the response
       const response = await applyMutation.mutateAsync(applicationData);

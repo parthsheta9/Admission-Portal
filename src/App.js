@@ -24,6 +24,8 @@ const ProtectedRoute = ({ children, allowedRole }) => {
     return <Navigate to="/login" replace />;
   }
 
+  console.log(user.id);
+
   return React.cloneElement(children, { userId: user.id });
 };
 
@@ -59,7 +61,7 @@ function App() {
           element={
             <ProtectedRoute allowedRole="Applicant">
               <ApplicationProvider>
-                <UserPages />
+                <UserPages userId={user?.id} />
               </ApplicationProvider>
             </ProtectedRoute>
           }

@@ -236,6 +236,7 @@ const DoubleDegreeRequirements = () => {
           rows={rowsWithFeatures}
           page={0}
           totalPages={1}
+          tableWidth={1400}
         />
         <EditDoubleDegreeReq
           open={editDegreeForm}

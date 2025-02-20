@@ -63,7 +63,7 @@ const LoginPage = () => {
       if (response?.data) {
         authLogin(response.data);
         if (response?.data?.role === "Applicant") {
-          navigate("/user");
+          navigate("/user/edit-profile");
           showToastSuccess("Login successful! Welcome back.");
         } else if (response?.data?.role === "Faculty") {
           navigate("/admin");
@@ -80,6 +80,7 @@ const LoginPage = () => {
         status: error.response?.status,
         fullError: error,
       });
+      showToastError("Login Error Details:");
 
       if (!error.response) {
         showToastError("Server unreachable. Please try again later.");

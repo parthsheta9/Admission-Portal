@@ -278,9 +278,17 @@ const EditCourseForm = ({
             </select>
 
             <label>Bewerbungsstart:</label>
-            <input type="datetime-local" {...register("application_start")} />
+            <input
+              type="datetime-local"
+              step="1"
+              {...register("application_start")}
+            />
             <label>Bewerbungsende:</label>
-            <input type="datetime-local" {...register("application_end")} />
+            <input
+              type="datetime-local"
+              step="1"
+              {...register("application_end")}
+            />
           </div>
 
           <div className="EditCourseButton">

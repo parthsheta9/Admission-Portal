@@ -110,7 +110,7 @@ export const ToastErrorProvider = ({ children }) => {
   return (
     <ToastErrorContext.Provider value={{ showToastError, showToastSuccess }}>
       {children}
-      <ToastContainer limit={1} iconClassName="custom-toast-icon" />
+      <ToastContainer iconClassName="custom-toast-icon" />
     </ToastErrorContext.Provider>
   );
 };

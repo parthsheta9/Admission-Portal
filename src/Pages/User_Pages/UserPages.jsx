@@ -7,7 +7,7 @@ import CourseSelect from "./CourseSelection/CourseSelection";
 import Page1 from "./ApplicationPages/Page1";
 import Page2 from "./ApplicationPages/Page2";
 import Page3 from "./ApplicationPages/Page3";
-import ApplicationPage3 from "./ApplicationPages/Page3";
+
 const UserPages = ({ userId }) => {
   console.log(userId, "userId");
   return (
