@@ -22,6 +22,8 @@ const AddEnglishProficiency = ({}) => {
     queryFn: getEnglishProficiency,
   });
 
+  
+
   return (
     <div style={{ marginTop: "90px" }}>
       <p style={{ fontSize: "35px", fontWeight: "bold", marginBottom: "20px" }}>

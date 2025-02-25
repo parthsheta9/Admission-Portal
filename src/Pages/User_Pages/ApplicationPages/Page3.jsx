@@ -6,12 +6,14 @@ import InfoImage from "../../../Resources/info.png";
 import { useTranslation } from "react-i18next";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 
 const ApplicationPage3 = () => {
   const { t, i18n } = useTranslation();
   const [documents, setDocuments] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState({});
-  const application_id = "edb8eb80-221e-4242-91d6-58f7333ef1d8";
+  const { applicationId } = useApplicationForm();
+  const application_id = applicationId;
   const {
     data: uploadDocsDataResponse,
     isLoading,

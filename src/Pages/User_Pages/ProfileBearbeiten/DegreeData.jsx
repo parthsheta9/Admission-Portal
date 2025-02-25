@@ -1,25 +1,58 @@
 import React, { useEffect } from "react";
 import "./ProfileBearbeiten.css";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 const DegreeData = ({ index }) => {
-  const { register, setValue, watch } = useFormContext();
+  const { register, setValue, control } = useFormContext();
   const { t } = useTranslation();
 
-  const gradeGerman = watch("gradeGerman");
-  const gradeNumerical = watch("gradeNumerical");
-  const gradeOther = watch("gradeOther");
+  const studyDegree = useWatch({ name: `study_degrees.${index}`, control });
+
+  // Extracting grading fields
+  const gradeGerman = studyDegree?.gradeGerman;
+  const gradeNumerical = studyDegree?.gradeNumerical;
+  const gradeOther = studyDegree?.gradeOther;
+
+  const hasGradeGerman = !!studyDegree?.grade_german;
+  const hasGradeNumerical =
+    !!studyDegree?.grade_numerical ||
+    !!studyDegree?.grade_numerical_best ||
+    !!studyDegree?.grade_numerical_min;
+  const hasGradeOther =
+    !!studyDegree?.grade_other ||
+    !!studyDegree?.grade_other_best ||
+    !!studyDegree?.grade_other_min;
 
   useEffect(() => {
-    setValue("gradeGerman", true);
-  }, [setValue]);
+    if (!hasGradeGerman && !hasGradeNumerical && !hasGradeOther) {
+      // No data present, default to gradeGerman
+      setValue(`study_degrees.${index}.gradeGerman`, true);
+      setValue(`study_degrees.${index}.gradeNumerical`, false);
+      setValue(`study_degrees.${index}.gradeOther`, false);
+    } else if (hasGradeGerman) {
+      // If German grade exists, select gradeGerman
+      setValue(`study_degrees.${index}.gradeGerman`, true);
+      setValue(`study_degrees.${index}.gradeNumerical`, false);
+      setValue(`study_degrees.${index}.gradeOther`, false);
+    } else if (hasGradeNumerical) {
+      // If Numerical grade exists, select gradeNumerical
+      setValue(`study_degrees.${index}.gradeGerman`, false);
+      setValue(`study_degrees.${index}.gradeNumerical`, true);
+      setValue(`study_degrees.${index}.gradeOther`, false);
+    } else if (hasGradeOther) {
+      // If Other grade exists, select gradeOther
+      setValue(`study_degrees.${index}.gradeGerman`, false);
+      setValue(`study_degrees.${index}.gradeNumerical`, false);
+      setValue(`study_degrees.${index}.gradeOther`, true);
+    }
+  }, [hasGradeGerman, hasGradeNumerical, hasGradeOther, index, setValue]);
 
   const handleGradeChange = (gradingSystem) => {
-    setValue("gradeGerman");
-    setValue("gradeNumerical", false);
-    setValue("gradeOther", false);
-    setValue(gradingSystem, true);
+    setValue(`study_degrees.${index}.gradeGerman`, false);
+    setValue(`study_degrees.${index}.gradeNumerical`, false);
+    setValue(`study_degrees.${index}.gradeOther`, false);
+    setValue(`study_degrees.${index}.${gradingSystem}`, true);
   };
   return (
     <div>

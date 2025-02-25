@@ -22,7 +22,8 @@ const ProfileBearbeiten = ({ userId }) => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { showToastError, showToastSuccess } = useToastError();
-  const applicant_id = "ff02d474-5a02-4197-8cee-be0eadab04b3";
+  //const applicant_id = "ff02d474-5a02-4197-8cee-be0eadab04b3";
+  const applicant_id = userId;
   const {
     data: applicantPersonalDataResponse,
     isLoading,
@@ -53,7 +54,7 @@ const ProfileBearbeiten = ({ userId }) => {
       degree_type: "",
       study_degrees: [
         {
-          gradeGerman: true,
+          gradeGerman: false,
           gradeNumerical: false,
           gradeOther: false,
           further_degrees: null,
@@ -233,11 +234,10 @@ const ProfileBearbeiten = ({ userId }) => {
               university_country_id: degree.university_country_id || "",
               university_type: degree.university_type || "",
               university_type_other: degree.university_type_other || "",
-              degree_type: degree.degree_type || "",
-              degree_type_other: degree.degree_type_other || "",
-              university_other: degree.university_other || "",
-              study_program_name: degree.study_program_name || "",
-              finished_degree: degree.finished_degree ? "Yes" : "No",
+              type: degree.type || "",
+              type_other: degree.type_other || "",
+              //        university_other: degree.university_other || "",
+              name: degree.name || "",
               finished_thesis: degree.finished_thesis ? "Yes" : "No",
               finished_certificate: degree.finished_certificate ? "Yes" : "No",
               further_degrees_yes: degree.further_degrees_yes || "",
@@ -319,13 +319,13 @@ const ProfileBearbeiten = ({ userId }) => {
           ? degree.grade_german.replace(".", ",")
           : null, // Keep German format
         grade_numerical: degree.grade_numerical
-          ? parseFloat(degree.grade_numerical)
+          ? degree.grade_numerical.replace(".", ",")
           : null,
         grade_numerical_best: degree.grade_numerical_best
-          ? parseFloat(degree.grade_numerical_best)
+          ? degree.grade_numerical_best.replace(".", ",")
           : null,
         grade_numerical_min: degree.grade_numerical_min
-          ? parseFloat(degree.grade_numerical_min)
+          ? degree.grade_numerical_min.replace(".", ",")
           : null,
         grade_other: degree.grade_other || "",
         grade_other_best: degree.grade_other_best || "",

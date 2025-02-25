@@ -66,7 +66,7 @@ export const getTrainingData = async () => {
 export const getEnglishProficiency = async () => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_language_proficiencies/english/true`
+      `${BASE_URL}/get_language_proficiencies/english/false`
     );
 
     return data;

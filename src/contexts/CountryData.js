@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCountryData } from "../Apis/User_Apis/CommonDataApplicants_APIs";
+import { useTranslation } from "react-i18next";
 
 const CountryDataContext = createContext();
 
@@ -9,6 +10,7 @@ export const useCountryData = () => useContext(CountryDataContext);
 export const CountryDataProvider = ({ children }) => {
   const [mappedCountryOptions, setMappedCountryOptions] = useState([]);
   const [countryList, setCountryList] = useState([]);
+  const { i18n } = useTranslation();
 
   const {
     data: countryDataResponse,
@@ -25,13 +27,18 @@ export const CountryDataProvider = ({ children }) => {
 
       const mapped = countryListData.map((country) => ({
         id: country.id,
-        country_name: country.name_en || country.name_de || "Unknown",
+        country_name:
+          i18n.language === "de"
+            ? country.name_de || country.name_en
+            : country.name_en,
       }));
+
+      console.log(countryDataResponse, "countryDataResponse");
 
       setCountryList(countryListData);
       setMappedCountryOptions(mapped);
     }
-  }, [countryDataResponse]);
+  }, [countryDataResponse, i18n.language]);
 
   return (
     <CountryDataContext.Provider

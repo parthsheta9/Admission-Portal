@@ -206,6 +206,7 @@ I am applying in accordance with the information provided above. I certify that 
       EXTEND_MINIMUM: "to the extent of a total of at least ",
       UPLOAD_DOC_DES_1: `Upload each of the required documents as a single PDF file.`,
       DOC_UPLOAD: "Upload Documents",
+      COMPLETE_AND_TRUTHFUL: "Complete and truthful information",
       UPLOAD_DOC_DES_2: `If you have multiple individual files for any of the proofs, they must be converted to one PDF file in advance.`,
       CLOSELY_RELATED_MASTER: "Closely related master degree program",
       MATRICULATION:
@@ -222,6 +223,7 @@ I am applying in accordance with the information provided above. I certify that 
     translation: {
       PRIORITY: "Priorität (Nummer)",
       DOC_UPLOAD: "Dokumente Hochladen",
+      COMPLETE_AND_TRUTHFUL: "Vollständige und wahrheitsgemäße Angabe",
       AT_LEAST: "mindestens",
       OTHER: "Sonstige",
       MATRICULATION:

@@ -238,7 +238,7 @@ const ApplicationPage2 = ({}) => {
 
   const handlePopupContinue = () => {
     setIsDialogOpen(false);
-    navigate("user/course/App_page3");
+    navigate("/user/course/App_page3");
   };
 
   const onSubmit = (data) => {
@@ -560,7 +560,7 @@ const ApplicationPage2 = ({}) => {
                     marginBottom: "20px",
                   }}
                 >
-                  Complete and truthful information
+                  {t("COMPLETE_AND_TRUTHFUL")}
                 </p>
                 <div className="line"></div>
                 <div

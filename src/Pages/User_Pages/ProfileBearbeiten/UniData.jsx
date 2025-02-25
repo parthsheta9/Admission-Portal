@@ -100,13 +100,13 @@ const UniData = ({
         <div className="subtle-line"></div>
 
         <div className="form-group">
-          <label htmlFor={`study_degrees.${index}.degree_type`}>
+          <label htmlFor={`study_degrees.${index}.type`}>
             {t("TYPE_DEGREE")} :
           </label>
           <select
             className="input"
-            id={`study_degrees.${index}.degree_type`}
-            {...register(`study_degrees.${index}.degree_type`)}
+            id={`study_degrees.${index}.type`}
+            {...register(`study_degrees.${index}.type`)}
             onChange={(e) => setShowDegreeOther(e.target.value === "other")}
             disabled={isReadOnly}
           >
@@ -120,13 +120,13 @@ const UniData = ({
 
         {showDegreeOther && (
           <div className="form-group">
-            <label htmlFor={`study_degrees.${index}.degree_type_other`}>
+            <label htmlFor={`study_degrees.${index}.type_other`}>
               {t("WHICH")}
             </label>
             <input
               type="text"
               id={`study_degrees.${index}.degree_type_other`}
-              {...register(`study_degrees.${index}.degree_type_other`)}
+              {...register(`study_degrees.${index}.type_other`)}
               placeholder="If other, which?"
               className="input-design"
               readOnly={isReadOnly}
@@ -135,14 +135,14 @@ const UniData = ({
         )}
 
         <div className="form-group">
-          <label htmlFor={`study_degrees.${index}.study_program_name`}>
+          <label htmlFor={`study_degrees.${index}.name`}>
             {t("NAME_DEGREE")} :
           </label>
           <input
             className="input-design"
             type="text"
-            id={`study_degrees.${index}.study_program_name`}
-            {...register(`study_degrees.${index}.study_program_name`)}
+            id={`study_degrees.${index}.name`}
+            {...register(`study_degrees.${index}.name`)}
             placeholder="Name of Degree Program"
             readOnly={isReadOnly}
           />
@@ -224,8 +224,12 @@ const UniData = ({
             <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
             </option>
-            <option value="universityTechnical">{t("UNI_TECH")}</option>
-            <option value="universityAppliedScience">{t("UNI_APPLIED")}</option>
+            <option value="University / Technical College">
+              {t("UNI_TECH")}
+            </option>
+            <option value="University of Applied Sciences">
+              {t("UNI_APPLIED")}
+            </option>
             <option value="other">Other</option>
           </select>
           {showCollegeTypeOther && (
