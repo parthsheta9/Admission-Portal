@@ -1,28 +1,37 @@
 import React from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, Controller, useWatch } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 import { useTranslation } from "react-i18next";
 import { getEnglishProficiency } from "../../../../Apis/User_Apis/CommonDataApplicants_APIs";
 import { useQuery } from "@tanstack/react-query";
 
-const AddEnglishProficiency = ({}) => {
+const AddEnglishProficiency = ({
+  application_form_id,
+  index,
+  options = [],
+}) => {
   const {
-    register,
+    control,
     formState: { errors },
-    watch,
-  } = useFormContext(); // Get errors from form context
-  const { t } = useTranslation();
+  } = useFormContext();
+  const { t, i18n } = useTranslation();
 
-  const {
-    data: englishProficiencyDataResponse,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["english_proficiency"],
-    queryFn: getEnglishProficiency,
+  // Watch the current value from the form state for this field.
+  const currentValue = useWatch({
+    name: `english_proficiency.${index}`,
+    control,
   });
 
-  
+  // Get the options via API (if options prop is not provided)
+  const { data: apiResponse } = useQuery({
+    queryKey: ["english_proficiency", application_form_id, index],
+    queryFn: () => getEnglishProficiency(application_form_id),
+    enabled: !!application_form_id,
+  });
+
+  // Use passed-in options if available; otherwise, fall back to API options.
+  const proficiencyOptions =
+    options && options.length > 0 ? options : apiResponse?.data || [];
 
   return (
     <div style={{ marginTop: "90px" }}>
@@ -31,30 +40,43 @@ const AddEnglishProficiency = ({}) => {
       </p>
       <div className="line"></div>
       <div className="form-group" style={{ marginTop: "40px" }}>
-        <label>{t("ENGLISH_LEVEL")} </label>
-        <select
-          {...register(`english_proficiency`, {})}
-          id="englishSelect"
-          style={{
-            backgroundColor: errors?.english_proficiency ? "#F8E4E4" : "white",
-            border: errors?.english_proficiency
-              ? "3px solid #a94442"
-              : "2.5px solid #696969",
-            padding: "8px",
-            borderRadius: "4px",
-          }}
-          aria-invalid={errors?.english_proficiency ? "true" : "false"}
-        >
-          <option value="">{t("PLEASE_SELECT")}</option>
-          {englishProficiencyDataResponse?.data?.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-        {errors?.english_proficiency && (
+        <label>{t("ENGLISH_LEVEL")}</label>
+        <Controller
+          name={`english_proficiency.${index}`}
+          control={control}
+          defaultValue=""
+          render={({ field }) => (
+            <select
+              {...field}
+              // Override the value with the watched value so that changes in form state are reflected.
+              value={currentValue || ""}
+              id={`englishSelect_${index}`}
+              style={{
+                backgroundColor: errors?.english_proficiency?.[index]
+                  ? "#F8E4E4"
+                  : "white",
+                border: errors?.english_proficiency?.[index]
+                  ? "3px solid #a94442"
+                  : "2.5px solid #696969",
+                padding: "8px",
+                borderRadius: "4px",
+              }}
+              aria-invalid={
+                errors?.english_proficiency?.[index] ? "true" : "false"
+              }
+            >
+              <option value="">{t("PLEASE_SELECT")}</option>
+              {proficiencyOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {i18n.language === "de" ? option.name_de : option.name_en}
+                </option>
+              ))}
+            </select>
+          )}
+        />
+        {errors?.english_proficiency?.[index] && (
           <p style={{ color: "#a94442", marginTop: "5px" }} role="alert">
-            {errors.english_proficiency?.message}
+            {errors.english_proficiency[index].message}
           </p>
         )}
       </div>

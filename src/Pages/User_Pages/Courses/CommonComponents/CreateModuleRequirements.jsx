@@ -33,9 +33,10 @@ const CreateModuleRequirements = ({
         {reqIndex + 1}. {t("REQ_DES_1")} {getLocalizedText("name")} (
         {t("REQ_DES_2")})
       </b>
-      <p style={{ margin: "30px 0px 30px 0px", fontSize: "22px" }}>
-        {getLocalizedText("description")}
-      </p>
+      <p
+        style={{ margin: "30px 0px 30px 0px", fontSize: "22px" }}
+        dangerouslySetInnerHTML={{ __html: getLocalizedText("description") }}
+      ></p>
 
       {/* Main requirement */}
       <div
@@ -160,7 +161,11 @@ const CreateModuleRequirements = ({
 
       {/* Additional description */}
       <div style={{ marginTop: "30px", fontSize: "22px" }}>
-        <p>{getLocalizedText("part_description")}</p>
+        <p
+          dangerouslySetInnerHTML={{
+            __html: getLocalizedText("part_description"),
+          }}
+        ></p>
       </div>
     </div>
   );

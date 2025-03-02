@@ -51,6 +51,7 @@ export const authService = {
       const response = await axiosInstance.post("/send_password_mail", {
         email,
       });
+
       return response.data;
     } catch (error) {
       // Transform error messages if needed
@@ -63,6 +64,7 @@ export const authService = {
       throw error;
     }
   },
+
   resetPassword: async ({ token, password, password_confirmation }) => {
     try {
       const response = await axiosInstance.post("/reset_password", {

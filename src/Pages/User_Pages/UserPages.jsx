@@ -8,8 +8,9 @@ import Page1 from "./ApplicationPages/Page1";
 import Page2 from "./ApplicationPages/Page2";
 import Page3 from "./ApplicationPages/Page3";
 
+import Page4 from "./ApplicationPages/Page4";
+
 const UserPages = ({ userId }) => {
-  console.log(userId, "userId");
   return (
     <div>
       <>
@@ -19,6 +20,7 @@ const UserPages = ({ userId }) => {
           <Route path="course/App_page1" element={<Page1 userId={userId} />} />
           <Route path="course/App_page2" element={<Page2 userId={userId} />} />
           <Route path="course/App_page3" element={<Page3 userId={userId} />} />
+          <Route path="course/App_page4" element={<Page4 />} />
 
           <Route
             path="/edit-profile"

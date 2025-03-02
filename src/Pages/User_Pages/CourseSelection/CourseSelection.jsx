@@ -26,7 +26,7 @@ import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const CourseSelection = ({ userId }) => {
   const { t, i18n } = useTranslation();
-  const { setApplicationId } = useApplicationForm();
+  const { setApplicationId, setCourseName } = useApplicationForm();
   const { showToastError, showToastSuccess } = useToastError();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -35,18 +35,17 @@ const CourseSelection = ({ userId }) => {
 
   // const applicant_id = "8c6a79a6-4e71-46cb-b5c5-3f9a06165097";
   const applicant_id = userId; // Ensure this is correctly set
-  const application_id = "8c6a79a6-4e71-46cb-b5c5-3f9a06165097";
   const {
     data: getProgramsDataResponse,
     isLoading,
     isError,
   } = useQuery({
     queryKey: ["getProgramsData", applicant_id],
-    queryFn: () => getPrograms(applicant_id),
+    queryFn: () => {
+      return getPrograms(applicant_id);
+    },
     enabled: Boolean(applicant_id),
   });
-
-  console.log(userId, "userId");
 
   const [courses, setCourses] = useState([]);
 
@@ -55,8 +54,6 @@ const CourseSelection = ({ userId }) => {
       const backendDataArray = Array.isArray(getProgramsDataResponse.data)
         ? getProgramsDataResponse.data
         : [getProgramsDataResponse.data]; // Ensure it's always an array
-
-      console.log(getProgramsDataResponse.data);
 
       const transformedCourses = backendDataArray.map((backendData) => ({
         backendData,
@@ -73,6 +70,7 @@ const CourseSelection = ({ userId }) => {
       }));
 
       setCourses(transformedCourses);
+      console.log(getProgramsDataResponse?.data);
     }
   }, [getProgramsDataResponse?.data]);
 
@@ -85,7 +83,7 @@ const CourseSelection = ({ userId }) => {
   const applyMutation = useMutation({
     mutationFn: editApplication,
     onSuccess: () => {
-      showToastSuccess("Application successfully started!");
+      showToastSuccess(t("APPLICATION_STARTED"));
 
       // Refresh the course list
       queryClient.invalidateQueries({
@@ -97,7 +95,7 @@ const CourseSelection = ({ userId }) => {
     },
     onError: (error) => {
       console.error("Apply Error:", error);
-      showToastError("Failed to start application. Please try again.");
+      showToastError(t("FAILED_TO_START_APPLICATION"));
     },
   });
 
@@ -106,7 +104,7 @@ const CourseSelection = ({ userId }) => {
     console.log(backend, "backend data");
 
     if (!backend) {
-      showToastError("Application data is missing. Please try again.");
+      showToastError(t("APPLICATION_DATA_ERROR"));
       return;
     }
     const applicationData = {
@@ -122,7 +120,15 @@ const CourseSelection = ({ userId }) => {
       if (response?.message && response?.data) {
         console.log("Response from backend:", response);
         setApplicationId(response.data);
+
         localStorage.setItem("applicationId", response.data);
+        console.log("Saving German Name:", course.name_de);
+        console.log("Saving English Name:", course.name_en);
+        localStorage.setItem("selectedCourseNameDe", course.name_de);
+        localStorage.setItem("selectedCourseNameEn", course.name_en);
+
+        // ✅ Set correct course name based on current language
+        setCourseName(i18n.language === "de" ? course.name_de : course.name_en);
         // Navigate to the application page after success
         navigate("/user/course/App_page1");
       } else {
@@ -131,7 +137,7 @@ const CourseSelection = ({ userId }) => {
     } catch (error) {
       console.error("Apply Error:", error);
 
-      showToastError("Failed to start application. Please try again.");
+      showToastError(t("FAILED_TO_START_APPLICATION"));
     }
   };
 
@@ -145,10 +151,10 @@ const CourseSelection = ({ userId }) => {
       // Navigate to login
       navigate("/login");
 
-      showToastSuccess("Logged out successfully!");
+      showToastSuccess(t("LOGOUT_SUCCESS"));
     } catch (error) {
       console.error("Logout Error:", error);
-      showToastError("Failed to logout. Please try again.");
+      showToastError(t("FAILED_LOGOUT"));
     }
   };
   const elements = [
@@ -357,13 +363,18 @@ const CourseSelection = ({ userId }) => {
                             </div>
                           </TableCell>*/}
                           <TableCell
-                            className="statusApplication-btn"
                             style={{ textAlign: "center", fontSize: "22px" }}
                             align="right"
                           >
-                            <button className="glyphicon">
-                              {course.status}
-                            </button>
+                            <div className="apply-btn-container">
+                              <div
+                                style={{ backgroundColor: "orange" }}
+                                className="apply-btn"
+                              >
+                                {" "}
+                                {course.status}
+                              </div>
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}

@@ -50,6 +50,7 @@ const resources = {
       TYPE_UNI: "Type of the college or university",
       PLACE_UNI: "Place of the college or university",
       COUNTRY_UNI: "Country of the college or university",
+
       GRADE_INSTRUCTION:
         "(In case the study program has not been finished yet, please fill in the interim GPA)",
       GRADING: "Grading System",
@@ -209,6 +210,49 @@ I am applying in accordance with the information provided above. I certify that 
       COMPLETE_AND_TRUTHFUL: "Complete and truthful information",
       UPLOAD_DOC_DES_2: `If you have multiple individual files for any of the proofs, they must be converted to one PDF file in advance.`,
       CLOSELY_RELATED_MASTER: "Closely related master degree program",
+      ACCOUNT_CREATION: "Account created successfully !",
+      CORRECT_ERROR: "Please correct all errors before submitting.",
+      SIGNUP_FAILED: "Signup failed !",
+      RESET_EMAIL: "Reset email sent Successfully !",
+      LOGIN_SUCCESS: "Login successful! Welcome back.",
+      RESET_EMAIL_PLEASE: "Reset email failed, Please try again !",
+      INVALID_EMAIL_PASSWORD: "Invalid email or password !",
+      EMAIL_NOT_FOUND: "Email not found !",
+      SERVER_ERROR: "Server unreachable. Please try again later.",
+      ROLE_ERROR: "Login successful but role not recognized !",
+      LOGIN_ERR_DETAILS: "Login Error Details",
+      INVALID_TRY: "Invalid email or password ! Please try again.",
+      LOGIN_FAILED: "Login failed. Please check your credentials.",
+      CORRECT_EMAIL_PASS: "Email or password is incorrect. Please try again.",
+      COMPLETE_FIELDS: "Please complete all required fields to proceed.",
+      INTERNAL_SERVER_ERROR: "Internal server error. Please try again later",
+      LOGIN_TRY_AGAIN: "Login failed. Please try again.",
+      VALID_EMAIL: "Please enter a valid email address.",
+      EMAIL_REQUIRE: "Email is required.",
+      PASS_NOT_MATCH: "Passwords do not match.",
+      FAILED_LOGOUT: "Failed to logout. Please try again !",
+      FAILED_TO_START_APPLICATION:
+        "Failed to start application. Please try again.",
+      PASSWORD_REQUIRE: "Password is required.",
+      PROFILE_UPDATED: "Profile updated successfully !",
+      DATA_SAVED: "Data saved successfully !",
+      APPLICATION_STARTED: "Application successfully started !",
+      LOGOUT_SUCCESS: "Logged out successfully !",
+      APPLICATION_DATA_ERROR: "Application data is missing. Please try again.",
+      REQUIRED_FIELDS: "Please complete all required fields to proceed.",
+      SUBMIT_FAILED: "Failed to submit application",
+      FAILED_DOC_UPLOAD: "Failed to upload documents. Please try again.",
+      FAILED_SUBMITION_TRY_AGAIN:
+        "Failed to submit application. Please try again.",
+      ENGLISH_PROFICIENCY_REQUIRED: "English proficiency is required",
+      GERMAN_PROFICIENCY_REQUIRED: "German proficiency is required",
+      DOC_UPLOAD_SUCCESS: "Documents uploaded successfully !",
+      NO_FILE_SELECTED: "No files selected for upload !",
+      COURSE_HEADER: "ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN",
+      GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
+        "German or English proficiency is required.",
+      HOW_MANY_CREDITS_NEEDED:
+        "How many credits need to be obtained to complete your course?",
       MATRICULATION:
         "Matriculation number of the University of Göttingen (only if already available)",
       DOUBLE_DEGREE_APPLY:
@@ -222,6 +266,61 @@ I am applying in accordance with the information provided above. I certify that 
     //Profilebearbeiten
     translation: {
       PRIORITY: "Priorität (Nummer)",
+      HOW_MANY_CREDITS_NEEDED:
+        "Wie viele Leistungspunkte müssen für den Abschluss Ihres Studienganges erworben werden?",
+      COURSE_HEADER: "ONLINE-BEWERBUNGSFORMULAR FÜR DEN MASTERSTUDIENGANG",
+      DOC_UPLOAD_SUCCESS: "Dokumente erfolgreich hochgeladen !",
+      GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
+        "Deutsch- oder Englischkenntnisse sind erforderlich.",
+      ENGLISH_PROFICIENCY_REQUIRED: "Englischkenntnisse sind erforderlich.",
+      GERMAN_PROFICIENCY_REQUIRED: "Deutschkenntnisse sind erforderlich.",
+      NO_FILE_SELECTED: "Keine Dateien zum Hochladen ausgewählt !",
+      FAILED_DOC_UPLOAD:
+        "Das Hochladen der Dokumente ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      FAILED_SUBMITION_TRY_AGAIN:
+        "Die Bewerbung konnte nicht übermittelt werden. Bitte versuchen Sie es erneut.",
+      SUBMIT_FAILED: "Bewerbung konnte nicht übermittelt werden",
+      DATA_SAVED: "Daten erfolgreich gespeichert !",
+      REQUIRED_FIELDS:
+        "Bitte füllen Sie alle erforderlichen Felder aus, um fortzufahren.",
+      LOGOUT_SUCCESS: "Erfolgreich abgemeldet !",
+      APPLICATION_STARTED: "Bewerbung erfolgreich gestartet !",
+      FAILED_LOGOUT:
+        "Abmeldung fehlgeschlagen. Bitte versuchen Sie es erneut !",
+      APPLICATION_DATA_ERROR:
+        "Anwendungsdaten fehlen. Bitte versuchen Sie es erneut.",
+      FAILED_TO_START_APPLICATION:
+        "Die Anwendung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+      PROFILE_UPDATED: "Profil erfolgreich aktualisiert !",
+      PASS_NOT_MATCH: "Passwörter stimmen nicht überein.",
+      PASSWORD_REQUIRE: "Passwort erforderlich ist.",
+      VALID_EMAIL: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      EMAIL_REQUIRE: "E-Mail ist erforderlich.",
+      LOGIN_TRY_AGAIN:
+        "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      INTERNAL_SERVER_ERROR:
+        "Interner Serverfehler. Bitte versuchen Sie es später erneut",
+      LOGIN_FAILED:
+        "Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Zugangsdaten.",
+      CORRECT_EMAIL_PASS:
+        "E-Mail oder Passwort falsch. Bitte versuchen Sie es erneut.",
+      SERVER_ERROR:
+        "Server nicht erreichbar. Bitte versuchen Sie es später erneut.",
+      LOGIN_ERR_DETAILS: "Details zum Anmeldefehler",
+      ROLE_ERROR: "Anmeldung erfolgreich, aber Rolle nicht erkannt !",
+      INVALID_TRY:
+        "Ungültige E-Mail oder ungültiges Passwort ! Bitte versuchen Sie es erneut.",
+      INVALID_EMAIL_PASSWORD: "Ungültige E-Mail oder ungültiges Passwort !",
+      COMPLETE_FIELDS:
+        "Bitte füllen Sie alle erforderlichen Felder aus, um fortzufahren.",
+      LOGIN_SUCCESS: "Die Anmeldung war erfolgreich! Willkommen zurück.",
+      EMAIL_NOT_FOUND: "E-Mail nicht gefunden !",
+      RESET_EMAIL: `E-Mail zurücksetzen – erfolgreich gesendet !`,
+      RESET_EMAIL_PLEASE:
+        "Das Zurücksetzen der E-Mail ist fehlgeschlagen. Bitte versuchen Sie es erneut !",
+      SIGNUP_FAILED: "Anmeldung fehlgeschlagen !",
+      CORRECT_ERROR: "Bitte korrigieren Sie alle Fehler vor dem Absenden.",
+      ACCOUNT_CREATION: "Konto erfolgreich erstellt !",
       DOC_UPLOAD: "Dokumente Hochladen",
       COMPLETE_AND_TRUTHFUL: "Vollständige und wahrheitsgemäße Angabe",
       AT_LEAST: "mindestens",

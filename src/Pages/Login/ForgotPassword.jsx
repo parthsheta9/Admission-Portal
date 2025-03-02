@@ -56,14 +56,14 @@ const ForgotPassword = () => {
 
     try {
       await forgotPassword.mutateAsync(email.trim());
-      showToastSuccess(t("Reset email sent Successfully"));
+      showToastSuccess(t("RESET_EMAIL"));
 
       // Redirect to login page after successful submission
       setTimeout(() => {
         navigate("/");
       }, 3000);
     } catch (error) {
-      let errorMessage = t("Reset email failed, Please try again");
+      let errorMessage = t("RESET_EMAIL_PLEASE");
 
       // Handle specific error cases
       if (error.response?.status === 404) {
@@ -280,7 +280,6 @@ const ForgotPassword = () => {
           </div>
         </div>
       </footer>
-      <ToastContainer />
     </div>
   );
 };

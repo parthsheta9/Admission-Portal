@@ -22,14 +22,14 @@ import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useMutation } from "@tanstack/react-query";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
+import { useUniversityData } from "../../../contexts/UniversityData";
 
 const ApplicationPage1 = ({ userId }) => {
-  const { applicationId } = useApplicationForm();
+  const { applicationId, translatedCourseName } = useApplicationForm();
+  const { mappedUniOptions } = useUniversityData();
   const { showToastError, showToastSuccess } = useToastError();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [skills, setSkills] = useState([]);
-
-  console.log(userId);
 
   const application_id = applicationId;
 
@@ -44,12 +44,37 @@ const ApplicationPage1 = ({ userId }) => {
   });
 
   useEffect(() => {
-    if (moduleRequirementsResponse?.data) {
-      setSkills(moduleRequirementsResponse.data);
+    if (moduleRequirementsResponse?.data && mappedUniOptions?.length) {
+      const updatedData = moduleRequirementsResponse.data.requirements.map(
+        (requirement) => ({
+          ...requirement,
+          completed_modules: requirement.completed_modules.map((module) => {
+            // ✅ Ensure university_name exists by mapping from university__name
+            const universityId =
+              module.university_name || module.university__name;
 
-      console.log(skills);
+            const universityObject = mappedUniOptions.find(
+              (uni) => String(uni.id) === String(universityId)
+            );
+
+            return {
+              ...module,
+              university_name: universityObject
+                ? universityObject.uni_name
+                : universityId, // Keep ID if not found
+            };
+          }),
+        })
+      );
+
+      console.log(moduleRequirementsResponse?.data);
+
+      setSkills({
+        ...moduleRequirementsResponse.data,
+        requirements: updatedData,
+      });
     }
-  }, [moduleRequirementsResponse?.data]);
+  }, [moduleRequirementsResponse?.data, mappedUniOptions]);
 
   // Build default values dynamically from skills data
   const defaultValues = useMemo(() => {
@@ -84,9 +109,6 @@ const ApplicationPage1 = ({ userId }) => {
     });
 
     // Rest of your default values
-    defaultValues["language_skills"] = skills.language_skills || [
-      { name: "", level: "", certificate: "" },
-    ];
 
     defaultValues["studies_abroad"] = skills.studies_abroad || [
       {
@@ -138,9 +160,11 @@ const ApplicationPage1 = ({ userId }) => {
     ];
 
     defaultValues["interests"] = skills.interests || "";
-    defaultValues["german_proficiency"] = skills.german_proficiency || false;
-    defaultValues["english_proficiency"] = skills.english_proficiency || false;
-
+    defaultValues["german_proficiency"] = skills.german_proficiency_id || "";
+    defaultValues["english_proficiency"] = skills.english_proficiency_id
+      ? { 0: skills.english_proficiency_id }
+      : {};
+    console.log("defaultValues", defaultValues);
     return defaultValues;
   }, [skills]);
 
@@ -157,13 +181,15 @@ const ApplicationPage1 = ({ userId }) => {
     formState: { errors },
     reset,
     setError,
+    watch,
+    clearErrors,
   } = methods;
 
   useEffect(() => {
-    if (skills) {
+    if (skills && Object.keys(defaultValues).length > 0) {
       reset(defaultValues);
     }
-  }, [skills, reset, defaultValues]);
+  }, [skills, defaultValues, reset]);
 
   const navigate = useNavigate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -194,7 +220,7 @@ const ApplicationPage1 = ({ userId }) => {
       }
     }
 
-    showToastError("Please complete all required fields to proceed.");
+    showToastError(t("REQUIRED_FIELDS"));
   };
 
   const scrollToElement = (elementId) => {
@@ -231,13 +257,14 @@ const ApplicationPage1 = ({ userId }) => {
       last_edited: new Date().toISOString(),
       editor_id: skills.editor_id || "",
       german_proficiency: formData.german_proficiency || "",
-      english_proficiency: formData.english_proficiency || "",
+      english_proficiency: formData.english_proficiency?.[0] || "",
       completed_modules: [],
       studies_abroad: [],
       internships: [],
       trainings: [],
       experiences: [],
     });
+
     const transformedData = buildBaseStructure();
 
     if (!isEmptyArray(formData.studies_abroad)) {
@@ -305,13 +332,22 @@ const ApplicationPage1 = ({ userId }) => {
 
       modules.forEach((module) => {
         if (!isEmpty(module)) {
+          const universityObject = mappedUniOptions.find(
+            (uni) => uni.id === module.university_name
+          );
+
+          // ✅ If found, use the name, otherwise, keep the input value
+          const universityName = universityObject
+            ? universityObject.uni_name
+            : module.university_name;
+
           transformedData.completed_modules.push({
             id: module.id || "",
             module_name: module.module_name,
             last_edited: new Date().toISOString(),
-            creator_id: "ff02d474-5a02-4197-8cee-be0eadab04b3",
+            creator_id: userId,
             credits: module.credits,
-            university__name: module.university__name,
+            university__name: universityName,
             requirement_id: requirement.id,
             requirement_accepted:
               formData[`requirement_${index}_accepted`] === "true",
@@ -359,34 +395,70 @@ const ApplicationPage1 = ({ userId }) => {
   const saveMutation = useMutation({
     mutationFn: editSkillsData,
     onSuccess: () => {
-      showToastSuccess("Data saved successfully !");
+      showToastSuccess(t("DATA_SAVED"));
       setIsDialogOpen(true);
     },
     onError: (error) => {
-      showToastError("Failed to submit application: " + error.message);
+      showToastError(t("SUBMIT_FAILED") + error.message);
     },
   });
 
   // onSubmit
   const onSubmit = async (formData) => {
-    if (skills?.german_or_english_proficiency) {
-      const hasGerman = !!formData.german_proficiency;
-      const hasEnglish = !!formData.english_proficiency;
+    let hasErrors = false;
+    console.log("Form Data before transformation:", formData);
 
-      if (!hasGerman && !hasEnglish) {
+    const germanSelected = watch("german_proficiency") || "";
+    const englishProficiency = watch("english_proficiency") || {};
+    const englishSelected = Object.values(englishProficiency).find(
+      (value) => value
+    );
+
+    if (skills?.german_proficiency && !formData.german_proficiency) {
+      setError("german_proficiency", {
+        type: "manual",
+        message: t("GERMAN_PROFICIENCY_REQUIRED"),
+      });
+      scrollToElement("germanSelect");
+      showToastError(t("GERMAN_PROFICIENCY_REQUIRED"));
+      hasErrors = true;
+    }
+
+    if (skills?.english_proficiency && !formData.english_proficiency?.[0]) {
+      setError("english_proficiency.0", {
+        type: "manual",
+        message: t("ENGLISH_PROFICIENCY_REQUIRED"),
+      });
+      scrollToElement("englishSelect");
+      showToastError(t("ENGLISH_PROFICIENCY_REQUIRED"));
+      hasErrors = true;
+    }
+
+    // Validation: Ensure that either German OR English proficiency is selected
+    if (Boolean(skills?.german_or_english_proficiency)) {
+      if (!germanSelected && !englishSelected) {
+        console.log("⚠ ERROR: German or English must be selected");
+
         setError("german_proficiency", {
-          type: "required",
-          message: "Please select either German or English proficiency.",
+          type: "manual",
+          message: t("GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED"),
         });
-        setError("english_proficiency", {
-          type: "required",
-          message: "Please select either German or English proficiency.",
+
+        setError("english_proficiency.0", {
+          type: "manual",
+          message: t("GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED"),
         });
-        // By setting errors, the onError callback will run automatically
-        // and scroll to the first error. Then we stop here.
-        return;
+
+        showToastError(t("GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED"));
+        hasErrors = true;
+      } else {
+        clearErrors("german_proficiency");
+        clearErrors("english_proficiency.0");
       }
     }
+
+    if (hasErrors) return;
+    console.log(formData);
 
     console.log("Form Data:", formData);
     try {
@@ -395,23 +467,29 @@ const ApplicationPage1 = ({ userId }) => {
       await saveMutation.mutateAsync(transformedData);
     } catch (error) {
       console.error("Submit error:", error);
-      showToastError("Failed to submit application. Please try again.");
+      showToastError(t("FAILED_SUBMITION_TRY_AGAIN"));
     }
   };
 
   // onError
   const onError = (errors) => {
     scrollToError(errors);
-
     if (errors.german_proficiency) {
+      console.log("German proficiency error detected");
       scrollToElement("germanSelect");
-      showToastError(errors.german_proficiency.message);
-      return; // stop after first error
+      showToastError(
+        errors.german_proficiency.message || t("GERMAN_PROFICIENCY_REQUIRED")
+      );
+      return; // Stop after first error
     }
 
-    if (errors.english_proficiency) {
+    if (errors.english_proficiency?.[0]) {
+      console.log("English proficiency error detected");
       scrollToElement("englishSelect");
-      showToastError(errors.english_proficiency.message);
+      showToastError(
+        errors.english_proficiency?.[0].message ||
+          t("ENGLISH_PROFICIENCY_REQUIRED")
+      );
       return;
     }
   };
@@ -434,6 +512,8 @@ const ApplicationPage1 = ({ userId }) => {
     return <div>There is an Error</div>;
   }
 
+  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
+
   return (
     <div>
       <NavBarUserPages
@@ -443,7 +523,8 @@ const ApplicationPage1 = ({ userId }) => {
         University="#C8C8C8"
         Folder="#C8C8C8"
       />
-      <HeaderPage headerText="ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN FINANCE, ACCOUNTING, AND TAXES" />
+
+      <HeaderPage headerText={headerText} />
 
       {/* Provide form methods via context */}
       <FormProvider {...methods}>
@@ -474,19 +555,29 @@ const ApplicationPage1 = ({ userId }) => {
                 <AddGermanProficiency
                   name="german_proficiency"
                   errors={errors}
+                  application_form_id={skills?.id}
                 />
               )}
               {skills?.english_proficiency && (
                 <AddEnglishProficiency
                   name="english_proficiency"
+                  index={0}
                   errors={errors}
+                  application_form_id={skills?.id}
                 />
               )}
 
               {skills?.german_or_english_proficiency && (
                 <div>
-                  <AddEnglishProficiency name="german_or_english_proficiency" />
-                  <AddGermanProficiency name="german_or_english_proficiency" />
+                  <AddEnglishProficiency
+                    name="english_proficiency"
+                    index={0}
+                    application_form_id={skills?.id}
+                  />
+                  <AddGermanProficiency
+                    name="german_proficiency"
+                    application_form_id={skills?.id}
+                  />
                 </div>
               )}
 

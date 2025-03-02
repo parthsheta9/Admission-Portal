@@ -294,7 +294,6 @@ const ResetPassword = () => {
           </div>
         </div>
       </footer>
-      <ToastContainer />
     </div>
   );
 };

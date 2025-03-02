@@ -48,9 +48,9 @@ const ApplicationPage2 = ({}) => {
   const successfulCompMaster = watch("successfulCompletion");
   const failedMaster = watch("failedExam");
   const [isDialogOpen, setIsDialogOpen] = useState(false); // Controls SaveDataPopup visibility
-  const [englishProficiencyState, setEnglishProficiencyState] = useState({});
+
   const watchEnglishProficiency = watch("english_proficiency");
-  const { applicationId } = useApplicationForm();
+  const { applicationId, translatedCourseName } = useApplicationForm();
   const application_id = applicationId;
 
   const {
@@ -72,7 +72,7 @@ const ApplicationPage2 = ({}) => {
   const mutation = useMutation({
     mutationFn: editFurtherInformationData,
     onSuccess: () => {
-      showToastSuccess("Data saved successfully!");
+      showToastSuccess(t("DATA_SAVED"));
       setIsDialogOpen(true);
     },
     onError: (error) => {
@@ -107,9 +107,10 @@ const ApplicationPage2 = ({}) => {
 
   useEffect(() => {
     if (furtherInformationDataResponse?.data) {
-      console.log("API Response:", furtherInformationDataResponse?.data);
+      console.log("🔹 API Response:", furtherInformationDataResponse?.data);
 
       const data = furtherInformationDataResponse.data;
+
       if (data.declarations) {
         setValue(
           "uniCourseData1",
@@ -132,15 +133,18 @@ const ApplicationPage2 = ({}) => {
 
         setValue("privacyPolicy", data.declarations.privacy_statement);
       }
+
+      if (data?.double_degree_applications?.data) {
+        data?.double_degree_applications.data.forEach((dd, idx) => {
+          if (dd.language_proficiency_id) {
+            setValue(`english_proficiency.${idx}`, dd.language_proficiency_id);
+            setValue(`priority.${idx}`, dd.priority);
+            setValue(`doubleDegreeDecision.${idx}`, "true");
+          }
+        });
+      }
     }
   }, [furtherInformationDataResponse?.data, setValue]);
-
-  const handleEnglishProficiencyChange = (index, value) => {
-    setEnglishProficiencyState((prev) => ({
-      ...prev,
-      [index]: value,
-    }));
-  };
 
   const parseDescriptionWithLinks = (description) => {
     return description.replace(
@@ -177,6 +181,14 @@ const ApplicationPage2 = ({}) => {
         message: "This field is required",
       });
       errors.push("Please answer the Double Degree question.");
+    }
+
+    if (!data.privacyPolicy) {
+      setError("privacyPolicy", {
+        type: "manual",
+        message: "You must agree to the privacy policy to continue.",
+      });
+      errors.push("You must agree to the privacy policy.");
     }
 
     if (!data.failedExam) {
@@ -271,6 +283,8 @@ const ApplicationPage2 = ({}) => {
     mutation.mutate(transformedData);
   };
 
+  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
+
   return (
     <div>
       <NavBarUserPages
@@ -280,7 +294,7 @@ const ApplicationPage2 = ({}) => {
         University="#8AB8CF"
         Folder="#C8C8C8"
       />
-      <HeaderPage headerText="ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN FINANCE, ACCOUNTING, AND TAXES" />
+      <HeaderPage headerText={headerText} />
 
       <div
         className="module-container"
@@ -359,6 +373,7 @@ const ApplicationPage2 = ({}) => {
                                       ? "Priority is required."
                                       : false,
                                 })}
+                                min={1}
                                 onKeyDown={(e) => {
                                   if (["e", "E", "+", "-"].includes(e.key)) {
                                     e.preventDefault();
@@ -385,15 +400,14 @@ const ApplicationPage2 = ({}) => {
                           )}
                       </div>
 
-                      {programInfo.english_proficiency &&
+                      {programInfo.english_proficiencies_list &&
                         doubleDegreeSelected === "true" && (
                           <AddEnglishProficiency
-                            key={`english-prof-${index}`}
+                            key={`page2-english-prof-${index}`}
                             index={index}
-                            value={englishProficiencyState[index] || ""}
-                            onChange={(value) =>
-                              handleEnglishProficiencyChange(index, value)
-                            }
+                            name="english_proficiency"
+                            application_form_id={applicationId}
+                            options={programInfo?.english_proficiencies_list}
                           />
                         )}
 
@@ -600,7 +614,7 @@ const ApplicationPage2 = ({}) => {
                 </div>
 
                 {errors.privacyPolicy && (
-                  <p style={{ color: "#a94442" }}>
+                  <p style={{ color: "#a94442", marginTop: "20px" }}>
                     {errors.privacyPolicy.message}
                   </p>
                 )}

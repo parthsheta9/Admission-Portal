@@ -11,6 +11,8 @@ import Logo from "./components/Logo/Logo";
 import { StudiengangVerwaltungDataProvider } from "./contexts/StudiengangVerwaltungContext";
 import ResetPassword from "./Pages/Login/ResetPassword";
 import { ApplicationProvider } from "./contexts/ApplicationFormContext";
+import LatinInputValidator from "./Pages/User_Pages/Courses/CommonComponents/LatinInputValidator";
+import InputDisabler from "./Pages/User_Pages/Courses/CommonComponents/InputDisabler";
 
 const ProtectedRoute = ({ children, allowedRole }) => {
   const { user } = useAuth();
@@ -24,8 +26,6 @@ const ProtectedRoute = ({ children, allowedRole }) => {
     return <Navigate to="/login" replace />;
   }
 
-  console.log(user.id);
-
   return React.cloneElement(children, { userId: user.id });
 };
 
@@ -35,6 +35,8 @@ function App() {
   return (
     <div>
       <Logo />
+      <LatinInputValidator />
+
       <Routes>
         {/* Login and Authentication Routes */}
         <Route
@@ -61,6 +63,7 @@ function App() {
           element={
             <ProtectedRoute allowedRole="Applicant">
               <ApplicationProvider>
+                <InputDisabler isDisabled={false} />
                 <UserPages userId={user?.id} />
               </ApplicationProvider>
             </ProtectedRoute>

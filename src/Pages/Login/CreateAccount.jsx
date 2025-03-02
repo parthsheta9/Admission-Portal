@@ -31,20 +31,20 @@ const CreateAccount = () => {
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email.trim()) {
-      newErrors.email = "Email is required";
+      newErrors.email = t("EMAIL_REQUIRE");
     } else if (!emailRegex.test(email)) {
-      newErrors.email = "Please enter a valid email address";
+      newErrors.email = t("VALID_EMAIL");
     }
 
     // Password validation
     if (!password) {
-      newErrors.password = "Password is required";
+      newErrors.password = t("PASSWORD_REQUIRE");
     } else if (password.length < 8) {
       newErrors.password = "Password must be at least 8 characters";
     }
 
     if (password !== repeatPassword) {
-      newErrors.repeatPassword = "Passwords do not match";
+      newErrors.repeatPassword = t("PASS_NOT_MATCH");
     }
 
     setErrors(newErrors);
@@ -55,20 +55,14 @@ const CreateAccount = () => {
     e.preventDefault();
 
     if (!validateForm()) {
-      showToastError("Please correct all errors before submitting.");
+      showToastError(t("CORRECT_ERROR"));
       return;
     }
-
     try {
       await signup.mutateAsync({ email, password });
-      console.log("Attempting singup with:", {
-        email: email,
-        password: password, // Just log length for security
-      });
-      showToastSuccess("Account created successfully!");
+      showToastSuccess(t("ACCOUNT_CREATION"));
     } catch (error) {
-      console.log(error.response?.data?.message, "Signup Error");
-      showToastError(error.response?.data?.message || "Signup failed");
+      showToastError(error.response?.data?.message || t("SIGNUP_FAILED"));
     }
   };
 
@@ -358,7 +352,6 @@ const CreateAccount = () => {
           </div>
         </div>
       </footer>
-      <ToastContainer />
     </div>
   );
 };

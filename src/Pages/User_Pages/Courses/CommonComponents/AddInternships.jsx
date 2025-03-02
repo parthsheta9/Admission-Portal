@@ -64,6 +64,8 @@ const AddInternships = ({ name, isReadOnly }) => {
         setValue,
         name
       );
+
+      console.log("indList", indList);
     }
   }, [fields, countryList, depList, indList, mapFieldValues, setValue, name]);
 
@@ -110,7 +112,7 @@ const AddInternships = ({ name, isReadOnly }) => {
                   className="input-design"
                   type="text"
                   disabled={isReadOnly}
-                  {...register(`${name}[${index}].branch_id`)}
+                  {...register(`${name}[${index}].industry_id`)}
                 >
                   <option value="">{t("PLEASE_SELECT")}</option>
                   {mappedIndOptions?.map((option) => (

@@ -17,7 +17,7 @@ const UniData = ({
 
   const [showDegreeOther, setShowDegreeOther] = useState(false);
   const [showCollegeTypeOther, setShowCollegeTypeOther] = useState(false);
-  const [universitySearchValue, setUniversitySearchValue] = useState("");
+  const [universityName, setUniversityName] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showMatriculation, setShowMatriculation] = useState(false);
 
@@ -25,25 +25,27 @@ const UniData = ({
     useCountryData();
   const { mappedUniOptions, universityList } = useUniversityData();
 
+  const selectedUniversityId = watch(`study_degrees.${index}.university_id`);
+
   useEffect(() => {
-    if (university_id) {
-      const selectedUni = universityList?.find(
-        (uni) => uni.id === university_id
+    if (selectedUniversityId && universityList?.length) {
+      const selectedUni = universityList.find(
+        (uni) => uni.id === selectedUniversityId
       );
+
       if (selectedUni) {
-        setUniversitySearchValue(selectedUni.uni_name);
-        setValue(`study_degrees.${index}.university_id`, selectedUni.id);
-        if (selectedUni.is_home === true) {
-          setShowMatriculation(true);
-        } else {
-          setShowMatriculation(false);
-        }
+        setValue(`study_degrees.${index}.university_id`, selectedUni.name);
+        setShowMatriculation(selectedUni.is_home === true);
+      } else {
+        setUniversityName(selectedUniversityId); // If it's a manually entered name
       }
     }
-    if (university_country_id) {
-      const selectedCountry = countryList?.find(
+
+    if (university_country_id && countryList?.length) {
+      const selectedCountry = countryList.find(
         (country) => country.id === university_country_id
       );
+
       if (selectedCountry) {
         setValue(
           `study_degrees.${index}.university_country_id`,
@@ -52,8 +54,8 @@ const UniData = ({
       }
     }
   }, [
-    i18n.language,
     university_id,
+    selectedUniversityId,
     university_country_id,
     setValue,
     countryList,
@@ -61,23 +63,31 @@ const UniData = ({
     index,
   ]);
 
-  // ✅ Handle manual input changes for university search
   const handleUniversityInputChange = (e) => {
-    setUniversitySearchValue(e.target.value);
-    setShowSuggestions(e.target.value.length > 0);
+    const value = e.target.value.trim();
+    setUniversityName(value);
+    setValue(`study_degrees.${index}.university_id`, value, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    setShowSuggestions(value.length > 0);
   };
 
-  // ✅ Filter university names based on input
-  const filteredUnis = mappedUniOptions?.filter(
-    (uni) =>
-      typeof universitySearchValue === "string" &&
-      uni.uni_name?.toLowerCase().includes(universitySearchValue.toLowerCase())
-  );
+  // **Filter university suggestions**
+  const filteredUnis =
+    mappedUniOptions?.filter(
+      (uni) =>
+        universityName &&
+        uni.uni_name.toLowerCase().includes(universityName.toLowerCase())
+    ) || [];
 
-  // ✅ Select university from dropdown
+  // **Handle selection from dropdown**
   const handleSuggestionSelect = (option) => {
-    setUniversitySearchValue(option.uni_name); // ✅ Show name in input
-    setValue(`study_degrees.${index}.university_id`, option.id); // ✅ Store ID internally
+    setUniversityName(option.uni_name); // ✅ Show name in the input field
+    setValue(`study_degrees.${index}.university_id`, option.id, {
+      shouldValidate: true,
+      shouldDirty: true,
+    }); // ✅ Store ID in form
     setShowSuggestions(false);
   };
 
@@ -96,7 +106,10 @@ const UniData = ({
   return (
     <div className="centerAll">
       <div className="profile-form">
-        <p className="sec-header">{t("DEGREE_SEC_HEADING")}</p>
+        <p className="sec-header">
+          {index + 1}. {""} {""}
+          {t("DEGREE_SEC_HEADING")}
+        </p>
         <div className="subtle-line"></div>
 
         <div className="form-group">
@@ -157,9 +170,9 @@ const UniData = ({
               type="text"
               id={`study_degrees.${index}.university_id`}
               className="input-design"
-              value={universitySearchValue}
+              {...register(`study_degrees.${index}.university_id`)}
               onChange={handleUniversityInputChange}
-              onFocus={() => setShowSuggestions(!!universitySearchValue)}
+              onFocus={() => setShowSuggestions(true)}
               placeholder="Universität auswählen oder neu eingeben"
               disabled={isReadOnly}
             />

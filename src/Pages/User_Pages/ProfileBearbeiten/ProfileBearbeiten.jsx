@@ -2,7 +2,12 @@ import React, { useState, useEffect } from "react";
 import PersonalData from "./PersonalData";
 import DegreeData from "./DegreeData";
 import CertificateData from "./CertificateData";
-import { useForm, FormProvider, useFieldArray } from "react-hook-form";
+import {
+  useForm,
+  FormProvider,
+  useFieldArray,
+  Controller,
+} from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./ProfileBearbeiten.css";
@@ -84,27 +89,6 @@ const ProfileBearbeiten = ({ userId }) => {
     name: "study_degrees",
   });
 
-  //Handing Gender Data
-  const genderMapping = {
-    M: "Male",
-    W: "Female",
-    U: "Other",
-    Male: "M",
-    Female: "W",
-    Other: "U",
-  };
-
-  const FutureYear = watch("qualification_date");
-
-  const grades = watch([
-    "grade_german",
-    "grade_numerical",
-    "grade_numerical_best",
-    "grade_numerical_min",
-    "grade_other",
-    "grade_other_best",
-    "grade_other_min",
-  ]);
   const validateGrades = () => {
     const studyDegrees = watch("study_degrees");
 
@@ -205,6 +189,7 @@ const ProfileBearbeiten = ({ userId }) => {
     const genderAPIValue = PersonalData?.gender; // Direct value from API, e.g., "U"
     const genderUIValue = genderAPIValue || ""; // Default to empty string if undefined
 
+    console.log(PersonalData);
     setValue("gender", genderUIValue);
 
     if (applicantPersonalDataResponse?.data) {
@@ -212,8 +197,8 @@ const ProfileBearbeiten = ({ userId }) => {
       setValue("lastname", PersonalData.lastname || "");
       setValue("gender", genderUIValue);
       setValue("birthdate", PersonalData.birthdate || "");
-      setValue("city_of_birth", PersonalData.city_of_birth || "");
       setValue("address", PersonalData.address || "");
+      setValue("city_of_birth", PersonalData.city_of_birth || "");
       setValue("addition_to_address", PersonalData.addition_to_address || "");
       setValue("postal_code", PersonalData.postal_code || "");
       setValue("city", PersonalData.city || "");
@@ -234,8 +219,10 @@ const ProfileBearbeiten = ({ userId }) => {
               university_country_id: degree.university_country_id || "",
               university_type: degree.university_type || "",
               university_type_other: degree.university_type_other || "",
+              matriculation_number: degree.matriculation_number || null,
               type: degree.type || "",
               type_other: degree.type_other || "",
+              maximum_credits: degree.maximum_credits || null,
               //        university_other: degree.university_other || "",
               name: degree.name || "",
               finished_thesis: degree.finished_thesis ? "Yes" : "No",
@@ -305,14 +292,18 @@ const ProfileBearbeiten = ({ userId }) => {
         university_country_id: degree.university_country_id || "",
         university_type: degree.university_type || "",
         university_type_other: degree.university_type_other || "",
-        type: degree.degree_type || "",
-        type_other: degree.degree_type_other || "",
-        name: degree.study_program_name || "",
+        type: degree.type || "",
+        type_other: degree.type_other || "",
+        name: degree.name || "",
+        maximum_credits: degree.maximum_credits
+          ? parseInt(degree.maximum_credits, 10)
+          : null,
         finished_degree: degree.finished_degree === "Yes",
         finished_thesis: degree.finished_thesis === "Yes",
         finished_certificate: degree.finished_certificate === "Yes",
-        further_degrees: true,
-        further_degrees_yes: degree.further_degrees_yes || "",
+        matriculation_number: degree.matriculation_number
+          ? parseInt(degree.matriculation_number, 10)
+          : null,
         credits: degree.credits ? parseInt(degree.credits, 10) : null,
         credits_other_university: degree.credits_other_university || "",
         grade_german: degree.grade_german
@@ -337,7 +328,7 @@ const ProfileBearbeiten = ({ userId }) => {
     mutation.mutate(payload, {
       onSuccess: (response) => {
         console.log("API Response:", response); // Debug response
-        showToastSuccess("Profile updated successfully!");
+        showToastSuccess(t("PROFILE_UPDATED"));
         queryClient.invalidateQueries(["applicantPersonalData", applicant_id]);
       },
       onError: (error) => {
@@ -368,6 +359,7 @@ const ProfileBearbeiten = ({ userId }) => {
         headerText=" PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE
           FACULTY OF ECONOMIC SCIENCES OF THE GEORG-AUGUST-UNIVERSITY OF
           GÖTTINGEN"
+        homeButton={true}
       ></HeaderPage>
 
       <FormProvider {...methods}>
@@ -376,14 +368,14 @@ const ProfileBearbeiten = ({ userId }) => {
             <PersonalData
               isReadOnly={false}
               sec_heading={t("PERSONAL_DATA")}
-              country_of_birth_id={
-                applicantPersonalDataResponse?.data.country_of_birth_id
-              }
               nationality_id={
-                applicantPersonalDataResponse?.data.nationality_id
+                applicantPersonalDataResponse?.data?.nationality_id
               }
               address_country_id={
-                applicantPersonalDataResponse?.data.address_country_id
+                applicantPersonalDataResponse?.data?.address_country_id
+              }
+              country_of_birth_id={
+                applicantPersonalDataResponse?.data?.country_of_birth_id
               }
             />
 
@@ -400,6 +392,10 @@ const ProfileBearbeiten = ({ userId }) => {
                 />
                 <DegreeData index={index} />
                 <StudyData index={index} />
+                <div
+                  style={{ height: "5px", margin: "40px 0px 40px 0px" }}
+                  className="subtle-line"
+                ></div>
                 {index !== 0 && (
                   <div
                     style={{

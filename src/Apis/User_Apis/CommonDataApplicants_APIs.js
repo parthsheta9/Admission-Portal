@@ -63,24 +63,29 @@ export const getTrainingData = async () => {
 };
 
 //English Proficiency
-export const getEnglishProficiency = async () => {
+export const getEnglishProficiency = async (
+  application_form_id,
+  double_degree_id
+) => {
   try {
-    const { data } = await axios.get(
-      `${BASE_URL}/get_language_proficiencies/english/false`
-    );
+    // If double_degree_id is provided, include it in the URL
+    const url = double_degree_id
+      ? `${BASE_URL}/get_language_proficiencies/english/${application_form_id}/${double_degree_id}`
+      : `${BASE_URL}/get_language_proficiencies/english/${application_form_id}`;
 
+    const { data } = await axios.get(url);
     return data;
   } catch (error) {
     console.error("Error fetching English Proficiency data:", error);
-    throw error; // Rethrow the error so React Query handles it properly
+    throw error;
   }
 };
 
 //German Proficiency
-export const getGermanProficiency = async () => {
+export const getGermanProficiency = async (application_form_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_language_proficiencies/german/false`
+      `${BASE_URL}/get_language_proficiencies/german/${application_form_id}`
     );
 
     return data;

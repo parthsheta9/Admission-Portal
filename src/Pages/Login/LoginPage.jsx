@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useToastError } from "../../contexts/ToastErrorContext";
+import { getApplicantPersonalData } from "../../Apis/User_Apis/ApplicantData_APIs";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
@@ -41,7 +42,7 @@ const LoginPage = () => {
       if (!trimmedEmail) setEmailError("Email is required");
       if (!trimmedPassword) setPasswordError("Password is required");
 
-      showToastError("Please complete all required fields to proceed.");
+      showToastError(t("COMPLETE_FIELDS"));
 
       return;
     }
@@ -53,24 +54,37 @@ const LoginPage = () => {
       });
 
       if (response?.error === "INVALID_CREDENTIALS") {
-        setEmailError("Invalid email or password");
-        setPasswordError("Invalid email or password");
-        showToastError("Invalid email or password. Please try again.");
+        setEmailError(t("INVALID_EMAIL_PASSWORD"));
+        setPasswordError(t("INVALID_EMAIL_PASSWORD"));
+        showToastError(t("INVALID_TRY"));
 
         return;
       }
 
       if (response?.data) {
         authLogin(response.data);
+
+        const profileData = await getApplicantPersonalData(response?.data?.id);
+        console.log(profileData);
+        const isProfileComplete =
+          profileData?.data &&
+          profileData.data.firstname &&
+          profileData.data.lastname &&
+          profileData.data.address;
+
         if (response?.data?.role === "Applicant") {
-          navigate("/user/edit-profile");
-          showToastSuccess("Login successful! Welcome back.");
+          if (isProfileComplete) {
+            navigate("/user/course"); // Redirect to Course Selection if profile is complete
+          } else {
+            navigate("/user/edit-profile"); // Redirect to ProfileBearbeiten if profile is incomplete
+          }
+          showToastSuccess(t("LOGIN_SUCCESS"));
         } else if (response?.data?.role === "Faculty") {
           navigate("/admin");
-          showToastSuccess("Login successful! Welcome back.");
+          showToastSuccess("Die Anmeldung war erfolgreich! Willkommen zurück.");
         } else {
           console.error("Unexpected user role:", response?.data?.role);
-          showToastError("Login successful but role not recognized");
+          showToastError(t("ROLE_ERROR"));
         }
       }
     } catch (error) {
@@ -80,23 +94,20 @@ const LoginPage = () => {
         status: error.response?.status,
         fullError: error,
       });
-      showToastError("Login Error Details:");
+      showToastError(t("LOGIN_ERR_DETAILS"));
 
       if (!error.response) {
-        showToastError("Server unreachable. Please try again later.");
+        showToastError(t("SERVER_ERROR"));
       } else if (error.response.status === 400) {
         if (error.response.data?.message === "Invalid credentials") {
-          showToastError("Email or password is incorrect. Please try again.");
+          showToastError(t("CORRECT_EMAIL_PASS"));
         } else {
-          showToastError(
-            error.response.data?.message ||
-              "Login failed. Please check your credentials."
-          );
+          showToastError(error.response.data?.message || t("LOGIN_FAILED"));
         }
       } else if (error.response.status === 500) {
-        showToastError("Internal server error. Please try again later.");
+        showToastError(t("INTERNAL_SERVER_ERROR"));
       } else {
-        showToastError(error.message || "Login failed. Please try again.");
+        showToastError(error.message || t("LOGIN_TRY_AGAIN"));
       }
     }
   };

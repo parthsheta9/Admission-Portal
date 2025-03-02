@@ -33,8 +33,6 @@ export const CountryDataProvider = ({ children }) => {
             : country.name_en,
       }));
 
-      console.log(countryDataResponse, "countryDataResponse");
-
       setCountryList(countryListData);
       setMappedCountryOptions(mapped);
     }

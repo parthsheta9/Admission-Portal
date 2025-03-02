@@ -1,19 +1,33 @@
-import React, { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getUploadDocsData } from "../../../Apis/User_Apis/Course_Apis";
+import React, { useEffect, useState, useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getUploadDocsData,
+  uploadDocuments,
+} from "../../../Apis/User_Apis/Course_Apis";
 import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
-import InfoImage from "../../../Resources/info.png";
 import { useTranslation } from "react-i18next";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
+import { useToastError } from "../../../contexts/ToastErrorContext";
+// Import child component
+import DocumentUploadItem from "./DocumentUploadItem";
+import Modal from "react-modal";
+import { motion, AnimatePresence } from "framer-motion";
 
 const ApplicationPage3 = () => {
+  const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
   const [documents, setDocuments] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState({});
-  const { applicationId } = useApplicationForm();
+  const [getCallDocs, setGetCallDocs] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { applicationId, translatedCourseName } = useApplicationForm();
+  const { showToastSuccess, showToastError } = useToastError();
   const application_id = applicationId;
+  const [previewUrl, setPreviewUrl] = useState(null);
+
+  // Fetch data
   const {
     data: uploadDocsDataResponse,
     isLoading,
@@ -24,6 +38,7 @@ const ApplicationPage3 = () => {
     enabled: Boolean(application_id),
   });
 
+  // Process document data
   useEffect(() => {
     if (uploadDocsDataResponse?.data) {
       const {
@@ -33,22 +48,21 @@ const ApplicationPage3 = () => {
         double_degree_documents = {},
       } = uploadDocsDataResponse.data;
 
-      // Extracting settings safely, making sure they are arrays
       const applicationSettings = application_documents.settings || [];
       const languageSettings = language_documents.settings || [];
       const studyDegreeSettings = study_degree_documents.settings || [];
       const doubleDegreeSettings = double_degree_documents.settings || [];
 
-      // Merge all document settings
       const allDocuments = [
         ...applicationSettings,
         ...languageSettings,
         ...studyDegreeSettings,
         ...doubleDegreeSettings,
       ]
-        .filter((doc) => doc) // Ensure no null values
+        .filter((doc) => doc)
         .map((doc) => ({
           id: doc.id,
+          relevant_document_id: doc.id,
           label: i18n.language === "de" ? doc.name_de : doc.name_en,
           description:
             i18n.language === "de" ? doc.description_de : doc.description_en,
@@ -58,18 +72,31 @@ const ApplicationPage3 = () => {
         }));
 
       setDocuments(allDocuments);
-
-      console.log(uploadDocsDataResponse.data);
+      setGetCallDocs(
+        uploadDocsDataResponse.data.application_documents.data.filter(
+          (doc) => doc !== null
+        )
+      );
     }
   }, [uploadDocsDataResponse?.data, i18n.language]);
 
+  // Handle dropped files from child component
+  const onDrop = useCallback((acceptedFiles, docId) => {
+    setUploadedFiles((prevFiles) => ({
+      ...prevFiles,
+      [docId]: acceptedFiles[0],
+    }));
+  }, []);
+
+  // Also keep your existing handleFileChange if you want
   const handleFileChange = (e, docId) => {
-    setUploadedFiles({
-      ...uploadedFiles,
+    setUploadedFiles((prevFiles) => ({
+      ...prevFiles,
       [docId]: e.target.files[0],
-    });
+    }));
   };
 
+  // Also keep your existing handleCheckboxChange
   const handleCheckboxChange = (e, docId) => {
     setDocuments((prevDocs) =>
       prevDocs.map((doc) =>
@@ -78,17 +105,79 @@ const ApplicationPage3 = () => {
     );
   };
 
-  const handleSubmit = (e) => {
+  // React Query mutation
+  const uploadMutation = useMutation({
+    mutationFn: uploadDocuments,
+    onSuccess: () => {
+      showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
+      queryClient.invalidateQueries(["uploadDocsData", application_id]);
+    },
+    onError: () => {
+      showToastError(t("FAILED_DOC_UPLOAD"));
+    },
+  });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Uploaded Files:", uploadedFiles);
+
+    if (Object.keys(uploadedFiles).length === 0) {
+      showToastError(t("NO_FILE_SELECTED"));
+      return;
+    }
+
+    setIsSubmitting(true);
+    const formData = new FormData();
+    const documentData = {};
+
+    Object.entries(uploadedFiles).forEach(([uuid, file]) => {
+      const docItem = documents.find((d) => d.id === uuid);
+
+      if (!docItem) {
+        console.error(`❌ No matching document found for UUID: ${uuid}`);
+        showToastError(`Invalid document: ${uuid}`);
+        return;
+      }
+
+      formData.append(uuid, file);
+      documentData[uuid] = {
+        relevant_document_id: docItem.relevant_document_id,
+        title: file.name,
+        existing: false,
+        uploaded_at: new Date().toISOString(),
+      };
+    });
+
+    formData.append(
+      "data",
+      JSON.stringify({ id: application_id, documents: documentData })
+    );
+
+    // 🔍 Log FormData contents BEFORE sending
+    console.log("📤 Sending FormData to backend...");
+    for (const [key, value] of formData.entries()) {
+      console.log(key, key === "data" ? JSON.parse(value) : value.name);
+    }
+
+    try {
+      await uploadMutation.mutateAsync(formData);
+      showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
+    } catch (error) {
+      console.error("❌ Upload failed. Error details:", error);
+      showToastError(error.message || t("FAILED_DOC_UPLOAD"));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
+  // UI
   if (isLoading) {
     return <LoadingAnimation />;
   }
   if (isError) {
     return <p>There is an Error</p>;
   }
+
+  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
 
   return (
     <div>
@@ -101,7 +190,7 @@ const ApplicationPage3 = () => {
         University=""
         Folder="#8AB8CF"
       />
-      <HeaderPage headerText="ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN FINANCE, ACCOUNTING, AND TAXES" />
+      <HeaderPage headerText={headerText} />
       <div className="module-container">
         <div
           style={{
@@ -117,6 +206,7 @@ const ApplicationPage3 = () => {
           <p style={{ fontSize: "30px" }}>{t("UPLOAD_DOC_DES_1")}</p>
           <p style={{ fontSize: "30px" }}>{t("UPLOAD_DOC_DES_2")}</p>
         </div>
+
         <form onSubmit={handleSubmit}>
           <div
             style={{
@@ -131,93 +221,88 @@ const ApplicationPage3 = () => {
               <div
                 key={doc.id}
                 style={{
+                  marginBottom: "20px",
+                  width: "1200px",
+                  textAlign: "center",
                   display: "flex",
                   flexDirection: "column",
-                  alignItems: "left",
-                  width: "50%",
-                  padding: "10px",
-                  borderRadius: "8px",
-                  marginBottom: "20px",
-                  textAlign: "center",
-                  gap: "15px",
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "left",
-                    justifyContent: "left",
-                    gap: "8px",
-                  }}
-                >
-                  <p style={{ fontSize: "30px" }}>{doc.label}</p>
-                  <a style={{ marginTop: "8px" }}>
-                    <img src={InfoImage} width="30" height="30" alt="Info" />
-                  </a>
-                </div>
-                <p
-                  style={{ fontSize: "30px", color: "#555", textAlign: "left" }}
-                >
-                  {doc.description}
-                </p>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "left",
-                    justifyContent: "left",
-                    gap: "8px",
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={doc.alreadyUploaded}
-                    onChange={(e) => handleCheckboxChange(e, doc.id)}
-                    style={{ width: "20px", height: "20px", marginTop: "7px" }}
-                  ></input>
-                  <label style={{ fontSize: "30px" }}>
-                    {doc.label} has already been uploaded
-                  </label>
-                </div>
-                {!doc.alreadyUploaded && (
-                  <div className="input-group">
-                    <input
+                <DocumentUploadItem
+                  key={doc.id}
+                  doc={doc}
+                  onDropFile={onDrop}
+                  handleFileChange={handleFileChange}
+                  handleCheckboxChange={handleCheckboxChange}
+                  uploadedFiles={uploadedFiles}
+                  t={t}
+                />
+
+                {getCallDocs?.some(
+                  (uploadedDoc) => uploadedDoc.document_id === doc.id
+                ) && (
+                  <div
+                    style={{
+                      marginTop: "10px",
+                      padding: "10px",
+                      backgroundColor: "#f5f5f5",
+                      borderRadius: "5px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <span
                       style={{
-                        display: "block",
-                        fontSize: "25px",
-                        width: "100%",
-                        padding: ".375rem .75rem",
-                        fontSize: "25px",
-                        fontWeight: "400",
-                        lineHeight: "1.5",
-                        color: "#212529",
-                        backgroundColor: "#fff",
-                        backgroundClip: "padding-box",
-                        border: "1px solid #ced4da",
-                        appearance: "none",
-                        bordeRadius: ".25rem",
-                        transition:
-                          " border-color .15s ease-in-out, box-shadow .15s",
+                        fontWeight: "bold",
                       }}
-                      type="file"
-                      className="form-control"
-                      accept="application/pdf"
-                      onChange={(e) => handleFileChange(e, doc.id)}
-                    ></input>
+                    >
+                      Uploaded:{" "}
+                      {
+                        getCallDocs.find(
+                          (uploadedDoc) => uploadedDoc.document_id === doc.id
+                        )?.title
+                      }
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewUrl(
+                          getCallDocs.find(
+                            (uploadedDoc) => uploadedDoc.document_id === doc.id
+                          )?.file
+                        )
+                      }
+                      className="continue-btn"
+                      style={{
+                        padding: "5px 10px",
+                        width: "120px",
+                        height: "50px",
+                        cursor: "pointer",
+                        backgroundColor: "#337ab7",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "5px",
+                        margin: "0px 20px 0px 20px",
+                      }}
+                    >
+                      Preview
+                    </button>
                   </div>
                 )}
               </div>
             ))}
 
+            {/* The rest of your UI (buttons, etc.) exactly as before */}
             <div className="center-button" style={{ maxWidth: "1350px" }}>
               <button
-                type="button"
+                type="submit"
                 className="continue-btn"
                 style={{ width: "250px" }}
               >
                 {t("DOC_UPLOAD")}
               </button>
             </div>
-
             <div
               style={{
                 display: "flex",
@@ -226,7 +311,7 @@ const ApplicationPage3 = () => {
               }}
             >
               <button
-                type="submit"
+                type="button"
                 className="continue-btn"
                 style={{
                   width: "260px",
@@ -242,6 +327,67 @@ const ApplicationPage3 = () => {
           </div>
         </form>
       </div>
+      <AnimatePresence>
+        {previewUrl && (
+          <motion.div
+            className="modal-overlay"
+            initial={{ opacity: 0, y: "-50%" }}
+            animate={{ opacity: 1, y: "0%" }}
+            exit={{ opacity: 0, y: "-50%" }}
+            transition={{ duration: 0.3 }}
+            style={{
+              position: "fixed",
+              top: "0",
+              left: "0",
+              width: "100vw",
+              height: "100vh",
+              backgroundColor: "rgba(0, 0, 0, 0.6)",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              zIndex: "1000",
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              style={{
+                backgroundColor: "white",
+                padding: "20px",
+                borderRadius: "10px",
+                width: "80%",
+                height: "80%",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <button
+                onClick={() => setPreviewUrl(null)}
+                style={{
+                  position: "absolute",
+                  top: "15px",
+                  right: "15px",
+                  cursor: "pointer",
+                  backgroundColor: "transparent",
+                  border: "none",
+                  fontSize: "20px",
+                  fontWeight: "bold",
+                }}
+              >
+                ❌
+              </button>
+              <iframe
+                src={previewUrl}
+                width="100%"
+                height="100%"
+                title="Document Preview"
+              ></iframe>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
