@@ -5,6 +5,8 @@ const ApplicationContext = createContext();
 
 export const ApplicationProvider = ({ children }) => {
   const { i18n, t } = useTranslation();
+  const [applicationStatus, setApplicationStatus] = useState(null);
+
   const [applicationId, setApplicationId] = useState(() => {
     return localStorage.getItem("applicationId") || null;
   });
@@ -40,6 +42,8 @@ export const ApplicationProvider = ({ children }) => {
         courseName,
         setCourseName,
         translatedCourseName,
+        applicationStatus,
+        setApplicationStatus,
       }}
     >
       {children}

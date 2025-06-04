@@ -17,6 +17,7 @@ import { useToastError } from "../../contexts/ToastErrorContext";
 const CreateAccount = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [errors, setErrors] = useState({});
   const [repeatPassword, setRepeatPassword] = useState("");
   const { changeLanguage } = useAuth();
@@ -24,6 +25,22 @@ const CreateAccount = () => {
   const { t } = useTranslation();
   const { showToastError, showToastSuccess } = useToastError();
   const signup = useSignup();
+
+  const validatePassword = (password, usernameOrEmail) => {
+    if (!password) return "Password is required.";
+    if (password.length < 8) return "Password must be at least 8 characters.";
+    if (/^\d+$/.test(password)) return "Password cannot be entirely numeric.";
+    if (["12345678", "password", "qwerty"].includes(password.toLowerCase()))
+      return "Password is too common.";
+
+    if (
+      usernameOrEmail &&
+      password.toLowerCase().includes(usernameOrEmail.toLowerCase())
+    )
+      return "Password is too similar to your personal information.";
+
+    return ""; // Valid password
+  };
 
   const validateForm = () => {
     const newErrors = {};
@@ -56,6 +73,14 @@ const CreateAccount = () => {
 
     if (!validateForm()) {
       showToastError(t("CORRECT_ERROR"));
+      return;
+    }
+    const trimmedEmail = email.trim();
+    const trimmedPassword = password.trim();
+    const error = validatePassword(trimmedPassword, trimmedEmail);
+    if (error) {
+      setPasswordError(error);
+      showToastError(error); // Optional: visual feedback
       return;
     }
     try {
@@ -179,10 +204,12 @@ const CreateAccount = () => {
                 style={{
                   fontSize: "22px",
                   width: "420px",
-                  backgroundColor: errors.password ? "#F8E4E4" : "#F6F6F6",
-                  border: errors.password
-                    ? "2px solid #a94442"
-                    : "2px solid #696969",
+                  backgroundColor:
+                    errors.password || passwordError ? "#F8E4E4" : "#F6F6F6",
+                  border:
+                    errors.password || passwordError
+                      ? "2px solid #a94442"
+                      : "2px solid #696969",
                 }}
                 value={password}
                 onChange={(e) => {

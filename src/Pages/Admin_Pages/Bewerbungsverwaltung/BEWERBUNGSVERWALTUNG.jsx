@@ -1,13 +1,17 @@
 // BEWERBUNGSVERWALTUNG.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import Header from "../AdminCommonComponents/Header";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import StatusModal, { getStatusButton } from "./StatusModal";
+import { getProgramAndSemester } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import { useAuth } from "../../../contexts/AuthContext";
 
 const BEWERBUNGSVERWALTUNG = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+  const { user } = useAuth();
   const rowsPerPage = 10;
   const [openForm, setOpenForm] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -17,6 +21,10 @@ const BEWERBUNGSVERWALTUNG = () => {
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [currentStatus, setCurrentStatus] = useState(null);
   const [editingRow, setEditingRow] = useState(null);
+  const [programs, setPrograms] = useState([]);
+  const [semesters, setSemesters] = useState([]);
+  const [selectedProgram, setSelectedProgram] = useState("");
+  const [selectedSemester, setSelectedSemester] = useState("");
 
   const [moduleDatabankRow, setModuleDatabankRow] = useState([
     {
@@ -74,31 +82,87 @@ const BEWERBUNGSVERWALTUNG = () => {
     (page + 1) * rowsPerPage
   );
 
+  console.log(user);
+  const faculty = "wiwi";
+  
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["programSemester", faculty],
+    queryFn: () => getProgramAndSemester(faculty),
+    enabled: !!user?.id && !!user?.role,
+  });
+
   const renderEditingButtons = (index) => (
     <div className="feature-elements-container">
-      <Link to="/admin/Bewerbungsverwaltung/admin-personal-data">
-        <button className="course-manage-btn" style={{ background: "#5Cb85C" }}>
-          <i style={{ color: "#fff" }} className="fas fa-user fa-lg"></i>
+      <Link to="/faculty/Bewerbungsverwaltung/admin-personal-data">
+        <button
+          className="course-manage-btn  icon-btn"
+          style={{ background: "#5Cb85C" }}
+          title="Persönlichen Daten"
+        >
+          <i
+            style={{ color: "#fff" }}
+            className="fas fa-user fa-lg icon-white-on-hover"
+          ></i>
         </button>
       </Link>
-      <Link to="/admin/Bewerbungsverwaltung/work-related-data">
-        <button className="course-manage-btn" style={{ background: "#5Cb85C" }}>
-          <i style={{ color: "#fff" }} className="fas fa-briefcase fa-lg"></i>
+      <Link to="/faculty/Bewerbungsverwaltung/work-related-data">
+        <button
+          className="course-manage-btn  icon-btn"
+          style={{ background: "#5Cb85C" }}
+          title="Arbeitbezogene Daten"
+        >
+          <i
+            style={{ color: "#fff" }}
+            className="fas fa-briefcase fa-lg icon-white-on-hover"
+          ></i>
         </button>
       </Link>
-      <Link to="/admin/Bewerbungsverwaltung/module-certificate">
-        <button className="course-manage-btn" style={{ background: "#337AB7" }}>
-          <i style={{ color: "#fff" }} className="fas fa-list fa-lg"></i>
+      <Link to="/faculty/Bewerbungsverwaltung/module">
+        <button
+          className="course-manage-btn  icon-btn"
+          style={{ background: "#337AB7" }}
+          title="Modulenachweise"
+        >
+          <i
+            style={{ color: "#fff" }}
+            className="fas fa-list fa-lg icon-white-on-hover"
+          ></i>
         </button>
       </Link>
-      <Link to="/admin/Bewerbungsverwaltung/uploaded-data">
-        <button className="course-manage-btn" style={{ background: "#337AB7" }}>
-          <i style={{ color: "#fff" }} className="fas fa-folder-open fa-lg"></i>
+      <Link to="/faculty/Bewerbungsverwaltung/uploaded-data">
+        <button
+          className="course-manage-btn  icon-btn"
+          style={{ background: "#337AB7" }}
+          title="Hochgeladene Dokumente"
+        >
+          <i
+            style={{ color: "#fff" }}
+            className="fas fa-folder-open fa-lg icon-white-on-hover"
+          ></i>
         </button>
       </Link>
-      <Link to="/admin/Bewerbungsverwaltung/list-of-requirements">
-        <button className="course-manage-btn" style={{ background: "#5bc0de" }}>
-          <i style={{ color: "#fff" }} className="fas fa-font fa-lg"></i>
+      <Link to="/faculty/Bewerbungsverwaltung/langauge-proficiency-data">
+        <button
+          className="course-manage-btn  icon-btn"
+          style={{ background: "#337AB7" }}
+          title="Sprachnachweise"
+        >
+          <i
+            style={{ color: "#fff" }}
+            className="fas fa-solid fa-globe fa-lg icon-white-on-hover"
+          ></i>
+        </button>
+      </Link>
+      <Link to="/faculty/Bewerbungsverwaltung/list-of-requirements">
+        <button
+          className="course-manage-btn  icon-btn"
+          style={{ background: "#5bc0de" }}
+          title="List von Auflage(Module)"
+        >
+          <i
+            style={{ color: "#fff" }}
+            className="fas fa-font fa-lg icon-white-on-hover"
+          ></i>
         </button>
       </Link>
     </div>
@@ -164,6 +228,11 @@ const BEWERBUNGSVERWALTUNG = () => {
           </option>
           <option value="FinTaxAcc">FinTaxAcc</option>
           <option value="MathEcoStat">MathEcoStat</option>
+          {data?.programs?.map((program) => (
+            <option key={program.id} value={program.id}>
+              {program.name_en}
+            </option>
+          ))}
         </select>
         <select
           className="dynamic-input-element"
@@ -176,6 +245,11 @@ const BEWERBUNGSVERWALTUNG = () => {
           </option>
           <option value="Winter 2024-25">Winter 2024-25</option>
           <option value="Summer 2025">Summer 2025</option>
+          {data?.semesters?.map((sem) => (
+            <option key={sem.id} value={sem.id}>
+              {sem.description_en}
+            </option>
+          ))}
         </select>
       </Header>
 

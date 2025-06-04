@@ -23,6 +23,7 @@ const ResetPassword = () => {
   const { t } = useTranslation();
   const { changeLanguage } = useAuth();
   const resetPasswordMutation = useResetPassword();
+  const email = localStorage.getItem("resetEmail");
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
@@ -62,6 +63,7 @@ const ResetPassword = () => {
 
     try {
       await resetPasswordMutation.mutateAsync({
+        email,
         token,
         password,
         password_confirmation: confirmPassword,

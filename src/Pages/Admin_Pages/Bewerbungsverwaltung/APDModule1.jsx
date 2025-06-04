@@ -9,13 +9,19 @@ const APDModule1 = () => {
         type="text"
         placeholder="Lastname"
         {...register("lastname-admin")}
+        className="admin-input-userdata"
       />
       <input
         type="text"
         placeholder="Firstname"
         {...register("firstname-admin")}
+        className="admin-input-userdata"
       />
-      <select className="input" name="gender" {...register("gender", {})}>
+      <select
+        name="gender"
+        {...register("gender", {})}
+        className="admin-input-userdata"
+      >
         <option value="">Select Gender</option>
         <option value="male">Male</option>
         <option value="female">Female</option>
@@ -23,16 +29,25 @@ const APDModule1 = () => {
         <option value="other">Not Specified</option>
       </select>
 
-      <input type="date" {...register("birthdate-admin")} />
-      <input type="text" {...register("country-of-birth-admin")} />
       <input
+        className="admin-input-userdata"
+        type="date"
+        {...register("birthdate-admin")}
+      />
+      <input
+        className="admin-input-userdata"
+        type="text"
+        {...register("country-of-birth-admin")}
+      />
+      <input
+        className="admin-input-userdata"
         type="text"
         placeholder="Place of Birth"
         {...register("place-of-birth-admin")}
       />
 
       <select
-        className="input"
+        className="admin-input-userdata"
         name="nationality"
         {...register("nationality-admin", {})}
       >
@@ -43,18 +58,20 @@ const APDModule1 = () => {
         <option value="other">British</option>
       </select>
       <input
+        className="admin-input-userdata"
         type="text"
         placeholder="Street and Number"
         {...register("address-admin")}
       />
       <input
+        className="admin-input-userdata"
         type="text"
         placeholder="Addition to Address (c/o, apartment number, etc)"
         {...register("additional-address-admin")}
       />
-      <input type="text" {...register("birthdate-admin")} />
+
       <select
-        className="input"
+        className="admin-input-userdata"
         name="country"
         placeholder="Country"
         {...register("country", {})}
@@ -65,8 +82,19 @@ const APDModule1 = () => {
         <option value="other">France</option>
         <option value="other">Britain</option>
       </select>
-      <input type="text" placeholder="City" {...register("city-admin")} />
       <input
+        className="admin-input-userdata"
+        type="text"
+        {...register("birthdate-admin")}
+      />
+      <input
+        className="admin-input-userdata"
+        type="text"
+        placeholder="City"
+        {...register("city-admin")}
+      />
+      <input
+        className="admin-input-userdata"
         placeholder="Telephone / Phone number"
         type="number"
         {...register("phone-number-admin")}

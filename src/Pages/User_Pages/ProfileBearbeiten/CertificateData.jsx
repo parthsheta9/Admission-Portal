@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useCountryData } from "../../../contexts/CountryData";
 
-const CertificateData = ({}) => {
+const CertificateData = ({ isReadOnly }) => {
   const { register, setValue, formState } = useFormContext(); // Access formState directly
   const { t, i18n } = useTranslation();
 
@@ -12,11 +12,6 @@ const CertificateData = ({}) => {
     useCountryData();
 
   if (isLoading) {
-    return (
-      <div>
-        <LoadingAnimation />
-      </div>
-    );
   }
 
   if (isError) {
@@ -29,13 +24,17 @@ const CertificateData = ({}) => {
         <p className="sec-header">{t("SECONDARY_SCHOOL_CERTIFICATE")}</p>
         <div className="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="qualification_country">{t("COUNTRY")}</label>
+          <label htmlFor="qualification_country">
+            {t("COUNTRY")}:{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <select
             type="text"
             className="input"
             id="qualification_country"
             {...register("qualification_country_id")}
             placeholder="Country"
+            disabled={isReadOnly}
           >
             <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
@@ -47,19 +46,27 @@ const CertificateData = ({}) => {
             ))}
           </select>
 
-          <label htmlFor="qualification_city">{t("ACQUISITION_PLACE")}:</label>
+          <label htmlFor="qualification_city">
+            {t("ACQUISITION_PLACE")}:{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             type="text"
             id="qualification_city"
             {...register("qualification_city")}
             placeholder={t("ACQUISITION_PLACE")}
+            readOnly={isReadOnly}
           ></input>
 
-          <label htmlFor="qualification_type">{t("TYPE_CERTIFICATE")}:</label>
+          <label htmlFor="qualification_type">
+            {t("TYPE_CERTIFICATE")}:{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <select
             id="qualification_type"
             {...register("qualification_type")}
             placeholder={t("TYPE_CERTIFICATE")}
+            disabled={isReadOnly}
           >
             <option value="" disabled>
               {t("PLEASE_SELECT")}
@@ -70,10 +77,14 @@ const CertificateData = ({}) => {
             <option value="4"> {t("OTHER")}</option>
           </select>
 
-          <label htmlFor="qualification_date">{t("DATE_OF_AWARD")}:</label>
+          <label htmlFor="qualification_date">
+            {t("DATE_OF_AWARD")}:{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             type="number"
             id="qualification_date"
+            disabled={isReadOnly}
             onKeyDown={(e) => {
               if (
                 e.key === "e" ||

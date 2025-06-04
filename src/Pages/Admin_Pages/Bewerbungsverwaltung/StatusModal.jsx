@@ -111,19 +111,19 @@ const StatusModal = ({ isOpen, onClose, currentStatus, onSave }) => {
 export const getStatusButton = (status, onClick) => {
   const statusConfig = {
     initial: {
-      className: "fas fa-info-circle fa-lg",
+      className: "fas fa-info-circle fa-lg icon-white-on-hover",
       backgroundColor: "#5bc0de",
     },
     Approved: {
-      className: "fas fa-check-circle fa-lg",
+      className: "fas fa-check-circle fa-lg icon-white-on-hover",
       backgroundColor: "#5cb85c",
     },
     "Selected for Interview": {
-      className: "fas fa-info-circle fa-lg",
+      className: "fas fa-info-circle fa-lg icon-white-on-hover",
       backgroundColor: "#f0ad4e",
     },
     Rejected: {
-      className: "fas fa-times-circle fa-lg",
+      className: "fas fa-times-circle fa-lg icon-white-on-hover",
       backgroundColor: "#D9534F",
     },
   };
@@ -132,7 +132,7 @@ export const getStatusButton = (status, onClick) => {
 
   return (
     <button
-      className="course-manage-btn"
+      className="course-manage-btn icon-btn"
       onClick={onClick}
       style={{
         backgroundColor: config.backgroundColor,

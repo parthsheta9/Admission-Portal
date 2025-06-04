@@ -85,7 +85,10 @@ const SaveDataPopup = ({
                 </p>
               ))}
             </div>
-            <div className="modal-content-footer">
+            <div
+              className="modal-content-footer"
+              style={{ display: "flex", justifyContent: "center" }}
+            >
               <div>
                 <button
                   onClick={handleCancel}
@@ -95,7 +98,7 @@ const SaveDataPopup = ({
                     backgroundColor: "white",
                     border: "1px solid grey",
                     color: "#333333",
-                    width: "130px",
+                    width: "150px",
                   }}
                 >
                   {cancelButtonText}
@@ -109,7 +112,8 @@ const SaveDataPopup = ({
                     marginBottom: "0px",
                     marginTop: "0px",
                     backgroundColor: buttonColor,
-                    width: "130px",
+                    width: "150px",
+                    padding: "15px",
                   }}
                 >
                   {confirmButtonText}

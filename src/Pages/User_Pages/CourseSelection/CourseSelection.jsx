@@ -12,7 +12,10 @@ import "./CourseSelection.css";
 import { Link } from "react-router-dom";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import { useTranslation } from "react-i18next";
-import { getPrograms } from "../../../Apis/User_Apis/Course_Apis";
+import {
+  getPrograms,
+  getModuleRequirements,
+} from "../../../Apis/User_Apis/Course_Apis";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { authService } from "../../../Apis/Login_APIs/services/authServices";
 import { useNavigate } from "react-router-dom";
@@ -23,15 +26,19 @@ import { editApplication } from "../../../Apis/User_Apis/Course_Apis";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useToastError } from "../../../contexts/ToastErrorContext";
+import { deleteAccount } from "../../../Apis/User_Apis/ApplicantData_APIs";
+import SaveDataPopup from "../Courses/CommonComponents/SaveDataPopup";
 
 const CourseSelection = ({ userId }) => {
   const { t, i18n } = useTranslation();
-  const { setApplicationId, setCourseName } = useApplicationForm();
+  const { setApplicationId, setCourseName, setApplicationStatus } =
+    useApplicationForm();
   const { showToastError, showToastSuccess } = useToastError();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const logoutMutation = useLogout();
   const { logout: authLogout } = useAuth();
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   // const applicant_id = "8c6a79a6-4e71-46cb-b5c5-3f9a06165097";
   const applicant_id = userId; // Ensure this is correctly set
@@ -70,21 +77,16 @@ const CourseSelection = ({ userId }) => {
       }));
 
       setCourses(transformedCourses);
-      console.log(getProgramsDataResponse?.data);
     }
   }, [getProgramsDataResponse?.data]);
 
   const handleDeleteProfile = () => {
-    //  delete logic
-    alert("Profile deleted!");
-    //  redirect or perform other actions after deleting
+    setIsDeleteDialogOpen(true);
   };
 
   const applyMutation = useMutation({
     mutationFn: editApplication,
     onSuccess: () => {
-      showToastSuccess(t("APPLICATION_STARTED"));
-
       // Refresh the course list
       queryClient.invalidateQueries({
         queryKey: ["getProgramsData", applicant_id],
@@ -112,24 +114,36 @@ const CourseSelection = ({ userId }) => {
       applicant_id: applicant_id,
       application_form_id: backend?.id,
     };
+
     console.log(applicationData, "applicationData");
+
     try {
       // Await the mutation to ensure we get the response
       const response = await applyMutation.mutateAsync(applicationData);
+      const { data: moduleData } = await getModuleRequirements(response.data);
+      const hasExistingModules = moduleData?.requirements?.some(
+        (requirement) => requirement.completed_modules?.length > 0
+      );
+
+      console.log(moduleData);
 
       if (response?.message && response?.data) {
-        console.log("Response from backend:", response);
         setApplicationId(response.data);
 
         localStorage.setItem("applicationId", response.data);
-        console.log("Saving German Name:", course.name_de);
-        console.log("Saving English Name:", course.name_en);
+
         localStorage.setItem("selectedCourseNameDe", course.name_de);
         localStorage.setItem("selectedCourseNameEn", course.name_en);
+        setApplicationStatus(course.status);
+        console.log(course.status);
 
-        // ✅ Set correct course name based on current language
+        // Set correct course name based on current language
         setCourseName(i18n.language === "de" ? course.name_de : course.name_en);
         // Navigate to the application page after success
+        if (!hasExistingModules) {
+          showToastSuccess(t("APPLICATION_STARTED"));
+        }
+
         navigate("/user/course/App_page1");
       } else {
         throw new Error("Unexpected API response format");
@@ -140,6 +154,19 @@ const CourseSelection = ({ userId }) => {
       showToastError(t("FAILED_TO_START_APPLICATION"));
     }
   };
+
+  const deleteAccountMutation = useMutation({
+    mutationFn: () => deleteAccount({ applicant_id: applicant_id }),
+    onSuccess: () => {
+      showToastSuccess("Your account has been deleted.");
+      authLogout();
+      navigate("/login");
+    },
+    onError: (error) => {
+      console.error("Delete Error:", error);
+      showToastError("Failed to delete your account.");
+    },
+  });
 
   const handleLogout = async () => {
     try {
@@ -195,7 +222,7 @@ const CourseSelection = ({ userId }) => {
     <div>
       <div>
         <div>
-          <HeaderPage centerElements={elements} />
+          <HeaderPage centerElements={elements} hideLogout={true} />
         </div>
         {isLoading ? (
           <LoadingAnimation />
@@ -363,12 +390,19 @@ const CourseSelection = ({ userId }) => {
                             </div>
                           </TableCell>*/}
                           <TableCell
-                            style={{ textAlign: "center", fontSize: "22px" }}
+                            style={{
+                              textAlign: "center",
+
+                              fontSize: "22px",
+                            }}
                             align="right"
                           >
                             <div className="apply-btn-container">
                               <div
-                                style={{ backgroundColor: "orange" }}
+                                style={{
+                                  backgroundColor: "orange",
+                                  width: "100%",
+                                }}
                                 className="apply-btn"
                               >
                                 {" "}
@@ -386,6 +420,22 @@ const CourseSelection = ({ userId }) => {
           </div>
         )}
       </div>
+      <SaveDataPopup
+        headerText="Are you sure you want to delete your profile?"
+        bodyText={[
+          "All of your data will be permanently deleted.",
+          "The only way to apply again will be to create a new account.",
+        ]}
+        isDialogOpen={isDeleteDialogOpen}
+        setIsDialogOpen={setIsDeleteDialogOpen}
+        handleConfirm={() => {
+          setIsDeleteDialogOpen(false);
+          deleteAccountMutation.mutate();
+        }}
+        confirmButtonText={t("YES")}
+        cancelButtonText={t("NO")}
+        buttonColor="#d9534f"
+      />
     </div>
   );
 };

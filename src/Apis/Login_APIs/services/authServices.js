@@ -67,7 +67,7 @@ export const authService = {
 
   resetPassword: async ({ token, password, password_confirmation }) => {
     try {
-      const response = await axiosInstance.post("/reset_password", {
+      const response = await axiosInstance.post("/create_new_password", {
         token,
         password,
         password_confirmation,

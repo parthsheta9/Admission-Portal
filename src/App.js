@@ -13,16 +13,27 @@ import ResetPassword from "./Pages/Login/ResetPassword";
 import { ApplicationProvider } from "./contexts/ApplicationFormContext";
 import LatinInputValidator from "./Pages/User_Pages/Courses/CommonComponents/LatinInputValidator";
 import InputDisabler from "./Pages/User_Pages/Courses/CommonComponents/InputDisabler";
+import BEWERBUNGSVERWALTUNG from "./Pages/Admin_Pages/Bewerbungsverwaltung/BEWERBUNGSVERWALTUNG";
+import HeaderPage from "./Pages/User_Pages/Courses/CommonComponents/HeaderPage";
 
-const ProtectedRoute = ({ children, allowedRole }) => {
+const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user } = useAuth();
+
+  console.log(user);
 
   if (!user?.id || !user?.role) {
     return <Navigate to="/login" replace />;
   }
 
-  // Ensure case-insensitive role checking
-  if (user.role.toLowerCase() !== allowedRole.toLowerCase()) {
+  // Superuser has access to everything
+  if (user.role.toLowerCase() === "superuser") {
+    return React.cloneElement(children, { userId: user.id });
+  }
+
+  // Check if user's role is in the allowed roles array
+  if (
+    !allowedRoles.some((role) => user.role.toLowerCase() === role.toLowerCase())
+  ) {
     return <Navigate to="/login" replace />;
   }
 
@@ -45,7 +56,11 @@ function App() {
             user ? (
               <Navigate
                 to={
-                  user.role.toLowerCase() === "faculty" ? "/faculty" : "/user"
+                  user.role.toLowerCase() === "faculty"
+                    ? "/faculty"
+                    : user.role === "Committee"
+                    ? "/Bewerbungsverwaltung"
+                    : "/user"
                 }
               />
             ) : (
@@ -55,13 +70,13 @@ function App() {
         />
         <Route path="/Create-an-account" element={<CreateAccount />} />
         <Route path="/Forgot-Password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/reset_password" element={<ResetPassword />} />
 
         {/* Protected Routes */}
         <Route
           path="/user/*"
           element={
-            <ProtectedRoute allowedRole="Applicant">
+            <ProtectedRoute allowedRoles={["Applicant"]}>
               <ApplicationProvider>
                 <InputDisabler isDisabled={false} />
                 <UserPages userId={user?.id} />
@@ -72,10 +87,24 @@ function App() {
         <Route
           path="/faculty/*"
           element={
-            <ProtectedRoute allowedRole="Faculty">
+            <ProtectedRoute allowedRoles={["Faculty", "Superuser"]}>
               <StudiengangVerwaltungDataProvider>
                 <AdminPages />
               </StudiengangVerwaltungDataProvider>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/Bewerbungsverwaltung"
+          element={
+            <ProtectedRoute allowedRoles={["Committee", "Superuser"]}>
+              <ApplicationProvider>
+                <div>
+                  <HeaderPage hideLanguageSwitch={true} />
+                  <BEWERBUNGSVERWALTUNG />
+                </div>
+              </ApplicationProvider>
             </ProtectedRoute>
           }
         />
@@ -87,7 +116,11 @@ function App() {
             user ? (
               <Navigate
                 to={
-                  user.role.toLowerCase() === "faculty" ? "/faculty" : "/user"
+                  user.role.toLowerCase() === "faculty"
+                    ? "/faculty"
+                    : user.role === "Committee"
+                    ? "/Bewerbungsverwaltung"
+                    : "/user"
                 }
               />
             ) : (
@@ -100,16 +133,17 @@ function App() {
         <Route
           path="*"
           element={
-            <Navigate
-              to={
-                user
-                  ? user.role.toLowerCase() === "faculty"
-                    ? "/faculty"
-                    : "/user"
-                  : "/login"
-              }
-              replace
-            />
+            user ? (
+              user.role.toLowerCase() === "faculty" ? (
+                <Navigate to="/faculty" replace />
+              ) : user.role === "Committee" ? (
+                <Navigate to="/Bewerbungsverwaltung" replace />
+              ) : (
+                <Navigate to="/course" replace />
+              )
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
       </Routes>

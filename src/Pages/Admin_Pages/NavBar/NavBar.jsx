@@ -72,7 +72,7 @@ export const Navbar = () => {
             </p>
           </Link>,
           <Link
-            to="/admin/Moduledatenbank"
+            to="/faculty/Moduledatenbank"
             className="nav-element"
             key="moduledatenbank"
           >
@@ -81,7 +81,7 @@ export const Navbar = () => {
             </p>
           </Link>,
           <Link
-            to="/admin/Bewerbungsverwaltung"
+            to="/faculty/Bewerbungsverwaltung"
             className="nav-element"
             key="bewerbungsverwaltung"
           >
@@ -90,7 +90,7 @@ export const Navbar = () => {
             </p>
           </Link>,
           <Link
-            to="/admin/Auswahlgespräche"
+            to="/faculty/Auswahlgespräche"
             className="nav-element"
             key="auswahlgespräche"
           >
@@ -99,7 +99,7 @@ export const Navbar = () => {
             </p>
           </Link>,
           <Link
-            to="/admin/Double_Degree"
+            to="/faculty/Double_Degree"
             className="nav-element"
             key="double_degree"
           >
@@ -107,13 +107,17 @@ export const Navbar = () => {
               Double Degree
             </p>
           </Link>,
-          <Link to="/admin/Monitoring" className="nav-element" key="monitoring">
+          <Link
+            to="/faculty/Monitoring"
+            className="nav-element"
+            key="monitoring"
+          >
             <p style={{ textTransform: "uppercase", fontWeight: "bold" }}>
               Monitoring
             </p>
           </Link>,
           <Link
-            to="/admin/Nackrückverfahren"
+            to="/faculty/Nackrückverfahren"
             className="nav-element"
             key="nackrückverfahren"
           >
@@ -121,7 +125,11 @@ export const Navbar = () => {
               Nackrückverfahren
             </p>
           </Link>,
-          <Link to="/admin/Kommission" className="nav-element" key="kommission">
+          <Link
+            to="/faculty/Kommission"
+            className="nav-element"
+            key="kommission"
+          >
             <p style={{ textTransform: "uppercase", fontWeight: "bold" }}>
               Kommission
             </p>
@@ -147,6 +155,7 @@ export const Navbar = () => {
         headerText={headerText}
         centerElements={centerElements}
         hideLanguageSwitch={true}
+        hideLogout={true}
       />
       <ToastContainer />
     </div>

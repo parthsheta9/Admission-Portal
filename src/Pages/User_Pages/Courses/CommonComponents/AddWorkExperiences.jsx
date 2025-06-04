@@ -93,7 +93,7 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
             <label htmlFor={`training.type`}>{t("TYPE_TRAINING")}</label>
 
             <select
-              readOnly={isReadOnly}
+              disabled={isReadOnly}
               placeholder={t("PLEASE_SELECT")}
               {...register(`${name1}.type_id`)}
             >
@@ -120,7 +120,7 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
             <select
               className="input-design"
               type="text"
-              readOnly={isReadOnly}
+              disabled={isReadOnly}
               placeholder={t("PLEASE_SELECT")}
               {...register(`${name1}.industry_id`)}
             >
@@ -140,7 +140,7 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
               className="input-design"
               type="text"
               placeholder={t("PLEASE_SELECT")}
-              readOnly={isReadOnly}
+              disabled={isReadOnly}
               {...register(`${name1}.department_id`)}
             >
               <option value="">{t("PLEASE_SELECT")}</option>
@@ -189,7 +189,7 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
               className="input-design"
               type="text"
               placeholder={t("PLEASE_SELECT")}
-              readOnly={isReadOnly}
+              disabled={isReadOnly}
               {...register(`${name1}.country_id`)}
             >
               <option value="">{t("PLEASE_SELECT")}</option>
@@ -242,7 +242,7 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
                 <select
                   className="input-design"
                   type="text"
-                  readOnly={isReadOnly}
+                  disabled={isReadOnly}
                   placeholder={t("PLEASE_SELECT")}
                   {...register(`${name2}[${index}].industry_id`)}
                 >
@@ -262,7 +262,7 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
                   className="input-design"
                   type="text"
                   placeholder={t("PLEASE_SELECT")}
-                  readOnly={isReadOnly}
+                  disabled={isReadOnly}
                   {...register(`${name2}[${index}].department_id`)}
                 >
                   <option value="">{t("PLEASE_SELECT")}</option>

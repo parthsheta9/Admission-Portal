@@ -3,7 +3,7 @@ import "./ProfileBearbeiten.css";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-const DegreeData = ({ index }) => {
+const DegreeData = ({ index, isReadOnly }) => {
   const { register, setValue, control } = useFormContext();
   const { t } = useTranslation();
 
@@ -116,6 +116,7 @@ const DegreeData = ({ index }) => {
                     <input
                       className="input-design"
                       type="text"
+                      readOnly={isReadOnly}
                       placeholder={t("FINAL_GRADE")}
                       id={`study_degrees.${index}.grade_german`}
                       {...register(`study_degrees.${index}.grade_german`)}
@@ -147,6 +148,7 @@ const DegreeData = ({ index }) => {
                     <input
                       className="input-design"
                       type="text"
+                      readOnly={isReadOnly}
                       onKeyDown={(e) => {
                         if (
                           e.key === "e" ||
@@ -179,6 +181,7 @@ const DegreeData = ({ index }) => {
                     <input
                       className="input-design"
                       type="text"
+                      readOnly={isReadOnly}
                       onChange={(e) => {
                         let formattedValue = e.target.value
                           .replace(/[^0-9.,]/g, "")
@@ -207,6 +210,7 @@ const DegreeData = ({ index }) => {
                     <input
                       className="input-design"
                       type="text"
+                      readOnly={isReadOnly}
                       onKeyDown={(e) => {
                         if (
                           e.key === "e" ||
@@ -250,6 +254,7 @@ const DegreeData = ({ index }) => {
                     <input
                       className="input-design"
                       type="text"
+                      readOnly={isReadOnly}
                       id={`study_degrees.${index}.grade_other`}
                       placeholder={t("FINAL_GRADE")}
                       {...register(`study_degrees.${index}.grade_other`)}
@@ -260,6 +265,7 @@ const DegreeData = ({ index }) => {
                     <input
                       className="input-design"
                       type="text"
+                      readOnly={isReadOnly}
                       id={`study_degrees.${index}.grade_other_best`}
                       {...register(`study_degrees.${index}.grade_other_best`)}
                       placeholder={t("HIGH_SCORE")}
@@ -270,6 +276,7 @@ const DegreeData = ({ index }) => {
                     <input
                       className="input-design"
                       type="text"
+                      readOnly={isReadOnly}
                       id={`study_degrees.${index}.grade_other_min`}
                       {...register(`study_degrees.${index}.grade_other_min`)}
                       placeholder={t("LOW_SCORE")}

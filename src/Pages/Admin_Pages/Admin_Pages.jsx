@@ -21,6 +21,8 @@ import ModuleRequirements from "./Studiengangsverwaltung/ModuleRequirements";
 import DocumentRequirements from "./Studiengangsverwaltung/DocumentRequirements";
 import DoubleDegreeRequirements from "./Studiengangsverwaltung/DoubleDegreeRequirements";
 import "./Admin_Pages.css";
+import LanguageData from "./Bewerbungsverwaltung/LanguageData";
+import CreditsTable from "./Bewerbungsverwaltung/CreditsTable";
 
 const Admin_Pages = () => {
   return (
@@ -29,7 +31,7 @@ const Admin_Pages = () => {
       <Routes>
         <Route path="/" element={<STUDIENGANGSVERWALTUNG />} />
         <Route
-          path="/faculty/Studiengangsverwaltung"
+          path="/Studiengangsverwaltung"
           element={<STUDIENGANGSVERWALTUNG />}
         />
 
@@ -51,26 +53,37 @@ const Admin_Pages = () => {
           element={<BEWERBUNGSVERWALTUNG />}
         />
         <Route
-          path="Bewerbungsverwaltung/admin-personal-data"
+          path="/Bewerbungsverwaltung/admin-personal-data"
           element={<AdminPersonalData />}
         />
         <Route
-          path="Bewerbungsverwaltung/work-related-data"
+          path="/Bewerbungsverwaltung/work-related-data"
           element={<WorkRelatedData />}
         />
+        <Route path="/Bewerbungsverwaltung/module" element={<CreditsTable />} />
+
         <Route
-          path="Bewerbungsverwaltung/module-certificate"
+          path="/module-certificate/:subjectName"
           element={<ModuleCertificate />}
         />
+
         <Route
-          path="Bewerbungsverwaltung/uploaded-data"
+          path="/Bewerbungsverwaltung/uploaded-data"
           element={<UploadedDocuments />}
         />
         <Route
-          path="Bewerbungsverwaltung/list-of-requirements"
+          path="/Bewerbungsverwaltung/langauge-proficiency-data"
+          element={<LanguageData />}
+        />
+        <Route
+          path="/Bewerbungsverwaltung/list-of-requirements"
           element={<ListOfRequirements />}
         />
-        <Route path="/Auswahlgespräche" element={<AUSWAHLGESPRÄCHE />} />
+        <Route
+          path="
+          /Auswahlgespräche"
+          element={<AUSWAHLGESPRÄCHE />}
+        />
         <Route path="/Double_Degree" element={<DOUBLEDEGREE />} />
         <Route path="/Monitoring" element={<MONITORING />} />
         <Route path="/Nackrückverfahren" element={<NACKRÜCKVERFAHREN />} />

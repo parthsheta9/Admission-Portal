@@ -23,14 +23,18 @@ import { useMutation } from "@tanstack/react-query";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import { useUniversityData } from "../../../contexts/UniversityData";
+import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 
 const ApplicationPage1 = ({ userId }) => {
-  const { applicationId, translatedCourseName } = useApplicationForm();
+  const { applicationId, translatedCourseName, applicationStatus } =
+    useApplicationForm();
   const { mappedUniOptions } = useUniversityData();
   const { showToastError, showToastSuccess } = useToastError();
   const { t, i18n } = useTranslation();
   const [skills, setSkills] = useState([]);
+  const isLocked = skills?.editing_locked === true;
 
+  console.log(applicationStatus);
   const application_id = applicationId;
 
   const {
@@ -67,7 +71,7 @@ const ApplicationPage1 = ({ userId }) => {
         })
       );
 
-      console.log(moduleRequirementsResponse?.data);
+      console.log(moduleRequirementsResponse?.data, "");
 
       setSkills({
         ...moduleRequirementsResponse.data,
@@ -164,7 +168,7 @@ const ApplicationPage1 = ({ userId }) => {
     defaultValues["english_proficiency"] = skills.english_proficiency_id
       ? { 0: skills.english_proficiency_id }
       : {};
-    console.log("defaultValues", defaultValues);
+
     return defaultValues;
   }, [skills]);
 
@@ -394,14 +398,26 @@ const ApplicationPage1 = ({ userId }) => {
 
   const saveMutation = useMutation({
     mutationFn: editSkillsData,
-    onSuccess: () => {
+    onSuccess: (_response, variables) => {
       showToastSuccess(t("DATA_SAVED"));
-      setIsDialogOpen(true);
     },
     onError: (error) => {
       showToastError(t("SUBMIT_FAILED") + error.message);
     },
   });
+
+  const Page2Data = async (formData, showPopup = false) => {
+    try {
+      const transformedData = transformFormDataForBackend(formData);
+      console.log(transformedData);
+
+      if (!transformedData) return;
+      await saveMutation.mutateAsync(transformedData);
+    } catch (error) {
+      console.error("Submit error:", error);
+      showToastError(t("FAILED_SUBMITION_TRY_AGAIN"));
+    }
+  };
 
   // onSubmit
   const onSubmit = async (formData) => {
@@ -461,14 +477,8 @@ const ApplicationPage1 = ({ userId }) => {
     console.log(formData);
 
     console.log("Form Data:", formData);
-    try {
-      const transformedData = transformFormDataForBackend(formData);
-      console.log("Transformed Data for Backend:", transformedData);
-      await saveMutation.mutateAsync(transformedData);
-    } catch (error) {
-      console.error("Submit error:", error);
-      showToastError(t("FAILED_SUBMITION_TRY_AGAIN"));
-    }
+    Page2Data(formData);
+    setIsDialogOpen(true);
   };
 
   // onError
@@ -500,6 +510,8 @@ const ApplicationPage1 = ({ userId }) => {
     navigate("/user/course/App_page2");
   };
 
+  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
+
   if (isLoading) {
     return (
       <div>
@@ -512,8 +524,6 @@ const ApplicationPage1 = ({ userId }) => {
     return <div>There is an Error</div>;
   }
 
-  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
-
   return (
     <div>
       <NavBarUserPages
@@ -524,7 +534,7 @@ const ApplicationPage1 = ({ userId }) => {
         Folder="#C8C8C8"
       />
 
-      <HeaderPage headerText={headerText} />
+      <HeaderPage headerText={headerText} backPath="/user/course" />
 
       {/* Provide form methods via context */}
       <FormProvider {...methods}>
@@ -546,7 +556,10 @@ const ApplicationPage1 = ({ userId }) => {
                     prefix={`requirement_${reqIndex}`}
                     errors={errors}
                   />
-                  <AddModules name={`requirement_${reqIndex}_modules`} />
+                  <AddModules
+                    name={`requirement_${reqIndex}_modules`}
+                    Page2Data={Page2Data}
+                  />
                 </React.Fragment>
               ))}
 
@@ -602,6 +615,7 @@ const ApplicationPage1 = ({ userId }) => {
           </div>
         </form>
       </FormProvider>
+      <InputDisabler isDisabled={isLocked} />
 
       {/* Save Data Popup */}
       <SaveDataPopup

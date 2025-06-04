@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import Header from "../AdminCommonComponents/Header";
+import { Link } from "react-router-dom";
 
 const CreditsTable = () => {
   const [page, setPage] = useState(0);
@@ -61,6 +62,20 @@ const CreditsTable = () => {
         title="Not Fulfilled"
       ></i>
     ),
+    subjectName: (
+      <Link
+        to={`/faculty/module-certificate/${row.subjectName}`}
+        style={{
+          cursor: "pointer",
+          color: "black",
+          fontWeight: "bold",
+          textDecoration: "none",
+        }}
+        title="View Module Certificate"
+      >
+        {row.subjectName}
+      </Link>
+    ),
   }));
 
   const handleCheckboxChange = (column) => {
@@ -69,7 +84,22 @@ const CreditsTable = () => {
 
   return (
     <div>
-      <div>
+      <div
+        style={{
+          marginTop: "50px",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <p
+          style={{
+            textAlign: "center",
+            color: "#31708f",
+            fontWeight: "bold",
+          }}
+        >
+          Modules by Lennard Wigbers pending examination So far,
+        </p>
         <DynamicTable
           columns={Object.entries(columns)
             .filter(([, isVisible]) => isVisible)
@@ -83,6 +113,7 @@ const CreditsTable = () => {
           page={page}
           totalPages={totalPages}
           sortable={true}
+          tableWidth="1500px"
           handleFirstPage={() => setPage(0)}
           handleLastPage={() => setPage(totalPages - 1)}
           handlePreviousPage={() => setPage((prev) => Math.max(prev - 1, 0))}

@@ -13,13 +13,15 @@ const UploadedDocuments = () => {
   const [columns, setColumns] = useState({
     document: true,
     upload_time: true,
-    functions: true,
+    decisionActions: true,
+    managementActions: true,
   });
 
   const [columnsReq, setColumnsReq] = useState({
     document: true,
     upload_time: true,
-    functions: true,
+    decisionActions: true,
+    managementActions: true,
   });
 
   // Document data
@@ -27,35 +29,53 @@ const UploadedDocuments = () => {
     {
       document: "Motivation",
       upload_time: "21-11-2022 09:36",
-      functions: <ButtonGroup document="Motivation" />,
+      decisionActions: <ButtonGroup type="decision" document="Motivation" />,
+      managementActions: <ButtonGroup type="manage" document="Motivation" />,
     },
     {
       document: "CV",
       upload_time: "22-10-2024 06:45",
-      functions: <ButtonGroup document="CV" />,
+      decisionActions: <ButtonGroup type="decision" document="CV" />,
+      managementActions: <ButtonGroup type="manage" document="CV" />,
     },
     {
       document: "Transcript",
       upload_time: "02-06-2024 19:36",
-      functions: <ButtonGroup document="Transcript" />,
+      decisionActions: <ButtonGroup type="decision" document="Transcript" />,
+      managementActions: <ButtonGroup type="manage" document="Transcript" />,
     },
   ];
 
   const required_docs = [
     {
-      document: "University degree certificate including list of all modules",
+      document: "Degree Completion Certificate",
       upload_time: "21-11-2022 09:36",
-      functions: <ButtonGroup document="University Degree Certificate" />,
+      decisionActions: (
+        <ButtonGroup type="decision" document="University Degree Certificate" />
+      ),
+      managementActions: (
+        <ButtonGroup type="manage" document="University Degree Certificate" />
+      ),
     },
     {
       document: "Module descriptions",
       upload_time: "22-10-2024 06:45",
-      functions: <ButtonGroup document="Module Descriptions" />,
+      decisionActions: (
+        <ButtonGroup type="decision" document="Module Descriptions" />
+      ),
+      managementActions: (
+        <ButtonGroup type="manage" document="Module Descriptions" />
+      ),
     },
     {
       document: "Training Certificate",
       upload_time: "02-06-2024 19:36",
-      functions: <ButtonGroup document="Training Certificate" />,
+      decisionActions: (
+        <ButtonGroup type="decision" document="Training Certificate" />
+      ),
+      managementActions: (
+        <ButtonGroup type="manage" document="Training Certificate" />
+      ),
     },
   ];
 
@@ -68,30 +88,12 @@ const UploadedDocuments = () => {
   };
 
   const handleBack = () => {
-    navigate("/Bewerbungsverwaltung");
+    navigate("/faculty/Bewerbungsverwaltung");
   };
 
   return (
     <div>
-      <Header
-        headerDescription="Viewing the uploaded documents by Lennard Wigbers"
-        buttons={[
-          {
-            text: "Back",
-            onClick: handleBack,
-            type: "button",
-            bgColor: "#337AB7",
-            style: { width: "100px" },
-          },
-          {
-            text: "Red",
-            onClick: () => console.log("Clicked"),
-            type: "button",
-            style: { width: "100px" },
-            bgColor: "#D9534F",
-          },
-        ]}
-      />
+      <Header headerDescription="Viewing the uploaded documents by Lennard Wigbers" />
       <div
         style={{
           maxWidth: "1250px",
@@ -174,6 +176,7 @@ const UploadedDocuments = () => {
               field,
             }))}
           rows={pending_docs}
+          tableWidth="1500px"
           page={page}
           sortable={true}
         />
@@ -261,6 +264,7 @@ const UploadedDocuments = () => {
                 label: field.replace(/([A-Z])/g, " "),
                 field,
               }))}
+            tableWidth="1500px"
             rows={required_docs}
             page={page}
             sortable={true}

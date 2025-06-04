@@ -45,7 +45,7 @@ const ListOfRequirements = () => {
   }));
   const navigate = useNavigate();
   const handleBack = () => {
-    navigate("/Bewerbungsverwaltung");
+    navigate("/faculty/Bewerbungsverwaltung");
   };
   return (
     <div>
@@ -64,6 +64,7 @@ const ListOfRequirements = () => {
         />
       </div>
       <DynamicTable
+        tableWidth="1500px"
         columns={columns}
         rows={rowsWithDeleteButtons}
         page={0}

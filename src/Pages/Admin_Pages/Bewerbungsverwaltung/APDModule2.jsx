@@ -6,7 +6,7 @@ const APDModule2 = () => {
   return (
     <>
       <select
-        className="input"
+        className="admin-input-userdata"
         id="degreeType"
         {...register("degreeType-admin")}
       >
@@ -15,25 +15,28 @@ const APDModule2 = () => {
         <option value="other">Other</option>
       </select>
       <input
+        className="admin-input-userdata"
         type="text"
         name="degreeProgramName"
         placeholder="Name of the degree Programm"
         {...register("degreeProgramName-admin")}
       />
       <input
+        className="admin-input-userdata"
         type="text"
         id="collegeName"
         {...register("collegeName-admin")}
         placeholder="Name of College or University"
       />
       <input
+        className="admin-input-userdata"
         type="text"
         id="collegePlace"
         {...register("collegePlace-admin")}
         placeholder="Place of the College or University"
       />
       <select
-        className="input"
+        className="admin-input-userdata"
         id="collegeType"
         {...register("collegeType-admin")}
         placeholder="Select"
@@ -51,8 +54,8 @@ const APDModule2 = () => {
         <option value="other">Other</option>
       </select>
       <select
+        className="admin-input-userdata"
         id="collegeCountry"
-        className="input"
         {...register("collegeCountry-admin")}
       >
         <option value="" disabled>

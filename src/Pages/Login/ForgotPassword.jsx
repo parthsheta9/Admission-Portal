@@ -56,6 +56,7 @@ const ForgotPassword = () => {
 
     try {
       await forgotPassword.mutateAsync(email.trim());
+      localStorage.setItem("resetEmail", email.trim());
       showToastSuccess(t("RESET_EMAIL"));
 
       // Redirect to login page after successful submission

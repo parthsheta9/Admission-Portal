@@ -119,7 +119,7 @@ const AddStuddyAbroad = ({ name, isReadOnly }) => {
                     className="input-design"
                     type="text"
                     placeholder={t("NAME_UNI")}
-                    readOnly={isReadOnly}
+                    disabled={isReadOnly}
                     {...register(`${name}[${index}].university_id`)}
                   >
                     <option value="">{t("PLEASE_SELECT")}</option>

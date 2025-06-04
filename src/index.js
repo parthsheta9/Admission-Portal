@@ -11,6 +11,7 @@ import { UniversityDataProvider } from "./contexts/UniversityData";
 import { IndDepTrainingDataProvider } from "./contexts/IndDepTrainingData";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ToastErrorProvider } from "./contexts/ToastErrorContext";
+import { ApplicationProvider } from "./contexts/ApplicationFormContext";
 
 // Create a QueryClient instance
 const queryClient = new QueryClient();

@@ -17,6 +17,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useUniversityData } from "../../../contexts/UniversityData";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
+import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 
 const ApplicationPage2 = ({}) => {
   const { showToastError, showToastSuccess } = useToastError();
@@ -47,6 +48,7 @@ const ApplicationPage2 = ({}) => {
   };
   const successfulCompMaster = watch("successfulCompletion");
   const failedMaster = watch("failedExam");
+  const [formDataToSubmit, setFormDataToSubmit] = useState(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false); // Controls SaveDataPopup visibility
 
   const watchEnglishProficiency = watch("english_proficiency");
@@ -62,6 +64,10 @@ const ApplicationPage2 = ({}) => {
     queryFn: () => getfurtherInformationData(application_id),
     enabled: Boolean(application_id),
   });
+
+  const isLocked =
+    furtherInformationDataResponse?.data?.status === "Missing Documents";
+  console.log(isLocked);
 
   useEffect(() => {
     if (watchEnglishProficiency) {
@@ -79,7 +85,7 @@ const ApplicationPage2 = ({}) => {
       console.error("🛑 Error submitting application:", error);
 
       // Extracting error details
-      let errorMessage = "Failed to submit application. Please try again.";
+      let errorMessage = t("FAILED_SUBMITION_TRY_AGAIN");
       if (error.response) {
         // Server responded with an error (4xx, 5xx)
         console.error("📌 Server Response:", error.response);
@@ -133,6 +139,9 @@ const ApplicationPage2 = ({}) => {
 
         setValue("privacyPolicy", data.declarations.privacy_statement);
       }
+      if (isLocked) {
+        setValue("privacyPolicy", true);
+      }
 
       if (data?.double_degree_applications?.data) {
         data?.double_degree_applications.data.forEach((dd, idx) => {
@@ -170,33 +179,33 @@ const ApplicationPage2 = ({}) => {
     if (!data.successfulCompletion) {
       setError("successfulCompletion", {
         type: "manual",
-        message: "This field is required",
+        message: t("REQUIRED_FIELD"),
       });
-      errors.push("Please answer the successful completion question.");
+      errors.push(t("SUCCESSFUL_COMPLETION"));
     }
 
     if (!data.doubleDegreeDecision) {
       setError("doubleDegreeDecision", {
         type: "manual",
-        message: "This field is required",
+        message: t("REQUIRED_FIELD"),
       });
-      errors.push("Please answer the Double Degree question.");
+      errors.push(t("DOUBLE_DEGREE_QUESTION"));
     }
 
     if (!data.privacyPolicy) {
       setError("privacyPolicy", {
         type: "manual",
-        message: "You must agree to the privacy policy to continue.",
+        message: t("PRIVACY_POLICY"),
       });
-      errors.push("You must agree to the privacy policy.");
+      errors.push(t("PRIVACY_POLICY"));
     }
 
     if (!data.failedExam) {
       setError("failedExam", {
         type: "manual",
-        message: "This field is required",
+        message: t("REQUIRED_FIELD"),
       });
-      errors.push("Please answer the failed exam question.");
+      errors.push(t("FAILED_EXAM"));
     }
 
     furtherInformationDataResponse?.data?.double_degree_applications?.settings?.forEach(
@@ -207,10 +216,10 @@ const ApplicationPage2 = ({}) => {
         ) {
           setError(`english_proficiency.${index}`, {
             type: "manual",
-            message: "English proficiency is required for this selection.",
+            message: t("ENGLISH_PROFICIENCY_REQUIRED"),
           });
           errors.push(
-            `English proficiency is required for program ${index + 1}.`
+            `${t("ENGLISH_PROFICIENCY_REQUIRED")} program ${index + 1}.`
           );
         }
       }
@@ -219,19 +228,17 @@ const ApplicationPage2 = ({}) => {
     if (data.successfulCompletion === "true" && !data.uniCourseData1) {
       setError("uniCourseData1", {
         type: "manual",
-        message: "This field is required",
+        message: t("REQUIRED_FIELD"),
       });
-      errors.push(
-        "Please enter details about your previous completed master's degree."
-      );
+      errors.push(t("PREVIOUS_COMPLETED_MASTER"));
     }
 
     if (data.failedExam === "true" && !data.uniCourseData2) {
       setError("uniCourseData2", {
         type: "manual",
-        message: "This field is required",
+        message: t("REQUIRED_FIELD"),
       });
-      errors.push("Please enter details about your failed master's program.");
+      errors.push(t("FAILED_MASTER"));
     }
 
     if (errors.length > 0) {
@@ -246,19 +253,35 @@ const ApplicationPage2 = ({}) => {
     return true; // ✅ Return `true` when validation passes
   };
 
-  const bodyText = [<p>Are you sure about saving the Application?</p>];
+  const bodyText = [
+    <p
+      style={{
+        whiteSpace: "pre-line",
+        textAlign: "center",
+        fontSize: "22px",
+      }}
+    >
+      {t("DATA_SAVE_WARNING")}
+    </p>,
+  ];
 
   const handlePopupContinue = () => {
-    setIsDialogOpen(false);
-    navigate("/user/course/App_page3");
+    if (formDataToSubmit) {
+      mutation.mutate(formDataToSubmit, {
+        onSuccess: () => {
+          setIsDialogOpen(false);
+          navigate("/user/course/App_page3");
+        },
+      });
+    }
   };
-
+  // setIsDialogOpen(false);
   const onSubmit = (data) => {
     if (!handleValidation(data)) return;
 
     const transformedData = {
       id: furtherInformationDataResponse?.data?.id,
-      status: furtherInformationDataResponse?.data?.status,
+      status: "Missing Documents",
       double_degree_applications: {
         data: furtherInformationDataResponse?.data?.double_degree_applications?.settings?.map(
           (program, index) => ({
@@ -280,7 +303,8 @@ const ApplicationPage2 = ({}) => {
       },
     };
     console.log(transformedData);
-    mutation.mutate(transformedData);
+    setFormDataToSubmit(transformedData);
+    setIsDialogOpen(true);
   };
 
   const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
@@ -298,7 +322,7 @@ const ApplicationPage2 = ({}) => {
 
       <div
         className="module-container"
-        style={{ marginBottom: "50px", marginTop: "50px" }}
+        style={{ marginBottom: "50px", padding: "50px" }}
       >
         <div className="component-container">
           <FormProvider {...methods}>
@@ -314,13 +338,24 @@ const ApplicationPage2 = ({}) => {
                   const isMultiplePrograms = array.length > 1;
 
                   return (
-                    <div key={programInfo.id} className="p-4 border-b">
-                      <p style={{ fontSize: "30px", fontWeight: "bold" }}>
-                        Double Degree Program with{" "}
-                        {getUniversityName(programInfo.university_id)} in{" "}
+                    <div
+                      key={programInfo.id}
+                      className="p-4 border-b"
+                      style={{
+                        border: "2px red solid",
+                        marginTop: "30px",
+                        border: "2.5px solid #515151",
+                        padding: "30px",
+                        backgroundColor: "#eeeeee",
+                        borderRadius: "20px",
+                      }}
+                    >
+                      <p style={{ fontSize: "35px", fontWeight: "bold" }}>
+                        Double Degree Program {t("WITH")}{" "}
+                        {getUniversityName(programInfo.university_id)} {t("IN")}{" "}
                         {programInfo.semester_type}
                       </p>
-                      <div className="line"></div>
+                      <div style={{ marginTop: "20px" }} className="line"></div>
                       <ProgramDescription
                         description={
                           i18n.language === "de"
@@ -410,18 +445,13 @@ const ApplicationPage2 = ({}) => {
                             options={programInfo?.english_proficiencies_list}
                           />
                         )}
-
-                      <div
-                        style={{ margin: "40px 0px 40px 0px" }}
-                        className="line"
-                      ></div>
                     </div>
                   );
                 }
               )}
 
               {/* Further Mandatory Information */}
-              <div style={{ marginTop: "30px" }}>
+              <div style={{ marginTop: "60px" }}>
                 <p
                   style={{
                     fontSize: "35px",
@@ -566,7 +596,7 @@ const ApplicationPage2 = ({}) => {
               </div>
               {/* Privacy Statement */}
 
-              <div style={{ marginTop: "30px" }}>
+              <div style={{ marginTop: "60px" }}>
                 <p
                   style={{
                     fontSize: "35px",
@@ -577,41 +607,40 @@ const ApplicationPage2 = ({}) => {
                   {t("COMPLETE_AND_TRUTHFUL")}
                 </p>
                 <div className="line"></div>
-                <div
+                <label
                   style={{
                     display: "flex",
                     gap: "20px",
                     marginTop: "25px",
+                    cursor: "pointer",
+                    alignItems: "flex-start",
                   }}
                 >
                   <input
                     type="checkbox"
                     name="privacyPolicy"
+                    disabled={isLocked}
                     {...register("privacyPolicy")}
                     style={{
                       minWidth: "20px",
                       height: "30px",
+                      cursor: "pointer",
                     }}
-                  ></input>
-                  <p
+                  />
+                  <div
                     style={{
                       color: errors.privacyPolicy ? "#a94442" : "black",
                       textAlign: "justify",
+                      cursor: "pointer",
                     }}
                   >
-                    {t("PRIVACY")}
-                    <div>
-                      <p
-                        style={{
-                          marginTop: "20px",
-                        }}
-                        dangerouslySetInnerHTML={{
-                          __html: t("PRIVACY_TWO"),
-                        }}
-                      />
-                    </div>
-                  </p>
-                </div>
+                    <p>{t("PRIVACY")}</p>
+                    <p
+                      style={{ marginTop: "20px" }}
+                      dangerouslySetInnerHTML={{ __html: t("PRIVACY_TWO") }}
+                    />
+                  </div>
+                </label>
 
                 {errors.privacyPolicy && (
                   <p style={{ color: "#a94442", marginTop: "20px" }}>
@@ -626,7 +655,7 @@ const ApplicationPage2 = ({}) => {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
-                  marginTop: "50px",
+                  marginTop: "80px",
                 }}
               >
                 <button
@@ -639,24 +668,25 @@ const ApplicationPage2 = ({}) => {
                   onClick={goBack}
                   type="button"
                 >
-                  Back
+                  {t("BACK")}
                 </button>
                 <button
-                  style={{ margin: "0px", width: "210px" }}
+                  style={{ margin: "0px", width: "150px" }}
                   className="continue-btn"
                   type="submit"
                 >
-                  {t("CONTINUE_SAVE")}
+                  {t("CONTINUE")}
                 </button>
               </div>
             </form>
           </FormProvider>
+          <InputDisabler isDisabled={isLocked} />
           <SaveDataPopup
             headerText="Save Application?"
             bodyText={bodyText}
             isDialogOpen={isDialogOpen}
             setIsDialogOpen={setIsDialogOpen}
-            confirmButtonText="Continue"
+            confirmButtonText={t("CONTINUE_SAVE")}
             cancelButtonText="Cancel"
             handleConfirm={handlePopupContinue}
             buttonColor="#5CB85C"

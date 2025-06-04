@@ -17,7 +17,6 @@ const resources = {
       PROFILE_INFO: `The information about your person, your degree and your university entrance qualification form the basic data of your application and will be saved for further applications. The profile data can be deleted on the homepage via the button "Delete profile data"`,
       "DELETE PROFILE": "Delete Profile",
       "EDIT PROFILE": "Edit Profile",
-      LOGOUT: "Logout",
       MASTER_PROGRAM_NAME: "Master's degree program",
       TERM: "Term",
       APPLICATION: "Application",
@@ -99,7 +98,7 @@ const resources = {
       ADD_STUDY_DEGREE: "Add Study Degree",
       DELETE_STUDY_DEGREE: "Delete Study Degree",
       MODULE_NAME: "Name of the Module",
-      NO_OF_CREDITS: "Number of Credits",
+      NO_OF_CREDITS: "No. of Credits",
       FTA_SEC_2:
         "Query on completed modules in business administration and economics (requirements)",
       FTA_SEC_2_DES:
@@ -145,6 +144,7 @@ const resources = {
       VOCATIONAL_TRAINING: "Vocational Training",
       TYPE_TRAINING: "Type of vocational training",
       TRAINING_COMPANY: "Ausbildungsbetrieb",
+      PRO_EXPERIENCE: "Professional Experience",
       PRO_EXPERIENCE_OUT_TRAINING:
         "Professional experience (outside vocational training)",
       PRO_TRAINING: "Professional Training",
@@ -191,10 +191,12 @@ I am applying in accordance with the information provided above. I certify that 
         "Have you already failed a closely related Master's degree program and lost your right to take the exam?",
       WHICH_COURSE: "Which course of study at which university?",
       INVALID_TOKEN: "Invalid Token",
+      INTERNSHIP: "Internship",
       PRIORITY: "Priority (Number)",
       WITHDRAW: "Withdraw",
       APP_START: "Application Start",
       INVALID_TOKEN: "Invalid Token ",
+      MANDTORY_FIELD: "are mandatory fields.",
       RESET_PASSWORD: "Reset Password",
       NEW_PASSWORD: "New Password",
       CONFIRM_PASSWORD: "Confirm Password",
@@ -251,12 +253,31 @@ I am applying in accordance with the information provided above. I certify that 
       COURSE_HEADER: "ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN",
       GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
         "German or English proficiency is required.",
+      LOGOUT: "LOGOUT",
       HOW_MANY_CREDITS_NEEDED:
         "How many credits need to be obtained to complete your course?",
       MATRICULATION:
         "Matriculation number of the University of Göttingen (only if already available)",
       DOUBLE_DEGREE_APPLY:
         "Would you like to apply for the double degree program?",
+      REQUIRED_FIELD: "This field is required",
+      PRIVACY_POLICY: "You must agree to the privacy policy to continue.",
+      SUCCESSFUL_COMPLETION:
+        "Please answer the successful completion question.",
+      WITH: "with",
+      CONTINUE: "Continue",
+      INTERNSHIPS_DESC:
+        "Please list the three most important internships here:",
+      INTERNSHIPS: "Internship",
+      BACK: "Back",
+      IN: "in",
+      PREVIOUS_COMPLETED_MASTER:
+        "Please enter details about your previous completed master's degree.",
+      FAILED_EXAM: "Please answer the failed exam question.",
+      FAILED_MASTER: "Please enter details about your failed master's program",
+      DOUBLE_DEGREE_QUESTION: "Please answer the Double Degree question.",
+      DATA_SAVE_WARNING:
+        "Are you sure about continuing to next page? \n\n\n After clicking save & continue you cannot change your application data. \n\n\n The only way to change the data would be to withdraw the application and apply again with new application data",
       PRIVACY_TWO:
         "By submitting this form, you confirm that you have read and accept our <a href='http://134.76.17.234/Datenschutzverordnung.pdf' target='_blank' style='color: blue; text-decoration: underline;'>privacy policy</a>.",
     },
@@ -266,10 +287,27 @@ I am applying in accordance with the information provided above. I certify that 
     //Profilebearbeiten
     translation: {
       PRIORITY: "Priorität (Nummer)",
+      CONTINUE: "Fortsetzen",
+      DATA_SAVE_WARNING: "",
+      WITH: "mit",
+      IN: "im",
+      DATA_SAVE_WARNING: `Möchten Sie wirklich zur nächsten Seite gehen? \n\n\n Nach dem Klicken auf „Speichern & Fortsetzen können Sie Ihre Bewerbungsdaten nicht mehr ändern. \n \n\n Die einzige Möglichkeit, die Daten zu ändern, besteht darin, die Bewerbung zurückzuziehen und sich mit neuen Bewerbungsdaten erneut zu bewerben.`,
+      FAILED_MASTER:
+        "Bitte geben Sie Details zu Ihrem nicht bestandenen Masterstudiengang ein.",
+      PREVIOUS_COMPLETED_MASTER:
+        "Geben Sie bitte Angaben zu Ihrem bisherigen Master-Abschluss ein.",
+      FAILED_EXAM: "Bitte beantworten Sie die nicht bestandene Prüfungsfrage.",
       HOW_MANY_CREDITS_NEEDED:
         "Wie viele Leistungspunkte müssen für den Abschluss Ihres Studienganges erworben werden?",
       COURSE_HEADER: "ONLINE-BEWERBUNGSFORMULAR FÜR DEN MASTERSTUDIENGANG",
       DOC_UPLOAD_SUCCESS: "Dokumente erfolgreich hochgeladen !",
+      REQUIRED_FIELD: "Dieses Feld ist erforderlich",
+      DOUBLE_DEGREE_QUESTION:
+        "Bitte beantworten Sie die Frage zum Doppelabschluss.",
+      PRIVACY_POLICY:
+        "Um fortzufahren, müssen Sie der Datenschutzrichtlinie zustimmen.",
+      SUCCESSFUL_COMPLETION:
+        "Bitte beantworten Sie die Frage zum erfolgreichen Abschluss.",
       GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
         "Deutsch- oder Englischkenntnisse sind erforderlich.",
       ENGLISH_PROFICIENCY_REQUIRED: "Englischkenntnisse sind erforderlich.",
@@ -369,7 +407,7 @@ I am applying in accordance with the information provided above. I certify that 
       PROFILE_INFO: `Die Angaben zu Ihrer Person, Ihrem Abschluss und Ihrer Hochschulzugangsberechtigung bilden die Basisdaten Ihrer Bewerbung und werden für weitere Bewerbungen gespeichert. Die Profildaten können auf der Homepage über den Button "Profildaten löschen" gelöscht werden.`,
       "DELETE PROFILE": "Profil löschen",
       "EDIT PROFILE": "Profil bearbeiten",
-      LOGOUT: "Abmelden",
+      LOGOUT: "ABMELDEN",
       MASTER_PROGRAM_NAME: "Masterstudiengang",
       TERM: "Semester",
       APPLICATION: "Bewerbung",
@@ -406,6 +444,7 @@ I am applying in accordance with the information provided above. I certify that 
       ALPHABRIC: "Alphabetische Skala",
       GERMAN: "Deutsch",
       ENGLISH: "Englisch",
+      BACK: "Zurück",
       GRADE_DESC:
         'Bitte folgendes Feld ausfüllen, wenn die Note nach dem <strong>"deutschen" Notensystem</strong>  mit der Note 1,0 als beste Note und 4,0 als schlechteste Note zum Bestehen vergeben wurde',
       FINAL_GRADE: "Eigene Note",
@@ -456,6 +495,7 @@ I am applying in accordance with the information provided above. I certify that 
       ADD_MODULE: "Module hinzufügen",
       DELETE_MODULE: "Module Löschen",
       MODULE_NAME: "Modulname",
+      MANDTORY_FIELD: "sind Pflichtfelder.",
       NO_OF_CREDITS: "Anzahl an Credits",
       FTA_SEC_2:
         "Abfrage zu absolvierten Modulen in Betriebswirtschaftslehre und Volkswirtschaftslehre (Voraussetzungen)",
@@ -463,7 +503,7 @@ I am applying in accordance with the information provided above. I certify that 
         'Bitte geben Sie an, ob Sie die nach § 2 der Ordnung über die Zugangsvoraussetzungen und über die Zulassung für den Master-Studiengang "Finanzen, Rechnungswesen und Steuern" erforderlichen Leistungen im entsprechenden Umfang bereits erfolgreich absolviert haben:',
       FTA_SEC_3:
         "Abfrage zu absolvierten Modulen in EInhornforschung (Voraussetzungen)",
-      CONTINUE_SAVE: "Speichern & Weiter",
+      CONTINUE_SAVE: "Speichern & Fortsetzen",
       FIRST_SEC_FTA:
         "Im 1. Abschnitt Mathematik, Statistik oder Ökonometrie  haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
       SECOND_SEC_FTA:
@@ -509,6 +549,7 @@ I am applying in accordance with the information provided above. I certify that 
       VOCATIONAL_TRAINING: "Berufliche Ausbildung",
       TYPE_TRAINING: "Art der beruflichen Ausbildung",
       TRAINING_COMPANY: "Ausbildungsbetrieb",
+      PRO_EXPERIENCE: "Berufserfahrungen",
       PRO_EXPERIENCE_OUT_TRAINING:
         "Berufserfahrungen (außerhalb der beruflichen Ausbildung)",
       PRO_TRAINING: "Berufliche Ausbildung",
@@ -546,6 +587,7 @@ i18n
   .use(initReactI18next) // Passes i18n down to react-i18next
   .init({
     resources,
+    lng: "de",
     fallbackLng: "de", // Use English if the detected language is not available
     interpolation: {
       escapeValue: false, // React already does escaping

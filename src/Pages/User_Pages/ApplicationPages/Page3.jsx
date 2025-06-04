@@ -69,9 +69,14 @@ const ApplicationPage3 = () => {
           alreadyUploaded: Boolean(
             uploadDocsDataResponse.data?.[doc.document_id]?.existing
           ),
+          askExisting: doc.ask_existing || false,
+          existing:
+            uploadDocsDataResponse.data?.[doc.document_id]?.existing || false,
         }));
 
       setDocuments(allDocuments);
+      const filteredAppDocs = application_documents.data?.filter(Boolean) || [];
+      console.log("📄 Documents uploaded from backend:", filteredAppDocs);
       setGetCallDocs(
         uploadDocsDataResponse.data.application_documents.data.filter(
           (doc) => doc !== null
@@ -238,58 +243,88 @@ const ApplicationPage3 = () => {
                   t={t}
                 />
 
-                {getCallDocs?.some(
-                  (uploadedDoc) => uploadedDoc.document_id === doc.id
-                ) && (
-                  <div
-                    style={{
-                      marginTop: "10px",
-                      padding: "10px",
-                      backgroundColor: "#f5f5f5",
-                      borderRadius: "5px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <span
+                {(() => {
+                  const matchedDoc = getCallDocs.find(
+                    (uploadedDoc) => uploadedDoc.document_id === doc.id
+                  );
+
+                  const alreadyUploadedTitle = matchedDoc?.title;
+                  const newUpload = uploadedFiles[doc.id];
+
+                  if (!alreadyUploadedTitle && !newUpload) return null;
+
+                  const fileName = alreadyUploadedTitle || newUpload.name;
+                  const fileUrl = alreadyUploadedTitle
+                    ? `/application_documents/application_${application_id}/${alreadyUploadedTitle}`
+                    : URL.createObjectURL(newUpload); // local file preview
+
+                  return (
+                    <div
                       style={{
-                        fontWeight: "bold",
-                      }}
-                    >
-                      Uploaded:{" "}
-                      {
-                        getCallDocs.find(
-                          (uploadedDoc) => uploadedDoc.document_id === doc.id
-                        )?.title
-                      }
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreviewUrl(
-                          getCallDocs.find(
-                            (uploadedDoc) => uploadedDoc.document_id === doc.id
-                          )?.file
-                        )
-                      }
-                      className="continue-btn"
-                      style={{
-                        padding: "5px 10px",
-                        width: "120px",
-                        height: "50px",
-                        cursor: "pointer",
-                        backgroundColor: "#337ab7",
-                        color: "white",
-                        border: "none",
+                        marginTop: "10px",
+                        padding: "10px",
+                        height: "80px",
+                        backgroundColor: "#f5f5f5",
                         borderRadius: "5px",
-                        margin: "0px 20px 0px 20px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "20px",
                       }}
                     >
-                      Preview
-                    </button>
-                  </div>
-                )}
+                      <span style={{ fontWeight: "bold" }}>
+                        Uploaded: {fileName}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => setPreviewUrl(fileUrl)}
+                        style={{
+                          padding: "5px 10px",
+                          width: "120px",
+                          fontSize: "22px",
+                          height: "50px",
+                          margin: "0px 30px",
+                          cursor: "pointer",
+                          backgroundColor: "#337ab7",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "5px",
+                        }}
+                      >
+                        Preview
+                      </button>
+
+                      {newUpload && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            URL.revokeObjectURL(fileUrl); // cleanup
+                            setUploadedFiles((prev) => {
+                              const copy = { ...prev };
+                              delete copy[doc.id];
+                              return copy;
+                            });
+                          }}
+                          title="Remove uploaded file"
+                          style={{
+                            fontSize: "20px",
+                            fontWeight: "bold",
+                            backgroundColor: "#dc3545",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "50%",
+                            width: "35px",
+                            height: "35px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             ))}
 

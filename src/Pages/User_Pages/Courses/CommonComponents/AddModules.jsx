@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useUniversityData } from "../../../../contexts/UniversityData";
 import "./Module.css";
 
-const AddModules = ({ name }) => {
+const AddModules = ({ name, Page2Data }) => {
   const { control, register, setValue, getValues } = useFormContext();
   const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({ control, name });
@@ -130,9 +130,9 @@ const AddModules = ({ name }) => {
 
             {index === 0 ? (
               <button
-                style={{ maxWidth: "100%" }}
                 type="button"
-                className="dynamic-input-element"
+                style={{ minWidth: "85.59px" }}
+                className="dynamic-input-element "
                 disabled
               >
                 -
@@ -141,6 +141,7 @@ const AddModules = ({ name }) => {
               <button
                 type="button"
                 className="dynamic-input-element delete-btn"
+                style={{ cursor: "pointer" }}
                 onClick={() => {
                   remove(index);
                   setUniversityNames((prev) => {
@@ -153,6 +154,8 @@ const AddModules = ({ name }) => {
                     delete updated[index];
                     return updated;
                   });
+                  const updatedFormData = getValues();
+                  Page2Data(updatedFormData, false);
                 }}
               >
                 Delete
@@ -183,6 +186,7 @@ const AddModules = ({ name }) => {
             width: "240px",
             height: "50px",
             fontSize: "22px",
+            cursor: "pointer",
           }}
         >
           {t("ADD_MODULE")}

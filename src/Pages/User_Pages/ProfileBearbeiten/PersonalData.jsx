@@ -78,9 +78,15 @@ const PersonalData = ({
         <p style={{ fontSize: "35px" }} className="sec-header">
           {sec_heading}{" "}
         </p>
+        <span style={{ color: "red", fontSize: "25px" }}>
+          * {t("MANDTORY_FIELD")}
+        </span>
         <div className="subtle-line"></div>
         <div className="form-group">
-          <label htmlFor="lastname">{t("LASTNAME")} :</label>
+          <label htmlFor="lastname">
+            {t("LASTNAME")}:{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="text"
@@ -91,8 +97,10 @@ const PersonalData = ({
             })}
             readOnly={isReadOnly}
           />
-
-          <label htmlFor="firstname">{t("FIRSTNAME")} :</label>
+          <label htmlFor="firstname">
+            {t("FIRSTNAME")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="text"
@@ -103,8 +111,10 @@ const PersonalData = ({
             })}
             readOnly={isReadOnly}
           />
-
-          <label htmlFor="gender">{t("GENDER")} :</label>
+          <label htmlFor="gender">
+            {t("GENDER")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <select
             className="input"
             id="gender"
@@ -121,8 +131,10 @@ const PersonalData = ({
             <option value="W">Female</option>
             <option value="U">Diverse</option>
           </select>
-
-          <label htmlFor="birthdate">{t("BIRTHDATE")} :</label>
+          <label htmlFor="birthdate">
+            {t("BIRTHDATE")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="date"
@@ -131,8 +143,10 @@ const PersonalData = ({
             {...register("birthdate")}
             readOnly={isReadOnly}
           />
-
-          <label>{t("BIRTHCOUNTRY")} :</label>
+          <label>
+            {t("BIRTHCOUNTRY")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <select
             className="input"
             type="text"
@@ -150,8 +164,10 @@ const PersonalData = ({
               </option>
             ))}
           </select>
-
-          <label htmlFor="city_of_birth">{t("BIRTHPLACE")} :</label>
+          <label htmlFor="city_of_birth">
+            {t("BIRTHPLACE")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="text"
@@ -160,8 +176,10 @@ const PersonalData = ({
             placeholder={t("BIRTHPLACE")}
             readOnly={isReadOnly}
           />
-
-          <label htmlFor="nationality_id">{t("CITIZENSHIP")} :</label>
+          <label htmlFor="nationality_id">
+            {t("CITIZENSHIP")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <select
             className="input"
             type="text"
@@ -179,8 +197,10 @@ const PersonalData = ({
               </option>
             ))}
           </select>
-
-          <label htmlFor="address">{t("STREET_AND_HOUSENUMBER")} :</label>
+          <label htmlFor="address">
+            {t("STREET_AND_HOUSENUMBER")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="text"
@@ -189,8 +209,10 @@ const PersonalData = ({
             {...register("address")}
             readOnly={isReadOnly}
           />
-
-          <label htmlFor="addition_to_address">{t("ADDRESS")} :</label>
+          <label htmlFor="addition_to_address">
+            {t("ADDRESS")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="text"
@@ -199,8 +221,10 @@ const PersonalData = ({
             {...register("addition_to_address")}
             readOnly={isReadOnly}
           />
-
-          <label>{t("COUNTRY")} :</label>
+          <label>
+            {t("COUNTRY")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <select
             type="text"
             className="input"
@@ -218,8 +242,10 @@ const PersonalData = ({
               </option>
             ))}
           </select>
-
-          <label htmlFor="postal_code">{t("PINCODE")} :</label>
+          <label htmlFor="postal_code">
+            {t("PINCODE")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="text"
@@ -228,8 +254,10 @@ const PersonalData = ({
             {...register("postal_code")}
             readOnly={isReadOnly}
           />
-
-          <label htmlFor="city">{t("PLACE")} :</label>
+          <label htmlFor="city">
+            {t("PLACE")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="text"
@@ -238,8 +266,10 @@ const PersonalData = ({
             placeholder={t("PLACE")}
             readOnly={isReadOnly}
           />
-
-          <label htmlFor="telephone">{t("PHONE_NUMBER")} :</label>
+          <label htmlFor="telephone">
+            {t("PHONE_NUMBER")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
+          </label>
           <input
             className="input-design"
             type="number"

@@ -64,8 +64,6 @@ const AddInternships = ({ name, isReadOnly }) => {
         setValue,
         name
       );
-
-      console.log("indList", indList);
     }
   }, [fields, countryList, depList, indList, mapFieldValues, setValue, name]);
 

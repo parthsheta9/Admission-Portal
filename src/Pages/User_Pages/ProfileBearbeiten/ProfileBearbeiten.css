@@ -10,7 +10,7 @@
 .profile-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 35px;
   max-width: 1500px; /* Set a consistent max-width for all profile forms */
   padding: 20px;
   margin: 0 auto; /* Center the form on larger screens */
@@ -23,7 +23,7 @@
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   align-items: center;
-  gap: 25px;
+  gap: 35px;
 }
 
 .form-group label {
@@ -171,6 +171,7 @@
   margin-top: 60px;
   text-align: center;
 }
+
 .center-button {
   display: flex;
   justify-content: flex-end;
@@ -235,7 +236,6 @@ select[disabled]:hover {
 @media screen and (min-width: 1200px) {
   .form-group {
     grid-template-columns: 1fr 1fr;
-    gap: 50px;
   }
 
   .form-group label {
@@ -278,7 +278,6 @@ select[disabled]:hover {
 @media screen and (min-width: 768px) and (max-width: 991px) {
   .form-group {
     grid-template-columns: 1fr 1fr;
-    gap: 15px;
   }
 
   .form-group label {
@@ -303,7 +302,6 @@ select[disabled]:hover {
 @media screen and (max-width: 767px) {
   .form-group {
     grid-template-columns: 1fr;
-    gap: 15px;
   }
 
   .form-group label {
@@ -329,7 +327,6 @@ select[disabled]:hover {
 @media screen and (max-width: 576px) {
   .form-group {
     grid-template-columns: 1fr;
-    gap: 10px;
   }
 
   .form-group label {

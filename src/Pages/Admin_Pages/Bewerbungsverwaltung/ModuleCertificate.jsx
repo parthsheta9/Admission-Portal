@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import Header from "../AdminCommonComponents/Header";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import { useNavigate } from "react-router-dom";
-import CreditsTable from "./CreditsTable";
+import { useParams } from "react-router-dom";
+import ButtonGroup from "./ButtonGroup";
 
 const ModuleCertificate = () => {
   const navigate = useNavigate();
@@ -10,38 +11,54 @@ const ModuleCertificate = () => {
   const [search, setSearch] = useState("");
   const rowsPerPage = 10;
   const [showDropdown, setShowDropdown] = useState(false);
+  const { subjectName } = useParams();
 
   const [columns, setColumns] = useState({
-    moduleName: true,
-    credits: true,
-    university: true,
-    level: true,
-    applicants: true,
+    Modulname: true,
+    Credits: true,
+    Universität: true,
+    Level: true,
+    Eintragende: true,
   });
 
   const totalPages = 5;
 
   const rows = [
     {
-      moduleName: "Data Structures",
-      credits: 5,
-      university: "University of Göttingen",
-      level: "Undergraduate",
-      applicants: 30,
+      Modulname: "Data Structures",
+      Credits: 5,
+      Universität: "University of Göttingen",
+      Level: (
+        <div style={{ display: "flex", gap: "5px" }}>
+          <ButtonGroup type="decision" document="Motivation" />
+          <ButtonGroup type="manage" document="Motivation" />
+        </div>
+      ),
+      Eintragende: "Applicants",
     },
     {
-      moduleName: "Software Engineering",
-      credits: 6,
-      university: "University of Göttingen",
-      level: "Postgraduate",
-      applicants: 25,
+      Modulname: "Software Engineering",
+      Credits: 6,
+      Universität: "University of Göttingen",
+      Level: (
+        <div style={{ display: "flex", gap: "5px" }}>
+          <ButtonGroup type="decision" document="Motivation" />
+          <ButtonGroup type="manage" document="Motivation" />
+        </div>
+      ),
+      Eintragende: "Applicants",
     },
     {
-      moduleName: "Algorithms",
-      credits: 4,
-      university: "University of Göttingen",
-      level: "Undergraduate",
-      applicants: 20,
+      Modulname: "Algorithms",
+      Credits: 4,
+      Universität: "University of Göttingen",
+      Level: (
+        <div style={{ display: "flex", gap: "5px" }}>
+          <ButtonGroup type="decision" document="Motivation" />
+          <ButtonGroup type="manage" document="Motivation" />
+        </div>
+      ),
+      Eintragende: "Applicants",
     },
   ];
 
@@ -61,7 +78,7 @@ const ModuleCertificate = () => {
   const handlePageClick = (newPage) => setPage(newPage);
 
   const handleBack = () => {
-    navigate("/Bewerbungsverwaltung");
+    navigate("/faculty/Bewerbungsverwaltung");
   };
   return (
     <div>
@@ -75,12 +92,6 @@ const ModuleCertificate = () => {
               type: "button",
               bgColor: "#337AB7",
               style: { width: "250px" },
-            },
-            {
-              text: "Additional Language information",
-              onClick: () => console.log("Clicked"),
-              type: "button",
-              style: { width: "310px" },
             },
           ]}
         >
@@ -119,24 +130,6 @@ const ModuleCertificate = () => {
           alignItems: "center",
         }}
       >
-        <div
-          style={{
-            marginTop: "50px",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <p
-            style={{
-              textAlign: "center",
-              color: "#31708f",
-              fontWeight: "bold",
-            }}
-          >
-            Modules by Lennard Wigbers pending examination So far,
-          </p>
-          <CreditsTable />
-        </div>
         <div
           style={{
             display: "flex",
@@ -189,6 +182,23 @@ const ModuleCertificate = () => {
             )}
           </div>
         </div>
+        <div
+          style={{
+            maxWidth: "1250px",
+            display: "flex",
+            marginTop: "40px",
+            marginBottom: "40px",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {subjectName && (
+            <h2 style={{ color: "#31708f", marginTop: "30px" }}>
+              Module Certificate View for: <strong>{subjectName}</strong>
+            </h2>
+          )}
+        </div>
 
         <DynamicTable
           columns={Object.entries(columns)
@@ -198,8 +208,7 @@ const ModuleCertificate = () => {
               field,
             }))}
           rows={rows}
-          page={page}
-          totalPages={totalPages}
+          tableWidth="1500px"
           handleFirstPage={handleFirstPage}
           handleLastPage={handleLastPage}
           handlePreviousPage={handlePreviousPage}
@@ -212,30 +221,3 @@ const ModuleCertificate = () => {
 };
 
 export default ModuleCertificate;
-
-{
-  /**<select
-          className="dynamic-input-element"
-          value={moduleCategory}
-          onChange={(e) => setModuleCategory(e.target.value)}
-          style={{ width: "100%", minWidth: "400px" }}
-        >
-          <option value="Please select the study program">
-            Please select the study program
-          </option>
-          <option value="FinTaxAcc">FinTaxAcc</option>
-          <option value="MathEcoStat">MathEcoStat</option>
-        </select>
-        <select
-          className="dynamic-input-element"
-          value={moduleCategory}
-          onChange={(e) => setModuleCategory(e.target.value)}
-          style={{ width: "100%", minWidth: "400px" }}
-        >
-          <option value="Please select the Semester">
-            Please select the Semester
-          </option>
-          <option value="Winter 2024-25">Winter 2024-25</option>
-          <option value="Summer 2025">Summer 2025</option>
-        </select> */
-}

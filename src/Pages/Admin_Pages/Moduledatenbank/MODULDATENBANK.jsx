@@ -285,6 +285,7 @@ const MODULDATENBANK = () => {
               rows={rowsWithFeatures}
               page={page}
               totalPages={totalPages}
+              tableWidth="1600px"
               handleFirstPage={handleFirstPage}
               handleLastPage={handleLastPage}
               handlePreviousPage={handlePreviousPage}

@@ -22,10 +22,16 @@ import {
 } from "../../../Apis/User_Apis/ApplicantData_APIs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToastError } from "../../../contexts/ToastErrorContext";
+import { useAuth } from "../../../contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { useLogout } from "../../../Hooks/useAuth";
 
 const ProfileBearbeiten = ({ userId }) => {
   const { t, i18n } = useTranslation();
+  const { logout: authLogout } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
   const { showToastError, showToastSuccess } = useToastError();
   //const applicant_id = "ff02d474-5a02-4197-8cee-be0eadab04b3";
   const applicant_id = userId;
@@ -342,6 +348,10 @@ const ProfileBearbeiten = ({ userId }) => {
       },
     });
   };
+  const handleClick = () => {
+    navigate("/user/course");
+  };
+
   if (isLoading) {
     return (
       <div>
@@ -356,10 +366,11 @@ const ProfileBearbeiten = ({ userId }) => {
   return (
     <div>
       <HeaderPage
-        headerText=" PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE
+        headerText="PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE
           FACULTY OF ECONOMIC SCIENCES OF THE GEORG-AUGUST-UNIVERSITY OF
           GÖTTINGEN"
         homeButton={true}
+        hideLogout={false}
       ></HeaderPage>
 
       <FormProvider {...methods}>
@@ -376,6 +387,12 @@ const ProfileBearbeiten = ({ userId }) => {
               }
               country_of_birth_id={
                 applicantPersonalDataResponse?.data?.country_of_birth_id
+              }
+            />
+
+            <CertificateData
+              qualification_country_id={
+                applicantPersonalDataResponse?.data?.qualification_country_id
               }
             />
 
@@ -469,11 +486,7 @@ const ProfileBearbeiten = ({ userId }) => {
                 {t("ADD_STUDY_DEGREE")}
               </button>
             </div>
-            <CertificateData
-              qualification_country_id={
-                applicantPersonalDataResponse?.data?.qualification_country_id
-              }
-            />
+
             <div className="center-button">
               <button
                 type="submit"
