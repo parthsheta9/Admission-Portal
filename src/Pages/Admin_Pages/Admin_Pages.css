@@ -127,7 +127,7 @@
   width: 600px;
   gap: 37px;
   flex-direction: column;
-  margin-top: 479px;
+  margin-top: 197px;
 }
 
 .admin-input-userdata {
@@ -178,4 +178,28 @@
 
 input[type="text"]:focus + .dropdown-list {
   display: block; /* Ensure dropdown is visible when input is focused */
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #337ab7;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+}
+
+input[type="checkbox"]:checked {
+  background-color: #5cb85c;
+  border-color: #5cb85c;
+}
+
+input[type="checkbox"]:checked::after {
+  content: "✔";
+  color: white;
+  font-size: 16px;
+  position: absolute;
+  top: -2px;
+  left: 4px;
 }

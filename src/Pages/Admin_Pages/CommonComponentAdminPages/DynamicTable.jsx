@@ -58,7 +58,6 @@ const DynamicTable = ({
     <div
       style={{
         marginTop: "50px",
-        width: "100%",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
@@ -67,10 +66,7 @@ const DynamicTable = ({
     >
       <div style={{ width: tableWidth }}>
         <TableContainer component={Paper}>
-          <Table
-            sx={{ tableLayout: "fixed", minWidth: 650 }} // Ensure fixed table layout
-            aria-label="dynamic table"
-          >
+          <Table sx={{ minWidth: 650 }} aria-label="dynamic table">
             <TableHead>
               <TableRow>
                 {columns.map((column, index) => (
@@ -78,12 +74,9 @@ const DynamicTable = ({
                     key={index}
                     align="center" // Center the column name
                     style={{
+                      fontSize: "22px",
+                      height: "100px",
                       fontWeight: "bold",
-                      fontSize: "18px",
-                      width:
-                        index === columns.length - 1
-                          ? "400px"
-                          : column.width || `${100 / columns.length}%`, // Distribute column widths evenly
                     }}
                     onMouseEnter={() => setHoveredColumn(column.field)} // Set hovered column on mouse enter
                     onMouseLeave={() => setHoveredColumn(null)} // Clear hovered column on mouse leave
@@ -116,7 +109,10 @@ const DynamicTable = ({
               {sortedRows.map((row, rowIndex) => (
                 <TableRow
                   key={rowIndex}
-                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                  sx={{
+                    ...row._rowStyle,
+                    "&:last-child td, &:last-child th": { border: 0 },
+                  }}
                 >
                   {columns.map((column, colIndex) => (
                     <TableCell
@@ -124,10 +120,6 @@ const DynamicTable = ({
                       align="center"
                       style={{
                         fontSize: "18px",
-                        width:
-                          colIndex === columns.length - 1
-                            ? "auto"
-                            : column.width || `${100 / columns.length}%`,
                       }}
                     >
                       {row[column.field]}

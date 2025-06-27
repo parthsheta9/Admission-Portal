@@ -125,50 +125,61 @@ const ApplicationPage3 = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (Object.keys(uploadedFiles).length === 0) {
-      showToastError(t("NO_FILE_SELECTED"));
-      return;
-    }
-
-    setIsSubmitting(true);
+    // 1) Prepare FormData
     const formData = new FormData();
+
+    // 2) Build a combined documentData object
     const documentData = {};
 
-    Object.entries(uploadedFiles).forEach(([uuid, file]) => {
-      const docItem = documents.find((d) => d.id === uuid);
+    // 2a) First, include all existing docs from the backend
+    getCallDocs.forEach((doc) => {
+      // `doc` shape assumed: { document_id, title, uploaded_at, ... }
+      documentData[doc.document_id] = {
+        relevant_document_id: doc.document_id,
+        title: doc.title,
+        existing: true,
+        uploaded_at: doc.uploaded_at, // or doc.uploaded_at from backend
+      };
+    });
 
-      if (!docItem) {
-        console.error(`❌ No matching document found for UUID: ${uuid}`);
-        showToastError(`Invalid document: ${uuid}`);
-        return;
-      }
+    // 2b) Then, merge in any newly selected files (overwriting if same id)
+    Object.entries(uploadedFiles).forEach(([docId, file]) => {
+      // append the new File to FormData
+      formData.append(docId, file);
 
-      formData.append(uuid, file);
-      documentData[uuid] = {
-        relevant_document_id: docItem.relevant_document_id,
+      documentData[docId] = {
+        relevant_document_id: documents.find((d) => d.id === docId)
+          .relevant_document_id,
         title: file.name,
         existing: false,
         uploaded_at: new Date().toISOString(),
       };
     });
 
+    // 3) Append your JSON payload
     formData.append(
       "data",
-      JSON.stringify({ id: application_id, documents: documentData })
+      JSON.stringify({
+        id: application_id,
+        documents: documentData,
+      })
     );
 
-    // 🔍 Log FormData contents BEFORE sending
-    console.log("📤 Sending FormData to backend...");
-    for (const [key, value] of formData.entries()) {
-      console.log(key, key === "data" ? JSON.parse(value) : value.name);
+    // 🔍 (Optional) inspect what you’re sending
+    console.log("📤 FormData entries:");
+    for (let [key, val] of formData.entries()) {
+      console.log(key, key === "data" ? JSON.parse(val) : val.name || val);
     }
 
+    // 4) Fire the mutation
+    setIsSubmitting(true);
     try {
       await uploadMutation.mutateAsync(formData);
       showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
-    } catch (error) {
-      console.error("❌ Upload failed. Error details:", error);
-      showToastError(error.message || t("FAILED_DOC_UPLOAD"));
+      queryClient.invalidateQueries(["uploadDocsData", application_id]);
+    } catch (err) {
+      console.error("❌ Upload failed:", err);
+      showToastError(err.message || t("FAILED_DOC_UPLOAD"));
     } finally {
       setIsSubmitting(false);
     }
@@ -252,11 +263,15 @@ const ApplicationPage3 = () => {
                   const newUpload = uploadedFiles[doc.id];
 
                   if (!alreadyUploadedTitle && !newUpload) return null;
-
+                  const BASE_URL =
+                    "https://masterbewerberportal.wiwi.uni-goettingen.de/media";
                   const fileName = alreadyUploadedTitle || newUpload.name;
-                  const fileUrl = alreadyUploadedTitle
-                    ? `/application_documents/application_${application_id}/${alreadyUploadedTitle}`
-                    : URL.createObjectURL(newUpload); // local file preview
+                  const fileUrl =
+                    alreadyUploadedTitle && matchedDoc?.file
+                      ? `${BASE_URL}/${matchedDoc.file}`
+                      : newUpload
+                      ? URL.createObjectURL(newUpload)
+                      : null;
 
                   return (
                     <div
@@ -278,7 +293,7 @@ const ApplicationPage3 = () => {
 
                       <button
                         type="button"
-                        onClick={() => setPreviewUrl(fileUrl)}
+                        onClick={() => setPreviewUrl(fileUrl, "_blank")}
                         style={{
                           padding: "5px 10px",
                           width: "120px",

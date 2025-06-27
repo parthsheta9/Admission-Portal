@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import PersonalData from "../../User_Pages/ProfileBearbeiten/PersonalData";
 import "../../User_Pages/ProfileBearbeiten/ProfileBearbeiten.css";
@@ -12,22 +12,31 @@ import CertificateData from "../../User_Pages/ProfileBearbeiten/CertificateData"
 import FurtherInformaton from "./FurtherInformaton";
 import APDModule4 from "./APDModule4";
 import APDModule5 from "./APDModule5";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getApplicantPersonalData } from "../../../Apis/User_Apis/ApplicantData_APIs";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getApplicantPersonalData } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import AdminDegreeData from "./AdminDegreeData";
+import { updateApplicantPersonalDataAdmin } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 
 const AdminPersonalData = () => {
   const methods = useForm(); // Correct variable name
   const { register } = methods; // Accessing register from methods
-  const applicant_id = "7a63c97d-f84c-4606-bfff-2b15a7c7ee53";
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const application_id = "7a63c97d-f84c-4606-bfff-2b15a7c7ee53";
   const {
     data: applicantPersonalDataResponse,
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["applicantPersonalData", applicant_id],
-    queryFn: () => getApplicantPersonalData(applicant_id),
-    enabled: Boolean(applicant_id),
+    queryKey: ["applicantPersonalData", application_id],
+    queryFn: () => getApplicantPersonalData({ application_id }),
+    enabled: Boolean(application_id),
   });
+
+  console.log(applicantPersonalDataResponse);
   const {
     setValue,
     watch,
@@ -35,6 +44,11 @@ const AdminPersonalData = () => {
     control,
     formState: { errors },
   } = methods;
+
+  const staticDegrees = JSON.parse(
+    JSON.stringify(applicantPersonalDataResponse?.data?.study_degrees || [])
+  );
+
   useEffect(() => {
     const PersonalData = applicantPersonalDataResponse?.data;
     const studyDegrees =
@@ -83,6 +97,7 @@ const AdminPersonalData = () => {
               further_degrees_yes: degree.further_degrees_yes || "",
               credits: degree.credits ? String(degree.credits) : "",
               credits_other_university: degree.credits_other_university || "",
+              grade: degree.grade || "",
               grade_german: degree.grade_german || "",
               grade_numerical: degree.grade_numerical || "",
               grade_numerical_best: degree.grade_numerical_best || "",
@@ -96,6 +111,73 @@ const AdminPersonalData = () => {
     }
   }, [applicantPersonalDataResponse?.data, setValue]);
 
+  const saveMutation = useMutation({
+    mutationFn: ({ application_id, payload }) =>
+      updateApplicantPersonalDataAdmin({ application_id, payload }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["applicantPersonalData", application_id],
+      });
+    },
+    onError: (err) => {
+      console.error("Save failed", err);
+    },
+  });
+
+  const onSubmit = (formData) => {
+    const base = applicantPersonalDataResponse?.data || {};
+
+    // 1) Map the top‐level APDModule1 fields:
+    const topLevel = {
+      applicant_id: applicantPersonalDataResponse?.data?.applicant_id,
+      firstname: formData["firstname-admin"],
+      lastname: formData["lastname-admin"],
+      gender: formData.gender,
+      birthdate: formData["birthdate-admin"],
+      country_of_birth_id: formData["country-of-birth-admin"],
+      city_of_birth: formData["place-of-birth-admin"],
+      nationality_id: formData["nationality-admin"],
+      address: formData["address-admin"],
+      addition_to_address: formData["additional-address-admin"],
+      address_country_id: formData.country,
+      city: formData["city-admin"],
+      telephone: formData["phone-number-admin"],
+    };
+
+    // 2) Map the nested study_degrees array:
+    const study_degrees = (formData.study_degrees || []).map((deg, idx) => ({
+      // preserve existing identifiers so the backend knows which to update
+      id: staticDegrees[idx].id,
+      personal_data_id: staticDegrees[idx].personal_data_id,
+      university_id: deg.university_id,
+      type: deg.type,
+      name: deg.name,
+      university_type: deg.university_type,
+      university_type_other: deg.university_type_other,
+      university_city: deg.university_city,
+      university_country_id: deg.university_country_id,
+      maximum_credits: Number(deg.maximum_credits),
+      finished_thesis: deg.finished_thesis === "Yes",
+      finished_degree: deg.finished_degree === "Yes",
+      finished_certificate: deg.finished_certificate === "Yes",
+      credits: deg.credits ? Number(deg.credits) : null,
+      grade: deg.grade,
+      grade_german: deg.grade_german,
+      grade_numerical: deg.grade_numerical,
+      grade_other: deg.grade_other,
+    }));
+
+    // 3) Combine into final payload:
+    const payload = {
+      ...base,
+      ...topLevel,
+      original: false,
+      study_degrees,
+    };
+
+    saveMutation.mutate({ application_id, payload });
+  };
+
   return (
     <div>
       <FormProvider {...methods}>
@@ -106,12 +188,13 @@ const AdminPersonalData = () => {
             alignItems: "center",
             flexDirection: "column",
           }}
-          onSubmit={methods.handleSubmit((data) => console.log(data))}
+          onSubmit={methods.handleSubmit(onSubmit)}
         >
           <div className="admin-userInputedData">
             <PersonalData
               isReadOnly={true}
               sec_heading={"1st  Personal Information"}
+              selectiveHeading={false}
             />
             <div className="admin-userChangedData">
               <APDModule1 />
@@ -130,80 +213,112 @@ const AdminPersonalData = () => {
           </div>
 
           {applicantPersonalDataResponse?.data?.study_degrees.map(
-            (field, index) => (
-              <div key={field.id}>
-                <div>
-                  <div
-                    style={{ marginTop: "60px" }}
-                    className="admin-userInputedData"
-                  >
-                    <div style={{ width: "1075px" }}>
-                      <UniData
-                        sec_heading={
-                          "2nd  degree on the basis of which the application is made"
-                        }
-                        isReadOnly={true}
-                        index={index}
-                      />
-                    </div>
+            (field, index) => {
+              return (
+                <div key={field.id}>
+                  <div>
+                    <div
+                      style={{ marginTop: "60px" }}
+                      className="admin-userInputedData"
+                    >
+                      <div style={{ width: "1075px" }}>
+                        <UniData
+                          sec_heading={
+                            "2nd  degree on the basis of which the application is made"
+                          }
+                          isReadOnly={true}
+                          index={index}
+                          university_country_id={`study_degrees.${index}.university_country_id`}
+                          university_id={`study_degrees.${index}.university_id`}
+                        />
+                      </div>
 
+                      <div
+                        style={{
+                          display: "flex",
+                          width: "446px",
+                          marginTop: "134px",
+                          gap: "35px",
+                          flexDirection: "column",
+                        }}
+                      >
+                        <APDModule2 />
+                      </div>
+                    </div>
                     <div
                       style={{
                         display: "flex",
-                        width: "446px",
-                        marginTop: "175px",
-                        gap: "35px",
                         flexDirection: "column",
+                        marginTop: "83px",
+                        width: "286.13px",
                       }}
                     >
-                      <APDModule2 />
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      marginTop: "83px",
-                      width: "286.13px",
-                    }}
-                  >
-                    <div className="admin-userInputedData">
-                      <div style={{ maxWidth: "800px" }}>
-                        <DegreeData isReadOnly={true} index={index} />
-                      </div>
-
                       <div
                         style={{
+                          border: "2px solid grey",
+                          borderRadius: "10px",
+                          padding: "40px",
                           display: "flex",
-                          width: "800px",
-                          gap: "37px",
                           flexDirection: "column",
+                          width: "1670px",
+                          boxSizing: "border-box",
+                          gap: "30px",
                         }}
                       >
-                        <DegreeData index={index} />
-                      </div>
-                    </div>
-                    <div className="admin-userInputedData">
-                      <div style={{ width: "1475px" }}>
-                        <StudyData isReadOnly={true} index={index} />
-                      </div>
+                        <div className="admin-userInputedData">
+                          <div style={{ maxWidth: "800px" }}>
+                            <DegreeData isReadOnly={true} index={index} />
+                          </div>
 
+                          <div
+                            style={{
+                              display: "flex",
+                              width: "800px",
+                              gap: "37px",
+                              flexDirection: "column",
+                            }}
+                          >
+                            <AdminDegreeData degree={field} index={index} />
+                          </div>
+                        </div>
+                        <div
+                          className="admin-userInputedData"
+                          style={{ marginTop: "60px" }}
+                        >
+                          <b>Calculated grade :</b>
+                          <input
+                            className="admin-input-userdata"
+                            type="number"
+                            {...register(`study_degrees.${index}.grade`)}
+                            style={{ maxWidth: "280px" }}
+                          ></input>
+                        </div>
+                      </div>
                       <div
-                        style={{
-                          display: "flex",
-                          width: "300px",
-                          gap: "37px",
-                          flexDirection: "column",
-                          marginTop: "135px",
-                        }}
+                        className="admin-userInputedData"
+                        style={{ marginTop: "50px" }}
                       >
-                        <APDModule5 />
+                        <div style={{ width: "1475px" }}>
+                          <StudyData isReadOnly={true} index={index} />
+                        </div>
+
+                        <div
+                          style={{
+                            display: "flex",
+                            width: "300px",
+                            gap: "37px",
+                            flexDirection: "column",
+                            marginTop: "85px",
+                          }}
+                        >
+                          <APDModule5 />
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )
+              );
+            }
           )}
           <div className="admin-userInputedData">
             <div style={{ width: "1475px" }}>
@@ -222,7 +337,7 @@ const AdminPersonalData = () => {
               <APDModule3 />
             </div>
           </div>
-          <div className="admin-userInputedData">
+          {/**  <div className="admin-userInputedData">
             <FurtherInformaton isReadOnly={false} />
             <div
               style={{
@@ -235,7 +350,7 @@ const AdminPersonalData = () => {
             >
               <APDModule4 />
             </div>
-          </div>
+          </div>*/}
 
           <div
             className="admin-userInputedData"
@@ -254,7 +369,9 @@ const AdminPersonalData = () => {
                 height: "50px",
                 borderRadius: "5px",
               }}
-              //  onClick={goBack}
+              onClick={() => {
+                navigate("/faculty/Bewerbungsverwaltung");
+              }}
               type="button"
             >
               Back
@@ -264,7 +381,7 @@ const AdminPersonalData = () => {
               className="continue-btn"
               type="submit"
             >
-              Continue
+              Speichern
             </button>
           </div>
         </form>

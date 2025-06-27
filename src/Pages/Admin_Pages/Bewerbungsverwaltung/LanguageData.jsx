@@ -216,9 +216,11 @@ const LanguageData = () => {
               field,
             }))}
           rows={rows}
+          tableWidth="1500px"
           sortable={true}
         />
       </div>
+      <div style={{ height: "200px" }}></div>
     </div>
   );
 };

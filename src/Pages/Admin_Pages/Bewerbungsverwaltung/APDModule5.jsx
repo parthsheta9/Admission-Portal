@@ -9,6 +9,7 @@ const APDModule5 = () => {
         className="admin-input-userdata"
         id="degreeType"
         {...register("aaa")}
+        style={{ marginBottom: "40px" }}
       >
         <option value="country">Yes</option>
         <option value="bachelor">No</option>
@@ -32,6 +33,7 @@ const APDModule5 = () => {
         placeholder="Credits"
         type="number"
         {...register("ddd")}
+        style={{ marginTop: "10px" }}
       />
     </>
   );

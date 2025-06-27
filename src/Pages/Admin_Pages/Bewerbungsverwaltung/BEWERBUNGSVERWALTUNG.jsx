@@ -25,6 +25,7 @@ const BEWERBUNGSVERWALTUNG = () => {
   const [semesters, setSemesters] = useState([]);
   const [selectedProgram, setSelectedProgram] = useState("");
   const [selectedSemester, setSelectedSemester] = useState("");
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   const [moduleDatabankRow, setModuleDatabankRow] = useState([
     {
@@ -84,85 +85,95 @@ const BEWERBUNGSVERWALTUNG = () => {
 
   console.log(user);
   const faculty = "wiwi";
-  
-  const { data, isLoading, isError } = useQuery({
+  const isAuthenticated = user?.id && user?.role;
+
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ["programSemester", faculty],
     queryFn: () => getProgramAndSemester(faculty),
-    enabled: !!user?.id && !!user?.role,
+    enabled: isAuthenticated && !!user?.id && !!user?.role,
+    retry: (failureCount, error) => {
+      //  401 errors handled by interceptor
+      if (error?.response?.status === 401) {
+        return false;
+      }
+      return failureCount < 3;
+    },
+    onError: (error) => {
+      console.error("Failed to fetch program and semester data:", error);
+    },
   });
 
+  useEffect(() => {
+    // Give some time for auth context to initialize
+    const timer = setTimeout(() => {
+      setIsCheckingAuth(false);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   const renderEditingButtons = (index) => (
-    <div className="feature-elements-container">
+    <div
+      style={{
+        display: "inline-flex",
+        flexDirection: "row",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "10px",
+      }}
+    >
       <Link to="/faculty/Bewerbungsverwaltung/admin-personal-data">
         <button
-          className="course-manage-btn  icon-btn"
+          className="course-manage-btn icon-btn"
           style={{ background: "#5Cb85C" }}
           title="Persönlichen Daten"
         >
-          <i
-            style={{ color: "#fff" }}
-            className="fas fa-user fa-lg icon-white-on-hover"
-          ></i>
+          <i className="fas fa-user fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
       <Link to="/faculty/Bewerbungsverwaltung/work-related-data">
         <button
-          className="course-manage-btn  icon-btn"
+          className="course-manage-btn icon-btn"
           style={{ background: "#5Cb85C" }}
           title="Arbeitbezogene Daten"
         >
-          <i
-            style={{ color: "#fff" }}
-            className="fas fa-briefcase fa-lg icon-white-on-hover"
-          ></i>
+          <i className="fas fa-briefcase fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
       <Link to="/faculty/Bewerbungsverwaltung/module">
         <button
-          className="course-manage-btn  icon-btn"
+          className="course-manage-btn icon-btn"
           style={{ background: "#337AB7" }}
           title="Modulenachweise"
         >
-          <i
-            style={{ color: "#fff" }}
-            className="fas fa-list fa-lg icon-white-on-hover"
-          ></i>
+          <i className="fas fa-list fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
       <Link to="/faculty/Bewerbungsverwaltung/uploaded-data">
         <button
-          className="course-manage-btn  icon-btn"
+          className="course-manage-btn icon-btn"
           style={{ background: "#337AB7" }}
           title="Hochgeladene Dokumente"
         >
-          <i
-            style={{ color: "#fff" }}
-            className="fas fa-folder-open fa-lg icon-white-on-hover"
-          ></i>
+          <i className="fas fa-folder-open fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
       <Link to="/faculty/Bewerbungsverwaltung/langauge-proficiency-data">
         <button
-          className="course-manage-btn  icon-btn"
+          className="course-manage-btn icon-btn"
           style={{ background: "#337AB7" }}
           title="Sprachnachweise"
         >
-          <i
-            style={{ color: "#fff" }}
-            className="fas fa-solid fa-globe fa-lg icon-white-on-hover"
-          ></i>
+          <i className="fas fa-globe fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
       <Link to="/faculty/Bewerbungsverwaltung/list-of-requirements">
         <button
-          className="course-manage-btn  icon-btn"
+          className="course-manage-btn icon-btn"
           style={{ background: "#5bc0de" }}
           title="List von Auflage(Module)"
         >
-          <i
-            style={{ color: "#fff" }}
-            className="fas fa-font fa-lg icon-white-on-hover"
-          ></i>
+          <i className="fas fa-font fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
     </div>
@@ -202,6 +213,21 @@ const BEWERBUNGSVERWALTUNG = () => {
   const handleCheckboxChange = (column) => {
     setColumns((prev) => ({ ...prev, [column]: !prev[column] }));
   };
+
+  if (!isAuthenticated && !user) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        <div>Checking authentication...</div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -323,7 +349,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           rows={rowsWithFeatures}
           page={page}
           totalPages={totalPages}
-          tableWidth="1500px"
+          tableWidth="1600px"
           sortable={true}
           handleFirstPage={() => setPage(0)}
           handleLastPage={() => setPage(totalPages - 1)}

@@ -49,16 +49,16 @@ function App() {
       <LatinInputValidator />
 
       <Routes>
-        {/* Login and Authentication Routes */}
+        /* Login and Authentication Routes
         <Route
           path="/login"
           element={
             user ? (
               <Navigate
                 to={
-                  user.role.toLowerCase() === "faculty"
+                  user?.role?.toLowerCase() === "faculty"
                     ? "/faculty"
-                    : user.role === "Committee"
+                    : user?.role === "Committee"
                     ? "/Bewerbungsverwaltung"
                     : "/user"
                 }
@@ -71,8 +71,7 @@ function App() {
         <Route path="/Create-an-account" element={<CreateAccount />} />
         <Route path="/Forgot-Password" element={<ForgotPassword />} />
         <Route path="/reset_password" element={<ResetPassword />} />
-
-        {/* Protected Routes */}
+        /* Protected Routes
         <Route
           path="/user/*"
           element={
@@ -94,7 +93,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/Bewerbungsverwaltung"
           element={
@@ -108,17 +106,16 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Default Route - Redirect Based on User Role */}
+        /* Default Route - Redirect Based on User Role
         <Route
           path="/"
           element={
             user ? (
               <Navigate
                 to={
-                  user.role.toLowerCase() === "faculty"
+                  user?.role?.toLowerCase() === "faculty"
                     ? "/faculty"
-                    : user.role === "Committee"
+                    : user?.role === "Committee"
                     ? "/Bewerbungsverwaltung"
                     : "/user"
                 }
@@ -128,15 +125,14 @@ function App() {
             )
           }
         />
-
-        {/* Catch-All Route (Handles Unmatched URLs) */}
+        /* Catch-All Route (Handles Unmatched URLs)
         <Route
           path="*"
           element={
             user ? (
-              user.role.toLowerCase() === "faculty" ? (
+              user?.role?.toLowerCase() === "faculty" ? (
                 <Navigate to="/faculty" replace />
-              ) : user.role === "Committee" ? (
+              ) : user?.role === "Committee" ? (
                 <Navigate to="/Bewerbungsverwaltung" replace />
               ) : (
                 <Navigate to="/course" replace />

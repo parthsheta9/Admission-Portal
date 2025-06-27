@@ -388,6 +388,7 @@ const ProfileBearbeiten = ({ userId }) => {
               country_of_birth_id={
                 applicantPersonalDataResponse?.data?.country_of_birth_id
               }
+              selectiveHeading={true}
             />
 
             <CertificateData

@@ -5,6 +5,7 @@ const BASE_URL = "https://masterbewerberportal.wiwi.uni-goettingen.de/api";
 export const getApplicantPersonalData = async (applicant_id) => {
   try {
     console.log(`${BASE_URL}/get_profile/${applicant_id}`, "get personal data");
+
     const { data } = await axios.get(
       `${BASE_URL}/get_profile/${applicant_id}`,
       {

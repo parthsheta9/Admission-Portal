@@ -12,12 +12,33 @@ export const AuthProvider = ({ children }) => {
 
   const { t, i18n } = useTranslation();
 
+  useEffect(() => {
+    const handleUserUpdated = (event) => {
+      const userData = event.detail;
+      setUser(userData);
+    };
+
+    const handleForceLogout = () => {
+      setUser(null);
+    };
+
+    // Listening the storage changes from axios interceptor
+    window.addEventListener("userUpdated", handleUserUpdated);
+    window.addEventListener("forceLogout", handleForceLogout);
+
+    return () => {
+      window.removeEventListener("userUpdated", handleUserUpdated);
+      window.removeEventListener("forceLogout", handleForceLogout);
+    };
+  }, []);
+
   const login = (data) => {
     const userData = {
       id: data.id,
       role: data.role,
     };
     setUser(userData);
+    console.log(userData);
     sessionStorage.setItem("user", JSON.stringify(userData));
   };
 

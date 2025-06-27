@@ -11,6 +11,7 @@ const PersonalData = ({
   country_of_birth_id,
   nationality_id,
   address_country_id,
+  selectiveHeading,
 }) => {
   const { t, i18n } = useTranslation();
 
@@ -57,10 +58,6 @@ const PersonalData = ({
     setValue,
   ]);
 
-  if (isLoading) {
-    return <LoadingAnimation />;
-  }
-
   if (isError) {
     return <div>There is an Error</div>;
   }
@@ -68,13 +65,18 @@ const PersonalData = ({
   return (
     <div className="centerAll">
       <div className="profile-form">
-        <b style={{ fontSize: "35px" }} className="sec-header">
-          {t("PROFILE_INFO_HEAD")}
-        </b>
-        <div className="subtle-line"></div>
-        <p style={{ margin: "10px 0px 30px 0px", fontSize: "22px" }}>
-          {t("PROFILE_INFO")}
-        </p>
+        {selectiveHeading && (
+          <div>
+            <b style={{ fontSize: "35px" }} className="sec-header">
+              {t("PROFILE_INFO_HEAD")}
+            </b>
+            <div className="subtle-line"></div>
+            <p style={{ margin: "10px 0px 30px 0px", fontSize: "22px" }}>
+              {t("PROFILE_INFO")}
+            </p>
+          </div>
+        )}
+
         <p style={{ fontSize: "35px" }} className="sec-header">
           {sec_heading}{" "}
         </p>

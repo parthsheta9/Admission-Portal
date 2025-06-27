@@ -13,6 +13,7 @@ const CreditsTable = () => {
     subjectName: true,
     subjectCandidateCredit: true,
     requiredCredit: true,
+    obligationsCredits: true,
     remainingCredit: true,
     fulfilledRequirement: true,
   });
@@ -22,6 +23,7 @@ const CreditsTable = () => {
       subjectName: "Mathematics",
       subjectCandidateCredit: 25,
       requiredCredit: 30,
+      obligationsCredits: 6,
       remainingCredit: 5,
       fulfilledRequirement: false,
     },
@@ -29,6 +31,7 @@ const CreditsTable = () => {
       subjectName: "Accounting",
       subjectCandidateCredit: 35,
       requiredCredit: 30,
+      obligationsCredits: 12,
       remainingCredit: 0,
       fulfilledRequirement: true,
     },
@@ -36,6 +39,7 @@ const CreditsTable = () => {
       subjectName: "Economics",
       subjectCandidateCredit: 20,
       requiredCredit: 25,
+      obligationsCredits: 3,
       remainingCredit: 5,
       fulfilledRequirement: false,
     },
@@ -96,6 +100,7 @@ const CreditsTable = () => {
             textAlign: "center",
             color: "#31708f",
             fontWeight: "bold",
+            marginBottom: "50px",
           }}
         >
           Modules by Lennard Wigbers pending examination So far,
@@ -113,7 +118,7 @@ const CreditsTable = () => {
           page={page}
           totalPages={totalPages}
           sortable={true}
-          tableWidth="1500px"
+          tableWidth="1700px"
           handleFirstPage={() => setPage(0)}
           handleLastPage={() => setPage(totalPages - 1)}
           handlePreviousPage={() => setPage((prev) => Math.max(prev - 1, 0))}

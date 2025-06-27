@@ -40,6 +40,7 @@ export const updateCourse = async (updatedCourse) => {
     throw error;
   }
 };
+
 export const cloneApplicationForm = async (application_form_id) => {
   try {
     const response = await axios.post(

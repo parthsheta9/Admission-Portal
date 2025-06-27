@@ -54,6 +54,7 @@ const DegreeData = ({ index, isReadOnly }) => {
     setValue(`study_degrees.${index}.gradeOther`, false);
     setValue(`study_degrees.${index}.${gradingSystem}`, true);
   };
+
   return (
     <div>
       <div className="centerAll">

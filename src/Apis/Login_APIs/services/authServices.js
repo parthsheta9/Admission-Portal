@@ -5,17 +5,26 @@ export const authService = {
     if (!credentials.email || !credentials.password) {
       throw new Error("Email and password are required");
     }
+
     try {
-      const requestData = {
-        user: {
-          email: credentials.email,
-          password: credentials.password,
-        },
-      };
-
-      // Log the request before sending
-
       const response = await axiosInstance.post("/login", credentials);
+      console.log("response", response);
+
+      const userData = response.data?.data;
+
+      if (!userData?.id || !userData?.role) {
+        console.error("Malformed login response:", response.data);
+        throw new Error("Login succeeded but response is missing user data.");
+      }
+
+      sessionStorage.setItem(
+        "user",
+        JSON.stringify({
+          id: userData.id,
+          role: userData.role,
+        })
+      );
+
       return response.data;
     } catch (error) {
       console.error("Login failed:", {
@@ -42,7 +51,7 @@ export const authService = {
   },
 
   refreshToken: async () => {
-    const response = await axiosInstance.post("/refresh_access_tokenx");
+    const response = await axiosInstance.post("/refresh_access_token");
     return response.data;
   },
 
