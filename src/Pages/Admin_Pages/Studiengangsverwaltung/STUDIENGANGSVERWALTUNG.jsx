@@ -60,6 +60,7 @@ const STUDIENGANGSVERWALTUNG = () => {
     },
     onError: (error) => {
       console.error("Error updating course:", error);
+      showToastError("Error updating course");
     },
   });
 

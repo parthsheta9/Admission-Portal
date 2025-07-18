@@ -1,19 +1,32 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Header from "../AdminCommonComponents/Header";
+import {
+  editCompletedModuleAdmin,
+  getObligations,
+  getCompletedModules,
+  editObligationAdmin,
+} from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
-import { useNavigate } from "react-router-dom";
-import { useParams } from "react-router-dom";
 import ButtonGroup from "./ButtonGroup";
 import EditModuleModal from "./EditModuleModal";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useUniversityData } from "../../../contexts/UniversityData";
+import { useToastError } from "../../../contexts/ToastErrorContext";
+import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 
 const ModuleCertificate = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const subjectList = location.state?.subjectList || [];
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
   const rowsPerPage = 10;
+  const { showToastError, showToastSuccess } = useToastError();
   const [showDropdown, setShowDropdown] = useState(false);
   const { subjectName } = useParams();
   const [editingModuleName, setEditingModuleName] = useState("");
+  const { getUniversityName, isLoading: uniLoading } = useUniversityData();
 
   const [columns, setColumns] = useState({
     Modulname: true,
@@ -26,77 +39,142 @@ const ModuleCertificate = () => {
     Eintragende: true,
   });
 
+  const {
+    data: completedModules,
+    isError,
+    isLoading,
+  } = useQuery({
+    queryKey: ["completedModules"],
+    queryFn: () => getCompletedModules(),
+  });
+
+  const {
+    data: obligationsData,
+    isError: obligationsDataError,
+    isLoading: obligationsDataLoading,
+  } = useQuery({
+    queryKey: ["obligationsData"],
+    queryFn: () => getObligations(),
+  });
+
+  const queryClient = useQueryClient();
+
+  const editMutation = useMutation({
+    mutationFn: editCompletedModuleAdmin,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["completedModules"]);
+      showToastSuccess("Daten erfolgreich aktualisiert!");
+      setIsEditModalOpen(false);
+    },
+    onError: (err) => {
+      console.error(err);
+      showToastError("Fehler beim Speichern.");
+    },
+  });
+
+  const editObligationMutation = useMutation({
+    mutationFn: editObligationAdmin,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["obligationsData"]);
+      showToastSuccess("Obligation erfolgreich aktualisiert!");
+      setIsEditModalOpen(false);
+    },
+    onError: (err) => {
+      console.error(err);
+      showToastError("Fehler beim Speichern der Obligation.");
+    },
+  });
+
+  useEffect(() => {
+    if (
+      !isLoading &&
+      !uniLoading &&
+      !obligationsDataLoading &&
+      completedModules?.data &&
+      obligationsData?.data
+    ) {
+      const completedMapped = completedModules.data.map((item) => ({
+        Modulname: item.module_name,
+        Credits: item.credits,
+        id: item.id,
+        requirement_id: item.requirement_id,
+        skills_id: item.skills_id,
+        creator_id: item.creator_id,
+        university_id: item.university_id,
+        Universität: getUniversityName(item.university_id),
+        Eintragende: item.creator_name,
+        Niveu: item.scientific_level,
+        Teilbereich_1: item.requirement_part_accepted ? "Yes" : "No",
+        Teilbereich_2: item.requirement_sub_part_accepted ? "Yes" : "No",
+      }));
+
+      const obligationsMapped = obligationsData.data.map((item) => ({
+        id: item.id,
+        requirement_id: item.requirement_id,
+        Modulnummer: item.module_number,
+        Modulname: item.module_name,
+        Credits: item.credits,
+        Universität: "Georg-August-Universität Göttingen",
+        Eintragende: item.creator_id,
+        Niveu: item.scientific_level,
+        Teilbereich_1: item.fulfils_part ? "Yes" : "No",
+        Teilbereich_2: item.fulfils_sub_part ? "Yes" : "No",
+        isNew: true,
+      }));
+
+      setRowsData([...completedMapped, ...obligationsMapped]);
+    }
+  }, [
+    completedModules,
+    isLoading,
+    uniLoading,
+    obligationsData,
+    obligationsDataLoading,
+    getUniversityName,
+  ]);
+
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
 
-  const initialRows = [
-    {
-      Modulname: "Data Structures",
-      Credits: 5,
-      Universität: "University of Göttingen",
-      Eintragende: "Applicants",
-      Niveu: "hoch",
-      "Teilbereich 1": "Yes",
-      "Teilbereich 2": "No",
-    },
-    {
-      Modulname: "Software Engineering",
-      Credits: 6,
-      Universität: "University of Göttingen",
-      Eintragende: "Applicants",
-      Niveu: "mittel",
-      "Teilbereich 1": "Yes",
-      "Teilbereich 2": "No",
-    },
-    {
-      Modulname: "Algorithms",
-      Credits: 4,
-      Universität: "University of Göttingen",
-      Eintragende: "Applicants",
-      Niveu: "niedrig",
-      "Teilbereich 1": "Yes",
-      "Teilbereich 2": "No",
-    },
-    {
-      Modulname: "Data Structures",
-      Credits: 5,
-      Universität: "University of Göttingen",
-      Eintragende: "Applicants",
-      Niveu: "hoch",
-      "Teilbereich 1": "Yes",
-      "Teilbereich 2": "No",
-    },
-    {
-      Modulname: "Software Engineering",
-      Credits: 6,
-      Universität: "University of Göttingen",
-      Eintragende: "Applicants",
-      Niveu: "mittel",
-      "Teilbereich 1": "Yes",
-      "Teilbereich 2": "No",
-    },
-    {
-      Modulname: "Algorithms",
-      Credits: 4,
-      Universität: "University of Göttingen",
-      Eintragende: "Applicants",
-      Niveu: "niedrig",
-      "Teilbereich 1": "Yes",
-      "Teilbereich 2": "No",
-    },
-  ];
+  const [rowsData, setRowsData] = useState([]);
 
-  const [rowsData, setRowsData] = useState(initialRows);
+  const handleSaveEdit = async (formData) => {
+    const original = rowsData[editingIndex];
 
-  const handleSaveEdit = (updatedRow) => {
-    const newRows = [...rowsData];
-    newRows[editingIndex] = {
-      ...newRows[editingIndex],
-      ...updatedRow,
-      Teilbereich_1: updatedRow.Part ? "Yes" : "No",
-      Teilbereich_2: updatedRow.SubPart ? "Yes" : "No",
-    };
-    setRowsData(newRows);
+    if (original.isNew) {
+      // obligation payload
+      const obligationPayload = {
+        id: original.id,
+        requirement_id: original.requirement_id,
+        application_id: original.application_id,
+        module_name: formData.Modulname,
+        module_number: formData.Modulnummer,
+        credits: Number(formData.Credits),
+        scientific_level: formData.Niveu,
+        fulfils_part: !!formData.Part,
+        fulfils_sub_part: !!formData.SubPart,
+        status: original.status,
+        last_edited: new Date().toISOString(),
+      };
+      return editObligationMutation.mutateAsync(obligationPayload);
+    } else {
+      // completed‐module payload
+      const completedPayload = {
+        id: original.id,
+        requirement_id: original.requirement_id,
+        skills_id: original.skills_id,
+        university_id: original.university_id,
+        module_name: formData.Modulname,
+        credits: Number(formData.Credits),
+        scientific_level: formData.Niveu,
+        requirement_accepted: true,
+        requirement_part_accepted: !!formData.Part,
+        requirement_sub_part_accepted: !!formData.SubPart,
+        creator_id: original.creator_id,
+        last_edited: new Date().toISOString(),
+      };
+      return editMutation.mutateAsync(completedPayload);
+    }
   };
 
   const totalPages = 5;
@@ -193,6 +271,14 @@ const ModuleCertificate = () => {
   const handleBack = () => {
     navigate("/faculty/Bewerbungsverwaltung");
   };
+
+  if (isLoading || uniLoading) {
+    return (
+      <div>
+        <LoadingAnimation />
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -340,6 +426,7 @@ const ModuleCertificate = () => {
             SubPart: rowsData[editingIndex]?.Teilbereich_2 === "Yes",
           }}
           moduleTitle={editingModuleName}
+          availableSubjects={subjectList}
         />
 
         <button

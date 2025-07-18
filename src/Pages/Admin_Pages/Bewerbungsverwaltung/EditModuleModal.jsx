@@ -7,6 +7,7 @@ const EditModuleModal = ({
   onSave,
   initialData,
   moduleTitle,
+  availableSubjects,
 }) => {
   const { register, handleSubmit, reset } = useForm();
 
@@ -59,9 +60,23 @@ const EditModuleModal = ({
             >
               <b>Modulname:</b>
               <input
+                defaultValue={initialData.Modulname}
                 {...register("Modulname", { required: true })}
                 className="dynamic-input-element"
               />
+            </div>
+            <div style={{ margin: "15px" }}>
+              <div style={{ marginBottom: "15px" }}>
+                <b>Subject:</b>
+              </div>
+              <select {...register("Subject")}>
+                <option value="">Select subject…</option>
+                {availableSubjects.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div
               style={{
@@ -149,9 +164,23 @@ const EditModuleModal = ({
               <b>Credits:</b>
               <input
                 type="number"
-                {...register("Credits", { required: true })}
+                {...register("Credits")}
                 className="dynamic-input-element"
               />
+            </div>
+            <div style={{ margin: "15px" }}>
+              <div style={{ marginBottom: "15px" }}>
+                <b>Niveu:</b>
+              </div>
+              <select
+                defaultValue={initialData?.Niveu || ""}
+                {...register("Niveu")}
+              >
+                <option value="">Select subject…</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
             </div>
           </div>
 

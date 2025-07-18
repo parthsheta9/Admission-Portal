@@ -46,6 +46,25 @@ const AddModules = ({ name, Page2Data }) => {
     setShowSuggestions((prev) => ({ ...prev, [index]: false }));
   };
 
+  const addNewModule = () => {
+    const lastIndex = fields.length - 1;
+    // get last selected university id or name
+    const lastValue = getValues(`${name}[${lastIndex}].university_name`);
+    // Append new with lastValue as default
+    append({ module_name: "", university_name: lastValue || "", credits: "" });
+    const newIndex = fields.length;
+    setUniversityNames((prev) => ({
+      ...prev,
+      [newIndex]:
+        // if lastValue is an ID, map to name
+        mappedUniOptions.find((uni) => String(uni.id) === String(lastValue))
+          ?.uni_name ||
+        lastValue ||
+        "",
+    }));
+    setShowSuggestions((prev) => ({ ...prev, [newIndex]: false }));
+  };
+
   return (
     <div style={{ marginTop: "70px", marginBottom: "20px" }}>
       <div className="CRFModule2-container">
@@ -175,12 +194,7 @@ const AddModules = ({ name, Page2Data }) => {
         <button
           type="button"
           className="dynamic-input-btn"
-          onClick={() => {
-            const newIndex = fields.length;
-            append({ module_name: "", university_name: "", credits: "" });
-            setUniversityNames((prev) => ({ ...prev, [newIndex]: "" }));
-            setShowSuggestions((prev) => ({ ...prev, [newIndex]: false }));
-          }}
+          onClick={addNewModule}
           style={{
             margin: "40px 65px 0px 40px",
             width: "240px",

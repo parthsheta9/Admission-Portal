@@ -1,39 +1,44 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
+import { useCountryData } from "../../../contexts/CountryData";
 
 const APDModule3 = () => {
   const { register } = useFormContext();
+  const { mappedCountryOptions, countryList, isLoading, isError } =
+    useCountryData();
   return (
     <>
       <select
         className="admin-input-userdata"
         id="degreeType"
-        {...register("a")}
+        {...register("qualification_country_id_admin")}
       >
-        <option value="country">Previous selection: India</option>
-        <option value="bachelor">Germany</option>
-        <option value="other">Italy</option>
+        {mappedCountryOptions.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.country_name}
+          </option>
+        ))}
       </select>
       <input
         className="admin-input-userdata"
         type="text"
         name="degreeProgramName"
         placeholder="Place of Acquisition"
-        {...register("b")}
+        {...register("qualification_city_admin")}
       />
       <select
         className="admin-input-userdata"
         id="degreeType"
-        {...register("c")}
+        {...register("qualification_type_admin")}
       >
-        <option value="country">Type of Certificate</option>
-        <option value="bachelor">High school Diploma</option>
-        <option value="other">Bootcamp</option>
+        <option value="General University Entrance Qualification">
+          General University Entrance Qualification
+        </option>
       </select>
       <input
         className="admin-input-userdata"
-        type="date"
-        {...register("d")}
+        type="number"
+        {...register("qualification_date_admin")}
         placeholder="Datum"
       />
     </>

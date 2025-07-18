@@ -2,7 +2,7 @@ export const applyGlobalLatinValidation = () => {
   // Function to validate if a character is Latin
   const isLatinChar = (char) => {
     // This regex allows Latin alphabets (a-z, A-Z), spaces, numbers, and common punctuation
-    const latinRegex = /^[\p{Script=Latin}0-9\s.,'\-()]*$/u;
+    const latinRegex = /^[\p{Script=Latin}0-9\s.,'\-()@_]*$/u;
     return latinRegex.test(char);
   };
 

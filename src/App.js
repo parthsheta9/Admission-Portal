@@ -77,7 +77,7 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["Applicant"]}>
               <ApplicationProvider>
-                <InputDisabler isDisabled={false} />
+                {/*    <InputDisabler isDisabled={false} />*/}
                 <UserPages userId={user?.id} />
               </ApplicationProvider>
             </ProtectedRoute>

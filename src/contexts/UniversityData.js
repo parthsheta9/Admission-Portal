@@ -26,6 +26,7 @@ export const UniversityDataProvider = ({ children }) => {
       const mapped = universityListData?.map((university) => ({
         id: university.id,
         uni_name: university.name || "",
+        country_id: university.country_id,
       }));
 
       setUniversityList(universityListData);

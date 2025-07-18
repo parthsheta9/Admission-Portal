@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getUploadDocsData,
   uploadDocuments,
+  deleteApplicationDocument,
 } from "../../../Apis/User_Apis/Course_Apis";
 import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
 import { useTranslation } from "react-i18next";
@@ -10,9 +11,9 @@ import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import { useToastError } from "../../../contexts/ToastErrorContext";
-// Import child component
 import DocumentUploadItem from "./DocumentUploadItem";
 import Modal from "react-modal";
+import { v4 as uuidv4 } from "uuid";
 import { motion, AnimatePresence } from "framer-motion";
 
 const ApplicationPage3 = () => {
@@ -41,6 +42,7 @@ const ApplicationPage3 = () => {
   // Process document data
   useEffect(() => {
     if (uploadDocsDataResponse?.data) {
+      console.log("uploadDocsDataResponse", uploadDocsDataResponse);
       const {
         application_documents = {},
         language_documents = {},
@@ -66,10 +68,8 @@ const ApplicationPage3 = () => {
           label: i18n.language === "de" ? doc.name_de : doc.name_en,
           description:
             i18n.language === "de" ? doc.description_de : doc.description_en,
-          alreadyUploaded: Boolean(
-            uploadDocsDataResponse.data?.[doc.document_id]?.existing
-          ),
           askExisting: doc.ask_existing || false,
+          mandatory: doc.mandatory || false,
           existing:
             uploadDocsDataResponse.data?.[doc.document_id]?.existing || false,
         }));
@@ -93,6 +93,27 @@ const ApplicationPage3 = () => {
     }));
   }, []);
 
+  const handleRemove = async (docId) => {
+    const serverDoc = getCallDocs.find((d) => d.document_id === docId);
+
+    if (serverDoc) {
+      await deleteMutation.mutateAsync({ id: serverDoc.id });
+      console.log(docId);
+    } else {
+      setUploadedFiles((prev) => {
+        const copy = { ...prev };
+        delete copy[docId];
+        return copy;
+      });
+
+      setDocuments((docs) =>
+        docs.map((doc) =>
+          doc.id === docId ? { ...doc, existing: false } : doc
+        )
+      );
+    }
+  };
+
   // Also keep your existing handleFileChange if you want
   const handleFileChange = (e, docId) => {
     setUploadedFiles((prevFiles) => ({
@@ -105,7 +126,7 @@ const ApplicationPage3 = () => {
   const handleCheckboxChange = (e, docId) => {
     setDocuments((prevDocs) =>
       prevDocs.map((doc) =>
-        doc.id === docId ? { ...doc, alreadyUploaded: e.target.checked } : doc
+        doc.id === docId ? { ...doc, existing: e.target.checked } : doc
       )
     );
   };
@@ -122,60 +143,66 @@ const ApplicationPage3 = () => {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: deleteApplicationDocument,
+    onSuccess: (_, variables) => {
+      showToastSuccess(t("DOC_DELETE_SUCCESS"));
+      // remove from getCallDocs
+      setGetCallDocs((prev) => prev.filter((d) => d.id !== variables.id));
+    },
+    onError: (err) => showToastError(err.message || t("FAILED_DOC_DELETE")),
+  });
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
 
-    // 1) Prepare FormData
     const formData = new FormData();
-
-    // 2) Build a combined documentData object
     const documentData = {};
 
-    // 2a) First, include all existing docs from the backend
-    getCallDocs.forEach((doc) => {
-      // `doc` shape assumed: { document_id, title, uploaded_at, ... }
-      documentData[doc.document_id] = {
-        relevant_document_id: doc.document_id,
-        title: doc.title,
-        existing: true,
-        uploaded_at: doc.uploaded_at, // or doc.uploaded_at from backend
-      };
+    documents.forEach((doc) => {
+      const newFile = uploadedFiles[doc.id];
+      if (newFile) {
+        // this one’s been changed
+        const uploadId = uuidv4();
+        formData.append(uploadId, newFile, newFile.name);
+        documentData[uploadId] = {
+          relevant_document_id: doc.id,
+          title: newFile.name,
+          existing: false,
+          uploaded_at: new Date().toISOString(),
+        };
+      } else {
+        const existing = getCallDocs.find((d) => d.document_id === doc.id);
+        if (existing) {
+          documentData[existing.id] = {
+            relevant_document_id: doc.id,
+            title: existing.title,
+            existing: true,
+            uploaded_at: existing.uploaded_at,
+          };
+        }
+      }
     });
 
-    // 2b) Then, merge in any newly selected files (overwriting if same id)
-    Object.entries(uploadedFiles).forEach(([docId, file]) => {
-      // append the new File to FormData
-      formData.append(docId, file);
-
-      documentData[docId] = {
-        relevant_document_id: documents.find((d) => d.id === docId)
-          .relevant_document_id,
-        title: file.name,
-        existing: false,
-        uploaded_at: new Date().toISOString(),
-      };
-    });
-
-    // 3) Append your JSON payload
     formData.append(
       "data",
-      JSON.stringify({
-        id: application_id,
-        documents: documentData,
-      })
+      JSON.stringify({ id: application_id, documents: documentData })
     );
 
-    // 🔍 (Optional) inspect what you’re sending
-    console.log("📤 FormData entries:");
-    for (let [key, val] of formData.entries()) {
-      console.log(key, key === "data" ? JSON.parse(val) : val.name || val);
+    console.log("📤 About to send FormData:");
+    for (let [key, value] of formData.entries()) {
+      if (key === "data") {
+        console.log(`  ${key}:`, JSON.parse(value));
+      } else {
+        console.log(`  ${key}:`, value.name || value);
+      }
     }
+    console.log("---- end of payload ----");
 
-    // 4) Fire the mutation
-    setIsSubmitting(true);
     try {
+      console.log("formData", formData);
       await uploadMutation.mutateAsync(formData);
-      showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
       queryClient.invalidateQueries(["uploadDocsData", application_id]);
     } catch (err) {
       console.error("❌ Upload failed:", err);
@@ -185,7 +212,6 @@ const ApplicationPage3 = () => {
     }
   };
 
-  // UI
   if (isLoading) {
     return <LoadingAnimation />;
   }
@@ -233,6 +259,23 @@ const ApplicationPage3 = () => {
               marginTop: "40px",
             }}
           >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "left",
+                width: "1200px",
+              }}
+            >
+              <span
+                style={{
+                  color: "red",
+                  fontSize: "30px",
+                  margin: "50px 0px 50px 0px",
+                }}
+              >
+                * {t("MANDTORY_FIELD")}
+              </span>
+            </div>
             {documents.map((doc) => (
               <div
                 key={doc.id}
@@ -251,9 +294,9 @@ const ApplicationPage3 = () => {
                   handleFileChange={handleFileChange}
                   handleCheckboxChange={handleCheckboxChange}
                   uploadedFiles={uploadedFiles}
+                  mandatory={doc.mandatory}
                   t={t}
                 />
-
                 {(() => {
                   const matchedDoc = getCallDocs.find(
                     (uploadedDoc) => uploadedDoc.document_id === doc.id
@@ -293,7 +336,7 @@ const ApplicationPage3 = () => {
 
                       <button
                         type="button"
-                        onClick={() => setPreviewUrl(fileUrl, "_blank")}
+                        onClick={() => setPreviewUrl(fileUrl)}
                         style={{
                           padding: "5px 10px",
                           width: "120px",
@@ -310,40 +353,29 @@ const ApplicationPage3 = () => {
                         Preview
                       </button>
 
-                      {newUpload && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            URL.revokeObjectURL(fileUrl); // cleanup
-                            setUploadedFiles((prev) => {
-                              const copy = { ...prev };
-                              delete copy[doc.id];
-                              return copy;
-                            });
-                          }}
-                          title="Remove uploaded file"
-                          style={{
-                            fontSize: "20px",
-                            fontWeight: "bold",
-                            backgroundColor: "#dc3545",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "50%",
-                            width: "35px",
-                            height: "35px",
-                            cursor: "pointer",
-                          }}
-                        >
-                          ✕
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(doc.id)}
+                        title="Remove uploaded file"
+                        style={{
+                          fontSize: "20px",
+                          fontWeight: "bold",
+                          backgroundColor: "#dc3545",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "50%",
+                          width: "35px",
+                          height: "35px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        ✕
+                      </button>
                     </div>
                   );
                 })()}
               </div>
             ))}
-
-            {/* The rest of your UI (buttons, etc.) exactly as before */}
             <div className="center-button" style={{ maxWidth: "1350px" }}>
               <button
                 type="submit"
@@ -353,29 +385,29 @@ const ApplicationPage3 = () => {
                 {t("DOC_UPLOAD")}
               </button>
             </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <button
-                type="button"
-                className="continue-btn"
-                style={{
-                  width: "260px",
-                  backgroundColor: "#198754",
-                  marginLeft: "0px",
-                  marginTop: "40px",
-                  fontSize: "22px",
-                }}
-              >
-                {t("SUBMIT_APPLICATION")}
-              </button>
-            </div>
           </div>
         </form>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <button
+            type="button"
+            className="continue-btn"
+            style={{
+              width: "260px",
+              backgroundColor: "#198754",
+              marginLeft: "0px",
+              marginTop: "40px",
+              fontSize: "22px",
+            }}
+          >
+            {t("SUBMIT_APPLICATION")}
+          </button>
+        </div>
       </div>
       <AnimatePresence>
         {previewUrl && (

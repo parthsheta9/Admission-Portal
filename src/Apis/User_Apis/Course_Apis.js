@@ -65,8 +65,6 @@ export const getfurtherInformationData = async (application_id) => {
       `${BASE_URL}/get_further_information/${application_id}`
     );
 
-    console.log(`${BASE_URL}/get_further_information/${application_id}`);
-
     return data;
   } catch (error) {
     console.error("Error fetching getfurtherInformationData data:", error);
@@ -83,7 +81,7 @@ export const editFurtherInformationData = async (applicationData) => {
       `${BASE_URL}/edit_further_information`,
       applicationData
     );
-    console.log("Page 2 post call", applicationData);
+
     return response.data;
   } catch (error) {
     throw error.response ? error.response.data : error.message;
@@ -99,8 +97,6 @@ export const getUploadDocsData = async (application_id) => {
       `${BASE_URL}/get_application_documents/${application_id}/true`
     );
 
-    console.log(`${BASE_URL}/get_application_documents/${application_id}/true`);
-    console.log(data);
     return data;
   } catch (error) {
     console.error("Error fetching get upload docs data:", error);
@@ -123,6 +119,20 @@ export const uploadDocuments = async (applicationData) => {
     return response.data;
   } catch (error) {
     throw error.response ? error.response.data : error.message;
+  }
+};
+
+// DELETE /delete_application_document
+export const deleteApplicationDocument = async ({ id }) => {
+  try {
+    console.log(id);
+    const response = await axios.post(
+      `${BASE_URL}/delete_application_document`,
+      { id }
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
   }
 };
 

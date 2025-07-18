@@ -11,6 +11,7 @@ const UniData = ({
   university_country_id,
   university_id,
   index,
+  Primary,
 }) => {
   const { register, watch, setValue } = useFormContext();
   const { t, i18n } = useTranslation();
@@ -26,6 +27,11 @@ const UniData = ({
   const { mappedUniOptions, universityList } = useUniversityData();
 
   const selectedUniversityId = watch(`study_degrees.${index}.university_id`);
+  const selectedCountryId = watch(
+    `study_degrees.${index}.university_country_id`
+  );
+  console.log("selectedCountryId", selectedCountryId);
+  console.log("mappedCountryOptions", mappedCountryOptions);
 
   useEffect(() => {
     if (selectedUniversityId && universityList?.length) {
@@ -74,12 +80,17 @@ const UniData = ({
   };
 
   // **Filter university suggestions**
-  const filteredUnis =
-    mappedUniOptions?.filter(
-      (uni) =>
-        universityName &&
-        uni.uni_name.toLowerCase().includes(universityName.toLowerCase())
-    ) || [];
+  const filteredUnis = (mappedUniOptions || []).filter((uni) => {
+    // 1)  match the selected country
+    if (selectedCountryId && uni.country_id !== selectedCountryId) {
+      return false;
+    }
+    // 2)  match the typed substring
+    return (
+      universityName &&
+      uni.uni_name.toLowerCase().includes(universityName.toLowerCase())
+    );
+  });
 
   // **Handle selection from dropdown**
   const handleSuggestionSelect = (option) => {
@@ -112,6 +123,21 @@ const UniData = ({
         </p>
         <div className="subtle-line"></div>
 
+        {Primary && (
+          <div
+            style={{
+              display: "flex",
+              gap: "40px",
+              margin: "0px 0px 20px 0px",
+            }}
+          >
+            <input style={{ marginTop: "7px" }} type="checkbox"></input>
+            <p style={{ fontWeight: "bold", fontSize: "30px" }}>
+              Primary Degree?
+            </p>
+          </div>
+        )}
+
         <div className="form-group">
           <label htmlFor={`study_degrees.${index}.type`}>
             {t("TYPE_DEGREE")} :
@@ -127,7 +153,7 @@ const UniData = ({
               {t("PLEASE_SELECT")}
             </option>
             <option value="Bachelor">Bachelor</option>
-            <option value="other">Other</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 
@@ -159,6 +185,27 @@ const UniData = ({
             placeholder="Name of Degree Program"
             readOnly={isReadOnly}
           />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor={`study_degrees.${index}.university_country_id`}>
+            {t("COUNTRY_UNI")} :
+          </label>
+          <select
+            id={`study_degrees.${index}.university_country_id`}
+            className="input"
+            {...register(`study_degrees.${index}.university_country_id`)}
+            disabled={isReadOnly}
+          >
+            <option value="" disabled hidden>
+              {t("PLEASE_SELECT")}
+            </option>
+            {mappedCountryOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.country_name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="form-group">
@@ -259,25 +306,6 @@ const UniData = ({
               />
             </>
           )}
-
-          <label htmlFor={`study_degrees.${index}.university_country_id`}>
-            {t("COUNTRY_UNI")} :
-          </label>
-          <select
-            id={`study_degrees.${index}.university_country_id`}
-            className="input"
-            {...register(`study_degrees.${index}.university_country_id`)}
-            disabled={isReadOnly}
-          >
-            <option value="" disabled hidden>
-              {t("PLEASE_SELECT")}
-            </option>
-            {mappedCountryOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.country_name}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
     </div>

@@ -21,7 +21,6 @@ import ModuleRequirements from "./Studiengangsverwaltung/ModuleRequirements";
 import DocumentRequirements from "./Studiengangsverwaltung/DocumentRequirements";
 import DoubleDegreeRequirements from "./Studiengangsverwaltung/DoubleDegreeRequirements";
 import "./Admin_Pages.css";
-import LanguageData from "./Bewerbungsverwaltung/LanguageData";
 import CreditsTable from "./Bewerbungsverwaltung/CreditsTable";
 
 const Admin_Pages = () => {
@@ -71,10 +70,7 @@ const Admin_Pages = () => {
           path="/Bewerbungsverwaltung/uploaded-data"
           element={<UploadedDocuments />}
         />
-        <Route
-          path="/Bewerbungsverwaltung/langauge-proficiency-data"
-          element={<LanguageData />}
-        />
+
         <Route
           path="/Bewerbungsverwaltung/list-of-requirements"
           element={<ListOfRequirements />}

@@ -21,7 +21,10 @@ const CertificateData = ({ isReadOnly }) => {
   return (
     <div className="centerAll">
       <div className="profile-form">
-        <p className="sec-header">{t("SECONDARY_SCHOOL_CERTIFICATE")}</p>
+        <p className="sec-header">
+          2. {""}
+          {""} {t("SECONDARY_SCHOOL_CERTIFICATE")}
+        </p>
         <div className="subtle-line"></div>
         <div className="form-group">
           <label htmlFor="qualification_country">
@@ -71,7 +74,10 @@ const CertificateData = ({ isReadOnly }) => {
             <option value="" disabled>
               {t("PLEASE_SELECT")}
             </option>
-            <option value="1"> {t("GENERAL_UNI")}</option>
+
+            <option value="General University Entrance Qualification">
+              {t("GENERAL_UNI")}
+            </option>
             <option value="2"> {t("SUBJECT_RELATED_UNI")}</option>
             <option value="3"> {t("UNI_OF_APPLIED")}</option>
             <option value="4"> {t("OTHER")}</option>

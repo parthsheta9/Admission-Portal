@@ -1,51 +1,50 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
+import { useCountryData } from "../../../contexts/CountryData";
 
-const APDModule2 = () => {
+const APDModule2 = ({ index }) => {
   const { register } = useFormContext();
+  const base = `study_degrees.${index}`;
+  const { mappedCountryOptions, countryList, isLoading, isError } =
+    useCountryData();
   return (
     <>
       <select
         className="admin-input-userdata"
         id="degreeType"
-        {...register("degreeType-admin")}
+        {...register(`${base}.type`)}
       >
-        <option value="previousBachelor">Previous selection: Bachelor</option>
-        <option value="bachelor">Bachelor</option>
-        <option value="other">Other</option>
+        <option value="Bachelor">Bachelor</option>
+        <option value="Other">Other</option>
       </select>
       <input
         className="admin-input-userdata"
         type="text"
         name="degreeProgramName"
         placeholder="Name of the degree Programm"
-        {...register("degreeProgramName-admin")}
+        {...register(`${base}.name`)}
       />
       <input
         className="admin-input-userdata"
         type="text"
         id="collegeName"
-        {...register("collegeName-admin")}
+        {...register(`${base}.university_id`)}
         placeholder="Name of College or University"
       />
       <input
         className="admin-input-userdata"
         type="text"
         id="collegePlace"
-        {...register("collegePlace-admin")}
+        {...register(`${base}.university_city`)}
         placeholder="Place of the College or University"
       />
       <select
         className="admin-input-userdata"
         id="collegeType"
-        {...register("collegeType-admin")}
+        {...register(`${base}.university_type`)}
         placeholder="Select"
       >
-        <option value="previousUniversity">
-          Previous selection: Wissenschaftliche Hochschule (Universität /
-          Technische Hochschule)
-        </option>
-        <option value="universityTechnical">
+        <option value="University / Technical College">
           University / Technical College
         </option>
         <option value="universityAppliedScience">
@@ -56,11 +55,13 @@ const APDModule2 = () => {
       <select
         className="admin-input-userdata"
         id="collegeCountry"
-        {...register("collegeCountry-admin")}
+        {...register(`${base}.university_country_id`)}
       >
-        <option value="" disabled>
-          Please select the Country
-        </option>
+        {mappedCountryOptions.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.country_name}
+          </option>
+        ))}
       </select>
     </>
   );

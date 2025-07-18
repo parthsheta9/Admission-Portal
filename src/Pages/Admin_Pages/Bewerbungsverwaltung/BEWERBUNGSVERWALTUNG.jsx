@@ -5,7 +5,10 @@ import Header from "../AdminCommonComponents/Header";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import StatusModal, { getStatusButton } from "./StatusModal";
-import { getProgramAndSemester } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import {
+  getProgramAndSemester,
+  getApplications,
+} from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { useAuth } from "../../../contexts/AuthContext";
 
 const BEWERBUNGSVERWALTUNG = () => {
@@ -15,9 +18,6 @@ const BEWERBUNGSVERWALTUNG = () => {
   const rowsPerPage = 10;
   const [openForm, setOpenForm] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [moduleCategory, setModuleCategory] = useState(
-    "Please select the study program"
-  );
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [currentStatus, setCurrentStatus] = useState(null);
   const [editingRow, setEditingRow] = useState(null);
@@ -26,45 +26,7 @@ const BEWERBUNGSVERWALTUNG = () => {
   const [selectedProgram, setSelectedProgram] = useState("");
   const [selectedSemester, setSelectedSemester] = useState("");
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-
-  const [moduleDatabankRow, setModuleDatabankRow] = useState([
-    {
-      firstName: "John",
-      lastName: "Doe",
-      pointsGrade: "85",
-      pointsTotal: "100",
-      ranking: "1",
-      status: "initial",
-      lastEdited: "01.07.2024",
-    },
-    {
-      firstName: "Jane",
-      lastName: "Smith",
-      pointsGrade: "78",
-      pointsTotal: "100",
-      ranking: "2",
-      status: "Selected for Interview",
-      lastEdited: "02.07.2024",
-    },
-    {
-      firstName: "Sam",
-      lastName: "Wilson",
-      pointsGrade: "60",
-      pointsTotal: "100",
-      ranking: "3",
-      status: "Rejected",
-      lastEdited: "03.07.2024",
-    },
-    {
-      firstName: "Pear",
-      lastName: "Wilson",
-      pointsGrade: "60",
-      pointsTotal: "100",
-      ranking: "3",
-      status: "initial",
-      lastEdited: "03.07.2024",
-    },
-  ]);
+  const [row, setRow] = useState([]);
 
   const [columns, setColumns] = useState({
     firstName: true,
@@ -77,11 +39,8 @@ const BEWERBUNGSVERWALTUNG = () => {
     editing: true,
   });
 
-  const totalPages = Math.ceil(moduleDatabankRow.length / rowsPerPage);
-  const paginatedRows = moduleDatabankRow.slice(
-    page * rowsPerPage,
-    (page + 1) * rowsPerPage
-  );
+  const totalPages = Math.ceil(row.length / rowsPerPage);
+  const paginatedRows = row.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
 
   console.log(user);
   const faculty = "wiwi";
@@ -103,6 +62,11 @@ const BEWERBUNGSVERWALTUNG = () => {
     },
   });
 
+  const { data: applications } = useQuery({
+    queryKey: ["applications"],
+    queryFn: () => getApplications(),
+  });
+
   useEffect(() => {
     // Give some time for auth context to initialize
     const timer = setTimeout(() => {
@@ -112,7 +76,35 @@ const BEWERBUNGSVERWALTUNG = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  const renderEditingButtons = (index) => (
+  useEffect(() => {
+    if (data) {
+      console.log("program & semester", data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    const apps = applications?.data;
+    console.log("apps", apps);
+    if (!Array.isArray(apps) || apps.length === 0) return;
+
+    setRow(
+      apps.map((row, idx) => ({
+        application_id: row.id,
+        firstName: row.firstname,
+        lastName: row.lastname,
+        pointsGrade: row.points_grade,
+        pointsTotal: row.points_application,
+        ranking: row.ranking,
+        status: getStatusButton(row.status, () =>
+          openStatusModal(idx, row.status)
+        ),
+        lastEdited: new Date(row.last_edited).toLocaleString("de-DE"),
+        editing: renderEditingButtons(idx, row.id),
+      }))
+    );
+  }, [applications]);
+
+  const renderEditingButtons = (index, applicant_id) => (
     <div
       style={{
         display: "inline-flex",
@@ -122,7 +114,10 @@ const BEWERBUNGSVERWALTUNG = () => {
         gap: "10px",
       }}
     >
-      <Link to="/faculty/Bewerbungsverwaltung/admin-personal-data">
+      <Link
+        to="/faculty/Bewerbungsverwaltung/admin-personal-data"
+        onClick={() => localStorage.setItem("application_id", applicant_id)}
+      >
         <button
           className="course-manage-btn icon-btn"
           style={{ background: "#5Cb85C" }}
@@ -192,13 +187,13 @@ const BEWERBUNGSVERWALTUNG = () => {
   };
 
   const saveStatus = (newStatus) => {
-    const updatedRows = [...moduleDatabankRow];
+    const updatedRows = [...row];
     updatedRows[editingRow] = {
       ...updatedRows[editingRow],
       status: newStatus,
       lastEdited: new Date().toLocaleDateString("de-DE"),
     };
-    setModuleDatabankRow(updatedRows);
+    setRow(updatedRows);
     closeModal();
   };
 
@@ -207,7 +202,7 @@ const BEWERBUNGSVERWALTUNG = () => {
     status: getStatusButton(row.status, () =>
       openStatusModal(index, row.status)
     ),
-    editing: renderEditingButtons(index),
+    editing: renderEditingButtons(index, row.application_id),
   }));
 
   const handleCheckboxChange = (column) => {
@@ -245,16 +240,13 @@ const BEWERBUNGSVERWALTUNG = () => {
       >
         <select
           className="dynamic-input-element"
-          value={moduleCategory}
-          onChange={(e) => setModuleCategory(e.target.value)}
-          style={{ width: "100%", minWidth: "400px" }}
+          onChange={(e) => setSelectedProgram(e.target.value)}
+          style={{ width: "100%", minWidth: "500px" }}
         >
           <option value="Please select the study program">
             Please select the study program
           </option>
-          <option value="FinTaxAcc">FinTaxAcc</option>
-          <option value="MathEcoStat">MathEcoStat</option>
-          {data?.programs?.map((program) => (
+          {data?.data?.programs?.map((program) => (
             <option key={program.id} value={program.id}>
               {program.name_en}
             </option>
@@ -262,16 +254,14 @@ const BEWERBUNGSVERWALTUNG = () => {
         </select>
         <select
           className="dynamic-input-element"
-          value={moduleCategory}
-          onChange={(e) => setModuleCategory(e.target.value)}
+          onChange={(e) => setSelectedSemester(e.target.value)}
           style={{ width: "100%", minWidth: "400px" }}
         >
           <option value="Please select the Semester">
             Please select the Semester
           </option>
-          <option value="Winter 2024-25">Winter 2024-25</option>
-          <option value="Summer 2025">Summer 2025</option>
-          {data?.semesters?.map((sem) => (
+
+          {data?.data?.semesters?.map((sem) => (
             <option key={sem.id} value={sem.id}>
               {sem.description_en}
             </option>
@@ -340,12 +330,16 @@ const BEWERBUNGSVERWALTUNG = () => {
           </div>
         </div>
         <DynamicTable
-          columns={Object.entries(columns)
-            .filter(([, isVisible]) => isVisible)
-            .map(([field]) => ({
-              label: field.replace(/([A-Z])/g, " $1"),
-              field,
-            }))}
+          columns={[
+            { field: "firstName", label: "First Name" },
+            { field: "lastName", label: "Last Name" },
+            { field: "pointsGrade", label: "Points Grade" },
+            { field: "pointsTotal", label: "Points Total" },
+            { field: "ranking", label: "Ranking" },
+            { field: "status", label: "Status" },
+            { field: "lastEdited", label: "Last Edited" },
+            { field: "editing", label: "Actions" },
+          ]}
           rows={rowsWithFeatures}
           page={page}
           totalPages={totalPages}

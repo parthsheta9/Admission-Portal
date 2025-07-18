@@ -22,6 +22,8 @@ const AddEnglishProficiency = ({
     control,
   });
 
+  console.log("currentValue", currentValue);
+
   // Get the options via API (if options prop is not provided)
   const { data: apiResponse } = useQuery({
     queryKey: ["english_proficiency", application_form_id, index],
@@ -44,12 +46,11 @@ const AddEnglishProficiency = ({
         <Controller
           name={`english_proficiency.${index}`}
           control={control}
-          defaultValue=""
+          value={currentValue || ""}
           render={({ field }) => (
             <select
               {...field}
-              // Override the value with the watched value so that changes in form state are reflected.
-              value={currentValue || ""}
+              defaultValue={""}
               id={`englishSelect_${index}`}
               style={{
                 backgroundColor: errors?.english_proficiency?.[index]

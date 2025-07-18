@@ -98,7 +98,7 @@ const SaveDataPopup = ({
                     backgroundColor: "white",
                     border: "1px solid grey",
                     color: "#333333",
-                    width: "150px",
+                    width: "300px",
                   }}
                 >
                   {cancelButtonText}
@@ -112,7 +112,7 @@ const SaveDataPopup = ({
                     marginBottom: "0px",
                     marginTop: "0px",
                     backgroundColor: buttonColor,
-                    width: "150px",
+                    width: "300px",
                     padding: "15px",
                   }}
                 >

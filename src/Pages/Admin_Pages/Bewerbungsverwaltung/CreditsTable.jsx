@@ -68,7 +68,10 @@ const CreditsTable = () => {
     ),
     subjectName: (
       <Link
-        to={`/faculty/module-certificate/${row.subjectName}`}
+        to={{
+          pathname: `/faculty/module-certificate/${row.subjectName}`,
+          state: { subjectList: creditData.map((r) => r.subjectName) },
+        }}
         style={{
           cursor: "pointer",
           color: "black",

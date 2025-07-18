@@ -25,7 +25,9 @@ const ApplicationPage2 = ({}) => {
     mode: "onSubmit",
     reValidateMode: "onChange",
     defaultValues: {
-      english_proficiency: {}, // Initialize as an empty object
+      english_proficiency: {}, // Initialized as an empty object
+      priority: [],
+      english_proficiency: [],
     },
   });
 
@@ -38,6 +40,7 @@ const ApplicationPage2 = ({}) => {
     setError,
     clearErrors,
     setValue,
+    reset,
     watch,
   } = methods;
 
@@ -74,6 +77,21 @@ const ApplicationPage2 = ({}) => {
       clearErrors("english_proficiency");
     }
   }, [watchEnglishProficiency]);
+
+  useEffect(() => {
+    const settings =
+      furtherInformationDataResponse?.data?.double_degree_applications
+        ?.settings || [];
+    if (settings.length) {
+      const blanks = settings.map(() => "");
+      reset({
+        doubleDegreeDecision: [...blanks],
+        priority: [...blanks],
+        english_proficiency: [...blanks],
+        ...methods.getValues(),
+      });
+    }
+  }, [furtherInformationDataResponse?.data, reset, methods]);
 
   const mutation = useMutation({
     mutationFn: editFurtherInformationData,
@@ -125,11 +143,11 @@ const ApplicationPage2 = ({}) => {
 
         setValue(
           "successfulCompletion",
-          data.declarations.finished_related_master_program ? "true" : ""
+          data.declarations.finished_related_master_program ? "true" : "false"
         );
         setValue(
           "failedExam",
-          data.declarations.failed_related_program ? "true" : ""
+          data.declarations.failed_related_program ? "true" : "false"
         );
 
         setValue(
@@ -184,7 +202,11 @@ const ApplicationPage2 = ({}) => {
       errors.push(t("SUCCESSFUL_COMPLETION"));
     }
 
-    if (!data.doubleDegreeDecision) {
+    if (
+      furtherInformationDataResponse?.data?.double_degree_applications?.settings
+        .length > 0 &&
+      !data.doubleDegreeDecision
+    ) {
       setError("doubleDegreeDecision", {
         type: "manual",
         message: t("REQUIRED_FIELD"),
@@ -269,6 +291,7 @@ const ApplicationPage2 = ({}) => {
     if (formDataToSubmit) {
       mutation.mutate(formDataToSubmit, {
         onSuccess: () => {
+          console.log("formDataToSubmit", formDataToSubmit);
           setIsDialogOpen(false);
           navigate("/user/course/App_page3");
         },
@@ -680,14 +703,14 @@ const ApplicationPage2 = ({}) => {
               </div>
             </form>
           </FormProvider>
-          <InputDisabler isDisabled={isLocked} />
+          <InputDisabler isDisabled={false} />
           <SaveDataPopup
             headerText="Save Application?"
             bodyText={bodyText}
             isDialogOpen={isDialogOpen}
             setIsDialogOpen={setIsDialogOpen}
             confirmButtonText={t("CONTINUE_SAVE")}
-            cancelButtonText="Cancel"
+            cancelButtonText={t("CANCEL")}
             handleConfirm={handlePopupContinue}
             buttonColor="#5CB85C"
             onConfirm={() => navigate("/applicationPage3")}

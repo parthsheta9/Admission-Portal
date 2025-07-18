@@ -1,8 +1,13 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
+import { useCountryData } from "../../../contexts/CountryData";
+import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 
 const APDModule1 = () => {
   const { register } = useFormContext();
+  const { mappedCountryOptions, countryList, isLoading, isError } =
+    useCountryData();
+
   return (
     <>
       <input
@@ -19,14 +24,13 @@ const APDModule1 = () => {
       />
       <select
         name="gender"
-        {...register("gender", {})}
+        {...register("gender")}
         className="admin-input-userdata"
       >
-        <option value="">Select Gender</option>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
+        <option value="M">Männlich</option>
+        <option value="W">Weiblich</option>
         <option value="other">Diverse</option>
-        <option value="other">Not Specified</option>
+        <option value="keine Angabe">Keine Angabe</option>
       </select>
 
       <input
@@ -34,11 +38,17 @@ const APDModule1 = () => {
         type="date"
         {...register("birthdate-admin")}
       />
-      <input
+      <select
         className="admin-input-userdata"
         type="text"
         {...register("country-of-birth-admin")}
-      />
+      >
+        {mappedCountryOptions.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.country_name}
+          </option>
+        ))}
+      </select>
       <input
         className="admin-input-userdata"
         type="text"
@@ -49,13 +59,13 @@ const APDModule1 = () => {
       <select
         className="admin-input-userdata"
         name="nationality"
-        {...register("nationality-admin", {})}
+        {...register("nationality-admin")}
       >
-        <option value="">Previous Selection : German</option>
-        <option value="male">Indian</option>
-        <option value="female">German</option>
-        <option value="other">French</option>
-        <option value="other">British</option>
+        {mappedCountryOptions.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.country_name}
+          </option>
+        ))}
       </select>
       <input
         className="admin-input-userdata"
@@ -74,18 +84,18 @@ const APDModule1 = () => {
         className="admin-input-userdata"
         name="country"
         placeholder="Country"
-        {...register("country", {})}
+        {...register("country")}
       >
-        <option value="">Previous Selection : Germay</option>
-        <option value="male">India</option>
-        <option value="female">Germay</option>
-        <option value="other">France</option>
-        <option value="other">Britain</option>
+        {mappedCountryOptions.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.country_name}
+          </option>
+        ))}
       </select>
       <input
         className="admin-input-userdata"
         type="text"
-        {...register("birthdate-admin")}
+        {...register("postal-code-admin")}
       />
       <input
         className="admin-input-userdata"

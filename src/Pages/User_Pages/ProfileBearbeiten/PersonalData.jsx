@@ -129,8 +129,8 @@ const PersonalData = ({
             <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
             </option>
-            <option value="M">Male</option>
-            <option value="W">Female</option>
+            <option value="M">{t("MALE")}</option>
+            <option value="W">{t("FEMALE")}</option>
             <option value="U">Diverse</option>
           </select>
           <label htmlFor="birthdate">

@@ -13,17 +13,16 @@ const StudyData = ({ index }) => {
     `study_degrees.${index}.university_country_id`
   );
   const { countryList } = useCountryData();
+  console.log("countryList", countryList);
 
   // Find the selected country based on its id
   const selectedCountry = countryList?.find(
     (country) => country.id === universityCountryId
   );
-  // Determine if the selected country is part of the ECTS system (true means inside Europe)
-  const isECTS = false;
 
-  // selectedCountry?.ects_country;
+  const isECTS = selectedCountry?.ects_country ?? false;
+  console.log("isECTS", isECTS);
 
-  // Use default values if undefined
   const finishedDegree = studyDegree?.finished_degree || "Yes"; // default "Yes"
 
   return (

@@ -32,15 +32,27 @@ export const CountryDataProvider = ({ children }) => {
             ? country.name_de || country.name_en
             : country.name_en,
       }));
-
+      console.log("countryDataResponse", countryDataResponse);
       setCountryList(countryListData);
+
       setMappedCountryOptions(mapped);
     }
   }, [countryDataResponse, i18n.language]);
 
+  const getCountryName = (countryId) => {
+    const country = countryList.find((country) => country.id === countryId);
+    return country ? country.name_de : "";
+  };
+
   return (
     <CountryDataContext.Provider
-      value={{ countryList, mappedCountryOptions, isLoading, isError }}
+      value={{
+        countryList,
+        mappedCountryOptions,
+        isLoading,
+        isError,
+        getCountryName,
+      }}
     >
       {children}
     </CountryDataContext.Provider>

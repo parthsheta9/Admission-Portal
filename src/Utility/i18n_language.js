@@ -56,6 +56,7 @@ const resources = {
       NUMERIC: "Numerical Scale",
       ALPHABRIC: "Alphabetical Scale",
       GERMAN: "German",
+      CANCEL: "Cancel",
       ENGLISH: "English",
       GRADE_DESC:
         'Please fill in the following field if the grade was awarded according to the<strong>"german"  grading system </strong> with the grade 1.0 as the best grade and 4.0 as the worst grade for passing:',
@@ -276,6 +277,9 @@ I am applying in accordance with the information provided above. I certify that 
       FAILED_EXAM: "Please answer the failed exam question.",
       FAILED_MASTER: "Please enter details about your failed master's program",
       DOUBLE_DEGREE_QUESTION: "Please answer the Double Degree question.",
+      MALE: "Male",
+      DOC_DELETE_SUCCESS: "Document deleted successfully !",
+      FEMALE: "Female",
       DATA_SAVE_WARNING:
         "Are you sure about continuing to next page? \n\n\n After clicking save & continue you cannot change your application data. \n\n\n The only way to change the data would be to withdraw the application and apply again with new application data",
       PRIVACY_TWO:
@@ -288,7 +292,11 @@ I am applying in accordance with the information provided above. I certify that 
     translation: {
       PRIORITY: "Priorität (Nummer)",
       CONTINUE: "Fortsetzen",
+      CANCEL: "Abbrechen",
       DATA_SAVE_WARNING: "",
+      FEMALE: "Weiblich",
+      MALE: "Männlich",
+      DOC_DELETE_SUCCESS: "Dokument erfolgreich gelöscht !",
       WITH: "mit",
       IN: "im",
       DATA_SAVE_WARNING: `Möchten Sie wirklich zur nächsten Seite gehen? \n\n\n Nach dem Klicken auf „Speichern & Fortsetzen können Sie Ihre Bewerbungsdaten nicht mehr ändern. \n \n\n Die einzige Möglichkeit, die Daten zu ändern, besteht darin, die Bewerbung zurückzuziehen und sich mit neuen Bewerbungsdaten erneut zu bewerben.`,

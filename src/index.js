@@ -11,10 +11,22 @@ import { UniversityDataProvider } from "./contexts/UniversityData";
 import { IndDepTrainingDataProvider } from "./contexts/IndDepTrainingData";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ToastErrorProvider } from "./contexts/ToastErrorContext";
-import { ApplicationProvider } from "./contexts/ApplicationFormContext";
 
 // Create a QueryClient instance
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      //  query‐level defaults (e.g. staleTime, retry, etc)
+      staleTime: 1000 * 60 * 5,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      //  mutation‐level defaults (e.g. throwOnError, retry, etc)
+      throwOnError: true,
+      retry: 1,
+    },
+  },
+});
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

@@ -1,38 +1,44 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 
-const APDModule5 = () => {
+const APDModule5 = ({ index }) => {
   const { register } = useFormContext();
+  const base = `study_degrees.${index}`;
+
   return (
     <>
       <select
         className="admin-input-userdata"
-        id="degreeType"
-        {...register("aaa")}
+        {...register(`${base}.finished_thesis`)}
         style={{ marginBottom: "40px" }}
       >
-        <option value="country">Yes</option>
-        <option value="bachelor">No</option>
+        <option value="">Finished thesis?</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
       </select>
+
       <input
         className="admin-input-userdata"
         type="number"
         placeholder="Credits"
-        {...register("bbb")}
+        {...register(`${base}.credits`)}
       />
+
       <select
         className="admin-input-userdata"
-        id="degreeType"
-        {...register("ccc")}
+        {...register(`${base}.credits_other_university`)}
+        style={{ marginTop: "10px" }}
       >
-        <option value="country">Yes</option>
-        <option value="bachelor">No</option>
+        <option value="">Credits at other uni?</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
       </select>
+
       <input
         className="admin-input-userdata"
-        placeholder="Credits"
         type="number"
-        {...register("ddd")}
+        placeholder="Maximum credits"
+        {...register(`${base}.maximum_credits`)}
         style={{ marginTop: "10px" }}
       />
     </>

@@ -34,7 +34,6 @@ const ApplicationPage1 = ({ userId }) => {
   const [skills, setSkills] = useState([]);
   const isLocked = skills?.editing_locked === true;
 
-  console.log(applicationStatus);
   const application_id = applicationId;
 
   const {
@@ -72,7 +71,7 @@ const ApplicationPage1 = ({ userId }) => {
       );
 
       console.log(moduleRequirementsResponse?.data, "");
-
+      console.log(skills);
       setSkills({
         ...moduleRequirementsResponse.data,
         requirements: updatedData,
@@ -166,8 +165,8 @@ const ApplicationPage1 = ({ userId }) => {
     defaultValues["interests"] = skills.interests || "";
     defaultValues["german_proficiency"] = skills.german_proficiency_id || "";
     defaultValues["english_proficiency"] = skills.english_proficiency_id
-      ? { 0: skills.english_proficiency_id }
-      : {};
+      ? [skills.english_proficiency_id]
+      : [""];
 
     return defaultValues;
   }, [skills]);
@@ -367,34 +366,24 @@ const ApplicationPage1 = ({ userId }) => {
     return transformedData;
   };
 
-  // Summaries
-  const calculateCreditSummaries = () => {
-    if (!skills || !skills.requirements) return [];
+  const [popupBodyText, setPopupBodyText] = useState([]);
 
-    return skills.requirements.map((requirement, index) => {
-      const totalCredits = (requirement.completed_modules || []).reduce(
-        (sum, module) => sum + (module.credits || 0),
+  const buildCreditSummaries = (formData) =>
+    skills.requirements.map((req, idx) => {
+      const modules = formData[`requirement_${idx}_modules`] || [];
+      // coerce to numbers here:
+      const total = modules.reduce(
+        (sum, m) => sum + (Number(m.credits) || 0),
         0
       );
       return (
-        <p style={{ fontSize: "20px" }} key={`${skills.id}-${index}`}>
-          In the section {index + 1} <strong>"{requirement.name_de}"</strong>,
-          you have so far entered <strong>{totalCredits} credits</strong> out of
-          the minimum required <strong>{requirement.credits} credits</strong>.
+        <p style={{ fontSize: "20px" }} key={req.id}>
+          In section {idx + 1} <strong>"{req.name_de}"</strong>, you have
+          entered <strong>{total} credits</strong> of the required{" "}
+          <strong>{req.credits} credits</strong>.
         </p>
       );
     });
-  };
-  const creditSummaries = calculateCreditSummaries();
-
-  const bodyText = [
-    <p>Your entered modules are shown below:</p>,
-    ...creditSummaries,
-    <p>
-      After saving, you will be redirected to the last page of the application
-      form.
-    </p>,
-  ];
 
   const saveMutation = useMutation({
     mutationFn: editSkillsData,
@@ -409,6 +398,7 @@ const ApplicationPage1 = ({ userId }) => {
   const Page2Data = async (formData, showPopup = false) => {
     try {
       const transformedData = transformFormDataForBackend(formData);
+
       console.log(transformedData);
 
       if (!transformedData) return;
@@ -421,14 +411,12 @@ const ApplicationPage1 = ({ userId }) => {
 
   // onSubmit
   const onSubmit = async (formData) => {
-    let hasErrors = false;
     console.log("Form Data before transformation:", formData);
+    let hasErrors = false;
 
     const germanSelected = watch("german_proficiency") || "";
     const englishProficiency = watch("english_proficiency") || {};
-    const englishSelected = Object.values(englishProficiency).find(
-      (value) => value
-    );
+    const englishSelected = englishProficiency[0] || "";
 
     if (skills?.german_proficiency && !formData.german_proficiency) {
       setError("german_proficiency", {
@@ -453,8 +441,6 @@ const ApplicationPage1 = ({ userId }) => {
     // Validation: Ensure that either German OR English proficiency is selected
     if (Boolean(skills?.german_or_english_proficiency)) {
       if (!germanSelected && !englishSelected) {
-        console.log("⚠ ERROR: German or English must be selected");
-
         setError("german_proficiency", {
           type: "manual",
           message: t("GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED"),
@@ -474,10 +460,21 @@ const ApplicationPage1 = ({ userId }) => {
     }
 
     if (hasErrors) return;
+
+    const creditParagraphs = buildCreditSummaries(formData);
+    const newBody = [
+      <p>Your entered modules are shown below:</p>,
+      ...creditParagraphs,
+      <p>
+        After saving, you will be redirected to the last page of the application
+        form.
+      </p>,
+    ];
+    setPopupBodyText(newBody);
     console.log(formData);
 
-    console.log("Form Data:", formData);
-    Page2Data(formData);
+    console.log("Form Data sending to backend:", formData);
+    // await Page2Data(formData);
     setIsDialogOpen(true);
   };
 
@@ -512,7 +509,7 @@ const ApplicationPage1 = ({ userId }) => {
 
   const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
 
-  if (isLoading) {
+  if (isLoading || !mappedUniOptions?.length) {
     return (
       <div>
         <LoadingAnimation />
@@ -564,34 +561,34 @@ const ApplicationPage1 = ({ userId }) => {
               ))}
 
               {/* Additional sections for German, English proficiency, etc. */}
-              {skills?.german_proficiency && (
-                <AddGermanProficiency
-                  name="german_proficiency"
-                  errors={errors}
-                  application_form_id={skills?.id}
-                />
-              )}
-              {skills?.english_proficiency && (
-                <AddEnglishProficiency
-                  name="english_proficiency"
-                  index={0}
-                  errors={errors}
-                  application_form_id={skills?.id}
-                />
-              )}
-
-              {skills?.german_or_english_proficiency && (
+              {skills?.german_or_english_proficiency ? (
                 <div>
                   <AddEnglishProficiency
                     name="english_proficiency"
                     index={0}
-                    application_form_id={skills?.id}
+                    application_form_id={skills.id}
                   />
                   <AddGermanProficiency
                     name="german_proficiency"
-                    application_form_id={skills?.id}
+                    application_form_id={skills.id}
                   />
                 </div>
+              ) : (
+                <>
+                  {skills?.english_proficiency && (
+                    <AddEnglishProficiency
+                      name="english_proficiency"
+                      index={0}
+                      application_form_id={skills.id}
+                    />
+                  )}
+                  {skills?.german_proficiency && (
+                    <AddGermanProficiency
+                      name="german_proficiency"
+                      application_form_id={skills.id}
+                    />
+                  )}
+                </>
               )}
 
               {skills?.internship && <AddInternships name="internships" />}
@@ -604,7 +601,7 @@ const ApplicationPage1 = ({ userId }) => {
 
               <div className="center-button">
                 <button
-                  style={{ width: "210px", fontSize: "20px" }}
+                  style={{ width: "260px", fontSize: "22px" }}
                   className="continue-btn"
                   type="submit"
                 >
@@ -620,7 +617,7 @@ const ApplicationPage1 = ({ userId }) => {
       {/* Save Data Popup */}
       <SaveDataPopup
         headerText="Your data has been saved."
-        bodyText={bodyText}
+        bodyText={popupBodyText}
         isDialogOpen={isDialogOpen}
         setIsDialogOpen={setIsDialogOpen}
         navPath="/applicationPage2"
