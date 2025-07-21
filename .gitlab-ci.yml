@@ -7,9 +7,6 @@ production:
     url: http://masterbewerberportal.wiwi.uni-goettingen.de
   variables:
     KUBE_NAMESPACE: masterbewerbung-frontend
-    # Liveness & Readiness probes should hit /app/
-    KUBE_LIVENESS_PATH: /app/
-    KUBE_READINESS_PATH: /app/
 build:
   stage: build
   image:
