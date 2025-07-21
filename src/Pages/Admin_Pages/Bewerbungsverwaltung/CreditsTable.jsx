@@ -1,13 +1,32 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import Header from "../AdminCommonComponents/Header";
+import { getSatisfiedRequirements } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 const CreditsTable = () => {
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
   const [search, setSearch] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
+
+  const application_id = localStorage.getItem("application_id");
+  console.log(application_id);
+
+  const { data: satisfiedReqData } = useQuery({
+    queryKey: ["satisfiedReqData", application_id],
+    queryFn: () => getSatisfiedRequirements(application_id),
+    enabled: !!application_id,
+  });
+
+  useEffect(() => {
+    if (satisfiedReqData?.data) {
+      console.log(satisfiedReqData);
+      const requirement_id = satisfiedReqData?.data[0].requirement_id;
+      localStorage.setItem("requirement_id", requirement_id);
+    }
+  }, [satisfiedReqData]);
 
   const [columns, setColumns] = useState({
     subjectName: true,

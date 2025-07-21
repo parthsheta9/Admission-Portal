@@ -15,7 +15,8 @@ const WorkRelatedData = () => {
     navigate("faculty/Bewerbungsverwaltung");
   };
 
-  const application_id = "7a63c97d-f84c-4606-bfff-2b15a7c7ee53";
+  const application_id = localStorage.getItem("application_id");
+  console.log(application_id);
 
   const methods = useForm({
     defaultValues: {

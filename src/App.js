@@ -25,11 +25,6 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return <Navigate to="/login" replace />;
   }
 
-  // Superuser has access to everything
-  if (user.role.toLowerCase() === "superuser") {
-    return React.cloneElement(children, { userId: user.id });
-  }
-
   // Check if user's role is in the allowed roles array
   if (
     !allowedRoles.some((role) => user.role.toLowerCase() === role.toLowerCase())
@@ -86,7 +81,7 @@ function App() {
         <Route
           path="/faculty/*"
           element={
-            <ProtectedRoute allowedRoles={["Faculty", "Superuser"]}>
+            <ProtectedRoute allowedRoles={["Faculty"]}>
               <StudiengangVerwaltungDataProvider>
                 <AdminPages />
               </StudiengangVerwaltungDataProvider>
@@ -96,7 +91,7 @@ function App() {
         <Route
           path="/Bewerbungsverwaltung"
           element={
-            <ProtectedRoute allowedRoles={["Committee", "Superuser"]}>
+            <ProtectedRoute allowedRoles={["Committee"]}>
               <ApplicationProvider>
                 <div>
                   <HeaderPage hideLanguageSwitch={true} />

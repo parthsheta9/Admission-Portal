@@ -4,6 +4,7 @@ import {
   getUploadDocsData,
   uploadDocuments,
   deleteApplicationDocument,
+  editApplication,
 } from "../../../Apis/User_Apis/Course_Apis";
 import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
 import { useTranslation } from "react-i18next";
@@ -152,6 +153,39 @@ const ApplicationPage3 = () => {
     },
     onError: (err) => showToastError(err.message || t("FAILED_DOC_DELETE")),
   });
+
+  //  Edit‐application mutation
+  const editMutation = useMutation({
+    mutationFn: editApplication,
+    onSuccess: () => {
+      showToastSuccess(t("APPLICATION_SUBMIT_SUCCESS"));
+
+      queryClient.invalidateQueries(["uploadDocsData", application_id]);
+    },
+    onError: (err) => {
+      showToastError(err.message || t("FAILED_APPLICATION_SUBMIT"));
+    },
+  });
+
+  const handleSubmitApplication = async () => {
+    setIsSubmitting(true);
+    try {
+      const id = localStorage.getItem("course_id");
+      const applicant_id = localStorage.getItem("applicant_id");
+      const application_form_id = localStorage.getItem("application_form_id");
+
+      await editMutation.mutateAsync({
+        id,
+        applicant_id,
+        application_form_id,
+        status: "Submitted",
+      });
+    } catch {
+      console.error("Error Submiiting the final application data");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -397,6 +431,8 @@ const ApplicationPage3 = () => {
           <button
             type="button"
             className="continue-btn"
+            onClick={handleSubmitApplication}
+            disabled={isSubmitting || editMutation.isLoading}
             style={{
               width: "260px",
               backgroundColor: "#198754",

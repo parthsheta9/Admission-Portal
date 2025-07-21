@@ -62,9 +62,10 @@ const BEWERBUNGSVERWALTUNG = () => {
     },
   });
 
-  const { data: applications } = useQuery({
+  const { data: applications, refetch: refetchApplications } = useQuery({
     queryKey: ["applications"],
-    queryFn: () => getApplications(),
+    queryFn: () => getApplications(selectedProgram, selectedSemester),
+    enabled: false,
   });
 
   useEffect(() => {
@@ -81,6 +82,15 @@ const BEWERBUNGSVERWALTUNG = () => {
       console.log("program & semester", data);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (data?.data?.programs?.length > 0 && !selectedProgram) {
+      setSelectedProgram(data.data.programs[2].id); // 3rd program (index 2)
+    }
+    if (data?.data?.semesters?.length > 3 && !selectedSemester) {
+      setSelectedSemester(data.data.semesters[3].id); // 4th semester (index 3)
+    }
+  }, [data, selectedProgram, selectedSemester]);
 
   useEffect(() => {
     const apps = applications?.data;
@@ -104,7 +114,13 @@ const BEWERBUNGSVERWALTUNG = () => {
     );
   }, [applications]);
 
-  const renderEditingButtons = (index, applicant_id) => (
+  const handleChooseClick = () => {
+    if (selectedProgram && selectedSemester) {
+      refetchApplications();
+    }
+  };
+
+  const renderEditingButtons = (index, applicantion_id) => (
     <div
       style={{
         display: "inline-flex",
@@ -116,7 +132,7 @@ const BEWERBUNGSVERWALTUNG = () => {
     >
       <Link
         to="/faculty/Bewerbungsverwaltung/admin-personal-data"
-        onClick={() => localStorage.setItem("application_id", applicant_id)}
+        onClick={() => localStorage.setItem("application_id", applicantion_id)}
       >
         <button
           className="course-manage-btn icon-btn"
@@ -126,7 +142,10 @@ const BEWERBUNGSVERWALTUNG = () => {
           <i className="fas fa-user fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link to="/faculty/Bewerbungsverwaltung/work-related-data">
+      <Link
+        to="/faculty/Bewerbungsverwaltung/work-related-data"
+        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+      >
         <button
           className="course-manage-btn icon-btn"
           style={{ background: "#5Cb85C" }}
@@ -231,7 +250,7 @@ const BEWERBUNGSVERWALTUNG = () => {
         buttons={[
           {
             text: "Choose",
-            onClick: () => setOpenForm(true),
+            onClick: handleChooseClick,
             type: "button",
             bgColor: "#5Bc0DE",
             style: { width: "150px" },

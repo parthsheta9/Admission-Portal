@@ -45,32 +45,27 @@ export const updateApplicantPersonalDataAdmin = async (payload) => {
   }
 };
 
-export const getApplications = async () => {
+export const getApplications = async (program_id, semester_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_applications/cfc4d1a2-123e-429f-9495-10ebff1e0f1d/fcda1d60-baf1-470d-a9c0-51f5b42c035e`
-    );
-
-    console.log(
-      `${BASE_URL}/get_applications/cfc4d1a2-123e-429f-9495-10ebff1e0f1d/fcda1d60-baf1-470d-a9c0-51f5b42c035e`
+      `${BASE_URL}/get_applications/${program_id}/${semester_id}`
     );
     console.log(data);
     return data;
   } catch (error) {
-    console.error("Error fetching getApplicantPersonalData data:", error);
+    console.error("Error fetching applications data:", error);
     throw error;
   }
 };
 
-export const getCompletedModules = async () => {
+export const getCompletedModules = async ({
+  application_id,
+  requirement_id,
+}) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_completed_modules/24975ed9-ddb1-41bf-a55d-00e1c0eac04e/9d03c1ac-178c-419b-8cb0-d874ccc4ec1d`
+      `${BASE_URL}/get_completed_modules/${application_id}/${requirement_id}`
     );
-    console.log(
-      `${BASE_URL}/get_completed_modules/24975ed9-ddb1-41bf-a55d-00e1c0eac04e/9d03c1ac-178c-419b-8cb0-d874ccc4ec1d`
-    );
-
     return data;
   } catch (error) {
     console.error("Error fetching getCompletedModules data:", error);
@@ -78,10 +73,10 @@ export const getCompletedModules = async () => {
   }
 };
 
-export const getObligations = async () => {
+export const getObligations = async ({ application_id, requirement_id }) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_obligations/24975ed9-ddb1-41bf-a55d-00e1c0eac04e/9d03c1ac-178c-419b-8cb0-d874ccc4ec1d`
+      `${BASE_URL}/get_obligations/e/${application_id}/${requirement_id}`
     );
 
     return data;
@@ -115,15 +110,27 @@ export const editObligationAdmin = async (payload) => {
   }
 };
 
-export const getskillsData = async () => {
+export const getskillsData = async ({ application_id }) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_skills_data/24975ed9-ddb1-41bf-a55d-00e1c0eac04e/true`
+      `${BASE_URL}/get_skills_data/${application_id}/true`
     );
 
     return data;
   } catch (error) {
     console.error("Error fetching Get Skills  data:", error);
+    throw error;
+  }
+};
+
+export const getSatisfiedRequirements = async (application_id) => {
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/get_satisfied_requirements/${application_id}`
+    );
+    return data;
+  } catch (error) {
+    console.error("Error fetching get_satisfied_requirements data:", error);
     throw error;
   }
 };

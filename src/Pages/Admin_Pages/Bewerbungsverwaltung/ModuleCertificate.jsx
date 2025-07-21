@@ -27,6 +27,10 @@ const ModuleCertificate = () => {
   const { subjectName } = useParams();
   const [editingModuleName, setEditingModuleName] = useState("");
   const { getUniversityName, isLoading: uniLoading } = useUniversityData();
+  const application_id = localStorage.getItem("application_id");
+  console.log(application_id);
+  const requirement_id = localStorage.getItem("requirement_id");
+  console.log(requirement_id);
 
   const [columns, setColumns] = useState({
     Modulname: true,
@@ -44,8 +48,9 @@ const ModuleCertificate = () => {
     isError,
     isLoading,
   } = useQuery({
-    queryKey: ["completedModules"],
-    queryFn: () => getCompletedModules(),
+    queryKey: ["completedModules", application_id, requirement_id],
+    queryFn: () => getCompletedModules(application_id, requirement_id),
+    enabled: Boolean(application_id && requirement_id),
   });
 
   const {
@@ -53,8 +58,9 @@ const ModuleCertificate = () => {
     isError: obligationsDataError,
     isLoading: obligationsDataLoading,
   } = useQuery({
-    queryKey: ["obligationsData"],
-    queryFn: () => getObligations(),
+    queryKey: ["obligationsData", application_id, requirement_id],
+    queryFn: () => getObligations(application_id, requirement_id),
+    enabled: Boolean(application_id && requirement_id),
   });
 
   const queryClient = useQueryClient();

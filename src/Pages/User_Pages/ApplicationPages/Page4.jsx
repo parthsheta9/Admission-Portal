@@ -22,6 +22,7 @@ import {
   submitApplication,
 } from "../../../Apis/User_Apis/Course_Apis";
 
+
 const ApplicationPage4 = () => {
   const { applicationId } = useApplicationForm();
   const navigate = useNavigate();

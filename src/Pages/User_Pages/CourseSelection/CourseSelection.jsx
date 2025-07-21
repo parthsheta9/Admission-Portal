@@ -40,8 +40,9 @@ const CourseSelection = ({ userId }) => {
   const { logout: authLogout } = useAuth();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  // const applicant_id = "8c6a79a6-4e71-46cb-b5c5-3f9a06165097";
   const applicant_id = userId; // Ensure this is correctly set
+  localStorage.setItem("applicant_id", applicant_id);
+  console.log("userId", userId);
   const {
     data: getProgramsDataResponse,
     isLoading,
@@ -103,6 +104,9 @@ const CourseSelection = ({ userId }) => {
 
   const handleApply = async (course) => {
     const backend = course.backendData; // Get backend data from stored reference
+    localStorage.setItem("application_form_id", backend?.id);
+    localStorage.setItem("course_id", backend.application_id);
+
     console.log(backend, "backend data");
 
     if (!backend) {
