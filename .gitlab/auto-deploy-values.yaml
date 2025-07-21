@@ -12,5 +12,5 @@ ingress:
   annotations:
     cert-manager.io/cluster-issuer: acme-cluster-issuer
 
-  path: /user
+  path: /app
   pathType: Prefix

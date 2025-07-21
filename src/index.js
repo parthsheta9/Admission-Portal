@@ -31,7 +31,7 @@ const queryClient = new QueryClient({
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <QueryClientProvider client={queryClient}>
-    <BrowserRouter>
+    <BrowserRouter basename="/app">
       <ToastErrorProvider>
         <AuthProvider>
           <CountryDataProvider>
