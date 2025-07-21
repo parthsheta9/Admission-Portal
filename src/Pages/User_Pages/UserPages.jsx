@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Logo from "../../components/Logo/Logo";
 import ProfileBearbeiten from "./ProfileBearbeiten/ProfileBearbeiten";
 import "../../Utility/i18n_language";
@@ -22,6 +22,7 @@ const UserPages = ({ userId }) => {
             path="edit-profile"
             element={<ProfileBearbeiten userId={userId} />}
           />
+          <Route path="*" element={<Navigate to="/user/course" replace />} />
         </Routes>
       </>
     </div>

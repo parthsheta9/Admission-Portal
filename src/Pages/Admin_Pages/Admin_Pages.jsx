@@ -1,6 +1,6 @@
 import React from "react";
-import { Link, Routes, Route } from "react-router-dom";
 import Logo from "../../components/Logo/Logo";
+import { Link, Routes, Route, Navigate } from "react-router-dom";
 import STUDIENGANGSVERWALTUNG from "./Studiengangsverwaltung/STUDIENGANGSVERWALTUNG";
 import MODULDATENBANK from "./Moduledatenbank/MODULDATENBANK";
 import BEWERBUNGSVERWALTUNG from "./Bewerbungsverwaltung/BEWERBUNGSVERWALTUNG";
@@ -11,7 +11,6 @@ import NACKRÜCKVERFAHREN from "./Nackrückverfahren/NACKRÜCKVERFAHREN";
 import KOMMISSION from "./Kommission/KOMMISSION";
 import LOGOUT from "./Logout/LOGOUT";
 import { Navbar } from "./NavBar/NavBar";
-import UserPages from "../User_Pages/UserPages";
 import AdminPersonalData from "./Bewerbungsverwaltung/AdminPersonalData";
 import WorkRelatedData from "./Bewerbungsverwaltung/WorkRelatedData";
 import ModuleCertificate from "./Bewerbungsverwaltung/ModuleCertificate";
@@ -85,7 +84,10 @@ const Admin_Pages = () => {
         <Route path="/Nackrückverfahren" element={<NACKRÜCKVERFAHREN />} />
         <Route path="/Kommission" element={<KOMMISSION />} />
         <Route path="/Logout" element={<LOGOUT />} />
-        <Route path="/UserPages" element={<UserPages />} />
+        <Route
+          path="*"
+          element={<Navigate to="/faculty/Studiengangsverwaltung" replace />}
+        />
       </Routes>
     </div>
   );

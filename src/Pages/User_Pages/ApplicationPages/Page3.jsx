@@ -173,6 +173,9 @@ const ApplicationPage3 = () => {
       const id = localStorage.getItem("course_id");
       const applicant_id = localStorage.getItem("applicant_id");
       const application_form_id = localStorage.getItem("application_form_id");
+      console.log("id", id);
+      console.log("applicant_id", applicant_id);
+      console.log("application_form_id", application_form_id);
 
       await editMutation.mutateAsync({
         id,
@@ -180,8 +183,8 @@ const ApplicationPage3 = () => {
         application_form_id,
         status: "Submitted",
       });
-    } catch {
-      console.error("Error Submiiting the final application data");
+    } catch (err) {
+      console.error("Error Submiiting the final application data", err);
     } finally {
       setIsSubmitting(false);
     }

@@ -84,15 +84,6 @@ const BEWERBUNGSVERWALTUNG = () => {
   }, [data]);
 
   useEffect(() => {
-    if (data?.data?.programs?.length > 0 && !selectedProgram) {
-      setSelectedProgram(data.data.programs[2].id); // 3rd program (index 2)
-    }
-    if (data?.data?.semesters?.length > 3 && !selectedSemester) {
-      setSelectedSemester(data.data.semesters[3].id); // 4th semester (index 3)
-    }
-  }, [data, selectedProgram, selectedSemester]);
-
-  useEffect(() => {
     const apps = applications?.data;
     console.log("apps", apps);
     if (!Array.isArray(apps) || apps.length === 0) return;
@@ -154,7 +145,10 @@ const BEWERBUNGSVERWALTUNG = () => {
           <i className="fas fa-briefcase fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link to="/faculty/Bewerbungsverwaltung/module">
+      <Link
+        to="/faculty/Bewerbungsverwaltung/module"
+        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+      >
         <button
           className="course-manage-btn icon-btn"
           style={{ background: "#337AB7" }}
@@ -163,7 +157,10 @@ const BEWERBUNGSVERWALTUNG = () => {
           <i className="fas fa-list fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link to="/faculty/Bewerbungsverwaltung/uploaded-data">
+      <Link
+        to="/faculty/Bewerbungsverwaltung/uploaded-data"
+        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+      >
         <button
           className="course-manage-btn icon-btn"
           style={{ background: "#337AB7" }}
@@ -172,7 +169,10 @@ const BEWERBUNGSVERWALTUNG = () => {
           <i className="fas fa-folder-open fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link to="/faculty/Bewerbungsverwaltung/langauge-proficiency-data">
+      <Link
+        to="/faculty/Bewerbungsverwaltung/langauge-proficiency-data"
+        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+      >
         <button
           className="course-manage-btn icon-btn"
           style={{ background: "#337AB7" }}
@@ -181,7 +181,10 @@ const BEWERBUNGSVERWALTUNG = () => {
           <i className="fas fa-globe fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link to="/faculty/Bewerbungsverwaltung/list-of-requirements">
+      <Link
+        to="/faculty/Bewerbungsverwaltung/list-of-requirements"
+        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+      >
         <button
           className="course-manage-btn icon-btn"
           style={{ background: "#5bc0de" }}

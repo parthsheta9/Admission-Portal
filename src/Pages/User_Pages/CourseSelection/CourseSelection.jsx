@@ -105,7 +105,7 @@ const CourseSelection = ({ userId }) => {
   const handleApply = async (course) => {
     const backend = course.backendData; // Get backend data from stored reference
     localStorage.setItem("application_form_id", backend?.id);
-    localStorage.setItem("course_id", backend.application_id);
+    localStorage.setItem("course_id", backend?.application_id);
 
     console.log(backend, "backend data");
 
