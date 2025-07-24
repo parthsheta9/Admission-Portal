@@ -1,7 +1,8 @@
 {
-  "name": "studybud",
+  "name": "application_portal",
   "version": "0.1.0",
   "private": true,
+  "homepage": "/app",
   "dependencies": {
     "@ckeditor/ckeditor5-build-classic": "^44.0.0",
     "@ckeditor/ckeditor5-react": "^9.4.0",
