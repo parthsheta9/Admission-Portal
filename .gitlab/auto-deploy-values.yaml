@@ -15,16 +15,9 @@ ingress:
   path: /app
   pathType: Prefix
 
-probes:
-  liveness:
-    httpGet:
-      path: /app/
-      port: 80
-    initialDelaySeconds: 10
-    periodSeconds: 10
-  readiness:
-    httpGet:
-      path: /app/
-      port: 80
-    initialDelaySeconds: 5
-    periodSeconds: 5
+livenessProbe:
+  enabled: true
+  path: /app/
+readinessProbe:
+  enabled: true
+  path: /app/
