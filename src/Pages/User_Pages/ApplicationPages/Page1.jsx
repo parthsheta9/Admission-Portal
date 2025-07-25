@@ -474,7 +474,7 @@ const ApplicationPage1 = ({ userId }) => {
     console.log(formData);
 
     console.log("Form Data sending to backend:", formData);
-    // await Page2Data(formData);
+    await Page2Data(formData);
     setIsDialogOpen(true);
   };
 

@@ -52,9 +52,27 @@ const ApplicationPage3 = () => {
       } = uploadDocsDataResponse.data;
 
       const applicationSettings = application_documents.settings || [];
+      const existingAppDocs = application_documents.data?.filter(Boolean) || [];
+      const existingMap = existingAppDocs.reduce(
+        (acc, d) => ({ ...acc, [d.document_id]: d.existing }),
+        {}
+      );
       const languageSettings = language_documents.settings || [];
       const studyDegreeSettings = study_degree_documents.settings || [];
       const doubleDegreeSettings = double_degree_documents.settings || [];
+
+      const allMandatorySatisfied = documents
+        .filter((doc) => doc.mandatory)
+        .every(
+          (doc) =>
+            // either they’ve uploaded a new file…
+            Boolean(uploadedFiles[doc.id]) ||
+            // …or it was already present on the server
+            Boolean(
+              getCallDocs.find((d) => d.document_id === doc.id && d.existing)
+            )
+        );
+      console.log("allMandatorySatisfied", allMandatorySatisfied);
 
       const allDocuments = [
         ...applicationSettings,
@@ -71,10 +89,9 @@ const ApplicationPage3 = () => {
             i18n.language === "de" ? doc.description_de : doc.description_en,
           askExisting: doc.ask_existing || false,
           mandatory: doc.mandatory || false,
-          existing:
-            uploadDocsDataResponse.data?.[doc.document_id]?.existing || false,
+          existing: Boolean(existingMap[doc.id]),
         }));
-
+      console.log("allDocuments", allDocuments);
       setDocuments(allDocuments);
       const filteredAppDocs = application_documents.data?.filter(Boolean) || [];
       console.log("📄 Documents uploaded from backend:", filteredAppDocs);
@@ -167,7 +184,18 @@ const ApplicationPage3 = () => {
     },
   });
 
+  const canSubmit = documents
+    .filter((doc) => doc.mandatory)
+    .every(
+      (doc) =>
+        Boolean(uploadedFiles[doc.id]) ||
+        getCallDocs.some((d) => d.document_id === doc.id && d.existing)
+    );
+
   const handleSubmitApplication = async () => {
+    if (!canSubmit) {
+      return showToastError(t("PLEASE_UPLOAD_MANDATORY_DOCS"));
+    }
     setIsSubmitting(true);
     try {
       const id = localStorage.getItem("course_id");

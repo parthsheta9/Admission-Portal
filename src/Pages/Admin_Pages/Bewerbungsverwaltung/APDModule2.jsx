@@ -12,7 +12,7 @@ const APDModule2 = ({ index }) => {
       <select
         className="admin-input-userdata"
         id="degreeType"
-        {...register(`${base}.type`)}
+        {...register(`${base}.type_admin`)}
       >
         <option value="Bachelor">Bachelor</option>
         <option value="Other">Other</option>
@@ -22,26 +22,34 @@ const APDModule2 = ({ index }) => {
         type="text"
         name="degreeProgramName"
         placeholder="Name of the degree Programm"
-        {...register(`${base}.name`)}
+        {...register(`${base}.name_admin`)}
       />
       <input
         className="admin-input-userdata"
         type="text"
         id="collegeName"
-        {...register(`${base}.university_id`)}
+        {...register(`${base}.university_id_admin`)}
         placeholder="Name of College or University"
       />
+
       <input
         className="admin-input-userdata"
         type="text"
         id="collegePlace"
-        {...register(`${base}.university_city`)}
+        {...register(`${base}.university_city_admin`)}
         placeholder="Place of the College or University"
+      />
+      <input
+        className="admin-input-userdata"
+        type="number"
+        id="collegePlace"
+        {...register(`${base}.matriculation_number_admin`)}
+        placeholder="Matriculation Nummer"
       />
       <select
         className="admin-input-userdata"
         id="collegeType"
-        {...register(`${base}.university_type`)}
+        {...register(`${base}.university_type_admin`)}
         placeholder="Select"
       >
         <option value="University / Technical College">
@@ -55,7 +63,7 @@ const APDModule2 = ({ index }) => {
       <select
         className="admin-input-userdata"
         id="collegeCountry"
-        {...register(`${base}.university_country_id`)}
+        {...register(`${base}.university_country_id_admin`)}
       >
         {mappedCountryOptions.map((option) => (
           <option key={option.id} value={option.id}>

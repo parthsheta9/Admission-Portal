@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useUniversityData } from "../../../../contexts/UniversityData";
 import "./Module.css";
 
-const AddModules = ({ name, Page2Data }) => {
+const AddModules = ({ name }) => {
   const { control, register, setValue, getValues } = useFormContext();
   const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({ control, name });
@@ -173,8 +173,6 @@ const AddModules = ({ name, Page2Data }) => {
                     delete updated[index];
                     return updated;
                   });
-                  const updatedFormData = getValues();
-                  Page2Data(updatedFormData, false);
                 }}
               >
                 Delete

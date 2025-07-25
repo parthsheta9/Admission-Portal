@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Header from "../AdminCommonComponents/Header";
 import {
@@ -6,7 +6,12 @@ import {
   getObligations,
   getCompletedModules,
   editObligationAdmin,
+  deleteCompletedModules,
+  getSatisfiedRequirements,
+  getSatisfiedRequirement,
+  deleteObligation,
 } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import { v4 as uuidv4 } from "uuid";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import ButtonGroup from "./ButtonGroup";
 import EditModuleModal from "./EditModuleModal";
@@ -17,10 +22,9 @@ import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation
 
 const ModuleCertificate = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const subjectList = location.state?.subjectList || [];
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
+  const [rowsData, setRowsData] = useState([]);
   const rowsPerPage = 10;
   const { showToastError, showToastSuccess } = useToastError();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -28,9 +32,7 @@ const ModuleCertificate = () => {
   const [editingModuleName, setEditingModuleName] = useState("");
   const { getUniversityName, isLoading: uniLoading } = useUniversityData();
   const application_id = localStorage.getItem("application_id");
-  console.log(application_id);
   const requirement_id = localStorage.getItem("requirement_id");
-  console.log(requirement_id);
 
   const [columns, setColumns] = useState({
     Modulname: true,
@@ -63,6 +65,20 @@ const ModuleCertificate = () => {
     enabled: Boolean(application_id && requirement_id),
   });
 
+  const { data: satReq } = useQuery({
+    queryKey: ["satisfiedReqData", application_id],
+    queryFn: () => getSatisfiedRequirements(application_id),
+    enabled: !!application_id,
+  });
+
+  const { data: satSingleReq } = useQuery({
+    queryKey: ["satSingleReqData", application_id, requirement_id],
+    queryFn: () => getSatisfiedRequirement(application_id, requirement_id),
+    enabled: !!application_id && !!requirement_id,
+  });
+
+  console.log("satSingleReq", satSingleReq);
+
   const queryClient = useQueryClient();
 
   const editMutation = useMutation({
@@ -91,77 +107,161 @@ const ModuleCertificate = () => {
     },
   });
 
+  const deleteCompletedMutation = useMutation({
+    mutationFn: deleteCompletedModules,
+    onSuccess: (_, { id }) => {
+      showToastSuccess("Completed module deleted");
+      queryClient.invalidateQueries(["completedModules"]);
+      // also remove from UI immediately:
+      setRowsData(rowsData.filter((r) => r.id !== id));
+    },
+    onError: (err) => showToastError("Failed to delete completed module"),
+  });
+
+  const deleteObligationMutation = useMutation({
+    mutationFn: deleteObligation,
+    onSuccess: (_, { id }) => {
+      showToastSuccess("Obligation deleted");
+      queryClient.invalidateQueries(["obligationsData"]);
+      setRowsData(rowsData.filter((r) => r.id !== id));
+    },
+    onError: (err) => showToastError("Failed to delete obligation"),
+  });
+
+  const subjectList = satReq?.data?.map((item) => item.requirement_name) || [];
+
   useEffect(() => {
-    if (
-      !isLoading &&
-      !uniLoading &&
-      !obligationsDataLoading &&
-      completedModules?.data &&
-      obligationsData?.data
-    ) {
-      const completedMapped = completedModules.data.map((item) => ({
-        Modulname: item.module_name,
-        Credits: item.credits,
-        id: item.id,
-        requirement_id: item.requirement_id,
-        skills_id: item.skills_id,
-        creator_id: item.creator_id,
-        university_id: item.university_id,
-        Universität: getUniversityName(item.university_id),
-        Eintragende: item.creator_name,
-        Niveu: item.scientific_level,
-        Teilbereich_1: item.requirement_part_accepted ? "Yes" : "No",
-        Teilbereich_2: item.requirement_sub_part_accepted ? "Yes" : "No",
-      }));
+    if (uniLoading) return;
 
-      const obligationsMapped = obligationsData.data.map((item) => ({
-        id: item.id,
-        requirement_id: item.requirement_id,
-        Modulnummer: item.module_number,
-        Modulname: item.module_name,
-        Credits: item.credits,
-        Universität: "Georg-August-Universität Göttingen",
-        Eintragende: item.creator_id,
-        Niveu: item.scientific_level,
-        Teilbereich_1: item.fulfils_part ? "Yes" : "No",
-        Teilbereich_2: item.fulfils_sub_part ? "Yes" : "No",
-        isNew: true,
-      }));
+    const completedMapped = (completedModules?.data || []).map((item) => ({
+      Modulname: item.module_name,
+      Credits: item.credits,
+      id: item.id,
+      requirement_id: item.requirement_id,
+      skills_id: item.skills_id,
+      creator_id: item.creator_id,
+      university_id: item.university_id,
+      Universität: getUniversityName(item.university_id),
+      Eintragende: item.creator_name,
+      Niveu: item.scientific_level,
+      Teilbereich_1: item.requirement_part_accepted ? "Yes" : "No",
+      Teilbereich_2: item.requirement_sub_part_accepted ? "Yes" : "No",
+    }));
 
-      setRowsData([...completedMapped, ...obligationsMapped]);
-    }
+    const obligationsMapped = (obligationsData?.data || []).map((item) => ({
+      id: item.id,
+      requirement_id: item.requirement_id,
+      Modulnummer: item.module_number,
+      Modulname: item.module_name,
+      Credits: item.credits,
+      Universität: "Georg-August-Universität Göttingen",
+      Eintragende: item.creator_name,
+      Niveu: item.scientific_level,
+      deadline: item.deadline,
+      Teilbereich_1: item.fulfils_part ? "Yes" : "No",
+      Teilbereich_2: item.fulfils_sub_part ? "Yes" : "No",
+      isNew: true,
+    }));
+
+    const merged = [...completedMapped, ...obligationsMapped];
+    console.log("Merged rowsData:", merged);
+    setRowsData(merged);
   }, [
-    completedModules,
-    isLoading,
+    completedModules?.data,
+    obligationsData?.data,
     uniLoading,
-    obligationsData,
-    obligationsDataLoading,
     getUniversityName,
   ]);
+
+  const summaryRows = useMemo(() => {
+    if (!satSingleReq?.data) return [];
+
+    const d = satSingleReq.data;
+    const renderIcon = (fulfilled) =>
+      fulfilled ? (
+        <i
+          className="fas fa-check-circle"
+          style={{ color: "green", fontSize: "1.2rem" }}
+          title="Fulfilled"
+        />
+      ) : (
+        <i
+          className="fas fa-times-circle"
+          style={{ color: "red", fontSize: "1.2rem" }}
+          title="Not Fulfilled"
+        />
+      );
+
+    return [
+      {
+        Bereich: d.requirement_name,
+        Notwendig: d.requirement_credits,
+        Akzeptiert: `${d.module_credits} (${d.level_module_credits ?? 0})`,
+        Auflagen: d.obligation_credits,
+        Verbleibend: d.remaining_credits,
+        Erfüllt: renderIcon(d.credits_satisfied),
+      },
+      {
+        Bereich: d.part_name,
+        Notwendig: d.part_credits ?? "-",
+        Akzeptiert: `${d.part_module_credits ?? 0} (${
+          d.part_level_module_credits ?? 0
+        })`,
+        Auflagen: d.part_obligation_credits,
+        Verbleibend: d.part_remaining_credits ?? "-",
+        Erfüllt: renderIcon(d.part_credits_satisfied),
+      },
+      {
+        Bereich: d.sub_part_name,
+        Notwendig: d.sub_part_credits ?? "-",
+        Akzeptiert: `${d.sub_part_module_credits ?? 0} (${
+          d.sub_part_level_module_credits ?? 0
+        })`,
+        Auflagen: d.sub_part_obligation_credits,
+        Verbleibend: d.sub_part_remaining_credits ?? "-",
+        Erfüllt: renderIcon(d.sub_part_credits_satisfied),
+      },
+    ];
+  }, [satSingleReq]);
+
+  const summaryColumns = [
+    { label: "Bereich", field: "Bereich" },
+    { label: "Notwendig", field: "Notwendig" },
+    { label: "Akzeptiert", field: "Akzeptiert" },
+    { label: "Auflagen", field: "Auflagen" },
+    { label: "Verbleibend", field: "Verbleibend" },
+    { label: "Erfüllt", field: "Erfüllt" },
+  ];
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
 
-  const [rowsData, setRowsData] = useState([]);
-
   const handleSaveEdit = async (formData) => {
     const original = rowsData[editingIndex];
+    console.log("original", original);
+    console.log("formData", formData);
 
     if (original.isNew) {
       // obligation payload
+
+      const obli_id = uuidv4();
+
       const obligationPayload = {
-        id: original.id,
-        requirement_id: original.requirement_id,
-        application_id: original.application_id,
+        id: formData.id,
+        requirement_id: requirement_id,
+        application_id: application_id,
         module_name: formData.Modulname,
         module_number: formData.Modulnummer,
         credits: Number(formData.Credits),
         scientific_level: formData.Niveu,
         fulfils_part: !!formData.Part,
         fulfils_sub_part: !!formData.SubPart,
-        status: original.status,
+        status: formData.status,
+        deadline: formData.deadline,
         last_edited: new Date().toISOString(),
       };
+      console.log("obligationPayload", obligationPayload);
+
       return editObligationMutation.mutateAsync(obligationPayload);
     } else {
       // completed‐module payload
@@ -239,24 +339,26 @@ const ModuleCertificate = () => {
                 setIsEditModalOpen(true);
               }}
             />
-            {row.isNew && (
-              <button
-                className="course-manage-btn"
-                style={{
-                  backgroundColor: "#d9534f",
-                  color: "white",
-                  padding: "6px 12px",
-                  marginLeft: "15px",
-                }}
-                onClick={() => {
-                  setRowsData(
-                    rowsData.filter((_, idx) => idx !== absoluteIndex)
-                  );
-                }}
-              >
-                <i className="fas fa-trash" />
-              </button>
-            )}
+
+            <button
+              className="course-manage-btn"
+              style={{
+                backgroundColor: "#d9534f",
+                color: "white",
+                padding: "6px 12px",
+                marginLeft: "15px",
+              }}
+              onClick={() => {
+                const payload = { id: row.id };
+                if (row.isNew) {
+                  deleteObligationMutation.mutate(payload);
+                } else {
+                  deleteCompletedMutation.mutate(payload);
+                }
+              }}
+            >
+              <i className="fas fa-trash" />
+            </button>
           </div>
         ),
         _rowStyle: row.isNew ? { backgroundColor: "#e6f7e6" } : {},
@@ -278,7 +380,7 @@ const ModuleCertificate = () => {
     navigate("/faculty/Bewerbungsverwaltung");
   };
 
-  if (isLoading || uniLoading) {
+  if (isLoading || obligationsDataLoading) {
     return (
       <div>
         <LoadingAnimation />
@@ -400,11 +502,39 @@ const ModuleCertificate = () => {
           }}
         >
           {subjectName && (
-            <h2 style={{ color: "#31708f", marginTop: "30px" }}>
-              Module Certificate View for: <strong>{subjectName}</strong>
+            <h2
+              style={{
+                color: "#31708f",
+                marginTop: "30px",
+                width: "1450px",
+                textAlign: "center",
+              }}
+            >
+              Module Certificate View for: <br /> <strong>{subjectName}</strong>
             </h2>
           )}
         </div>
+
+        {satSingleReq && (
+          <div style={{ maxWidth: "800px", margin: "2rem auto" }}>
+            <h2
+              style={{
+                color: "#31708f",
+                textAlign: "center",
+              }}
+            >
+              Detailansicht der Anforderung
+            </h2>
+            <DynamicTable
+              columns={summaryColumns}
+              rows={summaryRows}
+              page={0}
+              totalPages={1}
+              tableWidth="1500px"
+            />
+          </div>
+        )}
+
         <DynamicTable
           columns={Object.entries(columns)
             .filter(([, isVisible]) => isVisible)

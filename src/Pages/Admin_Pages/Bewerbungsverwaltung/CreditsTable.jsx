@@ -20,13 +20,15 @@ const CreditsTable = () => {
     enabled: !!application_id,
   });
 
-  useEffect(() => {
-    if (satisfiedReqData?.data) {
-      console.log(satisfiedReqData);
-      const requirement_id = satisfiedReqData?.data[0].requirement_id;
-      localStorage.setItem("requirement_id", requirement_id);
-    }
-  }, [satisfiedReqData]);
+  const creditData = (satisfiedReqData?.data || []).map((item) => ({
+    subjectName: item.requirement_name,
+    subjectCandidateCredit: item.module_credits,
+    requiredCredit: item.level_module_credits,
+    obligationsCredits: item.obligation_credits,
+    remainingCredit: item.level_obligation_credits,
+    fulfilledRequirement: Boolean(item.credits_satisfied),
+    requirement_id: item.requirement_id,
+  }));
 
   const [columns, setColumns] = useState({
     subjectName: true,
@@ -36,33 +38,6 @@ const CreditsTable = () => {
     remainingCredit: true,
     fulfilledRequirement: true,
   });
-
-  const [creditData, setCreditData] = useState([
-    {
-      subjectName: "Mathematics",
-      subjectCandidateCredit: 25,
-      requiredCredit: 30,
-      obligationsCredits: 6,
-      remainingCredit: 5,
-      fulfilledRequirement: false,
-    },
-    {
-      subjectName: "Accounting",
-      subjectCandidateCredit: 35,
-      requiredCredit: 30,
-      obligationsCredits: 12,
-      remainingCredit: 0,
-      fulfilledRequirement: true,
-    },
-    {
-      subjectName: "Economics",
-      subjectCandidateCredit: 20,
-      requiredCredit: 25,
-      obligationsCredits: 3,
-      remainingCredit: 5,
-      fulfilledRequirement: false,
-    },
-  ]);
 
   const totalPages = Math.ceil(creditData.length / rowsPerPage);
   const paginatedRows = creditData.slice(
@@ -89,8 +64,10 @@ const CreditsTable = () => {
       <Link
         to={{
           pathname: `/faculty/module-certificate/${row.subjectName}`,
-          state: { subjectList: creditData.map((r) => r.subjectName) },
         }}
+        onClick={() =>
+          localStorage.setItem("requirement_id", row.requirement_id)
+        }
         style={{
           cursor: "pointer",
           color: "black",

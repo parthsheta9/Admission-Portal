@@ -58,10 +58,7 @@ export const getApplications = async (program_id, semester_id) => {
   }
 };
 
-export const getCompletedModules = async ({
-  application_id,
-  requirement_id,
-}) => {
+export const getCompletedModules = async (application_id, requirement_id) => {
   try {
     const { data } = await axios.get(
       `${BASE_URL}/get_completed_modules/${application_id}/${requirement_id}`
@@ -73,12 +70,12 @@ export const getCompletedModules = async ({
   }
 };
 
-export const getObligations = async ({ application_id, requirement_id }) => {
+export const getObligations = async (application_id, requirement_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_obligations/e/${application_id}/${requirement_id}`
+      `${BASE_URL}/get_obligations/${application_id}/${requirement_id}`
     );
-
+    console.log("get_obligations", data);
     return data;
   } catch (error) {
     console.error("Error fetching get_obligations data:", error);
@@ -110,6 +107,29 @@ export const editObligationAdmin = async (payload) => {
   }
 };
 
+export const deleteObligation = async (payload) => {
+  try {
+    const { data } = await axios.post(`${BASE_URL}/delete_obligation`, payload);
+    return data;
+  } catch (error) {
+    console.error("Error deleting obligation:", error);
+    throw error;
+  }
+};
+
+export const deleteCompletedModules = async (payload) => {
+  try {
+    const { data } = await axios.post(
+      `${BASE_URL}/delete_completed_module`,
+      payload
+    );
+    return data;
+  } catch (error) {
+    console.error("Error deleting Completed Module:", error);
+    throw error;
+  }
+};
+
 export const getskillsData = async ({ application_id }) => {
   try {
     const { data } = await axios.get(
@@ -131,6 +151,25 @@ export const getSatisfiedRequirements = async (application_id) => {
     return data;
   } catch (error) {
     console.error("Error fetching get_satisfied_requirements data:", error);
+    throw error;
+  }
+};
+
+export const getSatisfiedRequirement = async (
+  application_id,
+  requirement_id
+) => {
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/get_satisfied_requirement/${application_id}/${requirement_id}`
+    );
+
+    console.log(
+      `${BASE_URL}/get_satisfied_requirement/${application_id}/${requirement_id}`
+    );
+    return data;
+  } catch (error) {
+    console.error("Error fetching single requirement data:", error);
     throw error;
   }
 };

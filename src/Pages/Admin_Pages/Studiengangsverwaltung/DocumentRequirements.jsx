@@ -200,6 +200,7 @@ const DocumentRequirements = () => {
           totalPages={1}
           tableWidth={1600}
         />
+        <div style={{ height: "300px" }}></div>
         <EditDocRequirements
           open={editDocsForm}
           onClose={handleCloseForm}

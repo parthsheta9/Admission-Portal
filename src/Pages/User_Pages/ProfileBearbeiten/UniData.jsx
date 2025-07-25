@@ -30,8 +30,6 @@ const UniData = ({
   const selectedCountryId = watch(
     `study_degrees.${index}.university_country_id`
   );
-  console.log("selectedCountryId", selectedCountryId);
-  console.log("mappedCountryOptions", mappedCountryOptions);
 
   useEffect(() => {
     if (selectedUniversityId && universityList?.length) {
@@ -40,7 +38,7 @@ const UniData = ({
       );
 
       if (selectedUni) {
-        setValue(`study_degrees.${index}.university_id`, selectedUni.name);
+        setValue(`study_degrees.${index}.university_id`, selectedUni.id);
         setShowMatriculation(selectedUni.is_home === true);
       } else {
         setUniversityName(selectedUniversityId); // If it's a manually entered name
@@ -94,7 +92,7 @@ const UniData = ({
 
   // **Handle selection from dropdown**
   const handleSuggestionSelect = (option) => {
-    setUniversityName(option.uni_name); // ✅ Show name in the input field
+    setUniversityName(option.uni_name); //  Show name in the input field
     setValue(`study_degrees.${index}.university_id`, option.id, {
       shouldValidate: true,
       shouldDirty: true,
@@ -131,7 +129,11 @@ const UniData = ({
               margin: "0px 0px 20px 0px",
             }}
           >
-            <input style={{ marginTop: "7px" }} type="checkbox"></input>
+            <input
+              style={{ marginTop: "7px" }}
+              type="checkbox"
+              {...register(`study_degrees.${index}.primary`)}
+            ></input>
             <p style={{ fontWeight: "bold", fontSize: "30px" }}>
               Primary Degree?
             </p>

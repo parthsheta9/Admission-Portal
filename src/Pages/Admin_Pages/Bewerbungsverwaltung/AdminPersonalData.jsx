@@ -28,7 +28,6 @@ const AdminPersonalData = () => {
   const queryClient = useQueryClient();
   const { getCountryName } = useCountryData();
   const application_id = localStorage.getItem("application_id");
-  console.log("application_id", application_id);
 
   const {
     data: applicantOriginalData,
@@ -70,7 +69,6 @@ const AdminPersonalData = () => {
     const genderAPIValue = PersonalData?.gender; // Direct value from API, e.g., "U"
     const genderUIValue = genderAPIValue || ""; // Default to empty string if undefined
 
-    console.log(PersonalData);
     setValue("gender", genderUIValue);
 
     if (applicantOriginalData?.data) {
@@ -128,23 +126,23 @@ const AdminPersonalData = () => {
   useEffect(() => {
     const edit = applicantEditedData?.data;
     if (!edit) return;
-
+    console.log("edit", edit);
     const scalarMap = {
-      firstname: "firstname-admin",
-      lastname: "lastname-admin",
-      birthdate: "birthdate-admin",
-      country_of_birth_id: "country-of-birth-admin",
-      city_of_birth: "place-of-birth-admin",
-      nationality_id: "nationality-admin",
-      address: "address-admin",
-      addition_to_address: "additional-address-admin",
-      address_country_id: "country",
-      city: "city-admin",
-      postal_code: "postal-code-admin",
-      telephone: "phone-number-admin",
+      firstname: "firstname_admin",
+      lastname: "lastname_admin",
+      birthdate: "birthdate_admin",
+      country_of_birth_id: "country_of_birth_admin",
+      city_of_birth: "place_of_birth_admin",
+      nationality_id: "nationality_admin",
+      address: "address_admin",
+      addition_to_address: "additional_address_admin",
+      address_country_id: "country_admin",
+      city: "city_admin",
+      postal_code: "postal_code_admin",
+      telephone: "phone_number_admin",
     };
 
-    setValue("gender", edit.gender ?? "");
+    setValue("gender_admin", edit.gender ?? "");
     setValue(
       "qualification_country_id_admin",
       edit.qualification_country_id ?? ""
@@ -159,7 +157,7 @@ const AdminPersonalData = () => {
 
     (edit.study_degrees ?? []).forEach((deg, idx) => {
       Object.entries(deg || {}).forEach(([subKey, subVal]) => {
-        setValue(`study_degrees.${idx}.${subKey}`, subVal ?? "");
+        setValue(`study_degrees.${idx}.${subKey}_admin`, subVal ?? "");
       });
     });
 
@@ -200,18 +198,18 @@ const AdminPersonalData = () => {
     // 1) Map the top‐level APDModule1 fields:
     const topLevel = {
       applicant_id: applicantOriginalData?.data?.applicant_id,
-      firstname: formData["firstname-admin"],
-      lastname: formData["lastname-admin"],
-      gender: formData.gender,
-      birthdate: formData["birthdate-admin"],
-      country_of_birth_id: formData["country-of-birth-admin"],
-      city_of_birth: formData["place-of-birth-admin"],
-      nationality_id: formData["nationality-admin"],
-      address: formData["address-admin"],
-      addition_to_address: formData["additional-address-admin"],
+      firstname: formData["firstname_admin"],
+      lastname: formData["lastname_admin"],
+      gender: formData["gender_admin"],
+      birthdate: formData["birthdate_admin"],
+      country_of_birth_id: formData["country_of_birth-admin"],
+      city_of_birth: formData["place_of_birth_admin"],
+      nationality_id: formData["nationality_admin"],
+      address: formData["address_admin"],
+      addition_to_address: formData["additional_address_admin"],
       address_country_id: formData.country,
-      city: formData["city-admin"],
-      telephone: formData["phone-number-admin"],
+      city: formData["city_admin"],
+      telephone: formData["phone_number_admin"],
     };
 
     // 2) Map the nested study_degrees array:
@@ -331,8 +329,8 @@ const AdminPersonalData = () => {
                       style={{
                         display: "flex",
                         width: "446px",
-                        marginTop: "222px",
-                        gap: "35px",
+                        marginTop: "230px",
+                        gap: "40px",
                         flexDirection: "column",
                       }}
                     >

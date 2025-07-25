@@ -13,7 +13,6 @@ const StudyData = ({ index }) => {
     `study_degrees.${index}.university_country_id`
   );
   const { countryList } = useCountryData();
-  console.log("countryList", countryList);
 
   // Find the selected country based on its id
   const selectedCountry = countryList?.find(
@@ -21,7 +20,6 @@ const StudyData = ({ index }) => {
   );
 
   const isECTS = selectedCountry?.ects_country ?? false;
-  console.log("isECTS", isECTS);
 
   const finishedDegree = studyDegree?.finished_degree || "Yes"; // default "Yes"
 

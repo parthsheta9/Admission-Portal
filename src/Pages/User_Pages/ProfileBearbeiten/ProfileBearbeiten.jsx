@@ -52,7 +52,7 @@ const ProfileBearbeiten = ({ userId }) => {
       queryClient.invalidateQueries(["applicantPersonalData", applicant_id]); // Refresh related data
     },
     onError: (error) => {
-      console.error("Error updating requirement:", error);
+      showToastError("Error updating requirement:", error);
     },
   });
 
@@ -339,6 +339,7 @@ const ProfileBearbeiten = ({ userId }) => {
       },
       onError: (error) => {
         console.error("API Error:", error?.response?.data || error.message);
+        showToastError("API Error:", error?.response?.data || error.message);
         const errorMessages = error?.response?.data?.errors || [
             error?.response?.data?.message,
           ] || [error.message];

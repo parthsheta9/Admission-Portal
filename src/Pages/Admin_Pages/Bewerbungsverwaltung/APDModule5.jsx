@@ -21,12 +21,12 @@ const APDModule5 = ({ index }) => {
         className="admin-input-userdata"
         type="number"
         placeholder="Credits"
-        {...register(`${base}.credits`)}
+        {...register(`${base}.credits_admin`)}
       />
 
       <select
         className="admin-input-userdata"
-        {...register(`${base}.credits_other_university`)}
+        {...register(`${base}.credits_other_university_admin`)}
         style={{ marginTop: "10px" }}
       >
         <option value="">Credits at other uni?</option>
@@ -38,7 +38,7 @@ const APDModule5 = ({ index }) => {
         className="admin-input-userdata"
         type="number"
         placeholder="Maximum credits"
-        {...register(`${base}.maximum_credits`)}
+        {...register(`${base}.maximum_credits_admin`)}
         style={{ marginTop: "10px" }}
       />
     </>

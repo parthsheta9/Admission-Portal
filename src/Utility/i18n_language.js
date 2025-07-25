@@ -35,6 +35,8 @@ const resources = {
       ADDRESS: "Addition to address (c/o, apartment number e.g.)",
       COUNTRY: "Country",
       PINCODE: "Postal Code",
+      PLEASE_UPLOAD_MANDATORY_DOCS:
+        "Please upload mandatory documents before submitting the application.",
       PLACE: "City",
       PHONE_NUMBER: "Telephon -/ Mobile number",
       MATH_ECO_STAT: "Math_Eco_Stat",
@@ -354,6 +356,8 @@ I am applying in accordance with the information provided above. I certify that 
         "Server nicht erreichbar. Bitte versuchen Sie es später erneut.",
       LOGIN_ERR_DETAILS: "Details zum Anmeldefehler",
       ROLE_ERROR: "Anmeldung erfolgreich, aber Rolle nicht erkannt !",
+      PLEASE_UPLOAD_MANDATORY_DOCS:
+        "Bitte laden Sie die erforderlichen Dokumente vor dem Absenden der Bewerbung hoch.",
       INVALID_TRY:
         "Ungültige E-Mail oder ungültiges Passwort ! Bitte versuchen Sie es erneut.",
       INVALID_EMAIL_PASSWORD: "Ungültige E-Mail oder ungültiges Passwort !",

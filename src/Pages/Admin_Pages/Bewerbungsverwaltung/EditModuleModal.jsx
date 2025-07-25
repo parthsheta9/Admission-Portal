@@ -134,6 +134,12 @@ const EditModuleModal = ({
                     {...register("Modulnummer", { required: true })}
                     className="dynamic-input-element"
                   />
+                  <b>Deadline:</b>
+                  <input
+                    type="date"
+                    {...register("deadline")}
+                    className="dynamic-input-element"
+                  />
                 </div>
               </div>
             ) : (

@@ -13,18 +13,18 @@ const APDModule1 = () => {
       <input
         type="text"
         placeholder="Lastname"
-        {...register("lastname-admin")}
+        {...register("lastname_admin")}
         className="admin-input-userdata"
       />
       <input
         type="text"
         placeholder="Firstname"
-        {...register("firstname-admin")}
+        {...register("firstname_admin")}
         className="admin-input-userdata"
       />
       <select
         name="gender"
-        {...register("gender")}
+        {...register("gender_admin")}
         className="admin-input-userdata"
       >
         <option value="M">Männlich</option>
@@ -36,12 +36,12 @@ const APDModule1 = () => {
       <input
         className="admin-input-userdata"
         type="date"
-        {...register("birthdate-admin")}
+        {...register("birthdate_admin")}
       />
       <select
         className="admin-input-userdata"
         type="text"
-        {...register("country-of-birth-admin")}
+        {...register("country_of_birth_admin")}
       >
         {mappedCountryOptions.map((option) => (
           <option key={option.id} value={option.id}>
@@ -53,13 +53,13 @@ const APDModule1 = () => {
         className="admin-input-userdata"
         type="text"
         placeholder="Place of Birth"
-        {...register("place-of-birth-admin")}
+        {...register("place_of_birth_admin")}
       />
 
       <select
         className="admin-input-userdata"
         name="nationality"
-        {...register("nationality-admin")}
+        {...register("nationality_admin")}
       >
         {mappedCountryOptions.map((option) => (
           <option key={option.id} value={option.id}>
@@ -71,20 +71,20 @@ const APDModule1 = () => {
         className="admin-input-userdata"
         type="text"
         placeholder="Street and Number"
-        {...register("address-admin")}
+        {...register("address_admin")}
       />
       <input
         className="admin-input-userdata"
         type="text"
         placeholder="Addition to Address (c/o, apartment number, etc)"
-        {...register("additional-address-admin")}
+        {...register("additional_address_admin")}
       />
 
       <select
         className="admin-input-userdata"
         name="country"
         placeholder="Country"
-        {...register("country")}
+        {...register("country_admin")}
       >
         {mappedCountryOptions.map((option) => (
           <option key={option.id} value={option.id}>
@@ -95,19 +95,19 @@ const APDModule1 = () => {
       <input
         className="admin-input-userdata"
         type="text"
-        {...register("postal-code-admin")}
+        {...register("postal_code_admin")}
       />
       <input
         className="admin-input-userdata"
         type="text"
         placeholder="City"
-        {...register("city-admin")}
+        {...register("city_admin")}
       />
       <input
         className="admin-input-userdata"
         placeholder="Telephone / Phone number"
         type="number"
-        {...register("phone-number-admin")}
+        {...register("phone_number_admin")}
       />
     </>
   );
