@@ -103,7 +103,7 @@ const AddModules = ({ name }) => {
             <div style={{ position: "relative" }}>
               <input
                 className="dynamic-input-element"
-                placeholder="Sonstige"
+                placeholder={t("UNI_NAME")}
                 value={
                   universityNames[index] ??
                   mappedUniOptions.find(

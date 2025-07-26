@@ -155,7 +155,7 @@ const UniData = ({
               {t("PLEASE_SELECT")}
             </option>
             <option value="Bachelor">Bachelor</option>
-            <option value="Other">Other</option>
+            <option value="Other">{t("OTHER")}</option>
           </select>
         </div>
 
@@ -168,7 +168,7 @@ const UniData = ({
               type="text"
               id={`study_degrees.${index}.degree_type_other`}
               {...register(`study_degrees.${index}.type_other`)}
-              placeholder="If other, which?"
+              placeholder={t("WHICH")}
               className="input-design"
               readOnly={isReadOnly}
             />
@@ -184,7 +184,7 @@ const UniData = ({
             type="text"
             id={`study_degrees.${index}.name`}
             {...register(`study_degrees.${index}.name`)}
-            placeholder="Name of Degree Program"
+            placeholder={t("NAME_DEGREE")}
             readOnly={isReadOnly}
           />
         </div>
@@ -250,7 +250,7 @@ const UniData = ({
                 type="number"
                 id={`study_degrees.${index}.matriculation_number`}
                 {...register(`study_degrees.${index}.matriculation_number`)}
-                placeholder="Enter Matriculation Number"
+                placeholder={t("MATRICULATION_NUMBER")}
               />
             </>
           )}
@@ -265,7 +265,7 @@ const UniData = ({
             type="text"
             id={`study_degrees.${index}.university_city`}
             {...register(`study_degrees.${index}.university_city`)}
-            placeholder="Place of the College or University"
+            placeholder={t("PLACE_UNI")}
             readOnly={isReadOnly}
           />
         </div>
@@ -304,7 +304,7 @@ const UniData = ({
                 type="text"
                 id={`study_degrees.${index}.university_type_other`}
                 {...register(`study_degrees.${index}.university_type_other`)}
-                placeholder="Specify College Type"
+                placeholder={t("WHICH")}
               />
             </>
           )}

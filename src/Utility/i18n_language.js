@@ -7,6 +7,7 @@ const resources = {
     //Profilebearbeiten
     translation: {
       CREATE_ACCOUNT: "CREATE ACCOUNT",
+      EMAIL: "E-mail",
       FORGET_PASSWORD: "FORGOT PASSWORD",
       ALREADY_ACCOUNT: "DO YOU ALREADY HAVE AN ACCOUNT",
       RECOVER_PASSWORD: "RECOVER PASSWORD",
@@ -85,15 +86,7 @@ const resources = {
       ACQUISITION_PLACE: "Place of Acquisition",
       EDUCATION_DURATION: "Duration of Education (in years)",
       SAVE: "Save",
-
-      //FinTaxAcc
-      FINTAXACC_HEADING:
-        "Knowledge for the Master's degree in Finance, Accounting and Taxes",
-      FTA_SEC_1:
-        "Query about completed modules in mathematics, statistics or econometrics (requirements)",
-      FTA_SEC_1_DES:
-        'Please indicate whether you have already successfully completed the required achievements according to § 2 of the regulations on entry requirements and admission to the Master\'s degree program <strong>"Finance, Accounting and Taxes"</strong> to the corresponding extent:',
-
+      SKILLS_HEADER: "Knowledge for the Master's degree",
       MODULE_TITEL: "Module titel",
       UNI_NAME: "Name of the University	",
       CREDITS: "Credits",
@@ -102,20 +95,7 @@ const resources = {
       DELETE_STUDY_DEGREE: "Delete Study Degree",
       MODULE_NAME: "Name of the Module",
       NO_OF_CREDITS: "No. of Credits",
-      FTA_SEC_2:
-        "Query on completed modules in business administration and economics (requirements)",
-      FTA_SEC_2_DES:
-        'Please indicate whether you have already successfully completed the required achievements according to § 2 of the regulations on entry requirements and admission to the Master\'s degree program "Finance, Accounting and Taxes" to the corresponding extent:',
-      FTA_SEC_3:
-        "Query on completed modules in unicorn research (requirements)",
       CONTINUE_SAVE: "Save & Continue",
-      FIRST_SEC_FTA:
-        "In the first section of Mathematics, Statisctics and Economics you have so far entered {{credits}} credits of the minimum required 12 credits.",
-      SECOND_SEC_FTA:
-        "In the second section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 60 credits.",
-      THIRD_SEC_FTA:
-        "In the third section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 12 credits.",
-      //MathEcoStat
       STUDY_ABROAD: "Study Abroads",
       STUDY_ABROAD_DES:
         "Study in a country other than that specified for the degree on the first page:",
@@ -160,12 +140,6 @@ const resources = {
       EXTERNAL_ACT_INTEREST: "Extracurricular interests and activities",
       EXTERNAL_ACT_INTEREST_DESC:
         "(e.g. positions in clubs, social and church services, hobbies, sports, etc.)",
-      FIRST_SEC_MES:
-        "In the first section of Mathematics, Statisctics and Economics you have so far entered {{credits}} credits of the minimum required 12 credits.",
-      SECOND_SEC_MES:
-        "In the second section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 60 credits.",
-      THIRD_SEC_MES:
-        "In the third section of  Mathematics, Statisctics and Economics, you have so far entered {{credits}} credits of the minimum required 12 credits.",
 
       //SaveDataPopUp
 
@@ -239,6 +213,10 @@ I am applying in accordance with the information provided above. I certify that 
       FAILED_TO_START_APPLICATION:
         "Failed to start application. Please try again.",
       PASSWORD_REQUIRE: "Password is required.",
+      PASSWORD_LENGTH: "Password must be at least 8 characters.",
+      PASSWORD_NUMERIC: "Password cannot be entirely numeric.",
+      PASSWORD_COMMON: "Password is too common.",
+      PASSWORD_SIMILAR: "Password is too similar to your personal information.",
       PROFILE_UPDATED: "Profile updated successfully !",
       DATA_SAVED: "Data saved successfully !",
       APPLICATION_STARTED: "Application successfully started !",
@@ -253,6 +231,7 @@ I am applying in accordance with the information provided above. I certify that 
       GERMAN_PROFICIENCY_REQUIRED: "German proficiency is required",
       DOC_UPLOAD_SUCCESS: "Documents uploaded successfully !",
       NO_FILE_SELECTED: "No files selected for upload !",
+      MASTERPORTAL_HEADER: "PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE FACULTY OF ECONOMIC SCIENCES OF THE GEORG-AUGUST-UNIVERSITY OF GÖTTINGEN",
       COURSE_HEADER: "ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN",
       GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
         "German or English proficiency is required.",
@@ -261,6 +240,7 @@ I am applying in accordance with the information provided above. I certify that 
         "How many credits need to be obtained to complete your course?",
       MATRICULATION:
         "Matriculation number of the University of Göttingen (only if already available)",
+      MATRICULATION_NUMBER: "Matriculation number",
       DOUBLE_DEGREE_APPLY:
         "Would you like to apply for the double degree program?",
       REQUIRED_FIELD: "This field is required",
@@ -282,6 +262,7 @@ I am applying in accordance with the information provided above. I certify that 
       MALE: "Male",
       DOC_DELETE_SUCCESS: "Document deleted successfully !",
       FEMALE: "Female",
+      UNDEFINED_GENDER: "Diverse",
       DATA_SAVE_WARNING:
         "Are you sure about continuing to next page? \n\n\n After clicking save & continue you cannot change your application data. \n\n\n The only way to change the data would be to withdraw the application and apply again with new application data",
       PRIVACY_TWO:
@@ -298,6 +279,7 @@ I am applying in accordance with the information provided above. I certify that 
       DATA_SAVE_WARNING: "",
       FEMALE: "Weiblich",
       MALE: "Männlich",
+      UNDEFINED_GENDER: "Divers",
       DOC_DELETE_SUCCESS: "Dokument erfolgreich gelöscht !",
       WITH: "mit",
       IN: "im",
@@ -309,6 +291,7 @@ I am applying in accordance with the information provided above. I certify that 
       FAILED_EXAM: "Bitte beantworten Sie die nicht bestandene Prüfungsfrage.",
       HOW_MANY_CREDITS_NEEDED:
         "Wie viele Leistungspunkte müssen für den Abschluss Ihres Studienganges erworben werden?",
+      MASTERPORTAL_HEADER: "PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE FACULTY OF ECONOMIC SCIENCES OF THE GEORG-AUGUST-UNIVERSITY OF GÖTTINGEN",
       COURSE_HEADER: "ONLINE-BEWERBUNGSFORMULAR FÜR DEN MASTERSTUDIENGANG",
       DOC_UPLOAD_SUCCESS: "Dokumente erfolgreich hochgeladen !",
       REQUIRED_FIELD: "Dieses Feld ist erforderlich",
@@ -341,7 +324,11 @@ I am applying in accordance with the information provided above. I certify that 
         "Die Anwendung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
       PROFILE_UPDATED: "Profil erfolgreich aktualisiert !",
       PASS_NOT_MATCH: "Passwörter stimmen nicht überein.",
-      PASSWORD_REQUIRE: "Passwort erforderlich ist.",
+      PASSWORD_REQUIRE: "Passwort ist erforderlich.",
+      PASSWORD_LENGTH: "Passwort muss mindest 8 Zeichen lang sein.",
+      PASSWORD_NUMERIC: "Passwort kann nicht nur aus Zahlen bestehen.",
+      PASSWORD_COMMON: "Passwort ist zu generisch.",
+      PASSWORD_SIMILAR: "Password ist zu ähnlich zur E-Mail.",
       VALID_EMAIL: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
       EMAIL_REQUIRE: "E-Mail ist erforderlich.",
       LOGIN_TRY_AGAIN:
@@ -377,6 +364,7 @@ I am applying in accordance with the information provided above. I certify that 
       OTHER: "Sonstige",
       MATRICULATION:
         "Matrikelnummer der Universität Göttingen (nur, sofern bereits vorhanden)",
+      MATRICULATION_NUMBER: "Matrikelnummer",
       EXTEND_MINIMUM: "im Umfang von insgesamt mindestens",
       UPLOAD_DOC_DES_1: `Laden Sie die benötigten Dokumente jeweils als einzelnes PDF-Datei hoch.`,
       UPLOAD_DOC_DES_2: `Sollten Sie mehrere einzelne Dateien für einen der Nachweise haben, müssen diese vorab ein eine PDF-Datei konvertiert werden.`,
@@ -405,11 +393,12 @@ I am applying in accordance with the information provided above. I certify that 
         "Mit dem Absenden dieses Formulars bestätigen Sie, dass Sie unsere <a href='http://134.76.17.234/Datenschutzverordnung.pdf' target='_blank' style='color: blue; text-decoration: underline;'>Datenschutzerklärung</a> gelesen haben und akzeptieren.",
 
       CREATE_ACCOUNT: "ACCOUNT ERSTELLEN",
+      EMAIL: "E-Mail",
       FORGET_PASSWORD: "PASSWORD VERGESSEN",
       ALREADY_ACCOUNT: "HAST DU BEREITS EINEN ACCOUNT",
       RECOVER_PASSWORD: "PASSWORT WIEDERHERSTELLEN",
       PASSWORD: "Passwort",
-      REP_PASSWORD: "Passwort Wiederholen",
+      REP_PASSWORD: "Passwort wiederholen",
       PASS_DES: `Sie können sich eine E-Mail mit Informationen zum Zurücksetzen des Passwortes zusenden lassen`,
       SEND_REQUEST: "ANFRAGE SENDEN",
       BACK_TO_LOGIN: "ZURÜCK ZUM LOGIN",
@@ -482,6 +471,7 @@ I am applying in accordance with the information provided above. I certify that 
       ACQUISITION_PLACE: "Ort des Erwerbs der HZB",
       EDUCATION_DURATION: "Dauer der schulischen Ausbildung (in Jahren)",
       SAVE: "Speichern",
+      SKILLS_HEADER: "Kenntnisse für den Masterstudiengang",
       REQ_DES_1: "Abfrage zu absolvierten Modulen in",
       REQ_DES_2: "Voraussetzungen",
       YES: "Ja",
@@ -489,16 +479,6 @@ I am applying in accordance with the information provided above. I certify that 
       GENERAL_UNI: "Allgemeine Hochschulreife",
       SUBJECT_RELATED_UNI: "Fachgebundene Hochschulreife",
       UNI_OF_APPLIED: "Fachhochschulreife",
-
-      //FinTaxAcc
-
-      FINTAXACC_HEADING:
-        "Kenntnisse für den Masterstudiengang in Finanzen, Rechnungswesen und Steuern",
-      FTA_SEC_1:
-        "Abfrage zu absolvierten Modulen in Mathematik, Statistik oder Ökonometrie (Voraussetzungen)",
-      FTA_SEC_1_DES:
-        'Bitte geben Sie an, ob Sie die nach § 2 der Ordnung über die Zugangsvoraussetzungen und über die Zulassung für den Master-Studiengang "Finanzen, Rechnungswesen und Steuern" erforderlichen Leistungen im entsprechenden Umfang bereits erfolgreich absolviert haben:',
-
       MODULE_TITEL: "Modultitel",
       UNI_NAME: "Name der Universität	",
       CREDITS: "Credits",
@@ -509,21 +489,7 @@ I am applying in accordance with the information provided above. I certify that 
       MODULE_NAME: "Modulname",
       MANDTORY_FIELD: "sind Pflichtfelder.",
       NO_OF_CREDITS: "Anzahl an Credits",
-      FTA_SEC_2:
-        "Abfrage zu absolvierten Modulen in Betriebswirtschaftslehre und Volkswirtschaftslehre (Voraussetzungen)",
-      FTA_SEC_2_DES:
-        'Bitte geben Sie an, ob Sie die nach § 2 der Ordnung über die Zugangsvoraussetzungen und über die Zulassung für den Master-Studiengang "Finanzen, Rechnungswesen und Steuern" erforderlichen Leistungen im entsprechenden Umfang bereits erfolgreich absolviert haben:',
-      FTA_SEC_3:
-        "Abfrage zu absolvierten Modulen in EInhornforschung (Voraussetzungen)",
       CONTINUE_SAVE: "Speichern & Fortsetzen",
-      FIRST_SEC_FTA:
-        "Im 1. Abschnitt Mathematik, Statistik oder Ökonometrie  haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
-      SECOND_SEC_FTA:
-        "Im 2. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 60 Credits eingetragen.",
-      THIRD_SEC_FTA:
-        "Im 3. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
-
-      //MathEcoStat
       STUDY_ABROAD: "Auslandsstudium",
       STUDY_ABROAD_DES:
         "Studium in einem anderen Land, als in 3. für den Studienabschluss angegeben:",
@@ -572,12 +538,6 @@ I am applying in accordance with the information provided above. I certify that 
       EXTERNAL_ACT_INTEREST: "Außerfachliche Interessen und Aktivitäten",
       EXTERNAL_ACT_INTEREST_DESC:
         "(z.B. Ämter in Vereinen, soziale und kirchliche Dienste, Hobbys, Sportarten usw.)",
-      FIRST_SEC_MES:
-        "Im 1. Abschnitt Mathematik, Statistik oder Ökonometrie  haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
-      SECOND_SEC_MES:
-        "Im 2. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 60 Credits eingetragen.",
-      THIRD_SEC_MES:
-        "Im 3. Abschnitt Mathematik, Statistik oder Ökonometrie   haben Sie bislang {{credits}} Credits von den mind. geforderten 12 Credits eingetragen.",
 
       //SaveDataPopUp
 

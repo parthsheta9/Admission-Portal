@@ -176,7 +176,7 @@ const LoginPage = () => {
               }}
             >
               <label style={{ width: "420px", height: "57px" }}>
-                E-Mail Address
+                {t("EMAIL")}
               </label>
               <input
                 className="input"

@@ -33,7 +33,6 @@ const ProfileBearbeiten = ({ userId }) => {
   const navigate = useNavigate();
 
   const { showToastError, showToastSuccess } = useToastError();
-  //const applicant_id = "ff02d474-5a02-4197-8cee-be0eadab04b3";
   const applicant_id = userId;
   const {
     data: applicantPersonalDataResponse,
@@ -367,9 +366,7 @@ const ProfileBearbeiten = ({ userId }) => {
   return (
     <div>
       <HeaderPage
-        headerText="PROCESSING OF THE APPLICANT PROFILE FOR MASTER'S PROGRAMS OF THE
-          FACULTY OF ECONOMIC SCIENCES OF THE GEORG-AUGUST-UNIVERSITY OF
-          GÖTTINGEN"
+        headerText={t("MASTERPORTAL_HEADER")}
         homeButton={true}
         hideLogout={false}
       ></HeaderPage>

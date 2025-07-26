@@ -539,8 +539,7 @@ const ApplicationPage1 = ({ userId }) => {
           <div className="module-container">
             <div className="component-container">
               <b style={{ marginTop: "20px", fontSize: "25px" }}>
-                Knowledge for the Master's degree in Finance, Accounting, and
-                Taxes
+                {t("SKILLS_HEADER")}
               </b>
               <div className="subtle-line"></div>
 

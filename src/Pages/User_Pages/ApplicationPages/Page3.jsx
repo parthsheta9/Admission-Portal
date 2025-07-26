@@ -53,12 +53,18 @@ const ApplicationPage3 = () => {
 
       const applicationSettings = application_documents.settings || [];
       const existingAppDocs = application_documents.data?.filter(Boolean) || [];
-      const existingMap = existingAppDocs.reduce(
-        (acc, d) => ({ ...acc, [d.document_id]: d.existing }),
-        {}
-      );
+      const existingLangDocs = language_documents.data?.filter(Boolean) || [];
+      const existingStudyDocs = Object.values(study_degree_documents).flatMap((prog) => prog.data?.filter(Boolean) || []);
+      const existingDoubleDocs = double_degree_documents.data?.filter(Boolean) || [];
+      const buildMap = (arr) => arr.reduce((acc, d) => ({ ...acc, [d.document_id]: d.existing }), {});
+      const existingMap = {
+        ...buildMap(existingAppDocs),
+        ...buildMap(existingLangDocs),
+        ...buildMap(existingStudyDocs),
+        ...buildMap(existingDoubleDocs),
+      };
       const languageSettings = language_documents.settings || [];
-      const studyDegreeSettings = study_degree_documents.settings || [];
+      const studyDegreeSettings = Object.values(study_degree_documents).flatMap((prog) => prog.settings || []);
       const doubleDegreeSettings = double_degree_documents.settings || [];
 
       const allMandatorySatisfied = documents
@@ -95,11 +101,12 @@ const ApplicationPage3 = () => {
       setDocuments(allDocuments);
       const filteredAppDocs = application_documents.data?.filter(Boolean) || [];
       console.log("📄 Documents uploaded from backend:", filteredAppDocs);
-      setGetCallDocs(
-        uploadDocsDataResponse.data.application_documents.data.filter(
-          (doc) => doc !== null
-        )
-      );
+      setGetCallDocs([
+        ...existingAppDocs,
+        ...existingLangDocs,
+        ...existingStudyDocs,
+        ...existingDoubleDocs,
+      ]);
     }
   }, [uploadDocsDataResponse?.data, i18n.language]);
 

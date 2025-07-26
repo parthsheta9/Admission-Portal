@@ -27,17 +27,17 @@ const CreateAccount = () => {
   const signup = useSignup();
 
   const validatePassword = (password, usernameOrEmail) => {
-    if (!password) return "Password is required.";
-    if (password.length < 8) return "Password must be at least 8 characters.";
-    if (/^\d+$/.test(password)) return "Password cannot be entirely numeric.";
+    if (!password) return t("PASSWORD_REQUIRE");
+    if (password.length < 8) return t("PASSWORD_LENGTH");
+    if (/^\d+$/.test(password)) return t("PASSWORD_NUMERIC");
     if (["12345678", "password", "qwerty"].includes(password.toLowerCase()))
-      return "Password is too common.";
+      return t("PASSWORD_COMMON");
 
     if (
       usernameOrEmail &&
       password.toLowerCase().includes(usernameOrEmail.toLowerCase())
     )
-      return "Password is too similar to your personal information.";
+      return t("PASSWORD_SIMILAR");
 
     return ""; // Valid password
   };
@@ -57,7 +57,7 @@ const CreateAccount = () => {
     if (!password) {
       newErrors.password = t("PASSWORD_REQUIRE");
     } else if (password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
+      newErrors.password = t("PASSWORD_LENGTH");
     }
 
     if (password !== repeatPassword) {
@@ -155,7 +155,7 @@ const CreateAccount = () => {
               }}
             >
               <label style={{ width: "420px", height: "40px" }}>
-                E-mail Address
+                {t("EMAIL")}
               </label>
               <input
                 className="input"

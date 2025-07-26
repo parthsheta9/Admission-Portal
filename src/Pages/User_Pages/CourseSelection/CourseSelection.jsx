@@ -264,7 +264,7 @@ const CourseSelection = ({ userId }) => {
                             fontSize: "22px",
                           }}
                         >
-                          Term
+                          {t("TERM")}
                         </TableCell>
                         <TableCell
                           align="right"

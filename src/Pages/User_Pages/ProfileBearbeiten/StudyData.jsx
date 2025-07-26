@@ -47,8 +47,8 @@ const StudyData = ({ index }) => {
             <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
             </option>
-            <option value="Yes">Yes</option>
-            <option value="No">No</option>
+            <option value="Yes">{t("YES")}</option>
+            <option value="No">{t("NO")}</option>
           </select>
         </div>
 
@@ -103,8 +103,8 @@ const StudyData = ({ index }) => {
                 <option value="" disabled hidden>
                   {t("PLEASE_SELECT")}
                 </option>
-                <option value="Yes">Yes</option>
-                <option value="No">No</option>
+                <option value="Yes">{t("YES")}</option>
+                <option value="No">{t("NO")}</option>
               </select>
             </div>
           </div>

@@ -131,7 +131,7 @@ const PersonalData = ({
             </option>
             <option value="M">{t("MALE")}</option>
             <option value="W">{t("FEMALE")}</option>
-            <option value="U">Diverse</option>
+            <option value="U">{t("UNDEFINED_GENDER")}</option>
           </select>
           <label htmlFor="birthdate">
             {t("BIRTHDATE")} :{" "}
@@ -213,7 +213,6 @@ const PersonalData = ({
           />
           <label htmlFor="addition_to_address">
             {t("ADDRESS")} :{" "}
-            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
             className="input-design"
@@ -270,7 +269,6 @@ const PersonalData = ({
           />
           <label htmlFor="telephone">
             {t("PHONE_NUMBER")} :{" "}
-            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
             className="input-design"
