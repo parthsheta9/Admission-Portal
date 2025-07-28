@@ -31,9 +31,11 @@ const BEWERBUNGSVERWALTUNG = () => {
   const [columns, setColumns] = useState({
     firstName: true,
     lastName: true,
-    pointsGrade: true,
-    pointsTotal: true,
-    ranking: true,
+    applicationNumber: true,
+    nationality: true,
+    statusText: true,
+    missingCredits: true,
+    currentDecision: true,
     status: true,
     lastEdited: true,
     editing: true,
@@ -93,9 +95,11 @@ const BEWERBUNGSVERWALTUNG = () => {
         application_id: row.id,
         firstName: row.firstname,
         lastName: row.lastname,
-        pointsGrade: row.points_grade,
-        pointsTotal: row.points_application,
-        ranking: row.ranking,
+        applicationNumber: row.application_number,
+        nationality: row.nationality,
+        statusText: row.status_text,
+        missingCredits: row.missing_credits,
+        currentDecision: row.current_decision,
         status: getStatusButton(row.status, () =>
           openStatusModal(idx, row.status)
         ),
@@ -249,10 +253,10 @@ const BEWERBUNGSVERWALTUNG = () => {
   return (
     <div>
       <Header
-        headerDescription="Processing of applications"
+        headerDescription="Filter auswählen"
         buttons={[
           {
-            text: "Choose",
+            text: "Auswählen",
             onClick: handleChooseClick,
             type: "button",
             bgColor: "#5Bc0DE",
@@ -266,7 +270,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           style={{ width: "100%", minWidth: "500px" }}
         >
           <option value="Please select the study program">
-            Please select the study program
+            Bitte Studiengang auswählen
           </option>
           {data?.data?.programs?.map((program) => (
             <option key={program.id} value={program.id}>
@@ -280,7 +284,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           style={{ width: "100%", minWidth: "400px" }}
         >
           <option value="Please select the Semester">
-            Please select the Semester
+            Bitte Semester auswählen
           </option>
 
           {data?.data?.semesters?.map((sem) => (
@@ -301,8 +305,7 @@ const BEWERBUNGSVERWALTUNG = () => {
             marginTop: "20px",
           }}
         >
-          List of all applications in the Finance, Accounting and Taxation
-          degree program for the winter semester 2023/2024
+          Liste aller zu bearbeitenden Bewerbungen
         </p>
         <div
           style={{
@@ -353,19 +356,21 @@ const BEWERBUNGSVERWALTUNG = () => {
         </div>
         <DynamicTable
           columns={[
-            { field: "firstName", label: "First Name" },
-            { field: "lastName", label: "Last Name" },
-            { field: "pointsGrade", label: "Points Grade" },
-            { field: "pointsTotal", label: "Points Total" },
-            { field: "ranking", label: "Ranking" },
+            { field: "firstName", label: "Vorname" },
+            { field: "lastName", label: "Nachname" },
+            { field: "applicationNumber", label: "Bewerbungsnummer" },
+            { field: "nationality", label: "Staatsangehörigkeit" },
+            { field: "currentDecision", label: "Vorläufige Entscheidung" },
+            { field: "missingCredits", label: "Fehlende Credits" },
             { field: "status", label: "Status" },
-            { field: "lastEdited", label: "Last Edited" },
-            { field: "editing", label: "Actions" },
+            { field: "statusText", label: "Offene Aufgaben" },
+            { field: "lastEdited", label: "Zuletzt Bearbeitet" },
+            { field: "editing", label: "Bearbeitung" },
           ]}
           rows={rowsWithFeatures}
           page={page}
           totalPages={totalPages}
-          tableWidth="1600px"
+          tableWidth="2400px"
           sortable={true}
           handleFirstPage={() => setPage(0)}
           handleLastPage={() => setPage(totalPages - 1)}
