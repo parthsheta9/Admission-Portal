@@ -25,24 +25,35 @@ const UniData = ({
   const { mappedCountryOptions, countryList, countryLoading, countryError } =
     useCountryData();
   const { mappedUniOptions, universityList } = useUniversityData();
+  console.log(mappedCountryOptions);
+  const selectedUniversityId =
+    university_id ?? watch(`study_degrees.${index}.university_id`);
 
-  const selectedUniversityId = watch(`study_degrees.${index}.university_id`);
+  console.log(selectedUniversityId);
+  console.log(mappedUniOptions, "mappedUniOptions");
   const selectedCountryId = watch(
     `study_degrees.${index}.university_country_id`
   );
-
+  console.log(selectedCountryId);
   useEffect(() => {
+    const selectedUniversityId = watch(`study_degrees.${index}.university_id`);
+
+    // If selectedUniversityId exists, find the corresponding university
     if (selectedUniversityId && universityList?.length) {
       const selectedUni = universityList.find(
         (uni) => uni.id === selectedUniversityId
       );
 
       if (selectedUni) {
-        setValue(`study_degrees.${index}.university_id`, selectedUni.id);
-        setShowMatriculation(selectedUni.is_home === true);
+        setUniversityName(selectedUni.name); // Set the university name here
+        setShowMatriculation(selectedUni.is_home === true); // Update matriculation info
       } else {
-        setUniversityName(selectedUniversityId); // If it's a manually entered name
+        // If it's not a valid ID, treat it as a manually entered name
+        setUniversityName(selectedUniversityId);
       }
+    } else if (selectedUniversityId) {
+      // If there's a value but no universityList yet, set it as name
+      setUniversityName(selectedUniversityId);
     }
 
     if (university_country_id && countryList?.length) {
@@ -51,6 +62,7 @@ const UniData = ({
       );
 
       if (selectedCountry) {
+        console.log(selectedCountry);
         setValue(
           `study_degrees.${index}.university_country_id`,
           selectedCountry.id
@@ -59,44 +71,101 @@ const UniData = ({
     }
   }, [
     university_id,
-    selectedUniversityId,
     university_country_id,
-    setValue,
-    countryList,
     universityList,
+    countryList,
+    watch,
+    setValue,
     index,
   ]);
 
+  useEffect(() => {
+    console.log("selectedCountryId", selectedCountryId);
+    console.log("mappedUniOptions sample", mappedUniOptions?.slice?.(0, 3));
+  }, [selectedCountryId, mappedUniOptions]);
+
   const handleUniversityInputChange = (e) => {
-    const value = e.target.value.trim();
+    const value = e.target.value; // <-- no trim here
     setUniversityName(value);
-    setValue(`study_degrees.${index}.university_id`, value, {
+
+    // clear stored ID because the user is typing a free-text name
+    setValue(`study_degrees.${index}.university_id`, "", {
       shouldValidate: true,
       shouldDirty: true,
     });
-    setShowSuggestions(value.length > 0);
+
+    setShowSuggestions(value.trim().length > 0); // use a trimmed copy only for logic
   };
 
-  // **Filter university suggestions**
-  const filteredUnis = (mappedUniOptions || []).filter((uni) => {
-    // 1)  match the selected country
-    if (selectedCountryId && uni.country_id !== selectedCountryId) {
-      return false;
-    }
-    // 2)  match the typed substring
-    return (
-      universityName &&
-      uni.uni_name.toLowerCase().includes(universityName.toLowerCase())
-    );
-  });
+  // --- Helpers (place above filteredUnis) ---
+
+  // diacritics stripper that works even where \p{Diacritic} isn't supported
+  const stripDiacritics = (s) =>
+    (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // combining marks
+
+  // Fuzzy normalizer: lower, strip accents, drop punctuation/hyphens, collapse spaces
+  const normalize = (s) =>
+    stripDiacritics(s)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ") // keep letters/digits, turn the rest into spaces
+      .trim();
+
+  const fuzzyIncludes = (haystack, needle) => {
+    const h = normalize(haystack);
+    const n = normalize(needle);
+    if (!n) return false;
+    return h.includes(n);
+  };
+
+  // --- Filtered suggestions (drop-in replacement) ---
+
+  const input = universityName;
+  const query = universityName.trim();
+  const selectedCountryIdStr =
+    selectedCountryId != null ? String(selectedCountryId) : "";
+
+  // NOTE: if your option objects use a different key than country_id,
+  // change it here (e.g., uni.countryId).
+  const filteredUnis = (mappedUniOptions || [])
+    .map((uni) => {
+      // 1) Require a selected country and match it strictly
+      if (!selectedCountryIdStr) return null;
+      if (String(uni.country_id) !== selectedCountryIdStr) return null;
+
+      if (!query) return null;
+
+      // 2) Support both uni_name and name as the canonical display name
+      const displayName = uni.uni_name ?? uni.name ?? "";
+
+      // 3) Fuzzy match against canonical name and aliases
+      const mainMatch = fuzzyIncludes(displayName, query);
+
+      const aliases = Array.isArray(uni.name_list) ? uni.name_list : [];
+      const matchedAlias =
+        !mainMatch && aliases.find((a) => fuzzyIncludes(a, query));
+
+      if (!(mainMatch || matchedAlias)) return null;
+
+      // 4) Preserve original object, add helper fields for UI if you want
+      return {
+        ...uni,
+        __displayName: displayName,
+        __matchedAlias: matchedAlias || null,
+      };
+    })
+    .filter(Boolean);
 
   // **Handle selection from dropdown**
   const handleSuggestionSelect = (option) => {
-    setUniversityName(option.uni_name); //  Show name in the input field
+    // show canonical name in the input
+    setUniversityName(
+      option.__displayName || option.uni_name || option.name || ""
+    );
+    // store the ID in the form
     setValue(`study_degrees.${index}.university_id`, option.id, {
       shouldValidate: true,
       shouldDirty: true,
-    }); // ✅ Store ID in form
+    });
     setShowSuggestions(false);
   };
 
@@ -219,25 +288,34 @@ const UniData = ({
               type="text"
               id={`study_degrees.${index}.university_id`}
               className="input-design"
-              {...register(`study_degrees.${index}.university_id`)}
-              onChange={handleUniversityInputChange}
+              value={universityName} // Use controlled value to show the name
+              onChange={handleUniversityInputChange} // Update name on input change
               onFocus={() => setShowSuggestions(true)}
               placeholder="Universität auswählen oder neu eingeben"
               disabled={isReadOnly}
             />
-            {showSuggestions && filteredUnis?.length > 0 && (
-              <ul className="dropdown-list">
-                {filteredUnis.map((option) => (
-                  <li
-                    key={option.id}
-                    onClick={() => handleSuggestionSelect(option)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    {option.uni_name}
-                  </li>
-                ))}
-              </ul>
-            )}
+            {showSuggestions &&
+              selectedCountryId &&
+              filteredUnis.length > 0 && (
+                <ul className="dropdown-list">
+                  {filteredUnis.map((option) => (
+                    <li
+                      key={option.id}
+                      onClick={() => handleSuggestionSelect(option)}
+                      style={{ cursor: "pointer" }}
+                    >
+                      <div style={{ display: "flex", flexDirection: "column" }}>
+                        <span>{option.__displayName}</span>
+                        {option.__matchedAlias && (
+                          <small style={{ opacity: 0.7 }}>
+                            matched alias: “{option.__matchedAlias}”{" "}
+                          </small>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
           </div>
 
           {showMatriculation && (

@@ -63,6 +63,7 @@ export const getCompletedModules = async (application_id, requirement_id) => {
     const { data } = await axios.get(
       `${BASE_URL}/get_completed_modules/${application_id}/${requirement_id}`
     );
+    console.log("get_completed_modules", data);
     return data;
   } catch (error) {
     console.error("Error fetching getCompletedModules data:", error);

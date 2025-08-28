@@ -200,6 +200,7 @@ const ModuleCertificate = () => {
         Auflagen: d.obligation_credits,
         Verbleibend: d.remaining_credits,
         Erfüllt: renderIcon(d.credits_satisfied),
+        _rowStyle: { fontWeight: "bold" },
       },
       {
         Bereich: d.part_name,
