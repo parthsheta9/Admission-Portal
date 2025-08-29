@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useFormContext, useFieldArray } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useUniversityData } from "../../../../contexts/UniversityData";
 import "./Module.css";
 
@@ -148,14 +150,7 @@ const AddModules = ({ name }) => {
             />
 
             {index === 0 ? (
-              <button
-                type="button"
-                style={{ minWidth: "85.59px" }}
-                className="dynamic-input-element "
-                disabled
-              >
-                -
-              </button>
+              <div/>
             ) : (
               <button
                 type="button"
@@ -175,7 +170,10 @@ const AddModules = ({ name }) => {
                   });
                 }}
               >
-                Delete
+                <FontAwesomeIcon
+                  icon={faTrash}
+                  color="white"
+                />
               </button>
             )}
           </div>

@@ -22,7 +22,7 @@ const CertificateData = ({ isReadOnly }) => {
     <div className="centerAll">
       <div className="profile-form">
         <p className="sec-header">
-          2. {""}
+          {""}
           {""} {t("SECONDARY_SCHOOL_CERTIFICATE")}
         </p>
         <div className="subtle-line"></div>
@@ -32,11 +32,9 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
-            type="text"
             className="input"
             id="qualification_country"
             {...register("qualification_country_id")}
-            placeholder="Country"
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -68,10 +66,9 @@ const CertificateData = ({ isReadOnly }) => {
           <select
             id="qualification_type"
             {...register("qualification_type")}
-            placeholder={t("TYPE_CERTIFICATE")}
             disabled={isReadOnly}
           >
-            <option value="" disabled>
+            <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
             </option>
 
@@ -107,10 +104,11 @@ const CertificateData = ({ isReadOnly }) => {
             {...register("qualification_date", {
               min: {
                 value: 1900,
+                message: t("YEAR_TO_LOW"),
               },
               max: {
                 value: new Date().getFullYear(),
-                message: "Year cannot be in the future.",
+                message: t("YEAR_TO_HIGH"),
               },
             })}
             placeholder={t("DATE_OF_AWARD")}

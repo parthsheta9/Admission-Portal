@@ -51,36 +51,44 @@ const HeaderPage = ({
     }
   };
 
+  const iconButtonStyle = {
+    background: "transparent",
+    border: "1px solid rgba(0,0,0,0.2)",
+    borderRadius: "50%",
+    width: "44px",
+    height: "44px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer", // Hand-Cursor
+    transition: "border-color 0.2s, box-shadow 0.2s, transform 0.05s",
+    outline: "none",
+    margin: "0px 20px 0px 20px",
+  };
+
   return (
     <div className="header-text">
       <div className="info-text">
-        <div>
-          <div
-            onClick={handleBack}
-            style={{
-              color: "black",
-              marginRight: "30px",
-              marginLeft: "30px",
-              fontSize: "30px",
-            }}
-          >
-            <i className="fas fa-arrow-left fa-lg"></i>
-          </div>
-        </div>
         {homeButton && (
-          <div>
-            <button
-              className="dynamic-input-btn"
-              onClick={handleClick}
-              style={{
-                backgroundColor: "#337AB7",
-                margin: "0px 40px 0px 40px",
-                borderRadius: "14px",
-              }}
-            >
-              Home
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label={t("BACK") || "Zurück"}
+            style={{...iconButtonStyle}}
+          >
+            <i className="fas fa-arrow-left fa-lg" aria-hidden="true"></i>
+          </button>
+        )}
+        {homeButton && (
+          <button
+            type="button"
+            className="home-icon-button"
+            onClick={handleClick}
+            aria-label="Home"
+            style={{...iconButtonStyle}}
+          >
+            <i className="fas fa-home fa-lg" aria-hidden="true"></i>
+          </button>
         )}
         {/* Render header text if present */}
         {headerText && <p className="center-text">{headerText}</p>}
@@ -109,31 +117,29 @@ const HeaderPage = ({
             </div>
           </div>
         )}
-        {!hideLogout && (
-          <div
-            className="dynamic-input-btn"
+        <div
+          className="dynamic-input-btn"
+          style={{
+            backgroundColor: "#d9534f",
+            height: "55px",
+            borderRadius: "14px",
+            margin: "0px 20px 0px 20px",
+            cursor: "pointer",
+          }}
+        >
+          <a
+            type="button"
+            onClick={handleLogout}
             style={{
-              backgroundColor: "#d9534f",
-              height: "55px",
-              borderRadius: "14px",
-              margin: "0px 20px 0px 20px",
-              cursor: "pointer",
+              fontSize: "20px",
+              fontWeight: "bold",
+              padding: "10px",
+              paddingBottom: "5px",
             }}
           >
-            <a
-              type="button"
-              onClick={handleLogout}
-              style={{
-                fontSize: "27px",
-                fontWeight: "bold",
-                padding: "20px",
-                paddingBottom: "5px",
-              }}
-            >
-              {t("LOGOUT")}
-            </a>
-          </div>
-        )}
+            {t("LOGOUT")}
+          </a>
+        </div>
       </div>
     </div>
   );

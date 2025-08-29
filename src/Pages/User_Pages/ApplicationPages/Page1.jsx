@@ -17,23 +17,22 @@ import {
   getModuleRequirements,
   editSkillsData,
 } from "../../../Apis/User_Apis/Course_Apis";
-import { useQuery } from "@tanstack/react-query";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
-import { useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import { useUniversityData } from "../../../contexts/UniversityData";
 import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 
 const ApplicationPage1 = ({ userId }) => {
-  const { applicationId, translatedCourseName, applicationStatus } =
+  const { applicationId, translatedCourseName } =
     useApplicationForm();
   const { mappedUniOptions } = useUniversityData();
   const { showToastError, showToastSuccess } = useToastError();
   const { t, i18n } = useTranslation();
-  const [skills, setSkills] = useState([]);
-  const isLocked = skills?.editing_locked === true;
-
+  const [skills, setSkills] = useState(null);
+  const queryClient = useQueryClient();
+  
   const application_id = applicationId;
 
   const {
@@ -44,7 +43,13 @@ const ApplicationPage1 = ({ userId }) => {
     queryKey: ["moduleRequirements", application_id],
     queryFn: () => getModuleRequirements(application_id),
     enabled: Boolean(application_id),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnReconnect: "always",
+    refetchOnWindowFocus: false,
   });
+  const applicationStatus = moduleRequirementsResponse?.data?.application_status;
+  const isLocked = !(applicationStatus === "Started" || applicationStatus === "In edit");
 
   useEffect(() => {
     if (moduleRequirementsResponse?.data && mappedUniOptions?.length) {
@@ -169,6 +174,12 @@ const ApplicationPage1 = ({ userId }) => {
       : [""];
 
     return defaultValues;
+  }, [skills]);
+
+  const formKey = useMemo(() => {
+    if (!skills) return "loading";
+    const reqCount = skills.requirements?.length ?? 0;
+    return `${skills.id || "s"}-${reqCount}`;
   }, [skills]);
 
   // 1) Initialize the form
@@ -377,10 +388,10 @@ const ApplicationPage1 = ({ userId }) => {
         0
       );
       return (
-        <p style={{ fontSize: "20px" }} key={req.id}>
-          In section {idx + 1} <strong>"{req.name_de}"</strong>, you have
-          entered <strong>{total} credits</strong> of the required{" "}
-          <strong>{req.credits} credits</strong>.
+        <p style={{ fontSize: "22px" }} key={req.id}>
+          {t("CREDIT_SUMMARY1")}{idx + 1} <strong>"{req.name_de}"</strong>{t("CREDIT_SUMMARY2")}
+          <strong>{total}{t("CREDIT_SUMMARY3")}</strong>{t("CREDIT_SUMMARY4")}
+          <strong>{req.credits}{t("CREDIT_SUMMARY3")}</strong>.
         </p>
       );
     });
@@ -388,6 +399,7 @@ const ApplicationPage1 = ({ userId }) => {
   const saveMutation = useMutation({
     mutationFn: editSkillsData,
     onSuccess: (_response, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["moduleRequirements", application_id] });
       showToastSuccess(t("DATA_SAVED"));
     },
     onError: (error) => {
@@ -463,12 +475,9 @@ const ApplicationPage1 = ({ userId }) => {
 
     const creditParagraphs = buildCreditSummaries(formData);
     const newBody = [
-      <p>Your entered modules are shown below:</p>,
+      <p>{t("SKILL_SAVED_BODY1")}</p>,
       ...creditParagraphs,
-      <p>
-        After saving, you will be redirected to the last page of the application
-        form.
-      </p>,
+      <p>{t("SKILL_SAVED_BODY2")}</p>,
     ];
     setPopupBodyText(newBody);
     console.log(formData);
@@ -504,12 +513,13 @@ const ApplicationPage1 = ({ userId }) => {
   // Popup continue
   const handlePopupContinue = () => {
     setIsDialogOpen(false);
+    queryClient.invalidateQueries({ queryKey: ["moduleRequirements", application_id] });
     navigate("/user/course/App_page2");
   };
 
   const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
-
-  if (isLoading || !mappedUniOptions?.length) {
+  const isFormReady = skills && Object.keys(defaultValues).length > 0;
+  if (isLoading || !mappedUniOptions?.length || !isFormReady) {
     return (
       <div>
         <LoadingAnimation />
@@ -523,18 +533,12 @@ const ApplicationPage1 = ({ userId }) => {
 
   return (
     <div>
-      <NavBarUserPages
-        editProfile="/user/edit-profile"
-        AddressCard=""
-        MortarBoard="#8AB8CF"
-        University="#C8C8C8"
-        Folder="#C8C8C8"
-      />
+      <NavBarUserPages applicationStatus={applicationStatus} page="1"/>
 
-      <HeaderPage headerText={headerText} backPath="/user/course" />
+      <HeaderPage headerText={headerText} backPath="/user/course" homeButton={true}  hideLogout={false}></HeaderPage>
 
       {/* Provide form methods via context */}
-      <FormProvider {...methods}>
+      <FormProvider key={formKey} {...methods}>
         <form onSubmit={handleSubmit(onSubmit, onError)}>
           <div className="module-container">
             <div className="component-container">
@@ -615,14 +619,14 @@ const ApplicationPage1 = ({ userId }) => {
 
       {/* Save Data Popup */}
       <SaveDataPopup
-        headerText="Your data has been saved."
+        headerText={t("SKILL_SAVED_HEADER")}
         bodyText={popupBodyText}
         isDialogOpen={isDialogOpen}
         setIsDialogOpen={setIsDialogOpen}
         navPath="/applicationPage2"
         handleConfirm={handlePopupContinue}
-        confirmButtonText="Continue"
-        cancelButtonText="Cancel"
+        confirmButtonText={t("CONTINUE")}
+        cancelButtonText={t("CLOSE")}
         buttonColor="#5bc0de"
       />
     </div>

@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useCallback } from "react";
+import React, { createContext, useContext, useCallback, useEffect } from "react";
 import { toast, ToastContainer } from "react-toastify";
+import { useLocation } from "react-router-dom"; //
 import "react-toastify/dist/ReactToastify.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationCircle } from "@fortawesome/free-solid-svg-icons";
@@ -7,7 +8,12 @@ import { faExclamationCircle } from "@fortawesome/free-solid-svg-icons";
 const ToastErrorContext = createContext();
 
 export const ToastErrorProvider = ({ children }) => {
-  // Common Toast Configuration
+  const location = useLocation();
+  useEffect(() => {
+    toast.dismiss(); 
+    if (toast.clearWaitingQueue) toast.clearWaitingQueue(); 
+  }, [location.key]); 
+
   const showToastError = (message) => {
     toast(
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>

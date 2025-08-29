@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF } from "@fortawesome/free-brands-svg-icons";
 import { fab } from "@fortawesome/free-brands-svg-icons";
 import { library } from "@fortawesome/fontawesome-svg-core";
-import FooterImage from "../../Resources/footer.png";
+import Footer from "../../components/Footer/Footer";
 import { Link } from "react-router-dom";
 import { useLogin } from "../../Hooks/useAuth";
 import { toast } from "react-toastify";
@@ -359,37 +359,7 @@ const LoginPage = () => {
           </div>
         </div>
       </div>
-      <footer className="footer-container">
-        <div className="image-with-text">
-          <img src={FooterImage} alt="footer-image" />
-          <div className="overlay-text">
-            <p>
-              <a
-                className="footer-links"
-                href="https://www.uni-goettingen.de/de/439479.html"
-              >
-                Data protection {""}
-              </a>
-              &amp; {""}
-              <a
-                className="footer-links"
-                href="https://www.uni-goettingen.de/de/79664.html"
-              >
-                legal notice
-              </a>
-            </p>
-            <p>
-              2024 © {""}
-              <a
-                className="footer-links"
-                href="https://www.uni-goettingen.de/de/wirtschaftswissenschaftliche+fakult%C3%A4t/2165.html"
-              >
-                Faculty of Economics
-              </a>
-            </p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };

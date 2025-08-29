@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useState, useEffect, useMemo } from "react";
+import Arrow from "../../../Resources/arrow.png";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
@@ -13,7 +14,6 @@ import {
   getfurtherInformationData,
   editFurtherInformationData,
 } from "../../../Apis/User_Apis/Course_Apis";
-import { useMutation } from "@tanstack/react-query";
 import { useUniversityData } from "../../../contexts/UniversityData";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
@@ -21,17 +21,21 @@ import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 
 const ApplicationPage2 = ({}) => {
   const { showToastError, showToastSuccess } = useToastError();
+  const { getUniversityName } = useUniversityData();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const methods = useForm({
     mode: "onSubmit",
     reValidateMode: "onChange",
     defaultValues: {
       english_proficiency: {}, // Initialized as an empty object
       priority: [],
-      english_proficiency: [],
+      successfulCompletion: "",
+      failedExam: "",
+      privacyPolicy: false,
     },
   });
-
-  const { getUniversityName } = useUniversityData();
 
   const {
     register,
@@ -44,8 +48,6 @@ const ApplicationPage2 = ({}) => {
     watch,
   } = methods;
 
-  const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
   const goBack = () => {
     navigate(-1);
   };
@@ -66,11 +68,17 @@ const ApplicationPage2 = ({}) => {
     queryKey: ["furtherInformationData", application_id],
     queryFn: () => getfurtherInformationData(application_id),
     enabled: Boolean(application_id),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnReconnect: "always",
+    refetchOnWindowFocus: false,
   });
 
   const isLocked =
-    furtherInformationDataResponse?.data?.status === "Missing Documents";
+    furtherInformationDataResponse?.data?.application_status === "Missing Documents";
   console.log(isLocked);
+
+  const applicationStatus = furtherInformationDataResponse?.data?.application_status;
 
   useEffect(() => {
     if (watchEnglishProficiency) {
@@ -134,7 +142,6 @@ const ApplicationPage2 = ({}) => {
       console.log("🔹 API Response:", furtherInformationDataResponse?.data);
 
       const data = furtherInformationDataResponse.data;
-
       if (data.declarations) {
         setValue(
           "uniCourseData1",
@@ -283,7 +290,7 @@ const ApplicationPage2 = ({}) => {
         fontSize: "22px",
       }}
     >
-      {t("DATA_SAVE_WARNING")}
+      {t("FURTHER_INFO_BODY")}
     </p>,
   ];
 
@@ -304,7 +311,7 @@ const ApplicationPage2 = ({}) => {
 
     const transformedData = {
       id: furtherInformationDataResponse?.data?.id,
-      status: "Missing Documents",
+      application_status: "Missing Documents",
       double_degree_applications: {
         data: furtherInformationDataResponse?.data?.double_degree_applications?.settings?.map(
           (program, index) => ({
@@ -331,17 +338,11 @@ const ApplicationPage2 = ({}) => {
   };
 
   const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
-
+  const isFormReady = Boolean(furtherInformationDataResponse?.data);
   return (
     <div>
-      <NavBarUserPages
-        editProfile="/user/edit-profile"
-        Nav1="/user/course/App_page1/"
-        MortarBoard=""
-        University="#8AB8CF"
-        Folder="#C8C8C8"
-      />
-      <HeaderPage headerText={headerText} />
+      <NavBarUserPages applicationStatus={applicationStatus} page="2"/>
+      <HeaderPage headerText={headerText} homeButton={true} hideLogout={false}></HeaderPage>
 
       <div
         className="module-container"
@@ -516,7 +517,7 @@ const ApplicationPage2 = ({}) => {
                         }}
                       >
                         <img
-                          src="http://134.76.17.234/img/arrow.png"
+                          src={Arrow}
                           style={{
                             width: "20px",
                             height: "15px",
@@ -581,7 +582,7 @@ const ApplicationPage2 = ({}) => {
                         }}
                       >
                         <img
-                          src="http://134.76.17.234/img/arrow.png"
+                          src={Arrow}
                           style={{
                             width: "20px",
                             height: "15px",
@@ -685,8 +686,8 @@ const ApplicationPage2 = ({}) => {
                   className="delete-btn"
                   style={{
                     width: "100px",
-                    height: "50px",
                     borderRadius: "5px",
+                    cursor: "pointer"
                   }}
                   onClick={goBack}
                   type="button"
@@ -703,9 +704,9 @@ const ApplicationPage2 = ({}) => {
               </div>
             </form>
           </FormProvider>
-          <InputDisabler isDisabled={false} />
+          <InputDisabler isDisabled={isLocked} />
           <SaveDataPopup
-            headerText="Save Application?"
+            headerText={t("FURTHER_INFO_HEADER")}
             bodyText={bodyText}
             isDialogOpen={isDialogOpen}
             setIsDialogOpen={setIsDialogOpen}

@@ -1,0 +1,41 @@
+.footer-container {
+  color: #fff;
+  background: #6f6f6e;
+  background-image: none;
+  height: 80px;
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0px;
+  padding-top: 5px;
+}
+
+.div-with-text {
+  position: relative;
+  width: 100%;
+}
+
+.overlay-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  color: white;
+  text-align: center;
+}
+
+.overlay-text p {
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links {
+  text-decoration: none;
+  color: white;
+  cursor: pointer;
+  transition: text-decoration 0.3s ease;
+}
+
+.footer-links:hover,
+.footer-links:focus {
+  text-decoration: underline;
+}

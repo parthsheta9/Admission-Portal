@@ -130,7 +130,7 @@ function App() {
               ) : user?.role === "Committee" ? (
                 <Navigate to="/Bewerbungsverwaltung" replace />
               ) : (
-                <Navigate to="/course" replace />
+                <Navigate to="/" replace />
               )
             ) : (
               <Navigate to="/login" replace />

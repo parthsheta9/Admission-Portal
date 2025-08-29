@@ -81,7 +81,7 @@ const CourseSelection = ({ userId }) => {
     }
   }, [getProgramsDataResponse?.data]);
 
-  const handleDeleteProfile = () => {
+  const handleDeleteAccount = () => {
     setIsDeleteDialogOpen(true);
   };
 
@@ -197,11 +197,11 @@ const CourseSelection = ({ userId }) => {
           fontWeight: "bold",
         }}
       >
-        {t("EDIT PROFILE")}
+        {t("EDIT_PROFILE")}
       </p>
     </Link>,
 
-    <a type="button" onClick={handleDeleteProfile} className="nav-element">
+    <a type="button" onClick={handleDeleteAccount} className="nav-element">
       <p
         style={{
           textTransform: "uppercase",
@@ -209,16 +209,8 @@ const CourseSelection = ({ userId }) => {
           fontWeight: "bold",
         }}
       >
-        {t("DELETE PROFILE")}
+        {t("DELETE_ACCOUNT")}
       </p>
-    </a>,
-    <a
-      type="button"
-      onClick={handleLogout}
-      className="nav-element"
-      style={{ fontSize: "27px", fontWeight: "bold" }}
-    >
-      LOGOUT
     </a>,
   ];
 
@@ -288,6 +280,18 @@ const CourseSelection = ({ userId }) => {
                         >
                           {t("APP_END")}
                         </TableCell>
+                        
+                        <TableCell
+                          align="right"
+                          className="table-metadata"
+                          style={{
+                            fontWeight: "bold",
+                            textAlign: "center",
+                            fontSize: "22px",
+                          }}
+                        >
+                          {t("STATUS")}
+                        </TableCell>
 
                         <TableCell
                           align="right"
@@ -298,7 +302,7 @@ const CourseSelection = ({ userId }) => {
                             fontSize: "22px",
                           }}
                         >
-                          {t("APPLICATION")}
+                          {t("ACTIONS")}
                         </TableCell>
 
                         {/* <TableCell
@@ -312,18 +316,6 @@ const CourseSelection = ({ userId }) => {
                         >
                           {t("WITHDRAW")}
                         </TableCell>*/}
-
-                        <TableCell
-                          align="right"
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            textAlign: "center",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("STATUS")}
-                        </TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -369,6 +361,21 @@ const CourseSelection = ({ userId }) => {
                           >
                             {course.application_end}
                           </TableCell>
+                          <TableCell
+                            style={{
+                              textAlign: "center",
+
+                              fontSize: "22px",
+                            }}
+                            align="right"
+                          >
+                            <div className="apply-btn-container">
+                              <div>
+                                {" "}
+                                {course.status}
+                              </div>
+                            </div>
+                          </TableCell>
                           <TableCell style={{ fontSize: "18px" }} align="right">
                             <div className="apply-btn-container">
                               <Link
@@ -393,27 +400,7 @@ const CourseSelection = ({ userId }) => {
                               </a>
                             </div>
                           </TableCell>*/}
-                          <TableCell
-                            style={{
-                              textAlign: "center",
-
-                              fontSize: "22px",
-                            }}
-                            align="right"
-                          >
-                            <div className="apply-btn-container">
-                              <div
-                                style={{
-                                  backgroundColor: "orange",
-                                  width: "100%",
-                                }}
-                                className="apply-btn"
-                              >
-                                {" "}
-                                {course.status}
-                              </div>
-                            </div>
-                          </TableCell>
+                          
                         </TableRow>
                       ))}
                     </TableBody>
@@ -425,10 +412,10 @@ const CourseSelection = ({ userId }) => {
         )}
       </div>
       <SaveDataPopup
-        headerText="Are you sure you want to delete your profile?"
+        headerText={t("DELETE_ACCOUNT_HEADER")}
         bodyText={[
-          "All of your data will be permanently deleted.",
-          "The only way to apply again will be to create a new account.",
+          t("DELETE_ACCOUNT_BODY1"),
+          t("DELETE_ACCOUNT_BODY2"),
         ]}
         isDialogOpen={isDeleteDialogOpen}
         setIsDialogOpen={setIsDeleteDialogOpen}
@@ -438,7 +425,7 @@ const CourseSelection = ({ userId }) => {
         }}
         confirmButtonText={t("YES")}
         cancelButtonText={t("NO")}
-        buttonColor="#d9534f"
+        buttonColor="green"
       />
     </div>
   );

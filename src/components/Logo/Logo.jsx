@@ -1,7 +1,9 @@
 import React from "react";
 import "./Logo.css";
+import { useTranslation } from "react-i18next";
 
 const Logo = () => {
+  const { t } = useTranslation();
   return (
     <div>
       <div className="header-container">
@@ -12,11 +14,11 @@ const Logo = () => {
         />
         <div className="image-container">
           <img
-            src="http://134.76.17.234/img/siegel.svg"
-            alt="Overlay"
+            src="https://www.uni-goettingen.de/img/redesign/siegel.svg"
+            alt="Uni-Siegel"
             className="overlay-image"
           />
-          <h3>Wirtschaftswissenschaftliche Fakultät</h3>
+          <h3>{t("FACULTY_NAME")}</h3>
         </div>
       </div>
     </div>

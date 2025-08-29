@@ -1,4 +1,5 @@
 import React from "react";
+import Arrow from "../../../Resources/arrow.png";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -63,7 +64,7 @@ const FurtherInformaton = ({ isReadOnly }) => {
                 }}
               >
                 <img
-                  src="http://134.76.17.234/img/arrow.png"
+                  src={Arrow}
                   style={{
                     width: "20px",
                     height: "15px",
@@ -126,7 +127,7 @@ const FurtherInformaton = ({ isReadOnly }) => {
                 }}
               >
                 <img
-                  src="http://134.76.17.234/img/arrow.png"
+                  src={Arrow}
                   style={{
                     width: "20px",
                     height: "15px",

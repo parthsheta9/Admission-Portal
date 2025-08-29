@@ -21,9 +21,67 @@
   padding: 15px;
 }
 
+.NavBarUserPages-element.is-current-page {
+  display: inline-flex;
+  border: 4px solid white;
+}
+
 .icon-size {
   width: 50px;
   height: 50px;
+}
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: rgba(0,0,0,0.85);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  padding: 6px 8px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms ease;
+  transform-origin: bottom center;
+  z-index: 10;
+}
+
+.tooltip::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(0,0,0,0.85);
+  opacity: 0;
+  transition: opacity 120ms ease;
+  z-index: 10;
+}
+
+.tooltip:hover::after,
+.tooltip:hover::before,
+.tooltip:focus-within::after,
+.tooltip:focus-within::before {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  /* Optional: Tooltip auf Touch kurz anzeigen, wenn das Icon fokussiert ist */
+  .tooltip:focus-within::after,
+  .tooltip:focus-within::before {
+    opacity: 1;
+  }
 }
 
 @media screen and (max-width: 900px) {

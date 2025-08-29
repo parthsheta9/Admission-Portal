@@ -135,7 +135,7 @@ const UniData = ({
               {...register(`study_degrees.${index}.primary`)}
             ></input>
             <p style={{ fontWeight: "bold", fontSize: "30px" }}>
-              Primary Degree?
+              Studienabschluss auswählen?
             </p>
           </div>
         )}
@@ -151,7 +151,7 @@ const UniData = ({
             onChange={(e) => setShowDegreeOther(e.target.value === "other")}
             disabled={isReadOnly}
           >
-            <option value="" disabled>
+            <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
             </option>
             <option value="Bachelor">Bachelor</option>
@@ -292,7 +292,9 @@ const UniData = ({
             <option value="University of Applied Sciences">
               {t("UNI_APPLIED")}
             </option>
-            <option value="other">Other</option>
+            <option value="other">
+              {t("OTHER")}
+              </option>
           </select>
           {showCollegeTypeOther && (
             <>

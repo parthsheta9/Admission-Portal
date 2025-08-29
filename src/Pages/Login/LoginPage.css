@@ -73,51 +73,6 @@
   margin: 5px;
 }
 
-.footer-container {
-  text-align: center;
-  width: 100%;
-  margin-top: 50px;
-  position: relative;
-  bottom: 0;
-}
-
-.footer-links {
-  text-decoration: none;
-  color: white;
-  cursor: pointer;
-  transition: text-decoration 0.3s ease;
-}
-
-.footer-links:hover,
-.footer-links:focus {
-  text-decoration: underline;
-}
-
-.image-with-text {
-  position: relative;
-  width: 100%;
-}
-
-.image-with-text img {
-  width: 100%;
-  height: auto;
-  display: block; /* Remove inline space below the image */
-}
-
-.overlay-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-  text-align: center;
-}
-
-.overlay-text p {
-  margin: 0;
-  padding: 0;
-}
-
 /* Move the toast notification slightly left while keeping it in the top-right */
 .Toastify__toast-container--top-right {
   right: 100px !important; /* Moves the toast 100px left */

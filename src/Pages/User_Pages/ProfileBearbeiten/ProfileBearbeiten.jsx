@@ -60,10 +60,16 @@ const ProfileBearbeiten = ({ userId }) => {
       gender: "",
       country_of_birth_id: "",
       nationality_id: "",
+      address_country_id: "",
       university_country_id: "",
       degree_type: "",
+      qualification_country_id: "",
+      qualification_type: "",
       study_degrees: [
         {
+          type: "",
+          university_type: "",
+          university_country_id: "",
           gradeGerman: false,
           gradeNumerical: false,
           gradeOther: false,
@@ -116,7 +122,7 @@ const ProfileBearbeiten = ({ userId }) => {
       // Ensure at least one grading system is selected
       if (!gradeGerman && !gradeNumerical && !gradeOther) {
         showError(
-          `Please provide at least one grading detail for degree ${index + 1}.`
+          `${t('GRADE_SELECTED')} ${index + 1}.`
         );
         return false;
       }
@@ -129,7 +135,7 @@ const ProfileBearbeiten = ({ userId }) => {
       ].filter(Boolean).length;
       if (gradingSystemsSelected > 1) {
         showError(
-          `Please choose only one grading system for degree ${index + 1}.`
+          `${t('GRADE_ONLY_ONE')} ${index + 1}.`
         );
         return false;
       }
@@ -138,9 +144,7 @@ const ProfileBearbeiten = ({ userId }) => {
       if (gradeNumerical) {
         if (!gradeNumericalBest || !gradeNumericalMin) {
           showError(
-            `Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for numerical grading in degree ${
-              index + 1
-            }.`
+            `${t('GRADE_INCOMPLETE')} ${index + 1}.`
           );
           return false;
         }
@@ -150,7 +154,13 @@ const ProfileBearbeiten = ({ userId }) => {
           isNaN(gradeNumericalMin)
         ) {
           showError(
-            `Numerical grades must be valid numbers for degree ${index + 1}.`
+            `${t('GRADE_NUMERIC_INVALID')} ${index + 1}.`
+          );
+          return false;
+        }
+        if (gradeNumericalBest <= gradeNumericalMin) {
+          showError(
+            `${t('GRADE_NUMERIC_WRONG')} ${index + 1}.`
           );
           return false;
         }
@@ -160,21 +170,10 @@ const ProfileBearbeiten = ({ userId }) => {
       if (gradeOther) {
         if (!gradeOtherBest || !gradeOtherMin) {
           showError(
-            `Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for alphabetic grading in degree ${
-              index + 1
-            }.`
+            `${t('GRADE_INCOMPLETE')} ${index + 1}.`
           );
           return false;
         }
-      }
-
-      // Ensure qualification year is valid
-      const currentYear = new Date().getFullYear();
-      if (qualificationDate && qualificationDate > currentYear) {
-        showError(
-          `Qualification year cannot be in the future for degree ${index + 1}.`
-        );
-        return false;
       }
     }
 
@@ -335,6 +334,7 @@ const ProfileBearbeiten = ({ userId }) => {
         console.log("API Response:", response); // Debug response
         showToastSuccess(t("PROFILE_UPDATED"));
         queryClient.invalidateQueries(["applicantPersonalData", applicant_id]);
+        setTimeout(() => navigate("/"), 1500);
       },
       onError: (error) => {
         console.error("API Error:", error?.response?.data || error.message);
@@ -348,10 +348,7 @@ const ProfileBearbeiten = ({ userId }) => {
       },
     });
   };
-  const handleClick = () => {
-    navigate("/user/course");
-  };
-
+  
   if (isLoading) {
     return (
       <div>
@@ -406,8 +403,8 @@ const ProfileBearbeiten = ({ userId }) => {
                   )}
                   university_id={watch(`study_degrees.${index}.university_id`)}
                 />
-                <DegreeData index={index} />
                 <StudyData index={index} />
+                <DegreeData index={index} />
                 <div
                   style={{ height: "5px", margin: "40px 0px 40px 0px" }}
                   className="subtle-line"

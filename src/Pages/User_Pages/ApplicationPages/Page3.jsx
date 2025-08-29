@@ -40,6 +40,7 @@ const ApplicationPage3 = () => {
     enabled: Boolean(application_id),
   });
 
+  const applicationStatus = uploadDocsDataResponse?.data?.application_status;
   // Process document data
   useEffect(() => {
     if (uploadDocsDataResponse?.data) {
@@ -295,16 +296,8 @@ const ApplicationPage3 = () => {
 
   return (
     <div>
-      <NavBarUserPages
-        editProfile="/user/edit-profile"
-        Nav1="/user/course/App_page1/"
-        Nav2="/user/course/App_page2/"
-        AddressCard=""
-        MortarBoard=""
-        University=""
-        Folder="#8AB8CF"
-      />
-      <HeaderPage headerText={headerText} />
+      <NavBarUserPages applicationStatus={applicationStatus} page="3"/>
+      <HeaderPage headerText={headerText} homeButton={true} hideLogout={false}></HeaderPage>
       <div className="module-container">
         <div
           style={{
@@ -317,8 +310,8 @@ const ApplicationPage3 = () => {
             textAlign: "center",
           }}
         >
-          <p style={{ fontSize: "30px" }}>{t("UPLOAD_DOC_DES_1")}</p>
-          <p style={{ fontSize: "30px" }}>{t("UPLOAD_DOC_DES_2")}</p>
+          <p style={{ fontSize: "30px" }} dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_1")}}></p>
+          <p style={{ fontSize: "30px" }} dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_2")}}></p>
         </div>
 
         <form onSubmit={handleSubmit}>

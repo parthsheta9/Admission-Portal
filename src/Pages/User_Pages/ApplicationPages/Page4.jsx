@@ -77,7 +77,7 @@ const ApplicationPage4 = () => {
     <FormProvider {...methods}>
       <div>
         <NavBarUserPages />
-        <HeaderPage headerText={t("REVIEW_APPLICATION")} />
+        <HeaderPage headerText={t("REVIEW_APPLICATION")} backPath="/user/course" homeButton={true}  hideLogout={false}></HeaderPage>
 
         <div className="module-container">
           <div className="component-container">

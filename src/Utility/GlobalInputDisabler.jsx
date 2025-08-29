@@ -1,36 +1,41 @@
 export const disableAllInputs = () => {
   // Function to disable an input element
   const disableElement = (element) => {
-    // Set disabled attribute
-    element.disabled = true;
+    // Falls das Element ein "disabled"-Property unterstützt, nutze es
+    if ("disabled" in element) {
+      element.disabled = true;
+    } else {
+      // Fallback für nicht-disablebare Elemente (z. B. <a>)
+      element.setAttribute("aria-disabled", "true");
+      element.style.pointerEvents = "none";
+    }
 
-    // Add styling to indicate disabled state
+    // Visuelles Feedback
     element.style.backgroundColor = "#f0f0f0";
     element.style.cursor = "not-allowed";
 
-    // For textareas and contenteditable elements
-    element.setAttribute("readonly", "true");
+    // Nur für Textareas & contenteditable
+    if (
+      element.tagName === "TEXTAREA" ||
+      element.getAttribute("contenteditable") === "true"
+    ) {
+      element.setAttribute("readonly", "true");
+    }
   };
 
-  // Immediately disable all existing input elements
+  // Alle relevanten Eingabefelder deaktivieren
   const disableAllExistingInputs = () => {
-    // Target all input types, textareas, and contenteditable elements
     const inputs = document.querySelectorAll(
-      'input:not([type="hidden"]), textarea, [contenteditable="true"]'
+      'input:not([type="hidden"]), textarea, [contenteditable="true"], select'
     );
+    inputs.forEach(disableElement);
 
-    inputs.forEach((input) => {
-      disableElement(input);
-    });
-
-    // Also disable select elements
-    const selects = document.querySelectorAll("select");
-    selects.forEach((select) => {
-      disableElement(select);
-    });
+    // NEU: Buttons mit den gewünschten Klassen deaktivieren
+    const buttons = document.querySelectorAll(".continue-btn, .delete-btn");
+    buttons.forEach(disableElement);
   };
 
-  // Disable elements as soon as function is called
+  // Sofort loslegen
   disableAllExistingInputs();
 
   // Set up a MutationObserver to catch dynamically added input elements
@@ -41,23 +46,23 @@ export const disableAllInputs = () => {
         mutation.addedNodes.forEach((node) => {
           // Check if the node is an element
           if (node.nodeType === Node.ELEMENT_NODE) {
-            // If it's an input, textarea, or select, disable it
+            // Direkt das Node prüfen
             if (
               node.tagName === "INPUT" ||
               node.tagName === "TEXTAREA" ||
               node.tagName === "SELECT" ||
-              node.getAttribute("contenteditable") === "true"
+              node.getAttribute("contenteditable") === "true" ||
+              node.classList?.contains("continue-btn") ||
+              node.classList?.contains("delete-btn")
             ) {
               disableElement(node);
             }
 
-            // Also check for inputs within this newly added node
-            const childInputs = node.querySelectorAll(
-              'input:not([type="hidden"]), textarea, select, [contenteditable="true"]'
+            // Und ggf. alle passenden Kindelemente
+            const childMatches = node.querySelectorAll(
+              'input:not([type="hidden"]), textarea, select, [contenteditable="true"], .continue-btn, .delete-btn'
             );
-            childInputs.forEach((input) => {
-              disableElement(input);
-            });
+            childMatches.forEach(disableElement);
           }
         });
       }
@@ -78,12 +83,22 @@ export const disableAllInputs = () => {
 
       // Re-enable all inputs
       const disabledElements = document.querySelectorAll(
-        "input:disabled, textarea:disabled, select:disabled, [contenteditable][readonly]"
+        'input:disabled, textarea:disabled, select:disabled, button:disabled, [contenteditable][readonly], .continue-btn[aria-disabled="true"], .delete-btn[aria-disabled="true"]'
       );
-      disabledElements.forEach((element) => {
-        element.disabled = false;
+       disabledElements.forEach((element) => {
+        // disabled/aria-disabled zurücksetzen
+        if ("disabled" in element) {
+          element.disabled = false;
+        } else {
+          element.removeAttribute("aria-disabled");
+          element.style.pointerEvents = "";
+        }
+
+        // Styles zurücksetzen
         element.style.backgroundColor = "";
         element.style.cursor = "";
+
+        // readonly-Markierung entfernen
         element.removeAttribute("readonly");
       });
     },

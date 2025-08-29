@@ -120,7 +120,6 @@ const PersonalData = ({
           <select
             className="input"
             id="gender"
-            placeholder={t("GENDER")}
             {...register("gender", {
               required: {},
             })}
@@ -151,11 +150,9 @@ const PersonalData = ({
           </label>
           <select
             className="input"
-            type="text"
             id="country_of_birth_id"
             {...register("country_of_birth_id")}
             disabled={isReadOnly}
-            placeholder={t("BIRTHCOUNTRY")}
           >
             <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
@@ -184,10 +181,8 @@ const PersonalData = ({
           </label>
           <select
             className="input"
-            type="text"
             id="nationality_id"
             {...register("nationality_id", {})}
-            placeholder={t("CITIZENSHIP")}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -227,11 +222,9 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
-            type="text"
             className="input"
             id="address_country_id"
             {...register("address_country_id", {})}
-            placeholder={t("COUNTRY")}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -277,6 +270,20 @@ const PersonalData = ({
             placeholder={t("PHONE_NUMBER")}
             {...register("telephone")}
             readOnly={isReadOnly}
+            onKeyDown={(e) => {
+              if (
+                e.key === "e" ||
+                e.key === "E" ||
+                e.key === "+" ||
+                e.key === "-"
+              ) {
+                e.preventDefault();
+              }
+            }}
+            onInput={(e) =>
+              (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+            }
+            
           />
         </div>
       </div>
