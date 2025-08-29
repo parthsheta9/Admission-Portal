@@ -6,7 +6,7 @@ const BASE_URL = "https://masterbewerberportal.wiwi.uni-goettingen.de/api";
 export const getUniversityData = async () => {
   try {
     const { data } = await axios.get(`${BASE_URL}/get_universities`);
-
+    console.log("Uni_data", data);
     return data;
   } catch (error) {
     console.error("Error fetching university data:", error);

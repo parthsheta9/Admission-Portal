@@ -96,7 +96,10 @@ export const getUploadDocsData = async (application_id) => {
     const { data } = await axios.get(
       `${BASE_URL}/get_application_documents/${application_id}/true`
     );
-
+    console.log(
+      `${BASE_URL}/get_application_documents/${application_id}/true`,
+      "Get Doc Upload"
+    );
     return data;
   } catch (error) {
     console.error("Error fetching get upload docs data:", error);

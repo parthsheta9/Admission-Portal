@@ -81,7 +81,8 @@ const LoginPage = () => {
           showToastSuccess(t("LOGIN_SUCCESS"));
         } else if (response?.data?.role === "Faculty") {
           navigate("/admin");
-          showToastSuccess("Die Anmeldung war erfolgreich! Willkommen zurück.");
+          showToastSuccess(t("LOGIN_SUCCESS"));
+          //   showToastSuccess("Die Anmeldung war erfolgreich! Willkommen zurück.");
         } else {
           console.error("Unexpected user role:", response?.data?.role);
           showToastError(t("ROLE_ERROR"));

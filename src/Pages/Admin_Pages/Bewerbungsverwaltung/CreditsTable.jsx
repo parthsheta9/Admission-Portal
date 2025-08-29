@@ -20,23 +20,25 @@ const CreditsTable = () => {
     enabled: !!application_id,
   });
 
+  console.log(satisfiedReqData);
+
   const creditData = (satisfiedReqData?.data || []).map((item) => ({
-    subjectName: item.requirement_name,
-    subjectCandidateCredit: item.module_credits,
-    requiredCredit: item.level_module_credits,
-    obligationsCredits: item.obligation_credits,
-    remainingCredit: item.level_obligation_credits,
-    fulfilledRequirement: Boolean(item.credits_satisfied),
+    anforderung: item.requirement_name,
+    akzeptierteCredit: item.module_credits,
+    notwendigCredit: item.requirement_credits,
+    auflagenCredits: item.obligation_credits,
+    remainingCredit: item.remaining_credits,
+    erfüllt: Boolean(item.credits_satisfied),
     requirement_id: item.requirement_id,
   }));
 
   const [columns, setColumns] = useState({
-    subjectName: true,
-    subjectCandidateCredit: true,
-    requiredCredit: true,
-    obligationsCredits: true,
+    anforderung: true,
+    akzeptierteCredit: true,
+    notwendigCredit: true,
+    auflagenCredits: true,
     remainingCredit: true,
-    fulfilledRequirement: true,
+    erfüllt: true,
   });
 
   const totalPages = Math.ceil(creditData.length / rowsPerPage);
@@ -47,7 +49,7 @@ const CreditsTable = () => {
 
   const rowsWithFeatures = paginatedRows.map((row) => ({
     ...row,
-    fulfilledRequirement: row.fulfilledRequirement ? (
+    erfüllt: row.erfüllt ? (
       <i
         className="fas fa-check-circle"
         style={{ color: "green", fontSize: "1.2rem" }}
@@ -60,10 +62,10 @@ const CreditsTable = () => {
         title="Not Fulfilled"
       ></i>
     ),
-    subjectName: (
+    anforderung: (
       <Link
         to={{
-          pathname: `/faculty/module-certificate/${row.subjectName}`,
+          pathname: `/faculty/module-certificate/${row.anforderung}`,
         }}
         onClick={() =>
           localStorage.setItem("requirement_id", row.requirement_id)
@@ -76,7 +78,7 @@ const CreditsTable = () => {
         }}
         title="View Module Certificate"
       >
-        {row.subjectName}
+        {row.anforderung}
       </Link>
     ),
   }));

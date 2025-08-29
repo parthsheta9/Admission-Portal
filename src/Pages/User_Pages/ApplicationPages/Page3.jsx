@@ -96,7 +96,7 @@ const ApplicationPage3 = () => {
             i18n.language === "de" ? doc.description_de : doc.description_en,
           askExisting: doc.ask_existing || false,
           mandatory: doc.mandatory || false,
-          existing: Boolean(existingMap[doc.id]),
+          existing: existingMap[doc.id] || false,
         }));
       console.log("allDocuments", allDocuments);
       setDocuments(allDocuments);
@@ -152,9 +152,13 @@ const ApplicationPage3 = () => {
   const handleCheckboxChange = (e, docId) => {
     setDocuments((prevDocs) =>
       prevDocs.map((doc) =>
-        doc.id === docId ? { ...doc, existing: e.target.checked } : doc
+        doc.id === docId
+          ? { ...doc, existing: e.target.checked } // Update `existing` status based on checkbox state
+          : doc
       )
     );
+    const checked = e.target.checked;
+    const serverDoc = getCallDocs.find((d) => d.document_id === docId);
   };
 
   // React Query mutation
@@ -194,11 +198,7 @@ const ApplicationPage3 = () => {
 
   const canSubmit = documents
     .filter((doc) => doc.mandatory)
-    .every(
-      (doc) =>
-        Boolean(uploadedFiles[doc.id]) ||
-        getCallDocs.some((d) => d.document_id === doc.id && d.existing)
-    );
+    .every((doc) => Boolean(uploadedFiles[doc.id]) || Boolean(doc.existing));
 
   const handleSubmitApplication = async () => {
     if (!canSubmit) {
@@ -230,51 +230,45 @@ const ApplicationPage3 = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const formData = new FormData();
-    const documentData = {};
+    try {
+      const formData = new FormData();
+      const documentsData = {}; // what goes into "data.documents"
 
-    documents.forEach((doc) => {
-      const newFile = uploadedFiles[doc.id];
-      if (newFile) {
-        // this one’s been changed
-        const uploadId = uuidv4();
-        formData.append(uploadId, newFile, newFile.name);
-        documentData[uploadId] = {
-          relevant_document_id: doc.id,
-          title: newFile.name,
-          existing: false,
-          uploaded_at: new Date().toISOString(),
-        };
-      } else {
-        const existing = getCallDocs.find((d) => d.document_id === doc.id);
-        if (existing) {
-          documentData[existing.id] = {
+      documents.forEach((doc) => {
+        const file = uploadedFiles[doc.id];
+
+        if (file) {
+          // File present → create a fresh key for this file
+          const uploadId = uuidv4();
+          formData.append(uploadId, file, file.name);
+          documentsData[uploadId] = {
             relevant_document_id: doc.id,
-            title: existing.title,
-            existing: true,
-            uploaded_at: existing.uploaded_at,
+            title: file.name, // user chosen file name
+            existing: !!doc.existing, // checkbox value
+            uploaded_at: new Date().toISOString(),
+          };
+        } else {
+          // No file → still tell backend the checkbox state (true OR false)
+          // and keep title as "" as per your requirement
+          documentsData[doc.id] = {
+            relevant_document_id: doc.id,
+            title: "",
+            existing: !!doc.existing,
+            uploaded_at: new Date().toISOString(),
           };
         }
-      }
-    });
+      });
 
-    formData.append(
-      "data",
-      JSON.stringify({ id: application_id, documents: documentData })
-    );
+      formData.append(
+        "data",
+        JSON.stringify({ id: application_id, documents: documentsData })
+      );
 
-    console.log("📤 About to send FormData:");
-    for (let [key, value] of formData.entries()) {
-      if (key === "data") {
-        console.log(`  ${key}:`, JSON.parse(value));
-      } else {
-        console.log(`  ${key}:`, value.name || value);
-      }
-    }
-    console.log("---- end of payload ----");
+      // Debug
+      const debug = JSON.parse(formData.get("data"));
+      console.log("docs keys:", Object.keys(debug.documents));
+      console.log("data:", debug);
 
-    try {
-      console.log("formData", formData);
       await uploadMutation.mutateAsync(formData);
       queryClient.invalidateQueries(["uploadDocsData", application_id]);
     } catch (err) {

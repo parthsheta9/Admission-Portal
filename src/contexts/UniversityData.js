@@ -27,10 +27,11 @@ export const UniversityDataProvider = ({ children }) => {
         id: university.id,
         uni_name: university.name || "",
         country_id: university.country_id,
+        name_list: university.name_list,
       }));
 
       setUniversityList(universityListData);
-
+      console.log(universityDataResponse, "universityDataResponse");
       setMappedUniOptions(mapped);
     }
   }, [universityDataResponse]);
