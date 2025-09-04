@@ -268,7 +268,6 @@ const ApplicationPage1 = ({ userId }) => {
       id: skills.id || "",
       application_id: skills.application_id,
       original: true,
-      last_edited: new Date().toISOString(),
       editor_id: skills.editor_id || "",
       german_proficiency: formData.german_proficiency || "",
       english_proficiency: formData.english_proficiency?.[0] || "",
