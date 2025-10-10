@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "./App.css";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
@@ -19,12 +19,9 @@ import HeaderPage from "./Pages/User_Pages/Courses/CommonComponents/HeaderPage";
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user } = useAuth();
 
-  console.log(user);
-
   if (!user?.id || !user?.role) {
     return <Navigate to="/login" replace />;
   }
-
   // Check if user's role is in the allowed roles array
   if (
     !allowedRoles.some((role) => user.role.toLowerCase() === role.toLowerCase())

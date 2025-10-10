@@ -21,9 +21,8 @@ export const StudiengangVerwaltungDataProvider = ({ children }) => {
 
   useEffect(() => {
     if (semesterData) {
-      console.log(semesterData);
+      setSemestersData(semesterData);
     }
-    setSemestersData(semesterData);
   }, [semesterData]);
   return (
     <StudiengangVerwaltungContext.Provider

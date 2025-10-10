@@ -13,22 +13,32 @@ const UniData = ({
   index,
   Primary,
 }) => {
-  const { register, watch, setValue } = useFormContext();
+  const {
+    register,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext();
   const { t, i18n } = useTranslation();
 
+  const universityCountryError =
+    errors[`study_degrees.${index}.university_country_id`];
+  const universityTypeError = errors[`study_degrees.${index}.university_type`];
+  const typeError = errors[`study_degrees.${index}.type`];
+  const nameError = errors[`study_degrees.${index}.name`];
+  const universityIdError = errors[`study_degrees.${index}.university_id`];
+  const typeOtherError = errors[`study_degrees.${index}.type_other`];
   const [showDegreeOther, setShowDegreeOther] = useState(false);
   const [showCollegeTypeOther, setShowCollegeTypeOther] = useState(false);
   const [universityName, setUniversityName] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showMatriculation, setShowMatriculation] = useState(false);
-
   const { mappedCountryOptions, countryList, countryLoading, countryError } =
     useCountryData();
   const { mappedUniOptions, universityList } = useUniversityData();
   console.log(mappedCountryOptions);
   const selectedUniversityId =
     university_id ?? watch(`study_degrees.${index}.university_id`);
-
   console.log(selectedUniversityId);
   console.log(mappedUniOptions, "mappedUniOptions");
   const selectedCountryId = watch(
@@ -38,21 +48,18 @@ const UniData = ({
   useEffect(() => {
     const selectedUniversityId = watch(`study_degrees.${index}.university_id`);
 
-    // If selectedUniversityId exists, find the corresponding university
     if (selectedUniversityId && universityList?.length) {
       const selectedUni = universityList.find(
         (uni) => uni.id === selectedUniversityId
       );
 
       if (selectedUni) {
-        setUniversityName(selectedUni.name); // Set the university name here
-        setShowMatriculation(selectedUni.is_home === true); // Update matriculation info
+        setUniversityName(selectedUni.name);
+        setShowMatriculation(selectedUni.is_home === true);
       } else {
-        // If it's not a valid ID, treat it as a manually entered name
         setUniversityName(selectedUniversityId);
       }
     } else if (selectedUniversityId) {
-      // If there's a value but no universityList yet, set it as name
       setUniversityName(selectedUniversityId);
     }
 
@@ -85,29 +92,24 @@ const UniData = ({
   }, [selectedCountryId, mappedUniOptions]);
 
   const handleUniversityInputChange = (e) => {
-    const value = e.target.value; // <-- no trim here
+    const value = e.target.value;
     setUniversityName(value);
 
-    // clear stored ID because the user is typing a free-text name
     setValue(`study_degrees.${index}.university_id`, "", {
       shouldValidate: true,
       shouldDirty: true,
     });
 
-    setShowSuggestions(value.trim().length > 0); // use a trimmed copy only for logic
+    setShowSuggestions(value.trim().length > 0);
   };
 
-  // --- Helpers (place above filteredUnis) ---
-
-  // diacritics stripper that works even where \p{Diacritic} isn't supported
   const stripDiacritics = (s) =>
-    (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // combining marks
+    (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-  // Fuzzy normalizer: lower, strip accents, drop punctuation/hyphens, collapse spaces
   const normalize = (s) =>
     stripDiacritics(s)
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ") // keep letters/digits, turn the rest into spaces
+      .replace(/[^a-z0-9]+/g, " ")
       .trim();
 
   const fuzzyIncludes = (haystack, needle) => {
@@ -117,27 +119,20 @@ const UniData = ({
     return h.includes(n);
   };
 
-  // --- Filtered suggestions (drop-in replacement) ---
-
   const input = universityName;
   const query = universityName.trim();
   const selectedCountryIdStr =
     selectedCountryId != null ? String(selectedCountryId) : "";
 
-  // NOTE: if your option objects use a different key than country_id,
-  // change it here (e.g., uni.countryId).
   const filteredUnis = (mappedUniOptions || [])
     .map((uni) => {
-      // 1) Require a selected country and match it strictly
       if (!selectedCountryIdStr) return null;
       if (String(uni.country_id) !== selectedCountryIdStr) return null;
 
       if (!query) return null;
 
-      // 2) Support both uni_name and name as the canonical display name
       const displayName = uni.uni_name ?? uni.name ?? "";
 
-      // 3) Fuzzy match against canonical name and aliases
       const mainMatch = fuzzyIncludes(displayName, query);
 
       const aliases = Array.isArray(uni.name_list) ? uni.name_list : [];
@@ -146,7 +141,6 @@ const UniData = ({
 
       if (!(mainMatch || matchedAlias)) return null;
 
-      // 4) Preserve original object, add helper fields for UI if you want
       return {
         ...uni,
         __displayName: displayName,
@@ -155,13 +149,11 @@ const UniData = ({
     })
     .filter(Boolean);
 
-  // **Handle selection from dropdown**
   const handleSuggestionSelect = (option) => {
-    // show canonical name in the input
     setUniversityName(
       option.__displayName || option.uni_name || option.name || ""
     );
-    // store the ID in the form
+
     setValue(`study_degrees.${index}.university_id`, option.id, {
       shouldValidate: true,
       shouldDirty: true,
@@ -214,10 +206,20 @@ const UniData = ({
             {t("TYPE_DEGREE")} :
           </label>
           <select
-            className="input"
+            className={`input input-design ${typeError ? "invalid-input" : ""}`}
             id={`study_degrees.${index}.type`}
             {...register(`study_degrees.${index}.type`)}
-            onChange={(e) => setShowDegreeOther(e.target.value === "other")}
+            onChange={(e) => {
+              const val = e.target.value;
+              setShowDegreeOther(val === "Other");
+
+              if (val !== "Other") {
+                setValue(`study_degrees.${index}.type_other`, "", {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }
+            }}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -238,7 +240,11 @@ const UniData = ({
               id={`study_degrees.${index}.degree_type_other`}
               {...register(`study_degrees.${index}.type_other`)}
               placeholder={t("WHICH")}
-              className="input-design"
+              className={`input input-design ${
+                errors?.study_degrees?.[index]?.type_other
+                  ? "invalid-input"
+                  : ""
+              }`}
               readOnly={isReadOnly}
             />
           </div>
@@ -249,7 +255,7 @@ const UniData = ({
             {t("NAME_DEGREE")} :
           </label>
           <input
-            className="input-design"
+            className={`input input-design ${nameError ? "invalid-input" : ""}`}
             type="text"
             id={`study_degrees.${index}.name`}
             {...register(`study_degrees.${index}.name`)}
@@ -264,7 +270,9 @@ const UniData = ({
           </label>
           <select
             id={`study_degrees.${index}.university_country_id`}
-            className="input"
+            className={`input input-design ${
+              universityCountryError ? "invalid-input" : ""
+            }`}
             {...register(`study_degrees.${index}.university_country_id`)}
             disabled={isReadOnly}
           >
@@ -287,7 +295,9 @@ const UniData = ({
             <input
               type="text"
               id={`study_degrees.${index}.university_id`}
-              className="input-design"
+              className={`input input-design ${
+                universityIdError ? "invalid-input" : ""
+              }`}
               value={universityName} // Use controlled value to show the name
               onChange={handleUniversityInputChange} // Update name on input change
               onFocus={() => setShowSuggestions(true)}
@@ -330,6 +340,26 @@ const UniData = ({
                 {...register(`study_degrees.${index}.matriculation_number`)}
                 placeholder={t("MATRICULATION_NUMBER")}
               />
+
+              <label
+                htmlFor={`study_degrees.${index}.credits_other_university`}
+              >
+                Haben Sie sich in Ihrem Studium Leistungen anderer dt.
+                Hochschulen oder aus dem Ausland anerkennen lassen?
+              </label>
+              <select
+                className="input-design"
+                type="number"
+                id={`study_degrees.${index}.credits_other_university`}
+                {...register(`study_degrees.${index}.credits_other_university`)}
+                placeholder={t("credits_other_university")}
+              >
+                <option value="" disabled hidden>
+                  {t("PLEASE_SELECT")}
+                </option>
+                <option value="Yes">{t("YES")}</option>
+                <option value="No">{t("NO")}</option>
+              </select>
             </>
           )}
         </div>
@@ -339,9 +369,13 @@ const UniData = ({
             {t("PLACE_UNI")} :
           </label>
           <input
-            className="input-design"
             type="text"
             id={`study_degrees.${index}.university_city`}
+            className={`input input-design ${
+              errors?.study_degrees?.[index]?.university_city
+                ? "invalid-input"
+                : ""
+            }`}
             {...register(`study_degrees.${index}.university_city`)}
             placeholder={t("PLACE_UNI")}
             readOnly={isReadOnly}
@@ -353,7 +387,11 @@ const UniData = ({
             {t("TYPE_UNI")}:
           </label>
           <select
-            className="input"
+            className={`input input-design ${
+              errors?.study_degrees?.[index]?.university_type
+                ? "invalid-input"
+                : ""
+            }`}
             id={`study_degrees.${index}.university_type`}
             {...register(`study_degrees.${index}.university_type`)}
             onChange={(e) =>
@@ -370,9 +408,7 @@ const UniData = ({
             <option value="University of Applied Sciences">
               {t("UNI_APPLIED")}
             </option>
-            <option value="other">
-              {t("OTHER")}
-              </option>
+            <option value="other">{t("OTHER")}</option>
           </select>
           {showCollegeTypeOther && (
             <>

@@ -14,12 +14,14 @@ const resources = {
       PASS_DES: `You can get an email with information to reset the password`,
       SEND_REQUEST: "SEND REQUEST",
       BACK_TO_LOGIN: "BACK TO LOGIN",
+      ENTER_VALID_YEAR: "Please enter valid year",
       PROFILE_INFO_HEAD: "Application profile data",
       PROFILE_INFO: `The information about your person, your degree and your university entrance qualification form the basic data of your application and will be saved for further applications. The profile data can be deleted on the homepage via the button "Delete profile data"`,
       DELETE_ACCOUNT: "Delete Account",
       DELETE_ACCOUNT_HEADER: "Are you sure you want to delete your account?",
       DELETE_ACCOUNT_BODY1: "All of your data will be permanently deleted.",
-      DELETE_ACCOUNT_BODY2: "The only way to apply again will be to create a new account.",
+      DELETE_ACCOUNT_BODY2:
+        "The only way to apply again will be to create a new account.",
       EDIT_PROFILE: "Edit Profile",
       MASTER_PROGRAM_NAME: "Master's degree program",
       FACULTY_NAME: "Faculty of Business and Economics",
@@ -76,14 +78,16 @@ const resources = {
       GRADE_DESC_ALPHA:
         "Bitte folgende Felder ausfüllen bei Abschlüssen  <strong> mit einer nicht numerischen (z.B. A-Z) Skala: </strong>",
       PROGRESS_STUDY: "Progress of study",
-      FINISHED_DEGREE: "Have you finished your Bachelor's degree (other degree)?",
-      FINISHED_CERTIFICATE: "Haben Sie bereits ein Hochschulabschlusszeugnis erhalten?",
+      FINISHED_DEGREE:
+        "Have you finished your Bachelor's degree (other degree)?",
+      FINISHED_CERTIFICATE:
+        "Haben Sie bereits ein Hochschulabschlusszeugnis erhalten?",
       FINISHED_THESIS: "Have you already passed your final thesis?",
       HOW_MANY_ECTS:
         "How many ECTS credits have you already earned? (Note: at least 150 credits must already have been achieved)",
-      HOW_MANY_CREDITS:
-        "How many credits have you already earned?",
-      CREDITS_OTHER_UNIVERSITIES: "Have you had credits from other German universities or from abroad recognized during your studies?",
+      HOW_MANY_CREDITS: "How many credits have you already earned?",
+      CREDITS_OTHER_UNIVERSITIES:
+        "Have you had credits from other German universities or from abroad recognized during your studies?",
       BACHELOR_COMPLETION: "Have you already passed your bachelor thesis?",
       WHICH: "Which?",
       SECONDARY_SCHOOL_CERTIFICATE: "Secondary School Certificate",
@@ -109,9 +113,12 @@ const resources = {
       DELETE_STUDY_DEGREE: "Delete Study Degree",
       GRADE_SELECTED: "Please provide at least one grading detail for degree ",
       GRADE_ONLY_ONE: "Please choose only one grading system for degree ",
-      GRADE_INCOMPLETE: "Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for numerical grading in degree ",
-      GRADE_NUMERIC_INVALID: "Numerical grades must be valid numbers for degree ",
-      GRADE_NUMERIC_WRONG: "The 'Highest Possible Grade' has to be greater than the die 'Lowest Passing Grade' for degree",
+      GRADE_INCOMPLETE:
+        "Please provide both 'Highest Possible Grade' and 'Lowest Passing Grade' for numerical grading in degree ",
+      GRADE_NUMERIC_INVALID:
+        "Numerical grades must be valid numbers for degree ",
+      GRADE_NUMERIC_WRONG:
+        "The 'Highest Possible Grade' has to be greater than the die 'Lowest Passing Grade' for degree",
       MODULE_NAME: "Name of the Module",
       NO_OF_CREDITS: "No. of Credits",
       CONTINUE_SAVE: "Save & Continue",
@@ -162,7 +169,8 @@ const resources = {
 
       SKILL_SAVED_HEADER: "Your data has been saved.",
       SKILL_SAVED_BODY1: "You have provided the following information:",
-      SKILL_SAVED_BODY2: "You can add further modules or continue with the application.",
+      SKILL_SAVED_BODY2:
+        "You can add further modules or continue with the application.",
       CREDIT_SUMMARY1: "In section ",
       CREDIT_SUMMARY2: ", you have entered ",
       CREDIT_SUMMARY3: " credits",
@@ -242,6 +250,10 @@ I am applying in accordance with the information provided above. I certify that 
       PROFILE_UPDATED: "Profile updated successfully !",
       DATA_SAVED: "Data saved successfully !",
       APPLICATION_STARTED: "Application successfully started !",
+      CHOOSE_FILE: "Choose file",
+      APPLICATION_SUBMITTED: " Application submitted successfully !",
+      NO_FILE_CHOSEN: "No file chosen",
+      DRAG_DROP_OR_CLICK: "Drag & Drop a PDF here, or click to select one",
       LOGOUT_SUCCESS: "Logged out successfully !",
       APPLICATION_DATA_ERROR: "Application data is missing. Please try again.",
       REQUIRED_FIELDS: "Please complete all required fields to proceed.",
@@ -253,7 +265,8 @@ I am applying in accordance with the information provided above. I certify that 
       GERMAN_PROFICIENCY_REQUIRED: "German proficiency is required",
       DOC_UPLOAD_SUCCESS: "Documents uploaded successfully !",
       NO_FILE_SELECTED: "No files selected for upload !",
-      MASTERPORTAL_HEADER: "CREATE APPLICATION PROFILE FOR MASTER'S PROGRAMMES OF THE FACULTY OF BUSINESS AND ECONOMICS OF THE UNIVERSITY OF GÖTTINGEN",
+      MASTERPORTAL_HEADER:
+        "CREATE APPLICATION PROFILE FOR MASTER'S PROGRAMMES OF THE FACULTY OF BUSINESS AND ECONOMICS OF THE UNIVERSITY OF GÖTTINGEN",
       COURSE_HEADER: "ONLINE APPLICATION FORM FOR THE MASTER'S PROGRAM IN",
       GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
         "German or English proficiency is required.",
@@ -282,10 +295,24 @@ I am applying in accordance with the information provided above. I certify that 
       FAILED_EXAM: "Please answer the failed exam question.",
       FAILED_MASTER: "Please enter details about your failed master's program",
       DOUBLE_DEGREE_QUESTION: "Please answer the Double Degree question.",
+      LANGUAGE_DOCUMENTS: "Language Documents",
       MALE: "Male",
       DOC_DELETE_SUCCESS: "Document deleted successfully !",
+      APPLICATION_DOCUMENTS: "Application Documents",
       FEMALE: "Female",
+      PAGE_1: "Page 1",
+      PAGE_2: "Page 2",
+      PAGE_3: "Page 3",
+      APPLICATION_PAGES: "Application Pages",
+      STUDY_DEGREE_DOCUMENTS: "Study Degree Documents",
+      ALREADY_UPLOADED: "has already been uploaded",
+      PREVIEW: "Preview",
+      UPLOADED: "Uploaded",
+      UNI_DATA_MISSING: "Please enter at least one study degree data",
+      FINISHED_DEGREE_ERROR:
+        "Please enter at least one study degree progress data",
       UNDEFINED_GENDER: "Diverse",
+      CREDITS_REQUIRED_VALID: "Please enter a valid number of credits",
       PRIVACY_TWO:
         "By submitting this form, you confirm that you have read and accept our <a href='http://134.76.17.234/Datenschutzverordnung.pdf' target='_blank' style='color: blue; text-decoration: underline;'>privacy policy</a>.",
     },
@@ -295,12 +322,32 @@ I am applying in accordance with the information provided above. I certify that 
     //Profilebearbeiten
     translation: {
       PRIORITY: "Priorität (Nummer)",
+      ALREADY_UPLOADED: "wurde bereits hochgeladen",
+      APPLICATION_SUBMITTED: "  Bewerbung erfolgreich übermittelt!",
+      NO_FILE_CHOSEN: "Keine Datei ausgewählt",
+      DRAG_DROP_OR_CLICK:
+        "Ziehen Sie eine PDF hierher, oder klicken Sie, um eine auszuwählen",
+
+      UPLOADED: "Hochgeladen",
+      LANGUAGE_DOCUMENTS: "Sprachendokumente",
+      STUDY_DEGREE_DOCUMENTS: "Studienabschlussdokumente",
+      PREVIEW: "Vorschau",
+      APPLICATION_PAGES: "Anwendungsseiten",
+      UNI_DATA_MISSING: "Bitte geben Sie mindestens einen Studienabschluss ein",
+      FINISHED_DEGREE_ERROR:
+        "Bitte geben Sie mindestens eine Angabe zum Studienverlauf ein",
+      PAGE_1: "Seite 1",
+      PAGE_2: "Seite 2",
+      PAGE_3: "Seite 3",
       CONTINUE: "Fortsetzen",
       CLOSE: "Schließen",
       CANCEL: "Abbrechen",
+      ENTER_VALID_YEAR: "Bitte geben Sie ein gültiges Jahr ein",
       FEMALE: "weiblich",
       MALE: "männlich",
       UNDEFINED_GENDER: "divers",
+      CREDITS_REQUIRED_VALID:
+        "Bitte geben Sie eine gültige Anzahl an Credits ein",
       DOC_DELETE_SUCCESS: "Dokument erfolgreich gelöscht !",
       WITH: "mit",
       IN: "im",
@@ -311,7 +358,8 @@ I am applying in accordance with the information provided above. I certify that 
       FAILED_EXAM: "Bitte beantworten Sie die nicht bestandene Prüfungsfrage.",
       HOW_MANY_CREDITS_NEEDED:
         "Wie viele Leistungspunkte müssen für den Abschluss Ihres Studienganges erworben werden?",
-      MASTERPORTAL_HEADER: "Bewerbungsprofil anlegen für Master-Studiengänge der Wirtschaftswissenschaftlichen Fakultät der Georg-August-Universität Göttingen",
+      MASTERPORTAL_HEADER:
+        "Bewerbungsprofil anlegen für Master-Studiengänge der Wirtschaftswissenschaftlichen Fakultät der Georg-August-Universität Göttingen",
       COURSE_HEADER: "ONLINE-BEWERBUNGSFORMULAR FÜR DEN MASTERSTUDIENGANG",
       DOC_UPLOAD_SUCCESS: "Dokumente erfolgreich hochgeladen !",
       REQUIRED_FIELD: "Dieses Feld ist erforderlich",
@@ -362,6 +410,7 @@ I am applying in accordance with the information provided above. I certify that 
       SERVER_ERROR:
         "Server nicht erreichbar. Bitte versuchen Sie es später erneut.",
       LOGIN_ERR_DETAILS: "Details zum Anmeldefehler",
+      APPLICATION_DOCUMENTS: "Anwendungsunterlagen",
       ROLE_ERROR: "Anmeldung erfolgreich, aber Rolle nicht erkannt !",
       PLEASE_UPLOAD_MANDATORY_DOCS:
         "Bitte laden Sie die erforderlichen Dokumente vor dem Absenden der Bewerbung hoch.",
@@ -428,9 +477,11 @@ I am applying in accordance with the information provided above. I certify that 
       PROFILE_INFO_HEAD: "Bewerbungsprofil",
       PROFILE_INFO: `Die Angaben zu Ihrer Person, Ihrem Studium und Ihrer Hochschulzugangsberechtigung bilden die Basisdaten. Diese werden einmalig eingegeben und für alle Bewerbungen verwendet. Die Basisdaten können nach dem Speichern nicht mehr geändert werden. Sollen Daten im Profil geändert werden muss das Profil über "Profil löschen" gelöscht und neu angelegt werden.`,
       DELETE_ACCOUNT: "Account löschen",
-      DELETE_ACCOUNT_HEADER: "Sind Sie sicher, dass Sie ihren Account löschen wollen?",
+      DELETE_ACCOUNT_HEADER:
+        "Sind Sie sicher, dass Sie ihren Account löschen wollen?",
       DELETE_ACCOUNT_BODY1: "Alle Ihre Daten werden endgültig gelöscht.",
-      DELETE_ACCOUNT_BODY2: "Die einzige Möglichkeit, sich erneut zu bewerben, besteht darin, ein neues Konto zu erstellen.",
+      DELETE_ACCOUNT_BODY2:
+        "Die einzige Möglichkeit, sich erneut zu bewerben, besteht darin, ein neues Konto zu erstellen.",
       EDIT_PROFILE: "Profil bearbeiten",
       LOGOUT: "LOGOUT",
       MASTER_PROGRAM_NAME: "Master-Studiengang",
@@ -483,14 +534,16 @@ I am applying in accordance with the information provided above. I certify that 
       GRADE_DESC_ALPHA:
         "Bitte hier ausfüllen bei Abschlüssen  <strong> mit einer nicht numerischen (z.B. A-Z) Skala: </strong>",
       PROGRESS_STUDY: "Studienverlauf",
-      FINISHED_DEGREE: "Sind Sie mit Ihrem Bachelor (sonstiger Abschluss) fertig?",
-      FINISHED_CERTIFICATE: "Haben Sie bereits ein Hochschulabschlusszeugnis erhalten?",
+      FINISHED_DEGREE:
+        "Sind Sie mit Ihrem Bachelor (sonstiger Abschluss) fertig?",
+      FINISHED_CERTIFICATE:
+        "Haben Sie bereits ein Hochschulabschlusszeugnis erhalten?",
       FINISHED_THESIS: "Haben Sie Ihre Abschlussarbeit bereits bestanden?",
       HOW_MANY_ECTS:
         "Wie viele ECTS-Anrechnungspunkte (Credits) haben Sie bereits erworben? (Hinweis: mindestens 150 Credits müssen bereits erreicht sein)",
-      HOW_MANY_CREDITS:
-        "Wie viele Credits haben Sie bereits erworben?",
-      CREDITS_OTHER_UNIVERSITIES: "Haben Sie sich in Ihrem Studium Leistungen anderer dt. Hochschulen oder aus dem Ausland anerkennen lassen?",
+      HOW_MANY_CREDITS: "Wie viele Credits haben Sie bereits erworben?",
+      CREDITS_OTHER_UNIVERSITIES:
+        "Haben Sie sich in Ihrem Studium Leistungen anderer dt. Hochschulen oder aus dem Ausland anerkennen lassen?",
       BACHELOR_COMPLETION: "Haben Sie ihre Bachelor-Arbeit bereits bestanden?",
       WHICH: "Welche?",
       SECONDARY_SCHOOL_CERTIFICATE: "Hochschulzugangsberechtigung (HZB)",
@@ -520,11 +573,16 @@ I am applying in accordance with the information provided above. I certify that 
       CREDITS: "Credits",
       ADD_STUDY_DEGREE: "Studienabschluss hinzufügen",
       DELETE_STUDY_DEGREE: "Studienabschluss löschen",
-      GRADE_SELECTED: "Bitte geben Sie eine Note nach einem der Notensysteme an für Studienabschluss ",
-      GRADE_ONLY_ONE: "Bitte wählen Sie nur ein Notensystem aus für Studienabschluss ",
-      GRADE_INCOMPLETE: "Bitte geben Sie sowohl die 'Bestmögliche Note' als auch die 'Note, die mind. zum Bestehen notwendig ist' an für Studienabschluss ",
-      GRADE_NUMERIC_INVALID: "Bitte geben Sie für das Notensystem nur Zahlen ein für Studienabschluss ",
-      GRADE_NUMERIC_WRONG: "Die 'Bestmögliche Note' muss größer sein als die 'Note, die mind. zum Bestehen notwendig ist' für Studienabschluss",
+      GRADE_SELECTED:
+        "Bitte geben Sie eine Note nach einem der Notensysteme an für Studienabschluss ",
+      GRADE_ONLY_ONE:
+        "Bitte wählen Sie nur ein Notensystem aus für Studienabschluss ",
+      GRADE_INCOMPLETE:
+        "Bitte geben Sie sowohl die 'Bestmögliche Note' als auch die 'Note, die mind. zum Bestehen notwendig ist' an für Studienabschluss ",
+      GRADE_NUMERIC_INVALID:
+        "Bitte geben Sie für das Notensystem nur Zahlen ein für Studienabschluss ",
+      GRADE_NUMERIC_WRONG:
+        "Die 'Bestmögliche Note' muss größer sein als die 'Note, die mind. zum Bestehen notwendig ist' für Studienabschluss",
       ADD_MODULE: "Modul hinzufügen",
       DELETE_MODULE: "Modul löschen",
       MODULE_NAME: "Modulname",
@@ -582,7 +640,8 @@ I am applying in accordance with the information provided above. I certify that 
 
       SKILL_SAVED_HEADER: "Die Eingaben wurden gespeichert",
       SKILL_SAVED_BODY1: "Folgende Angaben haben Sie gemacht:",
-      SKILL_SAVED_BODY2: "Sie können weitere Module hinzufügen oder mit der Bewerbung fortsetzen.",
+      SKILL_SAVED_BODY2:
+        "Sie können weitere Module hinzufügen oder mit der Bewerbung fortsetzen.",
       CREDIT_SUMMARY1: "Im Bereich ",
       CREDIT_SUMMARY2: ", haben Sie insgesamt ",
       CREDIT_SUMMARY3: " Credits",

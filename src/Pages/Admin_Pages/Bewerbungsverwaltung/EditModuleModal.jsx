@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { useUniversityData } from "../../../contexts/UniversityData";
 
 const EditModuleModal = ({
   isOpen,
@@ -11,8 +12,12 @@ const EditModuleModal = ({
 }) => {
   const { register, handleSubmit, reset } = useForm();
 
+  const { mappedUniOptions, isLoading: uniLoading } = useUniversityData();
+
   useEffect(() => {
-    if (initialData) reset(initialData);
+    if (initialData) {
+      reset({ university_id: "", ...initialData });
+    }
   }, [initialData, reset]);
 
   const onSubmit = (data) => {
@@ -152,10 +157,23 @@ const EditModuleModal = ({
                 }}
               >
                 <b>Universität:</b>
-                <input
-                  {...register("Universität", { required: true })}
+                <select
+                  {...register("university_id", { required: true })}
+                  defaultValue={initialData?.university_id || ""}
                   className="dynamic-input-element"
-                />
+                  disabled={uniLoading}
+                >
+                  <option value="">
+                    {uniLoading
+                      ? "Lade Universitäten…"
+                      : "Universität auswählen…"}
+                  </option>
+                  {mappedUniOptions.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.uni_name || u.name_list?.[0] || u.id}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
 

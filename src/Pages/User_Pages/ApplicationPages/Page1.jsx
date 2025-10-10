@@ -25,20 +25,35 @@ import { useUniversityData } from "../../../contexts/UniversityData";
 import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 
 const ApplicationPage1 = ({ userId }) => {
-  const { applicationId, translatedCourseName } =
-    useApplicationForm();
+  const { applicationId, translatedCourseName } = useApplicationForm();
   const { mappedUniOptions } = useUniversityData();
   const { showToastError, showToastSuccess } = useToastError();
   const { t, i18n } = useTranslation();
   const [skills, setSkills] = useState(null);
   const queryClient = useQueryClient();
-  
+
+  const applicantPersonalData = queryClient.getQueryData([
+    "applicantPersonalData",
+    userId,
+  ]);
+
+  const uniId = applicantPersonalData?.data?.study_degrees?.[0]?.university_id;
+  const uniName = mappedUniOptions.find((u) => u.id === uniId)?.uni_name || "";
+
+  if (uniId) {
+    localStorage.setItem("initialUniId", uniId);
+    localStorage.setItem("initialUniName", uniName);
+  }
+
+  console.log(applicantPersonalData);
+
   const application_id = applicationId;
 
   const {
     data: moduleRequirementsResponse,
     isLoading,
     isError,
+    error: queryError,
   } = useQuery({
     queryKey: ["moduleRequirements", application_id],
     queryFn: () => getModuleRequirements(application_id),
@@ -47,9 +62,21 @@ const ApplicationPage1 = ({ userId }) => {
     refetchOnMount: "always",
     refetchOnReconnect: "always",
     refetchOnWindowFocus: false,
+    retry: 0,
+    onError: (err) => {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        t("FAILED_TO_LOAD") ||
+        "Failed to load data";
+      showToastError(msg);
+    },
   });
-  const applicationStatus = moduleRequirementsResponse?.data?.application_status;
-  const isLocked = !(applicationStatus === "Started" || applicationStatus === "In edit");
+  const applicationStatus =
+    moduleRequirementsResponse?.data?.application_status;
+  const isLocked = !(
+    applicationStatus === "Started" || applicationStatus === "In edit"
+  );
 
   useEffect(() => {
     if (moduleRequirementsResponse?.data && mappedUniOptions?.length) {
@@ -245,6 +272,7 @@ const ApplicationPage1 = ({ userId }) => {
   };
 
   const transformFormDataForBackend = (formData) => {
+    const toNumberStrict = (v) => Number(v);
     if (!skills?.requirements) {
       console.error("Required skills data is not available");
       return null;
@@ -268,6 +296,10 @@ const ApplicationPage1 = ({ userId }) => {
       id: skills.id || "",
       application_id: skills.application_id,
       original: true,
+<<<<<<< HEAD
+=======
+      //  last_edited: new Date().toISOString(),
+>>>>>>> a993fd0 (user pages changes)
       editor_id: skills.editor_id || "",
       german_proficiency: formData.german_proficiency || "",
       english_proficiency: formData.english_proficiency?.[0] || "",
@@ -359,7 +391,7 @@ const ApplicationPage1 = ({ userId }) => {
             module_name: module.module_name,
             last_edited: new Date().toISOString(),
             creator_id: userId,
-            credits: module.credits,
+            credits: toNumberStrict(module.credits),
             university__name: universityName,
             requirement_id: requirement.id,
             requirement_accepted:
@@ -388,9 +420,19 @@ const ApplicationPage1 = ({ userId }) => {
       );
       return (
         <p style={{ fontSize: "22px" }} key={req.id}>
-          {t("CREDIT_SUMMARY1")}{idx + 1} <strong>"{req.name_de}"</strong>{t("CREDIT_SUMMARY2")}
-          <strong>{total}{t("CREDIT_SUMMARY3")}</strong>{t("CREDIT_SUMMARY4")}
-          <strong>{req.credits}{t("CREDIT_SUMMARY3")}</strong>.
+          {t("CREDIT_SUMMARY1")}
+          {idx + 1} <strong>"{req.name_de}"</strong>
+          {t("CREDIT_SUMMARY2")}
+          <strong>
+            {total}
+            {t("CREDIT_SUMMARY3")}
+          </strong>
+          {t("CREDIT_SUMMARY4")}
+          <strong>
+            {req.credits}
+            {t("CREDIT_SUMMARY3")}
+          </strong>
+          .
         </p>
       );
     });
@@ -398,11 +440,22 @@ const ApplicationPage1 = ({ userId }) => {
   const saveMutation = useMutation({
     mutationFn: editSkillsData,
     onSuccess: (_response, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["moduleRequirements", application_id] });
+      queryClient.invalidateQueries({
+        queryKey: ["moduleRequirements", application_id],
+      });
       showToastSuccess(t("DATA_SAVED"));
     },
     onError: (error) => {
       showToastError(t("SUBMIT_FAILED") + error.message);
+      const apiMsg =
+        error?.response?.data?.message || error?.message || t("SUBMIT_FAILED");
+      showToastError(apiMsg);
+      const errs = Array.isArray(error?.response?.data?.errors)
+        ? error.response.data.errors
+        : error?.response?.data?.errors
+        ? [error.response.data.errors]
+        : [];
+      errs.filter(Boolean).forEach((e) => showToastError(String(e)));
     },
   });
 
@@ -418,6 +471,55 @@ const ApplicationPage1 = ({ userId }) => {
       console.error("Submit error:", error);
       showToastError(t("FAILED_SUBMITION_TRY_AGAIN"));
     }
+  };
+
+  const isValidCredits = (v) => {
+    if (v === undefined || v === null) return false;
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0;
+  };
+
+  const validateModuleCredits = (formData) => {
+    if (!skills?.requirements) return true;
+    let hasError = false;
+
+    skills.requirements.forEach((req, reqIndex) => {
+      const modules = formData[`requirement_${reqIndex}_modules`] || [];
+      modules.forEach((mod, modIndex) => {
+        if (!isValidCredits(mod?.credits)) {
+          hasError = true;
+          methods.setError(
+            `requirement_${reqIndex}_modules.${modIndex}.credits`,
+            {
+              type: "manual",
+              message: t("CREDITS_REQUIRED_VALID"),
+            }
+          );
+
+          // surface a toast
+          showToastError(
+            `${t("CREDITS_REQUIRED_VALID")} — ${t("REQUIREMENT")} ${
+              reqIndex + 1
+            }, ${t("MODULE")} ${modIndex + 1}`
+          );
+        }
+      });
+    });
+
+    if (hasError) {
+      const firstErrReq = skills.requirements.findIndex((req, reqIndex) => {
+        const modules = formData[`requirement_${reqIndex}_modules`] || [];
+        return modules.some((m) => !isValidCredits(m?.credits));
+      });
+      if (firstErrReq >= 0) {
+        const el = document.getElementById(
+          `requirement-section-${firstErrReq}`
+        );
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    return !hasError;
   };
 
   // onSubmit
@@ -470,6 +572,9 @@ const ApplicationPage1 = ({ userId }) => {
       }
     }
 
+    const creditsOk = validateModuleCredits(formData);
+    if (!creditsOk) return;
+
     if (hasErrors) return;
 
     const creditParagraphs = buildCreditSummaries(formData);
@@ -512,7 +617,9 @@ const ApplicationPage1 = ({ userId }) => {
   // Popup continue
   const handlePopupContinue = () => {
     setIsDialogOpen(false);
-    queryClient.invalidateQueries({ queryKey: ["moduleRequirements", application_id] });
+    queryClient.invalidateQueries({
+      queryKey: ["moduleRequirements", application_id],
+    });
     navigate("/user/course/App_page2");
   };
 
@@ -527,14 +634,34 @@ const ApplicationPage1 = ({ userId }) => {
   }
 
   if (isError) {
-    return <div>There is an Error</div>;
+    return (
+      <div
+        style={{
+          margin: "16px auto",
+          maxWidth: 900,
+          padding: "12px 16px",
+          border: "2px solid #a94442",
+          background: "#F8E4E4",
+          borderRadius: 8,
+          color: "#a94442",
+          fontSize: 16,
+        }}
+      >
+        {queryError?.response?.data?.message || t("FAILED_TO_LOAD")}
+      </div>
+    );
   }
 
   return (
     <div>
-      <NavBarUserPages applicationStatus={applicationStatus} page="1"/>
+      <NavBarUserPages applicationStatus={applicationStatus} page="1" />
 
-      <HeaderPage headerText={headerText} backPath="/user/course" homeButton={true}  hideLogout={false}></HeaderPage>
+      <HeaderPage
+        headerText={headerText}
+        backPath="/user/course"
+        homeButton={true}
+        hideLogout={false}
+      ></HeaderPage>
 
       {/* Provide form methods via context */}
       <FormProvider key={formKey} {...methods}>

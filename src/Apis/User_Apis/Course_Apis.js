@@ -98,8 +98,9 @@ export const getUploadDocsData = async (application_id) => {
     );
     console.log(
       `${BASE_URL}/get_application_documents/${application_id}/true`,
-      "Get Doc Upload"
+      "get api"
     );
+    console.log(data, "uplaod doc get data");
     return data;
   } catch (error) {
     console.error("Error fetching get upload docs data:", error);
@@ -116,7 +117,9 @@ export const uploadDocuments = async (applicationData) => {
       `${BASE_URL}/edit_application_documents`,
       applicationData,
       {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: {
+          "Content-Type": "application/json",
+        },
       }
     );
     return response.data;

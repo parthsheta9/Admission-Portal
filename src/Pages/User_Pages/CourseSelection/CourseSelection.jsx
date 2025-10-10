@@ -28,6 +28,16 @@ import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import { deleteAccount } from "../../../Apis/User_Apis/ApplicantData_APIs";
 import SaveDataPopup from "../Courses/CommonComponents/SaveDataPopup";
+import Button from "@mui/material/Button";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faFileAlt,
+  faFileInvoice,
+  faCheckCircle,
+} from "@fortawesome/free-solid-svg-icons";
+
+import Tooltip from "@mui/material/Tooltip";
+import { StarRate } from "@mui/icons-material";
 
 const CourseSelection = ({ userId }) => {
   const { t, i18n } = useTranslation();
@@ -59,23 +69,38 @@ const CourseSelection = ({ userId }) => {
 
   useEffect(() => {
     if (getProgramsDataResponse?.data) {
+      console.log(getProgramsDataResponse?.data, "program data");
       const backendDataArray = Array.isArray(getProgramsDataResponse.data)
         ? getProgramsDataResponse.data
-        : [getProgramsDataResponse.data]; // Ensure it's always an array
+        : [getProgramsDataResponse.data];
 
-      const transformedCourses = backendDataArray.map((backendData) => ({
-        backendData,
-        id: backendData.id,
-        name_de: backendData.program.name_de,
-        name_en: backendData.program.name_en,
-        term_de: backendData.semester.description_de,
-        term_en: backendData.semester.description_en,
-        application_start: new Date(
-          backendData.application_start
-        ).toLocaleString(),
-        application_end: new Date(backendData.application_end).toLocaleString(),
-        status: backendData.status || "",
-      }));
+      const transformedCourses = backendDataArray
+        .map((backendData) => {
+          const startDate = new Date(backendData.application_start);
+          const endDate = new Date(backendData.application_end);
+
+          if (isNaN(startDate) || isNaN(endDate)) {
+            console.error(
+              `Invalid start or end date for course ${backendData.id}`
+            );
+            return null;
+          }
+
+          return {
+            backendData,
+            id: backendData.id,
+            name_de: backendData.program.name_de,
+            name_en: backendData.program.name_en,
+            term_de: backendData.semester.description_de,
+            term_en: backendData.semester.description_en,
+            application_start_date: startDate,
+            application_end_date: endDate,
+            application_start_text: startDate.toLocaleString(),
+            application_end_text: endDate.toLocaleString(),
+            status: backendData.status || "",
+          };
+        })
+        .filter((course) => course !== null); // Filter out invalid courses
 
       setCourses(transformedCourses);
     }
@@ -103,7 +128,27 @@ const CourseSelection = ({ userId }) => {
   });
 
   const handleApply = async (course) => {
-    const backend = course.backendData; // Get backend data from stored reference
+    const startDate = course.application_start_date;
+    const endDate = course.application_end_date;
+
+    console.log("StarRate", startDate);
+
+    if (isNaN(startDate) || isNaN(endDate)) {
+      showToastError(t("APPLICATION_DATE_INVALID"));
+      return;
+    }
+
+    const now = Date.now();
+    const closed = now > endDate.getTime();
+    const notOpenYet = now < startDate.getTime();
+
+    if (closed || notOpenYet) {
+      showToastError(
+        closed ? t("APPLICATION_CLOSED") : t("APPLICATION_NOT_STARTED")
+      );
+      return;
+    }
+    const backend = course.backendData;
     localStorage.setItem("application_form_id", backend?.id);
     localStorage.setItem("course_id", backend?.application_id);
 
@@ -113,6 +158,7 @@ const CourseSelection = ({ userId }) => {
       showToastError(t("APPLICATION_DATA_ERROR"));
       return;
     }
+
     const applicationData = {
       id: backend?.application_id,
       applicant_id: applicant_id,
@@ -122,7 +168,6 @@ const CourseSelection = ({ userId }) => {
     console.log(applicationData, "applicationData");
 
     try {
-      // Await the mutation to ensure we get the response
       const response = await applyMutation.mutateAsync(applicationData);
       const { data: moduleData } = await getModuleRequirements(response.data);
       const hasExistingModules = moduleData?.requirements?.some(
@@ -135,15 +180,13 @@ const CourseSelection = ({ userId }) => {
         setApplicationId(response.data);
 
         localStorage.setItem("applicationId", response.data);
-
         localStorage.setItem("selectedCourseNameDe", course.name_de);
         localStorage.setItem("selectedCourseNameEn", course.name_en);
         setApplicationStatus(course.status);
         console.log(course.status);
 
-        // Set correct course name based on current language
         setCourseName(i18n.language === "de" ? course.name_de : course.name_en);
-        // Navigate to the application page after success
+
         if (!hasExistingModules) {
           showToastSuccess(t("APPLICATION_STARTED"));
         }
@@ -280,7 +323,7 @@ const CourseSelection = ({ userId }) => {
                         >
                           {t("APP_END")}
                         </TableCell>
-                        
+
                         <TableCell
                           align="right"
                           className="table-metadata"
@@ -290,7 +333,7 @@ const CourseSelection = ({ userId }) => {
                             fontSize: "22px",
                           }}
                         >
-                          {t("STATUS")}
+                          {t("APPLICATION_PAGES")}
                         </TableCell>
 
                         <TableCell
@@ -353,15 +396,84 @@ const CourseSelection = ({ userId }) => {
                             style={{ textAlign: "center", fontSize: "22px" }}
                             align="right"
                           >
-                            {course.application_start}
+                            {course.application_start_text}
                           </TableCell>
                           <TableCell
                             style={{ textAlign: "center", fontSize: "22px" }}
                             align="right"
                           >
-                            {course.application_end}
+                            {course.application_end_text}
                           </TableCell>
                           <TableCell
+                            style={{ textAlign: "center", fontSize: "22px" }}
+                            align="right"
+                          >
+                            <div className="apply-btn-container">
+                              <Tooltip title={t("PAGE_1")}>
+                                <Button
+                                  variant="contained"
+                                  onClick={() =>
+                                    navigate(`/user/course/App_page1`)
+                                  }
+                                  style={{
+                                    fontSize: "16px",
+                                    backgroundColor: "#5cB85c",
+                                    marginBottom: "5px",
+                                    marginRight: "5px",
+                                  }}
+                                >
+                                  <FontAwesomeIcon
+                                    icon={faFileAlt}
+                                    style={{ marginRight: "8px" }}
+                                  />
+                                  1
+                                </Button>
+                              </Tooltip>
+                              <Tooltip title={t("PAGE_2")}>
+                                <Button
+                                  variant="contained"
+                                  onClick={() =>
+                                    navigate(`/user/course/App_page2`)
+                                  }
+                                  style={{
+                                    fontSize: "16px",
+                                    backgroundColor: "#5bc0de",
+                                    marginBottom: "5px",
+                                    marginRight: "5px",
+                                    fontWeight: "bold",
+                                  }}
+                                >
+                                  <FontAwesomeIcon
+                                    icon={faFileInvoice}
+                                    style={{ marginRight: "8px" }}
+                                  />
+                                  2
+                                </Button>
+                              </Tooltip>
+                              <Tooltip title={t("PAGE_3")}>
+                                <Button
+                                  variant="contained"
+                                  onClick={() =>
+                                    navigate(`/user/course/App_page3`)
+                                  }
+                                  style={{
+                                    fontSize: "16px",
+                                    backgroundColor: "#337AB7",
+                                    marginBottom: "5px",
+                                    marginRight: "5px",
+                                  }}
+                                >
+                                  <FontAwesomeIcon
+                                    icon={faCheckCircle}
+                                    style={{ marginRight: "8px" }}
+                                  />
+                                  3
+                                </Button>
+                              </Tooltip>
+                            </div>
+                          </TableCell>
+
+                          {/* <TableCell
                             style={{
                               textAlign: "center",
 
@@ -370,23 +482,93 @@ const CourseSelection = ({ userId }) => {
                             align="right"
                           >
                             <div className="apply-btn-container">
-                              <div>
-                                {" "}
-                                {course.status}
-                              </div>
+                              <div> {course.status}</div>
                             </div>
-                          </TableCell>
+                          </TableCell> */}
+
                           <TableCell style={{ fontSize: "18px" }} align="right">
-                            <div className="apply-btn-container">
-                              <Link
-                                to={``}
-                                className="apply-btn"
-                                onClick={() => handleApply(course)}
-                              >
-                                {t("APPLY")}
-                              </Link>
-                            </div>
+                            {(() => {
+                              const startDate = course.application_start_date;
+                              const endDate = course.application_end_date;
+
+                              // Ensure both dates are valid before proceeding
+                              if (isNaN(startDate) || isNaN(endDate)) {
+                                console.error(
+                                  `Invalid date for course ${course.id}: startDate=${startDate} endDate=${endDate}`
+                                );
+                                return (
+                                  <Tooltip
+                                    title={t("APPLICATION_DATE_INVALID")}
+                                  >
+                                    <span>
+                                      <Button
+                                        variant="contained"
+                                        disabled
+                                        sx={{
+                                          textTransform: "uppercase",
+                                          backgroundColor: "#d3d3d3", // Gray background for disabled
+                                          "&:hover": {
+                                            backgroundColor: "#d3d3d3", // Same gray color on hover
+                                          },
+                                          "&.Mui-disabled": {
+                                            backgroundColor: "#d3d3d3", // Ensure the disabled state has the same color
+                                            color: "white", // Text color for disabled state
+                                          },
+                                        }}
+                                      >
+                                        {t("APPLY")}
+                                      </Button>
+                                    </span>
+                                  </Tooltip>
+                                );
+                              }
+
+                              const now = Date.now();
+                              const closed = now > endDate.getTime(); // Application is closed if now is after the end date
+                              const notOpenYet = now < startDate.getTime(); // Application is not open yet if now is before the start date
+                              const disabled = closed || notOpenYet;
+                              const tooltipTitle = closed
+                                ? t("APPLICATION_CLOSED")
+                                : notOpenYet
+                                ? `${t("APPLICATION_OPENS_ON")} ${
+                                    course.application_start_text
+                                  }`
+                                : t("APPLY");
+
+                              return (
+                                <Tooltip title={tooltipTitle}>
+                                  <span>
+                                    <Button
+                                      variant="contained"
+                                      disabled={disabled}
+                                      onClick={() => handleApply(course)}
+                                      sx={{
+                                        textTransform: "uppercase",
+                                        fontSize: "18px",
+                                        fontWeight: "bold",
+                                        width: "150px",
+                                        backgroundColor: disabled
+                                          ? "#d3d3d3"
+                                          : "#5bc0de", // Light blue if not disabled, gray if disabled
+                                        "&:hover": {
+                                          backgroundColor: disabled
+                                            ? "#d3d3d3"
+                                            : "#4ba8c7", // Darker blue on hover if not disabled
+                                        },
+                                        "&.Mui-disabled": {
+                                          backgroundColor: "#d3d3d3", // Gray background when disabled
+                                          color: "white", // White text when disabled
+                                        },
+                                      }}
+                                    >
+                                      {t("APPLY")}
+                                    </Button>
+                                  </span>
+                                </Tooltip>
+                              );
+                            })()}
                           </TableCell>
+
                           {/* <TableCell
                             style={{ textAlign: "center", fontSize: "22px" }}
                             align="right"
@@ -400,7 +582,6 @@ const CourseSelection = ({ userId }) => {
                               </a>
                             </div>
                           </TableCell>*/}
-                          
                         </TableRow>
                       ))}
                     </TableBody>
@@ -413,10 +594,7 @@ const CourseSelection = ({ userId }) => {
       </div>
       <SaveDataPopup
         headerText={t("DELETE_ACCOUNT_HEADER")}
-        bodyText={[
-          t("DELETE_ACCOUNT_BODY1"),
-          t("DELETE_ACCOUNT_BODY2"),
-        ]}
+        bodyText={[t("DELETE_ACCOUNT_BODY1"), t("DELETE_ACCOUNT_BODY2")]}
         isDialogOpen={isDeleteDialogOpen}
         setIsDialogOpen={setIsDeleteDialogOpen}
         handleConfirm={() => {

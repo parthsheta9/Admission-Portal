@@ -8,7 +8,7 @@ export const getCourses = async () => {
     const { data } = await axios.get(
       `${BASE_URL}/get_programs_with_application_forms/wiwi`
     );
-
+    console.log(data);
     return data;
   } catch (error) {
     console.error("Error fetching getCourses data:", error);
@@ -19,7 +19,6 @@ export const getCourses = async () => {
 export const getSemesters = async () => {
   try {
     const { data } = await axios.get(`${BASE_URL}/get_current_semesters`);
-    console.log(data);
     return data;
   } catch (error) {
     console.error("Error fetching current semesters data:", error);
@@ -27,8 +26,20 @@ export const getSemesters = async () => {
   }
 };
 
+export const activateApplicationForm = async (payload) => {
+  try {
+    const { data } = await axios.post(
+      `${BASE_URL}/activate_application_form`,
+      payload
+    );
+    return data;
+  } catch (error) {
+    console.error("Error activate_application_form data:", error);
+    throw error;
+  }
+};
+
 export const updateCourse = async (updatedCourse) => {
-  console.log(updatedCourse, "updatedCourse");
   try {
     const { data } = await axios.post(
       `${BASE_URL}/edit_application_form`,
@@ -139,8 +150,8 @@ export const getDocumentRequirements = async (application_form_id) => {
 
 export const getDocList = async () => {
   try {
-    const { data } = await axios.get(`${BASE_URL}/get_documents/true`);
-    console.log(`${BASE_URL}/get_documents/true`);
+    const { data } = await axios.get(`${BASE_URL}/get_documents/false`);
+    console.log(`${BASE_URL}/get_documents/false`);
     return data;
   } catch (error) {
     console.error("Error fetching get doc list data:", error);
@@ -235,6 +246,19 @@ export const editDoubleDegreeRequirements = async (payload) => {
     return response.data;
   } catch (error) {
     console.error("Error editDoubleDegreeRequirementss data:", error);
+    throw error;
+  }
+};
+
+export const activateDoubleDegree = async (payload) => {
+  try {
+    const response = await axios.post(
+      `${BASE_URL}/activate_double_degree`,
+      payload
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error activate_double_degree data:", error);
     throw error;
   }
 };

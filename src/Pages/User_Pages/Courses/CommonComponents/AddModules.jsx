@@ -9,7 +9,11 @@ import "./Module.css";
 const AddModules = ({ name }) => {
   const { control, register, setValue, getValues } = useFormContext();
   const { t } = useTranslation();
+  const { getUniversityName } = useUniversityData();
   const { fields, append, remove } = useFieldArray({ control, name });
+
+  const initialUniId = localStorage.getItem("initialUniId");
+  const initialUniName = localStorage.getItem("initialUniName");
 
   const { mappedUniOptions } = useUniversityData();
 
@@ -18,14 +22,27 @@ const AddModules = ({ name }) => {
   const [showSuggestions, setShowSuggestions] = useState({});
 
   useEffect(() => {
-    if (fields.length === 0) {
+    // Check if fields are empty, and if so, set the first field with university name and ID
+    if (fields.length === 0 && initialUniId) {
+      append({
+        module_name: "",
+        university_name: initialUniId, // store the university ID in form state
+        credits: "",
+      });
+
+      // Set the display name for the university in local state for the first field
+      const displayName = getUniversityName(initialUniId) || "";
+      setUniversityNames((prev) => ({ ...prev, 0: displayName }));
+    } else if (fields.length === 0) {
       append({ module_name: "", university_name: "", credits: "" });
     }
-  }, [fields.length, append]);
+  }, [fields.length, append, initialUniId, getUniversityName]);
 
+  // Handle university name input change
   const handleUniversityInputChange = (index, value) => {
     setUniversityNames((prev) => ({ ...prev, [index]: value }));
 
+    // Update the form state with the new university name (ID is still saved in form state)
     setValue(`${name}[${index}].university_name`, value, {
       shouldValidate: true,
       shouldDirty: true,
@@ -34,12 +51,11 @@ const AddModules = ({ name }) => {
     setShowSuggestions((prev) => ({ ...prev, [index]: value.length > 0 }));
   };
 
+  // Handle university suggestion selection
   const handleSuggestionSelect = (index, option) => {
-    console.log("Selected Uni Option:", option); // ✅ Debugging
-
     setUniversityNames((prev) => ({ ...prev, [index]: option.uni_name }));
 
-    // ✅ Store the ID in the form state, not the name!
+    // Store the university ID in the form state, not the name
     setValue(`${name}[${index}].university_name`, option.id, {
       shouldValidate: true,
       shouldDirty: true,
@@ -48,22 +64,26 @@ const AddModules = ({ name }) => {
     setShowSuggestions((prev) => ({ ...prev, [index]: false }));
   };
 
+  // Add a new module with default university name from previous module
   const addNewModule = () => {
     const lastIndex = fields.length - 1;
-    // get last selected university id or name
     const lastValue = getValues(`${name}[${lastIndex}].university_name`);
-    // Append new with lastValue as default
+
+    // Append new module with previous university ID or empty
     append({ module_name: "", university_name: lastValue || "", credits: "" });
+
     const newIndex = fields.length;
-    setUniversityNames((prev) => ({
-      ...prev,
-      [newIndex]:
-        // if lastValue is an ID, map to name
-        mappedUniOptions.find((uni) => String(uni.id) === String(lastValue))
-          ?.uni_name ||
-        lastValue ||
-        "",
-    }));
+
+    // Ensure the university name of the previous module is passed to the new module
+    setUniversityNames((prev) => {
+      const lastUniName =
+        universityNames[lastIndex] || getUniversityName(lastValue) || "";
+      return {
+        ...prev,
+        [newIndex]: lastUniName, // Copy the name of the previous module's university
+      };
+    });
+
     setShowSuggestions((prev) => ({ ...prev, [newIndex]: false }));
   };
 
@@ -111,9 +131,9 @@ const AddModules = ({ name }) => {
                   mappedUniOptions.find(
                     (uni) =>
                       uni.id === getValues(`${name}[${index}].university_name`)
-                  )?.uni_name ?? // ✅ Convert ID to name
+                  )?.uni_name ??
                   getValues(`${name}[${index}].university_name`) ??
-                  "" // Fallback to existing input
+                  ""
                 }
                 onChange={(e) =>
                   handleUniversityInputChange(index, e.target.value)
@@ -150,7 +170,7 @@ const AddModules = ({ name }) => {
             />
 
             {index === 0 ? (
-              <div/>
+              <div />
             ) : (
               <button
                 type="button"
@@ -170,10 +190,7 @@ const AddModules = ({ name }) => {
                   });
                 }}
               >
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  color="white"
-                />
+                <FontAwesomeIcon icon={faTrash} color="white" />
               </button>
             )}
           </div>

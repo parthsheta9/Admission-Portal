@@ -64,6 +64,7 @@ const ApplicationPage2 = ({}) => {
     data: furtherInformationDataResponse,
     isLoading,
     isError,
+    error: queryError,
   } = useQuery({
     queryKey: ["furtherInformationData", application_id],
     queryFn: () => getfurtherInformationData(application_id),
@@ -72,13 +73,22 @@ const ApplicationPage2 = ({}) => {
     refetchOnMount: "always",
     refetchOnReconnect: "always",
     refetchOnWindowFocus: false,
+    retry: 0,
+    useErrorBoundary: false,
+    onError: (err) => {
+      const msg =
+        err?.response?.data?.message || err?.message || t("FAILED_TO_LOAD");
+      showToastError(msg);
+    },
   });
 
   const isLocked =
-    furtherInformationDataResponse?.data?.application_status === "Missing Documents";
+    furtherInformationDataResponse?.data?.application_status ===
+    "Missing Documents";
   console.log(isLocked);
 
-  const applicationStatus = furtherInformationDataResponse?.data?.application_status;
+  const applicationStatus =
+    furtherInformationDataResponse?.data?.application_status;
 
   useEffect(() => {
     if (watchEnglishProficiency) {
@@ -103,6 +113,7 @@ const ApplicationPage2 = ({}) => {
 
   const mutation = useMutation({
     mutationFn: editFurtherInformationData,
+    retry: 0,
     onSuccess: () => {
       showToastSuccess(t("DATA_SAVED"));
       setIsDialogOpen(true);
@@ -134,6 +145,7 @@ const ApplicationPage2 = ({}) => {
 
       // Displaying detailed error message in toast
       showToastError(errorMessage);
+      setIsDialogOpen(false);
     },
   });
 
@@ -181,7 +193,8 @@ const ApplicationPage2 = ({}) => {
   }, [furtherInformationDataResponse?.data, setValue]);
 
   const parseDescriptionWithLinks = (description) => {
-    return description.replace(
+    const text = typeof description === "string" ? description : "";
+    return text.replace(
       /(https?:\/\/[^\s]+)/g,
       '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: blue; text-decoration: underline;">$1</a>'
     );
@@ -295,15 +308,22 @@ const ApplicationPage2 = ({}) => {
   ];
 
   const handlePopupContinue = () => {
-    if (formDataToSubmit) {
-      mutation.mutate(formDataToSubmit, {
-        onSuccess: () => {
-          console.log("formDataToSubmit", formDataToSubmit);
-          setIsDialogOpen(false);
-          navigate("/user/course/App_page3");
-        },
-      });
-    }
+    if (!formDataToSubmit) return;
+
+    mutation.mutate(formDataToSubmit, {
+      onSuccess: () => {
+        setIsDialogOpen(false);
+        navigate("/user/course/App_page3");
+      },
+      onError: (e) => {
+        showToastError(
+          e?.response?.data?.message ||
+            e?.message ||
+            t("FAILED_SUBMITION_TRY_AGAIN")
+        );
+      },
+      onSettled: () => setIsDialogOpen(false),
+    });
   };
   // setIsDialogOpen(false);
   const onSubmit = (data) => {
@@ -341,8 +361,12 @@ const ApplicationPage2 = ({}) => {
   const isFormReady = Boolean(furtherInformationDataResponse?.data);
   return (
     <div>
-      <NavBarUserPages applicationStatus={applicationStatus} page="2"/>
-      <HeaderPage headerText={headerText} homeButton={true} hideLogout={false}></HeaderPage>
+      <NavBarUserPages applicationStatus={applicationStatus} page="2" />
+      <HeaderPage
+        headerText={headerText}
+        homeButton={true}
+        hideLogout={false}
+      ></HeaderPage>
 
       <div
         className="module-container"
@@ -687,7 +711,7 @@ const ApplicationPage2 = ({}) => {
                   style={{
                     width: "100px",
                     borderRadius: "5px",
-                    cursor: "pointer"
+                    cursor: "pointer",
                   }}
                   onClick={goBack}
                   type="button"

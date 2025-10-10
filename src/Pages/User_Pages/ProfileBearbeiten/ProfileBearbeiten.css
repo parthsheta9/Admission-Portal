@@ -19,6 +19,11 @@
   box-shadow: #285f8f;
 }
 
+.invalid-input {
+  border: 2px solid red;
+  background-color: #ffe6e6;
+}
+
 .form-group {
   display: grid;
   grid-template-columns: 1fr 1.5fr;

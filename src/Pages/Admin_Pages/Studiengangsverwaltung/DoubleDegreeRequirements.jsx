@@ -8,16 +8,18 @@ import { useLocation } from "react-router-dom";
 import {
   getDoubleDegreeRequirements,
   deleteDoubleDegreeRequirements,
+  activateDoubleDegree,
 } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import SaveDataPopup from "../../User_Pages/Courses/CommonComponents/SaveDataPopup";
 import { useUniversityData } from "../../../contexts/UniversityData";
 import { useParams } from "react-router-dom";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const DoubleDegreeRequirements = () => {
   const navigateBack = useHandleBack();
   const location = useLocation();
-
+  const { showToastError, showToastSuccess } = useToastError();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
   const { application_form_id } = useParams();
@@ -41,18 +43,33 @@ const DoubleDegreeRequirements = () => {
     enabled: Boolean(application_form_id),
   });
 
+  const { mutate: activateDoubleDegreeMutation } = useMutation({
+    mutationFn: activateDoubleDegree,
+    onSuccess: (data) => {
+      // Show success toast on successful API response
+      showToastSuccess("Doppelabschlussstatus erfolgreich aktualisiert.");
+    },
+    onError: (error) => {
+      // Show error toast if there's an issue with the API request
+      showToastError(
+        "Beim Aktualisieren des Status ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+      );
+      console.error("Error while updating double degree status:", error);
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: deleteDoubleDegreeRequirements,
     onSuccess: () => {
-      console.log(
-        `Double degree with ID ${deleteTargetId} deleted successfully.`
-      );
+      showToastSuccess();
+      console.log(`Doppelabschluss erfolgreich gelöscht.`);
       setRows((prevRows) =>
         prevRows.filter((row) => row.id !== deleteTargetId)
       );
       setIsDialogOpen(false); // Close the popup
     },
     onError: (error) => {
+      showToastError("Fehler beim Löschen des Doppelabschlusses !");
       console.error("Error deleting the double degree:", error);
       alert("Failed to delete the double degree. Please try again.");
       setIsDialogOpen(false); // Close the popup
@@ -143,11 +160,22 @@ const DoubleDegreeRequirements = () => {
   };
 
   const toggleActiveStatus = (id) => {
-    setRows((prevRows) =>
-      prevRows.map((row) =>
-        row.id === id ? { ...row, isActive: !row.isActive } : row
-      )
-    );
+    const row = rows.find((row) => row.id === id);
+
+    if (row) {
+      const updatedRow = {
+        id: row.id,
+        active: !row.isActive,
+      };
+      setRows((prevRows) =>
+        prevRows.map((prevRow) =>
+          prevRow.id === id
+            ? { ...prevRow, isActive: !prevRow.isActive }
+            : prevRow
+        )
+      );
+      activateDoubleDegreeMutation(updatedRow);
+    }
   };
 
   const rowsWithFeatures = rows.map((row) => ({

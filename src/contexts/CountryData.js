@@ -32,7 +32,7 @@ export const CountryDataProvider = ({ children }) => {
             ? country.name_de || country.name_en
             : country.name_en,
       }));
-      console.log("countryDataResponse", countryDataResponse);
+
       setCountryList(countryListData);
 
       setMappedCountryOptions(mapped);

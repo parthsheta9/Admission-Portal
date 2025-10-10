@@ -15,6 +15,7 @@ import {
   getCourses,
   updateCourse,
   cloneApplicationForm,
+  activateApplicationForm,
 } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -29,7 +30,6 @@ const STUDIENGANGSVERWALTUNG = () => {
   const [hoveredCourseId, setHoveredCourseId] = useState(null);
   const { semestersData } = useStudiengangVerwaltungData();
   const { showToastError, showToastSuccess } = useToastError();
-  console.log(semestersData);
 
   const {
     data: courseData = {},
@@ -40,7 +40,21 @@ const STUDIENGANGSVERWALTUNG = () => {
     queryFn: getCourses,
   });
 
-  console.log(courseData, "courseData");
+  const toggleActiveMutation = useMutation({
+    mutationFn: activateApplicationForm,
+    onSuccess: () => {
+      queryClient.invalidateQueries(["courses"]);
+      showToastSuccess("Status erfolgreich aktualisiert!");
+    },
+    onError: () => {
+      showToastError("Status konnte nicht aktualisiert werden");
+    },
+  });
+
+  const handleStatusClick = (formId, currentActive) => {
+    const payload = { id: formId, active: !currentActive };
+    toggleActiveMutation.mutate(payload);
+  };
 
   // Save course mutation
   const saveCourseMutation = useMutation({
@@ -54,13 +68,13 @@ const STUDIENGANGSVERWALTUNG = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(["courses"]); // Refetch courses
-      showToastSuccess("Data updated successfully!");
+      showToastSuccess("DATA_SAVED");
       setEditCourseForm(false);
       setSelectedCourse(null);
     },
     onError: (error) => {
       console.error("Error updating course:", error);
-      showToastError("Error updating course");
+      showToastError("Fehler beim Aktualisieren des Kurses");
     },
   });
 
@@ -74,10 +88,6 @@ const STUDIENGANGSVERWALTUNG = () => {
       )
     )
   );
-
-  const handleStatusClick = (courseName) => {
-    // Implement status handling logic here
-  };
 
   const handleFormClick = (courseName, formId) => {
     const course = courses.find((c) => c.name_de === courseName);
@@ -127,6 +137,7 @@ const STUDIENGANGSVERWALTUNG = () => {
     mutationFn: cloneApplicationForm,
     onSuccess: () => {
       queryClient.invalidateQueries(["courses"]);
+      showToastSuccess("DATA_SAVED");
     },
     onError: (error) => {
       console.error(
@@ -198,10 +209,16 @@ const STUDIENGANGSVERWALTUNG = () => {
         <div className="feature-elements-container">
           <Link>
             <button
-              onClick={() => handleStatusClick(course.name_de)}
+              onClick={() => handleStatusClick(form.id, form.active)}
               className="course-manage-btn"
+              disabled={toggleActiveMutation.isLoading}
+              style={{ color: form.active ? "green" : "red" }}
             >
-              <i className="fas fa-question fa-lg"></i>
+              <i
+                className={`fas ${
+                  form.active ? "fa-check-circle" : "fa-times-circle"
+                } fa-lg`}
+              ></i>
             </button>
           </Link>
           <Link>

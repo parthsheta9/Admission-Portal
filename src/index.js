@@ -11,6 +11,7 @@ import { UniversityDataProvider } from "./contexts/UniversityData";
 import { IndDepTrainingDataProvider } from "./contexts/IndDepTrainingData";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ToastErrorProvider } from "./contexts/ToastErrorContext";
+import ErrorBoundary from "./contexts/ErrorBoundary";
 
 // Create a QueryClient instance
 const queryClient = new QueryClient({
@@ -19,11 +20,13 @@ const queryClient = new QueryClient({
       //  query‐level defaults (e.g. staleTime, retry, etc)
       staleTime: 1000 * 60 * 5,
       refetchOnWindowFocus: false,
+      useErrorBoundary: false,
     },
     mutations: {
       //  mutation‐level defaults (e.g. throwOnError, retry, etc)
       throwOnError: true,
-      retry: 1,
+      useErrorBoundary: false,
+      retry: 3,
     },
   },
 });
@@ -32,17 +35,19 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter basename="/app">
-      <ToastErrorProvider>
-        <AuthProvider>
-          <CountryDataProvider>
-            <UniversityDataProvider>
-              <IndDepTrainingDataProvider>
-                <App />
-              </IndDepTrainingDataProvider>
-            </UniversityDataProvider>
-          </CountryDataProvider>
-        </AuthProvider>
-      </ToastErrorProvider>
+      <ErrorBoundary>
+        <ToastErrorProvider>
+          <AuthProvider>
+            <CountryDataProvider>
+              <UniversityDataProvider>
+                <IndDepTrainingDataProvider>
+                  <App />
+                </IndDepTrainingDataProvider>
+              </UniversityDataProvider>
+            </CountryDataProvider>
+          </AuthProvider>
+        </ToastErrorProvider>
+      </ErrorBoundary>
     </BrowserRouter>
   </QueryClientProvider>
 );

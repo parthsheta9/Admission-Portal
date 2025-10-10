@@ -22,7 +22,7 @@ export const getApplicantPersonalData = async ({ application_id, flag }) => {
     const { data } = await axios.get(
       `${BASE_URL}/get_personal_data/${application_id}/${flag}`
     );
-
+    console.log(data, "getApplications");
     return data;
   } catch (error) {
     console.error("Error fetching getApplicantPersonalData data:", error);
@@ -172,5 +172,38 @@ export const getSatisfiedRequirement = async (
   } catch (error) {
     console.error("Error fetching single requirement data:", error);
     throw error;
+  }
+};
+
+export const getUploadedDocuments = async (application_id) => {
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/get_uploaded_documents/${application_id}`
+    );
+    return data;
+  } catch (err) {
+    const msg =
+      err?.response?.data?.message ||
+      err?.message ||
+      "Failed to fetch uploaded documents";
+    console.error("getUploadedDocuments error:", err);
+    throw new Error(msg);
+  }
+};
+
+export const editUploadedDocument = async (payload) => {
+  try {
+    const { data } = await axios.post(
+      `${BASE_URL}/edit_uploaded_document`,
+      payload
+    );
+    return data;
+  } catch (err) {
+    const msg =
+      err?.response?.data?.message ||
+      err?.message ||
+      "Failed to edit uploaded document";
+    console.error("editUploadedDocument error:", err);
+    throw new Error(msg);
   }
 };

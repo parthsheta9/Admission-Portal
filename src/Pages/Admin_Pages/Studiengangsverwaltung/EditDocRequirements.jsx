@@ -7,6 +7,7 @@ import {
   getDocList,
 } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const EditDocRequirements = ({
   open,
@@ -17,6 +18,7 @@ const EditDocRequirements = ({
   relevant_document_id,
 }) => {
   const { register, handleSubmit, setValue, reset } = useForm();
+  const { showToastSuccess, showToastError } = useToastError();
 
   const [closing, setClosing] = useState(false);
   const [docOptions, setDocOptions] = useState([]);
@@ -78,7 +80,7 @@ const EditDocRequirements = ({
   const mutation = useMutation({
     mutationFn: editDocRequirements,
     onSuccess: (data) => {
-      console.log("Successfully updated requirement:", data);
+      showToastSuccess("Dokumentanforderung erfolgreich aktualisiert");
       onSave(data);
       onClose();
     },

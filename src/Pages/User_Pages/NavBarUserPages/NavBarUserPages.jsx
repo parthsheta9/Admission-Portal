@@ -16,24 +16,29 @@ const Tip = ({ text, children }) => (
 );
 
 const COLORS = {
-  done: "#b6d7a8",    // grün
+  done: "#b6d7a8", // grün
   current: "#8AB8CF", // blau
-  todo: "#C8C8C8",    // grau
+  todo: "#C8C8C8", // grau
 };
 
 const STATUS_ORDER = ["Started", "In edit", "Missing Documents", "Submitted"];
 
 const steps = [
   { to: "/user/edit-profile", icon: faAddressCard, tipKey: "PROFILE_TOOLTIP" },
-  { to: "/user/course/App_page1", icon: faMortarBoard, tipKey: "SKILLS_TOOLTIP" },
-  { to: "/user/course/App_page2", icon: faUniversity, tipKey: "FURTHER_INFORMATION_TOOLTIP" },
+  {
+    to: "/user/course/App_page1",
+    icon: faMortarBoard,
+    tipKey: "SKILLS_TOOLTIP",
+  },
+  {
+    to: "/user/course/App_page2",
+    icon: faUniversity,
+    tipKey: "FURTHER_INFORMATION_TOOLTIP",
+  },
   { to: "/user/course/App_page3", icon: faFolder, tipKey: "DOCUMENTS_TOOLTIP" },
 ];
 
-const NavBarUserPages = ({
-  applicationStatus,
-  page
-}) => {
+const NavBarUserPages = ({ applicationStatus, page }) => {
   const { t } = useTranslation();
 
   // Fallback auf "Started", falls etwas Unerwartetes reinkommt
@@ -45,13 +50,15 @@ const NavBarUserPages = ({
 
   // Aktueller Schritt ist immer der nächste nach den fertigen – außer bei "Submitted"
   const currentIndex =
-    applicationStatus === "Submitted" ? null : Math.min(doneCount, steps.length - 1);
+    applicationStatus === "Submitted"
+      ? null
+      : Math.min(doneCount, steps.length - 1);
 
   const getBgForStep = (i) => {
     if (applicationStatus === "Submitted") return COLORS.done; // alles grün
-    if (i < doneCount) return COLORS.done;                    // fertig (grün)
-    if (i === currentIndex) return COLORS.current;            // aktuell (blau)
-    return COLORS.todo;                                       // noch nicht angefangen (grau)
+    if (i < doneCount) return COLORS.done; // fertig (grün)
+    if (i === currentIndex) return COLORS.current; // aktuell (blau)
+    return COLORS.todo; // noch nicht angefangen (grau)
   };
 
   const getDataStatus = (i) => {
@@ -62,7 +69,8 @@ const NavBarUserPages = ({
   };
 
   // ----- Seitenmarkierung (nur Kurs-Seiten 1–3 → Indizes 1–3)
-  const selectedIndex = parseInt(page) >= 1 && parseInt(page) <= 3 ? parseInt(page) : null;
+  const selectedIndex =
+    parseInt(page) >= 1 && parseInt(page) <= 3 ? parseInt(page) : null;
 
   return (
     <div className="iconBar">
@@ -72,18 +80,30 @@ const NavBarUserPages = ({
         return (
           <div
             key={step.to}
-            className={`NavBarUserPages-element ${isCurrentRoute ? "is-current-page" : ""}`}
+            className={`NavBarUserPages-element ${
+              isCurrentRoute ? "is-current-page" : ""
+            }`}
             style={{ backgroundColor: getBgForStep(i) }}
             data-status={dataStatus}
           >
             <Tip text={t(step.tipKey)}>
               <Link
                 to={dataStatus === "todo" ? "" : step.to}
-                aria-current={isCurrentRoute ? "page" : dataStatus === "current" ? "step" : undefined}
+                aria-current={
+                  isCurrentRoute
+                    ? "page"
+                    : dataStatus === "current"
+                    ? "step"
+                    : undefined
+                }
                 aria-disabled={dataStatus === "todo" ? "true" : undefined}
                 className={dataStatus === "todo" ? "is-disabled" : undefined}
               >
-                <FontAwesomeIcon className="icon-size" icon={step.icon} color="white" />
+                <FontAwesomeIcon
+                  className="icon-size"
+                  icon={step.icon}
+                  color="white"
+                />
               </Link>
             </Tip>
           </div>

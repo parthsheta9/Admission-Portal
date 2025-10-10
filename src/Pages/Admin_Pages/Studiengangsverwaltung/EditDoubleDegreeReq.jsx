@@ -9,6 +9,8 @@ import {
 } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import { useUniversityData } from "../../../contexts/UniversityData";
+import { useToastError } from "../../../contexts/ToastErrorContext";
+import { useTranslation } from "react-i18next";
 
 const EditDoubleDegreeReq = ({
   open,
@@ -19,13 +21,14 @@ const EditDoubleDegreeReq = ({
   double_degree_id,
 }) => {
   const { register, handleSubmit, setValue, reset } = useForm();
+  const { t } = useTranslation();
   const [universityId, setUniversityId] = useState(null);
   const [universitySearchValue, setUniversitySearchValue] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const { mappedUniOptions } = useUniversityData();
   const [closing, setClosing] = useState(false);
   const queryClient = useQueryClient();
-
+  const { showToastError, showToastSuccess } = useToastError();
   const {
     data: editDoubleDegreeReqResponse,
     isLoading,
@@ -34,18 +37,21 @@ const EditDoubleDegreeReq = ({
     queryKey: ["editDoubleDegreeReqData", double_degree_id],
     queryFn: () => getEditDoubleDegreeReqData(double_degree_id),
     enabled: Boolean(double_degree_id),
+    useErrorBoundary: false,
   });
   const mutation = useMutation({
     mutationFn: editDoubleDegreeRequirements,
     onSuccess: (data) => {
       console.log("Successfully updated requirement:", data);
-      console.log(data);
       onSave(data);
       onClose();
+      showToastSuccess(t("DATA_SAVED"));
     },
     onError: (error) => {
       console.error("Error updating requirement:", error);
+      showToastError("An error occurred while saving the data.");
     },
+    useErrorBoundary: false,
   });
 
   const editorConfig = {
@@ -171,7 +177,7 @@ const EditDoubleDegreeReq = ({
     setShowSuggestions(false);
   };
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     const isNew = !double_degree_id; // Check if this is a new prerequisite
 
     const payload = {
@@ -181,43 +187,34 @@ const EditDoubleDegreeReq = ({
       semester_type: data.semester_type || "",
       description_de: data.description_de || "",
       description_en: data.description_en || "",
-      university_certificate: data.university_certificate === "yes",
-      english_proficiency: data.english_proficiency === "yes",
-      transcript_of_records: data.transcript_of_records === "yes",
-      curriculum_vitae: data.curriculum_vitae === "yes",
-      motivation_letter_de: data.motivation_letter_de === "yes",
-      motivation_letter_en: data.motivation_letter_en === "yes",
+      //   university_certificate: data.university_certificate === "yes",
+      //english_proficiency: data.english_proficiency === "yes",
+      // transcript_of_records: data.transcript_of_records === "yes",
+      // curriculum_vitae: data.curriculum_vitae === "yes",
+      // motivation_letter_de: data.motivation_letter_de === "yes",
+      // motivation_letter_en: data.motivation_letter_en === "yes",
       active: data.active === "yes",
     };
     console.log(payload, "payload");
 
-    mutation.mutate(payload, {
-      onSuccess: () => {
-        queryClient.invalidateQueries([
-          "doubleDegreeRequirements",
-          application_form_id,
-        ]);
-        onSave(data);
-        onClose();
-      },
-    });
-    console.log(payload, "payload");
-
-    onSave(data);
-    onClose();
+    try {
+      // Call the mutation
+      await mutation.mutateAsync(payload);
+    } catch (error) {
+      console.error("Error", error);
+      showToastError("Beim Speichern der Daten ist ein Fehler aufgetreten.");
+    }
   };
+
   const handleClose = () => {
-    setClosing(true); // Trigger closing animation
+    setClosing(true);
     setTimeout(() => {
       setClosing(false);
-      onClose(); // Call the onClose prop after animation ends
-    }, 500); // Match the duration of the fade-out animation
+      onClose();
+    }, 500);
   };
 
   if (!open && !closing) return null;
-  if (isLoading) {
-    return <LoadingAnimation />;
-  }
 
   if (isError) {
     return <div>There was an error loading the requirements.</div>;

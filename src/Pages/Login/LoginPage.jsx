@@ -1,4 +1,3 @@
-// LoginPage.jsx
 import React, { useState } from "react";
 import "./LoginPage.css";
 import EnglishLogo from "../../Resources/gb.png";
@@ -8,27 +7,39 @@ import { faFacebookF } from "@fortawesome/free-brands-svg-icons";
 import { fab } from "@fortawesome/free-brands-svg-icons";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Footer from "../../components/Footer/Footer";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useLogin } from "../../Hooks/useAuth";
-import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
 import { useToastError } from "../../contexts/ToastErrorContext";
 import { getApplicantPersonalData } from "../../Apis/User_Apis/ApplicantData_APIs";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
+
+library.add(fab);
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+
   const { showToastError, showToastSuccess } = useToastError();
   const loginMutation = useLogin();
-  library.add(fab);
+
   const { t } = useTranslation();
   const { changeLanguage, login: authLogin } = useAuth();
   const navigate = useNavigate();
+
+  const parseMessage = (res) => {
+    if (!res) return t("LOGIN_TRY_AGAIN");
+    if (res.ok) return t("LOGIN_SUCCESS");
+    if (res.status === 400 || res.status === 401)
+      return t("INVALID_EMAIL_PASSWORD");
+    if (res.status === 0) return t("LOGIN_TRY_AGAIN");
+    return res.message || t("LOGIN_TRY_AGAIN");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,77 +50,54 @@ const LoginPage = () => {
     const trimmedPassword = password.trim();
 
     if (!trimmedEmail || !trimmedPassword) {
-      if (!trimmedEmail) setEmailError("Email is required");
-      if (!trimmedPassword) setPasswordError("Password is required");
-
+      if (!trimmedEmail) setEmailError(t("EMAIL_REQUIRED"));
+      if (!trimmedPassword) setPasswordError(t("PASSWORD_REQUIRED"));
       showToastError(t("COMPLETE_FIELDS"));
-
       return;
     }
 
+    // This resolves to { ok, status, data? | message? } (no throws on 4xx/5xx)
+    const res = await loginMutation
+      .mutateAsync({ email: trimmedEmail, password: trimmedPassword })
+      .catch((err) => {
+        // true network error (timeout/CORS)
+        console.error("Login hard error:", err);
+        showToastError(t("NETWORK_ERROR"));
+        return null;
+      });
+
+    if (!res) return;
+
+    if (!res.ok) {
+      showToastError(parseMessage(res));
+      return;
+    }
+
+    // Success
+    const data = res.data;
+    authLogin(data);
+
     try {
-      const response = await loginMutation.mutateAsync({
-        email: trimmedEmail,
-        password: trimmedPassword,
-      });
+      const profileData = await getApplicantPersonalData(data?.id);
+      const isProfileComplete =
+        profileData?.data &&
+        profileData.data.firstname &&
+        profileData.data.lastname &&
+        profileData.data.address;
 
-      if (response?.error === "INVALID_CREDENTIALS") {
-        setEmailError(t("INVALID_EMAIL_PASSWORD"));
-        setPasswordError(t("INVALID_EMAIL_PASSWORD"));
-        showToastError(t("INVALID_TRY"));
-
-        return;
-      }
-
-      if (response?.data) {
-        authLogin(response.data);
-
-        const profileData = await getApplicantPersonalData(response?.data?.id);
-        console.log(profileData);
-        const isProfileComplete =
-          profileData?.data &&
-          profileData.data.firstname &&
-          profileData.data.lastname &&
-          profileData.data.address;
-
-        if (response?.data?.role === "Applicant") {
-          if (isProfileComplete) {
-            navigate("/user/course"); // Redirect to Course Selection if profile is complete
-          } else {
-            navigate("/user/edit-profile"); // Redirect to ProfileBearbeiten if profile is incomplete
-          }
-          showToastSuccess(t("LOGIN_SUCCESS"));
-        } else if (response?.data?.role === "Faculty") {
-          navigate("/admin");
-          showToastSuccess(t("LOGIN_SUCCESS"));
-          //   showToastSuccess("Die Anmeldung war erfolgreich! Willkommen zurück.");
-        } else {
-          console.error("Unexpected user role:", response?.data?.role);
-          showToastError(t("ROLE_ERROR"));
-        }
-      }
-    } catch (error) {
-      console.error("Login Error Details:", {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status,
-        fullError: error,
-      });
-      showToastError(t("LOGIN_ERR_DETAILS"));
-
-      if (!error.response) {
-        showToastError(t("SERVER_ERROR"));
-      } else if (error.response.status === 400) {
-        if (error.response.data?.message === "Invalid credentials") {
-          showToastError(t("CORRECT_EMAIL_PASS"));
-        } else {
-          showToastError(error.response.data?.message || t("LOGIN_FAILED"));
-        }
-      } else if (error.response.status === 500) {
-        showToastError(t("INTERNAL_SERVER_ERROR"));
+      if (data?.role === "Applicant") {
+        navigate(isProfileComplete ? "/user/course" : "/user/edit-profile");
+        showToastSuccess(t("LOGIN_SUCCESS"));
+      } else if (data?.role === "Faculty") {
+        navigate("/admin");
+        showToastSuccess(t("LOGIN_SUCCESS"));
       } else {
-        showToastError(error.message || t("LOGIN_TRY_AGAIN"));
+        console.error("Unexpected user role:", data?.role);
+        showToastError(t("ROLE_ERROR"));
       }
+    } catch (navError) {
+      console.error("Navigation/profile fetch error:", navError);
+      showToastError(t("NAVIGATION_ERROR"));
     }
   };
 
@@ -143,6 +131,7 @@ const LoginPage = () => {
               </g>
             </svg>
           </div>
+
           <h2
             style={{
               marginBottom: "100px",
@@ -154,6 +143,7 @@ const LoginPage = () => {
           >
             {t("APPLICATION")}
           </h2>
+
           <form
             onSubmit={handleSubmit}
             style={{
@@ -209,6 +199,7 @@ const LoginPage = () => {
                 </p>
               )}
             </div>
+
             <div
               style={{
                 display: "flex",
@@ -220,23 +211,38 @@ const LoginPage = () => {
               <label style={{ width: "423px", height: "57px" }}>
                 {t("PASSWORD")}
               </label>
-              <input
-                className="input"
-                type="password"
-                value={password}
-                style={{
-                  fontSize: "22px",
-                  width: "420px",
-                  backgroundColor: passwordError ? "#F8E4E4" : "#F6F6F6",
-                  border: passwordError
-                    ? "3px solid #a94442"
-                    : "2.5px solid #696969",
-                }}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setPasswordError("");
-                }}
-              />
+              <div style={{ position: "relative", width: "420px" }}>
+                <input
+                  className="input"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  style={{
+                    fontSize: "22px",
+                    width: "100%",
+                    backgroundColor: passwordError ? "#F8E4E4" : "#F6F6F6",
+                    border: passwordError
+                      ? "3px solid #a94442"
+                      : "2.5px solid #696969",
+                    paddingRight: "40px",
+                  }}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordError("");
+                  }}
+                />
+                <span
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  style={{
+                    position: "absolute",
+                    right: "15px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
+                </span>
+              </div>
               {passwordError && (
                 <p
                   style={{
@@ -304,6 +310,7 @@ const LoginPage = () => {
                 />
               </div>
             </div>
+
             <div
               style={{
                 display: "flex",
@@ -320,6 +327,7 @@ const LoginPage = () => {
                 {t("FORGET_PASSWORD")} ?
               </Link>
             </div>
+
             <div
               style={{
                 display: "flex",
@@ -360,6 +368,7 @@ const LoginPage = () => {
           </div>
         </div>
       </div>
+
       <Footer />
     </div>
   );

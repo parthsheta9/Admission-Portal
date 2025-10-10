@@ -8,6 +8,8 @@ import {
   editRequirement,
 } from "../../../Apis/Admin_APIs/StudiengangsVerwaltug_APIs";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import "@ckeditor/ckeditor5-build-classic/build/translations/de";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const EditPreRequisites = ({
   open,
@@ -21,6 +23,7 @@ const EditPreRequisites = ({
   const queryClient = useQueryClient();
   console.log(application_form_id);
   const [closing, setClosing] = useState(false);
+  const { showToastSuccess, showToastError } = useToastError();
 
   const {
     data: editPreRequisitesDataResponse,
@@ -152,6 +155,7 @@ const EditPreRequisites = ({
     mutationFn: editRequirement,
     onSuccess: (data) => {
       console.log("Successfully updated requirement:", data);
+      showToastSuccess("Anforderung erfolgreich aktualisiert");
       console.log(data);
       onSave(data);
       onClose();
@@ -400,7 +404,13 @@ const EditPreRequisites = ({
 
             <label>Beschreibungstext:</label>
             <CKEditor
-              style={{ padding: "10px" }}
+              style={{ padding: "10px", minHeight: "200px" }}
+              onReady={(editor) => {
+                console.log("Editor is ready", editor);
+              }}
+              onError={(error, { willEditorRestart }) => {
+                console.error("CKEditor error:", error);
+              }}
               editor={ClassicEditor}
               config={editorConfig}
               data={editPreRequisitesDataResponse?.data.description_de || ""} // Initialize with the API value
@@ -413,6 +423,7 @@ const EditPreRequisites = ({
 
             <label>Beschreibungstext Englisch:</label>
             <CKEditor
+              style={{ padding: "10px", minHeight: "200px" }}
               editor={ClassicEditor}
               config={editorConfig}
               data={editPreRequisitesDataResponse?.data.description_en || ""}
@@ -425,6 +436,7 @@ const EditPreRequisites = ({
 
             <label>Beschreibungstext (unten):</label>
             <CKEditor
+              style={{ padding: "10px", minHeight: "200px" }}
               editor={ClassicEditor}
               config={editorConfig}
               data={
@@ -439,8 +451,15 @@ const EditPreRequisites = ({
 
             <label>Beschreibungstext Englisch (unten):</label>
             <CKEditor
+              style={{ padding: "10px", minHeight: "200px" }}
               editor={ClassicEditor}
               config={editorConfig}
+              onReady={(editor) => {
+                console.log("Editor is ready", editor);
+              }}
+              onError={(error, { willEditorRestart }) => {
+                console.error("CKEditor error:", error);
+              }}
               data={
                 editPreRequisitesDataResponse?.data.part_description_en || ""
               }

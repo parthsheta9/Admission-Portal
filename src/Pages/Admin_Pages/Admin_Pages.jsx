@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Logo from "../../components/Logo/Logo";
 import { Link, Routes, Route, Navigate } from "react-router-dom";
 import STUDIENGANGSVERWALTUNG from "./Studiengangsverwaltung/STUDIENGANGSVERWALTUNG";
@@ -19,10 +19,26 @@ import ListOfRequirements from "./Bewerbungsverwaltung/ListOfRequirements";
 import ModuleRequirements from "./Studiengangsverwaltung/ModuleRequirements";
 import DocumentRequirements from "./Studiengangsverwaltung/DocumentRequirements";
 import DoubleDegreeRequirements from "./Studiengangsverwaltung/DoubleDegreeRequirements";
+import { useToastError } from "../../contexts/ToastErrorContext";
 import "./Admin_Pages.css";
 import CreditsTable from "./Bewerbungsverwaltung/CreditsTable";
+import { useTranslation } from "react-i18next";
 
 const Admin_Pages = () => {
+  const { showToastError, showToastSuccess } = useToastError();
+  const { t, i18n } = useTranslation();
+  useEffect(() => {
+    const onUnhandledRejection = (event) => {
+      const err = event.reason;
+      const msg =
+        err?.response?.data?.message || err?.message || t("UNEXPECTED_ERROR");
+      showToastError(msg);
+      event.preventDefault?.(); // stops default red error overlay
+    };
+    window.addEventListener("unhandledrejection", onUnhandledRejection);
+    return () =>
+      window.removeEventListener("unhandledrejection", onUnhandledRejection);
+  }, [t, showToastError]);
   return (
     <div>
       <Navbar />

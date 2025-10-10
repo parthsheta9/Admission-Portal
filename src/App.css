@@ -33,3 +33,9 @@ body {
     pointer-events: all !important;
   }
 }
+
+/* Hide Edge's default password reveal button */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

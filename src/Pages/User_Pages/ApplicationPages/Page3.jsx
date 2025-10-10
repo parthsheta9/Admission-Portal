@@ -20,16 +20,40 @@ import { motion, AnimatePresence } from "framer-motion";
 const ApplicationPage3 = () => {
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
-  const [documents, setDocuments] = useState([]);
+
+  const [documents, setDocuments] = useState({
+    application: [],
+    language: [],
+    studyDegree: [],
+    doubleDegree: [],
+  });
+
   const [uploadedFiles, setUploadedFiles] = useState({});
+  const [isSubmissionSuccessful, setIsSubmissionSuccessful] = useState(false);
   const [getCallDocs, setGetCallDocs] = useState([]);
+  const [missingDocs, setMissingDocs] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { applicationId, translatedCourseName } = useApplicationForm();
   const { showToastSuccess, showToastError } = useToastError();
   const application_id = applicationId;
   const [previewUrl, setPreviewUrl] = useState(null);
 
-  // Fetch data
+  const flattenDocuments = (grouped) => [
+    ...(grouped.application || []),
+    ...(grouped.language || []),
+    ...(grouped.studyDegree || []),
+    ...grouped.doubleDegree.flatMap((university) => university.docs || []), // Ensure proper flattening of docs
+  ];
+
+  const [openSections, setOpenSections] = useState({
+    application: true,
+    language: true,
+    studyDegree: true,
+    doubleDegree: true,
+  });
+  const toggleSection = (key) =>
+    setOpenSections((s) => ({ ...s, [key]: !s[key] }));
+
   const {
     data: uploadDocsDataResponse,
     isLoading,
@@ -41,54 +65,48 @@ const ApplicationPage3 = () => {
   });
 
   const applicationStatus = uploadDocsDataResponse?.data?.application_status;
-  // Process document data
+
   useEffect(() => {
-    if (uploadDocsDataResponse?.data) {
-      console.log("uploadDocsDataResponse", uploadDocsDataResponse);
-      const {
-        application_documents = {},
-        language_documents = {},
-        study_degree_documents = {},
-        double_degree_documents = {},
-      } = uploadDocsDataResponse.data;
+    if (!uploadDocsDataResponse?.data) return;
 
-      const applicationSettings = application_documents.settings || [];
-      const existingAppDocs = application_documents.data?.filter(Boolean) || [];
-      const existingLangDocs = language_documents.data?.filter(Boolean) || [];
-      const existingStudyDocs = Object.values(study_degree_documents).flatMap((prog) => prog.data?.filter(Boolean) || []);
-      const existingDoubleDocs = double_degree_documents.data?.filter(Boolean) || [];
-      const buildMap = (arr) => arr.reduce((acc, d) => ({ ...acc, [d.document_id]: d.existing }), {});
-      const existingMap = {
-        ...buildMap(existingAppDocs),
-        ...buildMap(existingLangDocs),
-        ...buildMap(existingStudyDocs),
-        ...buildMap(existingDoubleDocs),
-      };
-      const languageSettings = language_documents.settings || [];
-      const studyDegreeSettings = Object.values(study_degree_documents).flatMap((prog) => prog.settings || []);
-      const doubleDegreeSettings = double_degree_documents.settings || [];
+    const {
+      application_documents = {},
+      language_documents = {},
+      study_degree_documents = {},
+      double_degree_documents = {},
+    } = uploadDocsDataResponse.data;
 
-      const allMandatorySatisfied = documents
-        .filter((doc) => doc.mandatory)
-        .every(
-          (doc) =>
-            // either they’ve uploaded a new file…
-            Boolean(uploadedFiles[doc.id]) ||
-            // …or it was already present on the server
-            Boolean(
-              getCallDocs.find((d) => d.document_id === doc.id && d.existing)
-            )
-        );
-      console.log("allMandatorySatisfied", allMandatorySatisfied);
+    // Filter out null values properly
+    const existingAppDocs = (application_documents.data || []).filter(Boolean);
+    const existingLangDocs = (language_documents.data || []).filter(Boolean);
+    const existingStudyDocs = Object.values(study_degree_documents || {})
+      .flatMap((prog) => prog.data || [])
+      .filter(Boolean);
+    const existingDoubleDocs = Object.values(double_degree_documents || {})
+      .flatMap((university) => university.data || [])
+      .filter(Boolean);
 
-      const allDocuments = [
-        ...applicationSettings,
-        ...languageSettings,
-        ...studyDegreeSettings,
-        ...doubleDegreeSettings,
-      ]
-        .filter((doc) => doc)
-        .map((doc) => ({
+    // Map of { [document_id]: existing }
+    const buildMap = (arr) =>
+      (arr || [])
+        .filter(Boolean)
+        .reduce((acc, d) => ({ ...acc, [d.document_id]: d.existing }), {});
+
+    const existingMap = {
+      ...buildMap(existingAppDocs),
+      ...buildMap(existingLangDocs),
+      ...buildMap(existingStudyDocs),
+      ...buildMap(existingDoubleDocs),
+    };
+
+    // Add null-safety checks in buildDocs
+    const buildDocs = (settings = [], existingDocs = []) =>
+      (settings || []).filter(Boolean).map((doc) => {
+        const matched = (existingDocs || [])
+          .filter(Boolean)
+          .find((d) => d && d.document_id === doc.id);
+
+        return {
           id: doc.id,
           relevant_document_id: doc.id,
           label: i18n.language === "de" ? doc.name_de : doc.name_en,
@@ -96,74 +114,221 @@ const ApplicationPage3 = () => {
             i18n.language === "de" ? doc.description_de : doc.description_en,
           askExisting: doc.ask_existing || false,
           mandatory: doc.mandatory || false,
-          existing: existingMap[doc.id] || false,
-        }));
-      console.log("allDocuments", allDocuments);
-      setDocuments(allDocuments);
-      const filteredAppDocs = application_documents.data?.filter(Boolean) || [];
-      console.log("📄 Documents uploaded from backend:", filteredAppDocs);
-      setGetCallDocs([
-        ...existingAppDocs,
-        ...existingLangDocs,
-        ...existingStudyDocs,
-        ...existingDoubleDocs,
-      ]);
-    }
+          existing: matched?.existing ?? existingMap[doc.id] ?? false,
+          title: matched?.title || "",
+          file: matched?.file || "",
+        };
+      });
+
+    const applicationSettings = (application_documents.settings || []).filter(
+      Boolean
+    );
+    const languageSettings = (language_documents.settings || []).filter(
+      Boolean
+    );
+
+    const doubleDegreeSettings = Object.keys(double_degree_documents).map(
+      (universityName) => {
+        const universityDocs = double_degree_documents[universityName];
+        const docs = buildDocs(universityDocs.settings, universityDocs.data);
+        return { universityName, docs }; // Group documents by university name
+      }
+    );
+
+    const grouped = {
+      application: buildDocs(applicationSettings, existingAppDocs),
+      language: buildDocs(languageSettings, existingLangDocs),
+      studyDegree: Object.values(study_degree_documents || {}).flatMap((prog) =>
+        buildDocs(
+          (prog.settings || []).filter(Boolean),
+          (prog.data || []).filter(Boolean)
+        )
+      ),
+      doubleDegree: doubleDegreeSettings,
+    };
+
+    setDocuments(grouped);
+    setGetCallDocs([
+      ...existingAppDocs,
+      ...existingLangDocs,
+      ...existingStudyDocs,
+      ...existingDoubleDocs,
+    ]);
   }, [uploadDocsDataResponse?.data, i18n.language]);
 
-  // Handle dropped files from child component
-  const onDrop = useCallback((acceptedFiles, docId) => {
-    setUploadedFiles((prevFiles) => ({
-      ...prevFiles,
-      [docId]: acceptedFiles[0],
+  const checkMandatoryDocs = useCallback(() => {
+    const mandatoryDocs = flattenDocuments(documents).filter(
+      (doc) => doc.mandatory
+    );
+
+    const missing = mandatoryDocs.filter((doc) => {
+      const hasFile = uploadedFiles[doc.id];
+
+      const hasServerFile = getCallDocs.some(
+        (uploadedDoc) => uploadedDoc.document_id === doc.id
+      );
+
+      const hasCheckedExisting = doc.existing;
+
+      const isProvided = hasFile || hasServerFile || hasCheckedExisting;
+
+      return !isProvided;
+    });
+
+    setMissingDocs(missing);
+    console.log("Mandatory docs check:", {
+      mandatoryDocs: mandatoryDocs.map((d) => ({
+        id: d.id,
+        label: d.label,
+        mandatory: d.mandatory,
+      })),
+      missing: missing.map((d) => ({ id: d.id, label: d.label })),
+      uploadedFiles: Object.keys(uploadedFiles),
+      existingDocs: getCallDocs.map((d) => d.document_id),
+      checkedExisting: mandatoryDocs.filter((d) => d.existing).map((d) => d.id),
+    });
+
+    return missing.length === 0;
+  }, [documents, uploadedFiles, getCallDocs]);
+
+  const handleSubmitApplication = async () => {
+    console.log("=== SUBMISSION VALIDATION ===");
+
+    const allMandatoryUploaded = checkMandatoryDocs();
+    console.log("All mandatory uploaded?", allMandatoryUploaded);
+
+    if (!allMandatoryUploaded) {
+      showToastError(t("PLEASE_UPLOAD_MANDATORY_DOCS"));
+      // Log only mandatory documents that are missing
+      const mandatoryDocs = flattenDocuments(documents).filter(
+        (doc) => doc.mandatory
+      );
+      mandatoryDocs.forEach((doc) => {
+        const hasFile = uploadedFiles[doc.id];
+        const hasServerFile = getCallDocs.some(
+          (uploadedDoc) => uploadedDoc.document_id === doc.id
+        );
+        const hasCheckedExisting = doc.existing;
+        const isSatisfied = hasFile || hasServerFile || hasCheckedExisting;
+        console.log(`MANDATORY Doc ${doc.id} (${doc.label}):`, {
+          hasFile,
+          hasServerFile,
+          hasCheckedExisting,
+          satisfied: isSatisfied,
+        });
+
+        if (!isSatisfied) {
+          console.log(`❌ MISSING: ${doc.label} (ID: ${doc.id})`);
+        }
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const id = localStorage.getItem("course_id");
+      const applicant_id = localStorage.getItem("applicant_id");
+      const application_form_id = localStorage.getItem("application_form_id");
+
+      await editApplication({
+        id,
+        applicant_id,
+        application_form_id,
+        status: "Submitted",
+      });
+
+      showToastSuccess(t("APPLICATION_SUBMITTED"));
+      setIsSubmissionSuccessful(true);
+    } catch (error) {
+      showToastError(t("FAILED_APPLICATION_SUBMIT"));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleFileChange = (e, docId) => {
+    const file = e.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    setUploadedFiles((prevFiles) => {
+      const newFiles = { ...prevFiles, [docId]: file };
+      return newFiles;
+    });
+  };
+
+  const handleFileUpload = async (docId, file) => {
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("docId", docId);
+
+      await uploadDocuments(formData);
+
+      setUploadedFiles((prevFiles) => ({
+        ...prevFiles,
+        [docId]: file,
+      }));
+    } catch (error) {
+      showToastError(t("UPLOAD_FAILED"));
+    }
+  };
+
+  const handleCheckboxChange = (e, docId) => {
+    const checked = e.target.checked;
+
+    setDocuments((prev) => ({
+      application: prev.application.map((d) =>
+        d.id === docId ? { ...d, existing: checked } : d
+      ),
+      language: prev.language.map((d) =>
+        d.id === docId ? { ...d, existing: checked } : d
+      ),
+      studyDegree: prev.studyDegree.map((d) =>
+        d.id === docId ? { ...d, existing: checked } : d
+      ),
+      doubleDegree: prev.doubleDegree.map((d) =>
+        d.id === docId ? { ...d, existing: checked } : d
+      ),
     }));
-  }, []);
+
+    // Use the centralized check function after state update
+    setTimeout(() => checkMandatoryDocs(), 0);
+  };
 
   const handleRemove = async (docId) => {
     const serverDoc = getCallDocs.find((d) => d.document_id === docId);
 
     if (serverDoc) {
       await deleteMutation.mutateAsync({ id: serverDoc.id });
-      console.log(docId);
     } else {
       setUploadedFiles((prev) => {
         const copy = { ...prev };
         delete copy[docId];
         return copy;
       });
-
-      setDocuments((docs) =>
-        docs.map((doc) =>
-          doc.id === docId ? { ...doc, existing: false } : doc
-        )
-      );
+      setDocuments((prev) => ({
+        application: prev.application.map((d) =>
+          d.id === docId ? { ...d, existing: false } : d
+        ),
+        language: prev.language.map((d) =>
+          d.id === docId ? { ...d, existing: false } : d
+        ),
+        studyDegree: prev.studyDegree.map((d) =>
+          d.id === docId ? { ...d, existing: false } : d
+        ),
+        doubleDegree: prev.doubleDegree.map((d) =>
+          d.id === docId ? { ...d, existing: false } : d
+        ),
+      }));
     }
   };
 
-  // Also keep your existing handleFileChange if you want
-  const handleFileChange = (e, docId) => {
-    setUploadedFiles((prevFiles) => ({
-      ...prevFiles,
-      [docId]: e.target.files[0],
-    }));
-  };
-
-  // Also keep your existing handleCheckboxChange
-  const handleCheckboxChange = (e, docId) => {
-    setDocuments((prevDocs) =>
-      prevDocs.map((doc) =>
-        doc.id === docId
-          ? { ...doc, existing: e.target.checked } // Update `existing` status based on checkbox state
-          : doc
-      )
-    );
-    const checked = e.target.checked;
-    const serverDoc = getCallDocs.find((d) => d.document_id === docId);
-  };
-
-  // React Query mutation
   const uploadMutation = useMutation({
     mutationFn: uploadDocuments,
+    retry: 3,
     onSuccess: () => {
       showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
       queryClient.invalidateQueries(["uploadDocsData", application_id]);
@@ -175,20 +340,19 @@ const ApplicationPage3 = () => {
 
   const deleteMutation = useMutation({
     mutationFn: deleteApplicationDocument,
+    retry: 3,
     onSuccess: (_, variables) => {
       showToastSuccess(t("DOC_DELETE_SUCCESS"));
-      // remove from getCallDocs
       setGetCallDocs((prev) => prev.filter((d) => d.id !== variables.id));
     },
     onError: (err) => showToastError(err.message || t("FAILED_DOC_DELETE")),
   });
 
-  //  Edit‐application mutation
   const editMutation = useMutation({
     mutationFn: editApplication,
+    retry: 3,
     onSuccess: () => {
       showToastSuccess(t("APPLICATION_SUBMIT_SUCCESS"));
-
       queryClient.invalidateQueries(["uploadDocsData", application_id]);
     },
     onError: (err) => {
@@ -196,62 +360,31 @@ const ApplicationPage3 = () => {
     },
   });
 
-  const canSubmit = documents
-    .filter((doc) => doc.mandatory)
-    .every((doc) => Boolean(uploadedFiles[doc.id]) || Boolean(doc.existing));
-
-  const handleSubmitApplication = async () => {
-    if (!canSubmit) {
-      return showToastError(t("PLEASE_UPLOAD_MANDATORY_DOCS"));
-    }
-    setIsSubmitting(true);
-    try {
-      const id = localStorage.getItem("course_id");
-      const applicant_id = localStorage.getItem("applicant_id");
-      const application_form_id = localStorage.getItem("application_form_id");
-      console.log("id", id);
-      console.log("applicant_id", applicant_id);
-      console.log("application_form_id", application_form_id);
-
-      await editMutation.mutateAsync({
-        id,
-        applicant_id,
-        application_form_id,
-        status: "Submitted",
-      });
-    } catch (err) {
-      console.error("Error Submiiting the final application data", err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
       const formData = new FormData();
-      const documentsData = {}; // what goes into "data.documents"
+      const documentsData = {};
 
-      documents.forEach((doc) => {
+      // ✅ Use flattened list instead of documents.forEach
+      const allDocs = flattenDocuments(documents);
+
+      allDocs.forEach((doc) => {
         const file = uploadedFiles[doc.id];
-
+        const uploadId = uuidv4();
         if (file) {
-          // File present → create a fresh key for this file
-          const uploadId = uuidv4();
           formData.append(uploadId, file, file.name);
           documentsData[uploadId] = {
-            relevant_document_id: doc.id,
-            title: file.name, // user chosen file name
-            existing: !!doc.existing, // checkbox value
+            uploaded_document_id: doc.id,
+            title: file.name,
+            existing: !!doc.existing,
             uploaded_at: new Date().toISOString(),
           };
         } else {
-          // No file → still tell backend the checkbox state (true OR false)
-          // and keep title as "" as per your requirement
-          documentsData[doc.id] = {
-            relevant_document_id: doc.id,
+          documentsData[uploadId] = {
+            uploaded_document_id: doc.id,
             title: "",
             existing: !!doc.existing,
             uploaded_at: new Date().toISOString(),
@@ -263,12 +396,9 @@ const ApplicationPage3 = () => {
         "data",
         JSON.stringify({ id: application_id, documents: documentsData })
       );
-
-      // Debug
       const debug = JSON.parse(formData.get("data"));
       console.log("docs keys:", Object.keys(debug.documents));
       console.log("data:", debug);
-
       await uploadMutation.mutateAsync(formData);
       queryClient.invalidateQueries(["uploadDocsData", application_id]);
     } catch (err) {
@@ -288,10 +418,200 @@ const ApplicationPage3 = () => {
 
   const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
 
+  const Section = ({ title, sectionKey, docs, universityName }) => {
+    if (!docs || docs.length === 0) return null;
+
+    const mandatoryCount = docs.filter((d) => d.mandatory).length;
+    const doneCount = docs.filter((doc) => {
+      const hasFile = Boolean(uploadedFiles[doc.id]);
+
+      const hasServerFile = getCallDocs.some(
+        (uploadedDoc) =>
+          uploadedDoc.document_id === doc.id &&
+          uploadedDoc.file && // Check if file field exists
+          uploadedDoc.file !== "" && // Check if file field is not empty
+          uploadedDoc.title && // Check if title exists
+          uploadedDoc.title !== "" // Check if title is not empty
+      );
+
+      const isDone = hasFile || hasServerFile;
+
+      return isDone;
+    }).length;
+
+    return (
+      <div style={{ width: "100%", maxWidth: "1200px", marginBottom: "100px" }}>
+        <button
+          type="button"
+          onClick={() => toggleSection(sectionKey)}
+          style={{
+            width: "100%",
+            textAlign: "left",
+            background: "#f8f9fa",
+            border: "1px solid #e5e7eb",
+            borderRadius: "10px",
+            padding: "14px 18px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            cursor: "pointer",
+            fontSize: "22px",
+            fontWeight: 600,
+          }}
+        >
+          <span
+            style={{ fontSize: "30px", fontWeight: "bold", padding: "10px" }}
+          >
+            {title} <br /> <br />
+            {universityName && `(${universityName})`} {/* University name */}
+          </span>
+          <span style={{ fontSize: "20px", fontWeight: 500 }}>
+            {doneCount}/{docs.length} • {mandatoryCount} {t("MANDTORY_FIELD")}
+          </span>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {openSections[sectionKey] && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              style={{
+                overflow: "hidden",
+                border: "1px solid #e5e7eb",
+                borderTop: "none",
+                borderRadius: "0 0 10px 10px",
+                padding: "16px 18px",
+                background: "white",
+              }}
+            >
+              {docs.map((doc) => {
+                const matchedDoc = getCallDocs.find(
+                  (uploadedDoc) => uploadedDoc.document_id === doc.id
+                );
+
+                const alreadyUploadedTitle = matchedDoc?.title;
+                const newUpload = uploadedFiles[doc.id];
+
+                // Create a valid file URL
+                const BASE_URL =
+                  "https://masterbewerberportal.wiwi.uni-goettingen.de/media";
+
+                let fileUrl = null;
+                if (alreadyUploadedTitle && matchedDoc?.file) {
+                  fileUrl = `${BASE_URL}/${matchedDoc.file}`;
+                } else if (newUpload) {
+                  fileUrl = URL.createObjectURL(newUpload);
+                }
+
+                return (
+                  <div
+                    key={doc.id}
+                    style={{
+                      marginBottom: "20px",
+                      textAlign: "center",
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
+                  >
+                    <DocumentUploadItem
+                      doc={doc}
+                      onDropFile={(acceptedFiles) =>
+                        handleFileUpload(doc.id, acceptedFiles[0])
+                      }
+                      handleFileChange={handleFileChange}
+                      handleCheckboxChange={handleCheckboxChange}
+                      uploadedFiles={uploadedFiles}
+                      mandatory={doc.mandatory}
+                      askExisting={doc.askExisting}
+                      getCallDocs={getCallDocs}
+                      missingDocs={missingDocs}
+                      t={t}
+                    />
+
+                    {(alreadyUploadedTitle || newUpload) && (
+                      <div
+                        style={{
+                          marginTop: "10px",
+                          padding: "10px",
+                          minHeight: "80px",
+                          backgroundColor: "#f5f5f5",
+                          borderRadius: "5px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "20px",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <span style={{ fontWeight: "bold" }}>
+                          {t("UPLOADED") || "Uploaded"}:{" "}
+                          {alreadyUploadedTitle || newUpload?.name}
+                        </span>
+
+                        {fileUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewUrl(fileUrl)}
+                            style={{
+                              padding: "5px 10px",
+                              width: "140px",
+                              fontSize: "22px",
+                              height: "50px",
+                              margin: "0px 30px",
+                              cursor: "pointer",
+                              backgroundColor: "#337ab7",
+                              color: "white",
+                              border: "none",
+                              borderRadius: "5px",
+                            }}
+                          >
+                            {t("PREVIEW") || "Preview"}
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => handleRemove(doc.id)}
+                          title={
+                            t("REMOVE_UPLOADED_FILE") || "Remove uploaded file"
+                          }
+                          style={{
+                            fontSize: "20px",
+                            fontWeight: "bold",
+                            backgroundColor: "#dc3545",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "50%",
+                            width: "50px",
+                            height: "50px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <i className="fas fa-lg fa-trash" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  };
+
   return (
     <div>
-      <NavBarUserPages applicationStatus={applicationStatus} page="3"/>
-      <HeaderPage headerText={headerText} homeButton={true} hideLogout={false}></HeaderPage>
+      <NavBarUserPages applicationStatus={applicationStatus} page="3" />
+      <HeaderPage
+        headerText={headerText}
+        homeButton={true}
+        hideLogout={false}
+      ></HeaderPage>
+
       <div className="module-container">
         <div
           style={{
@@ -304,8 +624,14 @@ const ApplicationPage3 = () => {
             textAlign: "center",
           }}
         >
-          <p style={{ fontSize: "30px" }} dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_1")}}></p>
-          <p style={{ fontSize: "30px" }} dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_2")}}></p>
+          <p
+            style={{ fontSize: "30px" }}
+            dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_1") }}
+          ></p>
+          <p
+            style={{ fontSize: "30px" }}
+            dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_2") }}
+          ></p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -335,106 +661,32 @@ const ApplicationPage3 = () => {
                 * {t("MANDTORY_FIELD")}
               </span>
             </div>
-            {documents.map((doc) => (
-              <div
-                key={doc.id}
-                style={{
-                  marginBottom: "20px",
-                  width: "1200px",
-                  textAlign: "center",
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                <DocumentUploadItem
-                  key={doc.id}
-                  doc={doc}
-                  onDropFile={onDrop}
-                  handleFileChange={handleFileChange}
-                  handleCheckboxChange={handleCheckboxChange}
-                  uploadedFiles={uploadedFiles}
-                  mandatory={doc.mandatory}
-                  t={t}
-                />
-                {(() => {
-                  const matchedDoc = getCallDocs.find(
-                    (uploadedDoc) => uploadedDoc.document_id === doc.id
-                  );
 
-                  const alreadyUploadedTitle = matchedDoc?.title;
-                  const newUpload = uploadedFiles[doc.id];
+            <Section
+              title={t("APPLICATION_DOCUMENTS") || "Application Documents"}
+              sectionKey="application"
+              docs={documents.application}
+            />
+            <Section
+              title={t("LANGUAGE_DOCUMENTS") || "Language Documents"}
+              sectionKey="language"
+              docs={documents.language}
+            />
+            <Section
+              title={t("STUDY_DEGREE_DOCUMENTS") || "Study Degree Documents"}
+              sectionKey="studyDegree"
+              docs={documents.studyDegree}
+            />
+            {/* {documents.doubleDegree.map((university) => (
+              <Section
+                key={university.universityName}
+                title={"Double Degree Documents"}
+                sectionKey="doubleDegree"
+                docs={university.docs} // Documents for this specific university
+                universityName={university.universityName} // University name to display
+              />
+            ))}*/}
 
-                  if (!alreadyUploadedTitle && !newUpload) return null;
-                  const BASE_URL =
-                    "https://masterbewerberportal.wiwi.uni-goettingen.de/media";
-                  const fileName = alreadyUploadedTitle || newUpload.name;
-                  const fileUrl =
-                    alreadyUploadedTitle && matchedDoc?.file
-                      ? `${BASE_URL}/${matchedDoc.file}`
-                      : newUpload
-                      ? URL.createObjectURL(newUpload)
-                      : null;
-
-                  return (
-                    <div
-                      style={{
-                        marginTop: "10px",
-                        padding: "10px",
-                        height: "80px",
-                        backgroundColor: "#f5f5f5",
-                        borderRadius: "5px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "20px",
-                      }}
-                    >
-                      <span style={{ fontWeight: "bold" }}>
-                        Uploaded: {fileName}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() => setPreviewUrl(fileUrl)}
-                        style={{
-                          padding: "5px 10px",
-                          width: "120px",
-                          fontSize: "22px",
-                          height: "50px",
-                          margin: "0px 30px",
-                          cursor: "pointer",
-                          backgroundColor: "#337ab7",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "5px",
-                        }}
-                      >
-                        Preview
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(doc.id)}
-                        title="Remove uploaded file"
-                        style={{
-                          fontSize: "20px",
-                          fontWeight: "bold",
-                          backgroundColor: "#dc3545",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "50%",
-                          width: "35px",
-                          height: "35px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  );
-                })()}
-              </div>
-            ))}
             <div className="center-button" style={{ maxWidth: "1350px" }}>
               <button
                 type="submit"
@@ -446,6 +698,7 @@ const ApplicationPage3 = () => {
             </div>
           </div>
         </form>
+
         <div
           style={{
             display: "flex",
@@ -470,6 +723,7 @@ const ApplicationPage3 = () => {
           </button>
         </div>
       </div>
+
       <AnimatePresence>
         {previewUrl && (
           <motion.div
@@ -504,19 +758,23 @@ const ApplicationPage3 = () => {
                 height: "80%",
                 display: "flex",
                 flexDirection: "column",
+                position: "relative",
               }}
             >
               <button
                 onClick={() => setPreviewUrl(null)}
                 style={{
                   position: "absolute",
-                  top: "15px",
-                  right: "15px",
+                  top: "-100px",
+                  right: "10px",
                   cursor: "pointer",
                   backgroundColor: "transparent",
                   border: "none",
                   fontSize: "20px",
                   fontWeight: "bold",
+                  border: "3px solid white",
+                  borderRadius: "50%",
+                  padding: "10px",
                 }}
               >
                 ❌

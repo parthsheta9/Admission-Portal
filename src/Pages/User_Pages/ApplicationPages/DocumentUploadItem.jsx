@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import InfoImage from "../../../Resources/info.png";
+import CircularProgress from "@mui/material/CircularProgress";
 
 function DocumentUploadItem({
   doc,
@@ -8,17 +9,47 @@ function DocumentUploadItem({
   handleFileChange,
   handleCheckboxChange,
   uploadedFiles,
+  getCallDocs,
   mandatory,
+  missingDocs,
+  askExisting,
   t,
 }) {
-  // 1) Use the hook here (safe, because we only render one hook instance per component instance)
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: (acceptedFiles) => onDropFile(acceptedFiles, doc.id),
     accept: { "application/pdf": [".pdf"] },
     multiple: false,
   });
+  const isMissing = missingDocs.some((missingDoc) => missingDoc.id === doc.id);
+
+  const uploadedFile =
+    uploadedFiles[doc.id] ||
+    getCallDocs.find((d) => d.document_id === doc.id)?.file;
+
+  const isUploaded = uploadedFile ? true : false;
 
   const [showTooltip, setShowTooltip] = useState(false);
+  const [fileName, setFileName] = useState(null); // Track the selected file name
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFileName(file.name); // Set the file name when a file is selected
+    } else {
+      setFileName(null); // Reset when no file is chosen
+    }
+    handleFileChange(e, doc.id); // Notify parent component of the file change
+  };
+
+  const handleUploadFile = async (file) => {
+    setIsUploading(true); // Show the spinner while uploading
+    try {
+      await handleFileChange(file); // Pass to parent method to upload file
+    } finally {
+      setIsUploading(false); // Hide the spinner once the upload is complete
+    }
+  };
 
   return (
     <div>
@@ -27,24 +58,26 @@ function DocumentUploadItem({
           display: "flex",
           flexDirection: "column",
           alignItems: "left",
-          padding: "10px",
+          padding: "20px",
           borderRadius: "8px",
           marginBottom: "20px",
           textAlign: "center",
           gap: "15px",
+          border: isMissing ? "2px solid red" : "1px solid #ced4da",
+          backgroundColor: isMissing ? "#f8d7da" : "white",
         }}
       >
         {/* Title & Info Icon */}
         <div
           style={{
             display: "flex",
-            alignItems: "left",
+            alignItems: "center",
             justifyContent: "left",
             gap: "8px",
             position: "relative", // Important for positioning the tooltip
           }}
         >
-          <p style={{ fontSize: "30px" }}>{doc.label}</p>
+          <p style={{ fontSize: "28px", fontWeight: "bold" }}>{doc.label}</p>
           {mandatory && (
             <span
               style={{
@@ -72,7 +105,6 @@ function DocumentUploadItem({
                   top: "100%",
                   left: "0",
                   minWidth: "400px",
-                  minHeigh: "100px",
                   padding: "20px",
                   textAlign: "left",
                   backgroundColor: "#f9f9f9",
@@ -81,7 +113,6 @@ function DocumentUploadItem({
                   boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
                   zIndex: "1000",
                   fontSize: "20px",
-
                   color: "#333",
                 }}
               >
@@ -90,57 +121,79 @@ function DocumentUploadItem({
             )}
           </div>
         </div>
-        {/* Checkbox */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "left",
-            justifyContent: "left",
-            gap: "8px",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={doc.existing}
-            onChange={(e) => handleCheckboxChange(e, doc.id)}
+
+        {/* File already uploaded checkbox */}
+        {!isUploaded && askExisting && (
+          <div
             style={{
-              width: "20px",
-              height: "20px",
-              marginTop: "7px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "left",
+              gap: "8px",
+              visibility: uploadedFiles[doc.id] ? "hidden" : "visible",
             }}
-          />
-          <label style={{ fontSize: "30px" }}>
-            {doc.label} has already been uploaded
-          </label>
-        </div>
-        {/* Dropzone & file input (only if not already uploaded) */}
-        {!doc.existing && (
-          <div {...getRootProps()} className="input-group">
+          >
+            <input
+              type="checkbox"
+              checked={doc.existing}
+              onChange={(e) => handleCheckboxChange(e, doc.id)}
+              style={{
+                width: "20px",
+                height: "20px",
+                marginTop: "7px",
+              }}
+            />
+            <label style={{ fontSize: "30px" }}>
+              {doc.label} {""}
+              {t("ALREADY_UPLOADED")}{" "}
+            </label>
+          </div>
+        )}
+
+        {/* Show file input only when no file is uploaded */}
+        {!isUploaded && !doc.existing && (
+          <div
+            {...getRootProps()}
+            className="input-group"
+            style={{ width: "100%" }}
+          >
+            {/* Hidden file input */}
             <input
               {...getInputProps()}
-              style={{
-                display: "block",
-                fontSize: "25px",
-                width: "100%",
-                padding: ".375rem .75rem",
-                fontWeight: "400",
-                lineHeight: "1.5",
-                color: "#212529",
-                backgroundColor: "#fff",
-                border: "1px solid #ced4da",
-                borderRadius: ".25rem",
-              }}
+              style={{ display: "none" }}
               type="file"
-              className="form-control"
               accept="application/pdf"
-              onChange={(e) => handleFileChange(e, doc.id)}
+              onChange={handleFileSelect}
             />
-            <p>Drag &amp; Drop a PDF here, or click to select one.</p>
 
-            {/* Show selected file name */}
-            {uploadedFiles[doc.id] && (
-              <p className="uploaded-file">{uploadedFiles[doc.id].name}</p>
-            )}
+            {/* Custom label to display "Choose file" or selected file name */}
+            <label
+              htmlFor={`fileInput-${doc.id}`}
+              style={{
+                fontSize: "24px",
+                padding: "20px",
+                width: "100%",
+                backgroundColor: "#f1f1f1",
+                textAlign: "center",
+                borderRadius: "8px",
+                border: "1px solid #ced4da",
+                cursor: "pointer",
+                display: "inline-block",
+                wordBreak: "break-word", // This ensures long file names don't overflow
+                minHeight: "60px", // Ensure proper height
+              }}
+            >
+              {fileName ? fileName : t("NO_FILE_CHOSEN")}
+            </label>
+
+            <p style={{ margin: "20px", fontSize: "20px" }}>
+              {t("DRAG_DROP_OR_CLICK")}
+            </p>
+          </div>
+        )}
+        {isUploading && (
+          <div style={{ marginTop: "20px" }}>
+            <CircularProgress size={30} />
           </div>
         )}
       </div>

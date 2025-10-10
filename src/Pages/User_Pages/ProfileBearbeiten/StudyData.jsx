@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useCountryData } from "../../../contexts/CountryData";
 
 const StudyData = ({ index }) => {
-  const { register, control, watch } = useFormContext();
+  const { register, control, watch, errors, setValue } = useFormContext();
   const { t } = useTranslation();
 
   // Use useWatch to get current values of this study degree
@@ -50,6 +50,11 @@ const StudyData = ({ index }) => {
               onInput={(e) =>
                 (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
               }
+              className={`input input-design ${
+                errors?.study_degrees?.[index]?.maximum_credits
+                  ? "invalid-input"
+                  : ""
+              }`}
               id={`study_degrees.${index}.maximum_credits`}
               {...register(`study_degrees.${index}.maximum_credits`)}
               placeholder="Maximum Credits"
@@ -57,6 +62,7 @@ const StudyData = ({ index }) => {
             />
           </div>
         )}
+        {/* Finished degree? */}
         <div className="form-group">
           <label
             htmlFor={`study_degrees.${index}.finished_degree`}
@@ -65,10 +71,59 @@ const StudyData = ({ index }) => {
             {t("FINISHED_DEGREE")}
           </label>
           <select
-            style={{ width: "100%", height: "50px" }}
             id={`study_degrees.${index}.finished_degree`}
             {...register(`study_degrees.${index}.finished_degree`)}
-            defaultValue={finishedDegree}
+            value={studyDegree?.finished_degree || ""}
+            onChange={(e) => {
+              const val = e.target.value;
+              setValue(`study_degrees.${index}.finished_degree`, val, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+
+              if (val === "Yes") {
+                setValue(`study_degrees.${index}.credits`, null, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+                setValue(`study_degrees.${index}.credits_non_ects`, null, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+                setValue(`study_degrees.${index}.finished_thesis`, "", {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+              }
+              if (val === "No") {
+                setValue(`study_degrees.${index}.finished_certificate`, "", {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+                setValue(
+                  `study_degrees.${index}.credits_other_university`,
+                  "",
+                  { shouldValidate: true, shouldDirty: true }
+                );
+              }
+            }}
+          >
+            <option value="">{t("PLEASE_SELECT")}</option>
+            <option value="Yes">{t("YES")}</option>
+            <option value="No">{t("NO")}</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor={`study_degrees.${index}.credits_other_university`}>
+            Haben Sie sich in Ihrem Studium Leistungen anderer dt. Hochschulen
+            oder aus dem Ausland anerkennen lassen?
+          </label>
+          <select
+            style={{ width: "100%", height: "50px" }}
+            id={`study_degrees.${index}.credits_other_university`}
+            {...register(`study_degrees.${index}.credits_other_university`)}
+            defaultValue={studyDegree?.credits_other_university || ""}
           >
             <option value="" disabled hidden>
               {t("PLEASE_SELECT")}
@@ -78,13 +133,13 @@ const StudyData = ({ index }) => {
           </select>
         </div>
 
-        {finishedDegree === "Yes" && (
-          <div style={{ display: "flex", flexDirection: "column" }}>
+        {studyDegree?.finished_degree === "Yes" && (
+          <div
+            style={{ display: "flex", gap: "25px", flexDirection: "column" }}
+          >
+            {/* Hochschulabschlusszeugnis */}
             <div className="form-group">
-              <label
-                htmlFor={`study_degrees.${index}.finished_certificate`}
-                style={{ fontSize: "22px" }}
-              >
+              <label htmlFor={`study_degrees.${index}.finished_certificate`}>
                 <img
                   src={Arrow}
                   style={{ width: "20px", height: "15px" }}
@@ -96,53 +151,26 @@ const StudyData = ({ index }) => {
                 style={{ width: "100%", height: "50px" }}
                 id={`study_degrees.${index}.finished_certificate`}
                 {...register(`study_degrees.${index}.finished_certificate`)}
-                defaultValue={studyDegree?.finished_certificate || "Yes"}
+                defaultValue={studyDegree?.finished_certificate || ""}
               >
-                <option value="" disabled hidden>
-                  {t("PLEASE_SELECT")}
-                </option>
+                <option value="">{t("PLEASE_SELECT")}</option>
                 <option value="Yes">{t("YES")}</option>
                 <option value="No">{t("NO")}</option>
               </select>
             </div>
+
+            {/* Leistungen anerkannt */}
           </div>
         )}
 
-        {finishedDegree === "No" && (
-          <div style={{ display: "flex", flexDirection: "column" }}>
+        {/* If degree NOT finished */}
+        {studyDegree?.finished_degree === "No" && (
+          <div
+            style={{ display: "flex", gap: "25px", flexDirection: "column" }}
+          >
+            {/* Abschlussarbeit */}
             <div className="form-group">
-              <label
-                htmlFor={`study_degrees.${index}.credits`}
-                style={{ fontSize: "22px" }}
-              >
-                <img
-                  src={Arrow}
-                  style={{ width: "20px", height: "15px" }}
-                  alt="arrow"
-                />{" "}
-                {t("HOW_MANY_ECTS")}
-              </label>
-              <input
-                type="number"
-                onKeyDown={(e) => {
-                  if (["e", "E", "+", "-"].includes(e.key)) {
-                    e.preventDefault();
-                  }
-                }}
-                onInput={(e) =>
-                  (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
-                }
-                id={`study_degrees.${index}.credits`}
-                {...register(`study_degrees.${index}.credits`)}
-                placeholder="Credits"
-                style={{ width: "100%", height: "50px" }}
-              />
-            </div>
-            <div className="form-group">
-              <label
-                htmlFor={`study_degrees.${index}.finished_thesis`}
-                style={{ fontSize: "22px" }}
-              >
+              <label htmlFor={`study_degrees.${index}.finished_thesis`}>
                 <img
                   src={Arrow}
                   style={{ width: "20px", height: "15px" }}
@@ -154,7 +182,7 @@ const StudyData = ({ index }) => {
                 style={{ width: "100%", height: "50px" }}
                 id={`study_degrees.${index}.finished_thesis`}
                 {...register(`study_degrees.${index}.finished_thesis`)}
-                defaultValue={studyDegree?.finished_thesis || "Yes"}
+                defaultValue={studyDegree?.finished_thesis || ""}
               >
                 <option value="" disabled hidden>
                   {t("PLEASE_SELECT")}
@@ -163,10 +191,63 @@ const StudyData = ({ index }) => {
                 <option value="No">{t("NO")}</option>
               </select>
             </div>
+
+            {/* Credits depending on ECTS */}
+            {isECTS ? (
+              <div className="form-group">
+                <label htmlFor={`study_degrees.${index}.credits`}>
+                  <img
+                    src={Arrow}
+                    style={{ width: "20px", height: "15px" }}
+                    alt="arrow"
+                  />{" "}
+                  {t("HOW_MANY_ECTS")}
+                </label>
+                <input
+                  type="number"
+                  onKeyDown={(e) => {
+                    if (["e", "E", "+", "-"].includes(e.key)) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onInput={(e) =>
+                    (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                  }
+                  id={`study_degrees.${index}.credits`}
+                  {...register(`study_degrees.${index}.credits`)}
+                  placeholder="ECTS Credits"
+                  style={{ width: "100%", height: "50px" }}
+                />
+              </div>
+            ) : (
+              <div className="form-group">
+                <label htmlFor={`study_degrees.${index}.credits_non_ects`}>
+                  <img
+                    src={Arrow}
+                    style={{ width: "20px", height: "15px" }}
+                    alt="arrow"
+                  />{" "}
+                  {t("HOW_MANY_CREDITS")}
+                </label>
+                <input
+                  type="number"
+                  onKeyDown={(e) => {
+                    if (["e", "E", "+", "-"].includes(e.key)) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onInput={(e) =>
+                    (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                  }
+                  id={`study_degrees.${index}.credits_non_ects`}
+                  {...register(`study_degrees.${index}.credits_non_ects`)}
+                  placeholder="Credits"
+                  style={{ width: "100%", height: "50px" }}
+                />
+              </div>
+            )}
           </div>
         )}
-
-        
       </div>
     </div>
   );

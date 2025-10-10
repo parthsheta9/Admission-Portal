@@ -1,89 +1,75 @@
 import { axiosInstance } from "../config/axios";
 
-export const authService = {
-  login: async (credentials) => {
-    if (!credentials.email || !credentials.password) {
-      throw new Error("Email and password are required");
+async function loginSafe(credentials) {
+  if (!credentials?.email || !credentials?.password) {
+    return { ok: false, status: 0, message: "Email and password are required" };
+  }
+
+  // Resolve even for 4xx/5xx (so we can handle in UI without throwing)
+  const resp = await axiosInstance.post("/login", credentials, {
+    validateStatus: () => true,
+  });
+
+  if (resp.status >= 200 && resp.status < 300) {
+    const userData = resp?.data?.data;
+    if (!userData?.id || !userData?.role) {
+      return {
+        ok: false,
+        status: resp.status,
+        message: "Malformed response data",
+      };
     }
+    return { ok: true, status: resp.status, data: userData };
+  }
 
-    try {
-      const response = await axiosInstance.post("/login", credentials);
-      console.log("response", response);
+  const message =
+    resp?.data?.message ||
+    resp?.data?.error ||
+    (resp.status === 400 || resp.status === 401
+      ? "Invalid credentials"
+      : "Login failed");
 
-      const userData = response.data?.data;
+  return { ok: false, status: resp.status, message };
+}
 
-      if (!userData?.id || !userData?.role) {
-        console.error("Malformed login response:", response.data);
-        throw new Error("Login succeeded but response is missing user data.");
-      }
+async function signup(userData) {
+  const response = await axiosInstance.post("/sign_up", userData);
+  return response.data;
+}
 
-      sessionStorage.setItem(
-        "user",
-        JSON.stringify({
-          id: userData.id,
-          role: userData.role,
-        })
-      );
-
-      return response.data;
-    } catch (error) {
-      console.error("Login failed:", {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.response?.data?.message,
-      });
-      throw error;
-    }
-  },
-
-  signup: async (userData) => {
-    try {
-      const response = await axiosInstance.post("/sign_up", userData);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  logout: async () => {
+async function logout() {
+  try {
     const response = await axiosInstance.post("/logout");
     return response.data;
-  },
+  } finally {
+    sessionStorage.removeItem("user");
+  }
+}
 
-  refreshToken: async () => {
-    const response = await axiosInstance.post("/refresh_access_token");
-    return response.data;
-  },
+async function refreshToken() {
+  const response = await axiosInstance.post("/refresh_access_token");
+  return response.data;
+}
 
-  forgotPassword: async (email) => {
-    try {
-      const response = await axiosInstance.post("/send_password_mail", {
-        email,
-      });
+async function forgotPassword(email) {
+  const response = await axiosInstance.post("/send_password_mail", { email });
+  return response.data;
+}
 
-      return response.data;
-    } catch (error) {
-      // Transform error messages if needed
-      if (error.response?.status === 404) {
-        throw new Error("Email address not found");
-      }
-      if (error.response?.status === 429) {
-        throw new Error("Too many reset attempts. Please try again later");
-      }
-      throw error;
-    }
-  },
+async function resetPassword({ token, password, password_confirmation }) {
+  const response = await axiosInstance.post("/create_new_password", {
+    token,
+    password,
+    password_confirmation,
+  });
+  return response.data;
+}
 
-  resetPassword: async ({ token, password, password_confirmation }) => {
-    try {
-      const response = await axiosInstance.post("/create_new_password", {
-        token,
-        password,
-        password_confirmation,
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  },
+export const authService = {
+  loginSafe,
+  signup,
+  logout,
+  refreshToken,
+  forgotPassword,
+  resetPassword,
 };

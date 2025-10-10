@@ -112,6 +112,10 @@
   opacity: 1;
 }
 
+.bold-icon {
+  text-shadow: 0 0 1px black, 0 0 1px black;
+}
+
 input {
   cursor: text;
   pointer-events: auto;

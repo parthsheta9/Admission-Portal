@@ -31,7 +31,6 @@ export const UniversityDataProvider = ({ children }) => {
       }));
 
       setUniversityList(universityListData);
-      console.log(universityDataResponse, "universityDataResponse");
       setMappedUniOptions(mapped);
     }
   }, [universityDataResponse]);

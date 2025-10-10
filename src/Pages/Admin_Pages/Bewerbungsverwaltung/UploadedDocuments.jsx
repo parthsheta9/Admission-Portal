@@ -1,8 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Header from "../AdminCommonComponents/Header";
 import { useNavigate } from "react-router-dom";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import ButtonGroup from "./ButtonGroup";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  getUploadedDocuments,
+  editUploadedDocument,
+} from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import { useToastError } from "../../../contexts/ToastErrorContext";
+import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 
 // Modal component for editing a document row
 const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
@@ -10,10 +17,10 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
 
   useEffect(() => {
     if (initialData) {
-      const dtLocal = new Date(initialData.upload_time)
-        .toISOString()
-        .slice(0, 16);
-      setFormData({ ...initialData, upload_time: dtLocal });
+      const iso = initialData.upload_time
+        ? new Date(initialData.upload_time).toISOString().slice(0, 16)
+        : "";
+      setFormData({ ...initialData, upload_time: iso });
     }
   }, [initialData]);
 
@@ -28,7 +35,9 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
     e.preventDefault();
     const updated = {
       ...formData,
-      upload_time: new Date(formData.upload_time).toISOString(),
+      upload_time: formData.upload_time
+        ? new Date(formData.upload_time).toISOString()
+        : null, // don’t crash if empty
     };
     onSave(updated);
   };
@@ -58,7 +67,6 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
             ×
           </button>
         </div>
-        <h3 style={{ textAlign: "center", marginBottom: "20px" }}></h3>
 
         <form onSubmit={handleSubmit}>
           <div
@@ -89,7 +97,7 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
                 gap: "15px",
               }}
             >
-              <b> Upload Time::</b>
+              <b> Upload Time:</b>
               <input
                 name="upload_time"
                 type="datetime-local"
@@ -100,11 +108,7 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
             </div>
           </div>
           <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "20px",
-            }}
+            style={{ display: "flex", justifyContent: "center", gap: "20px" }}
           >
             <button
               type="button"
@@ -117,7 +121,7 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
                 width: "150px",
               }}
             >
-              Abrrechen
+              Abbrechen
             </button>
             <button
               type="submit"
@@ -138,24 +142,14 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
 };
 
 const UploadedDocuments = () => {
+  const { showToastError, showToastSuccess } = useToastError();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [decidingIds, setDecidingIds] = useState(new Set());
   const [search, setSearch] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [page, setPage] = useState(0);
-
-  const [pendingDocs, setPendingDocs] = useState([
-    { document: "Motivation", upload_time: "2022-11-21T09:36:00Z" },
-    { document: "CV", upload_time: "2024-10-22T06:45:00Z" },
-    { document: "Transcript", upload_time: "2024-06-02T19:36:00Z" },
-  ]);
-  const [requiredDocs, setRequiredDocs] = useState([
-    {
-      document: "Degree Completion Certificate",
-      upload_time: "2022-11-21T09:36:00Z",
-    },
-    { document: "Module descriptions", upload_time: "2024-10-22T06:45:00Z" },
-    { document: "Training Certificate", upload_time: "2024-06-02T19:36:00Z" },
-  ]);
+  const application_id = localStorage.getItem("application_id");
 
   const [columns, setColumns] = useState({
     document: true,
@@ -176,74 +170,298 @@ const UploadedDocuments = () => {
   const [selectedRow, setSelectedRow] = useState(null);
   const [isRequiredTable, setIsRequiredTable] = useState(false);
 
+  // IMPORTANT: transform here so `uploadedDocs` is ALWAYS an array
+  const {
+    data: uploadedDocs = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["adminUploadedDocs", application_id],
+    queryFn: () => getUploadedDocuments(application_id),
+    enabled: Boolean(application_id),
+    select: (res) =>
+      Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.documents)
+        ? res.documents
+        : Array.isArray(res?.data?.documents)
+        ? res.data.documents
+        : Array.isArray(res?.data?.data)
+        ? res.data.data
+        : [], // final fallback
+  });
+
+  const editMutation = useMutation({
+    mutationFn: editUploadedDocument,
+  });
+
+  const toUiRow = (apiRow) => ({
+    document: apiRow.title || "(ohne Titel)",
+    upload_time: apiRow.uploaded_at || apiRow.upload_time || null,
+    id: apiRow.id,
+    document_id: apiRow.document_id,
+    title: apiRow.title,
+    existing: apiRow.existing,
+    accepted: apiRow.accepted === true || apiRow.accepted === "true", // force boolean
+    comment: apiRow.comment,
+    file: apiRow.file,
+    file_url: apiRow.file_url,
+  });
+
+  const toApiPayloadFromModal = (uiUpdated) => ({
+    id: uiUpdated.id,
+    document_id: uiUpdated.document_id,
+    title: uiUpdated.document,
+    existing: !!uiUpdated.existing,
+    accepted: !!uiUpdated.accepted,
+    comment: uiUpdated.comment || "",
+  });
+
+  const handleDecision = async (row, acceptedValue) => {
+    const payload = {
+      id: row.id,
+      document_id: row.document_id,
+      title: row.title || row.document || "",
+      existing: !!row.existing,
+      accepted: !!acceptedValue,
+      comment: row.comment || "",
+    };
+
+    // mark this row as "saving"
+    setDecidingIds((prev) => {
+      const next = new Set(prev);
+      next.add(row.id);
+      return next;
+    });
+
+    // --- Optimistic update for snappy UX ---
+    const qk = ["adminUploadedDocs", application_id];
+    const prevData = queryClient.getQueryData(qk);
+    queryClient.setQueryData(qk, (old) => {
+      if (!old) return old;
+      const list = Array.isArray(old)
+        ? old
+        : Array.isArray(old?.data)
+        ? old.data
+        : Array.isArray(old?.documents)
+        ? old.documents
+        : Array.isArray(old?.data?.documents)
+        ? old.data.documents
+        : Array.isArray(old?.data?.data)
+        ? old.data.data
+        : old;
+
+      if (!Array.isArray(list)) return old;
+      // return same shape as old, just with the one row updated
+      const updatedList = list.map((item) =>
+        item.id === row.id ? { ...item, accepted: !!acceptedValue } : item
+      );
+      // put it back into the same container shape
+      if (Array.isArray(old)) return updatedList;
+      if (old?.data?.documents)
+        return { ...old, data: { ...old.data, documents: updatedList } };
+      if (old?.data?.data)
+        return { ...old, data: { ...old.data, data: updatedList } };
+      if (old?.documents) return { ...old, documents: updatedList };
+      if (old?.data) return { ...old, data: updatedList };
+      return updatedList;
+    });
+
+    try {
+      await editMutation.mutateAsync(payload);
+
+      queryClient.invalidateQueries({ queryKey: qk, refetchType: "active" });
+      showToastSuccess("Decision saved");
+    } catch (err) {
+      // rollback
+      queryClient.setQueryData(["adminUploadedDocs", application_id], prevData);
+      console.error("handleDecision error:", err);
+      showToastError(err?.message || "Failed to save decision");
+    } finally {
+      setDecidingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(row.id);
+        return next;
+      });
+    }
+  };
+
+  const handleBack = () => {
+    navigate("/faculty/Bewerbungsverwaltung");
+  };
+
   const handleEditClick = (row, required = false) => {
-    setSelectedRow(row);
+    const modalData = {
+      ...row,
+      document: row.document || row.title || "",
+      upload_time: row.upload_time || "",
+    };
+    setSelectedRow(modalData);
     setIsRequiredTable(required);
     setModalOpen(true);
   };
 
-  const handleSave = (updated) => {
-    const list = isRequiredTable ? requiredDocs : pendingDocs;
-    const setList = isRequiredTable ? setRequiredDocs : setPendingDocs;
-    setList(
-      list.map((r) =>
-        r === selectedRow
-          ? { document: updated.document, upload_time: updated.upload_time }
-          : r
-      )
-    );
-    setModalOpen(false);
+  const handleSave = async (uiUpdated) => {
+    try {
+      const payload = toApiPayloadFromModal(uiUpdated);
+      await editMutation.mutateAsync(payload);
+      await queryClient.invalidateQueries([
+        "adminUploadedDocs",
+        application_id,
+      ]);
+      setModalOpen(false);
+      showToastSuccess("Document updated");
+    } catch (err) {
+      console.error("handleSave error:", err);
+      showToastError(err?.message || "Failed to update document");
+    }
   };
 
+  const BASE_MEDIA_URL =
+    "https://masterbewerberportal.wiwi.uni-goettingen.de/media";
   const handlePreviewClick = (row) => {
-    console.log("Previewing", row.document);
-    // implement actual preview logic
-  };
+    try {
+      const fileUrl =
+        row.file_url || (row.file ? `${BASE_MEDIA_URL}/${row.file}` : null);
+      if (!fileUrl) throw new Error("No file available for preview");
 
-  const buildRows = (rows, required = false) =>
-    rows
-      .filter((r) => r.document.toLowerCase().includes(search.toLowerCase()))
+      // Open the document in a new browser window
+      window.open(fileUrl, "_blank");
+    } catch (err) {
+      console.error("handlePreviewClick error:", err);
+      showToastError(err?.message || "Preview not available");
+    }
+  };
+  const uploadedDocsRows = useMemo(() => {
+    if (!uploadedDocs.length) return [];
+    return uploadedDocs
+      .map(toUiRow)
+      .filter((r) =>
+        (r.document || "").toLowerCase().includes(search.toLowerCase())
+      )
       .map((row) => ({
         document: row.document,
-        upload_time: new Date(row.upload_time).toLocaleString(),
-        decision: <ButtonGroup type="decision" document={row.document} />,
+        upload_time: row.upload_time
+          ? new Date(row.upload_time).toLocaleString()
+          : "-",
+        decision: (
+          <ButtonGroup
+            type="decision"
+            document={row.document}
+            accepted={row.accepted}
+            onDecide={(val) => handleDecision(row, val)}
+            loading={decidingIds.has(row.id)}
+            disabled={decidingIds.has(row.id)}
+          />
+        ),
         edit: (
           <button
-            onClick={() => handleEditClick(row, required)}
+            onClick={() => handleEditClick(row, false)}
             className="course-manage-btn btn-warning"
             style={{
               backgroundColor: "#337AB7",
               border: "none",
               color: "#fff",
             }}
+            title="Edit"
           >
             <i className="fas fa-pencil-alt fa-lg" />
           </button>
         ),
         preview: (
           <button
-            onClick={() => handlePreviewClick(row)}
+            onClick={() => handlePreviewClick(row)} // This now opens in a new tab
             className="course-manage-btn btn-info"
             style={{
               backgroundColor: "#5bc0de",
               border: "none",
               color: "#fff",
             }}
+            title="Preview"
           >
             <i className="fas fa-eye fa-lg" />
           </button>
         ),
       }));
+  }, [uploadedDocs, search, decidingIds]);
+
+  const buildRows = (rows, required = false) =>
+    rows
+      .filter((r) => r.document.toLowerCase().includes(search.toLowerCase()))
+      .map(
+        (row) =>
+          [
+            row, // this helper is only for the static second table
+          ] && {
+            document: row.document,
+            upload_time: new Date(row.upload_time).toLocaleString(),
+            decision: (
+              <ButtonGroup type="decision" document={row.document} disabled />
+            ),
+            edit: (
+              <button
+                onClick={() => handleEditClick(row, required)}
+                className="course-manage-btn btn-warning"
+                style={{
+                  backgroundColor: "#337AB7",
+                  border: "none",
+                  color: "#fff",
+                }}
+              >
+                <i className="fas fa-pencil-alt fa-lg" />
+              </button>
+            ),
+            preview: (
+              <button
+                onClick={() => handlePreviewClick(row)}
+                className="course-manage-btn btn-info"
+                style={{
+                  backgroundColor: "#5bc0de",
+                  border: "none",
+                  color: "#fff",
+                }}
+              >
+                <i className="fas fa-eye fa-lg" />
+              </button>
+            ),
+          }
+      );
 
   const toggleColumn = (key, required = false) => {
     if (required) setColumnsReq((prev) => ({ ...prev, [key]: !prev[key] }));
     else setColumns((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  if (isLoading)
+    return (
+      <div>
+        <LoadingAnimation />
+      </div>
+    );
+  if (isError)
+    return (
+      <p style={{ color: "red" }}>
+        {error?.message || "Failed to load documents"}
+      </p>
+    );
+
   return (
     <div>
-      <Header headerDescription="Viewing the uploaded documents by Lennard Wigbers" />
-
+      <Header
+        headerDescription="Viewing the uploaded documents by Lennard Wigbers"
+        buttons={[
+          {
+            text: "Back to Applicant view",
+            onClick: handleBack,
+            type: "button",
+            bgColor: "#337AB7",
+            style: { width: "250px" },
+          },
+        ]}
+      ></Header>
       {/* Pending Review */}
       <div style={{ maxWidth: "1250px", margin: "0 auto" }}>
         <h2
@@ -256,58 +474,7 @@ const UploadedDocuments = () => {
         >
           Documents pending review
         </h2>
-        {/*    <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "10px",
-            marginBottom: "20px",
-          }}
-        >
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search..."
-            className="dynamic-input-element"
-            style={{ width: "300px" }}
-          />
-          <button
-            className="course-manage-btn course-manage-btn-primary"
-            style={{ width: "50px" }}
-          >
-            <i className="fas fa-search fa-lg" />
-          </button>
-          <div style={{ position: "relative" }}>
-            <button
-              onClick={() => setShowDropdown((prev) => !prev)}
-              className="btn btn-secondary dropdown-toggle"
-              style={{ width: "45px" }}
-            >
-              <i className="fas fa-caret-down fa-lg" />
-            </button>
-            {showDropdown && (
-              <ul
-                className="dropdown-menu"
-                style={{ padding: "10px", width: "200px" }}
-              >
-                {Object.keys(columns).map((key) => (
-                  <label
-                    key={key}
-                    style={{ display: "block", margin: "5px 0" }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={columns[key]}
-                      onChange={() => toggleColumn(key)}
-                      style={{ marginRight: "8px" }}
-                    />
-                    {key.charAt(0).toUpperCase() + key.slice(1)}
-                  </label>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>*/}
+
         <DynamicTable
           columns={Object.entries(columns)
             .filter(([, v]) => v)
@@ -315,97 +482,13 @@ const UploadedDocuments = () => {
               label: field.charAt(0).toUpperCase() + field.slice(1),
               field,
             }))}
-          rows={buildRows(pendingDocs, false)}
+          rows={uploadedDocsRows}
           tableWidth="1500px"
           page={page}
           sortable
         />
       </div>
 
-      {/* Required Documents */}
-      <div
-        style={{
-          maxWidth: "1250px",
-          margin: "50px auto",
-          marginBottom: "300px",
-        }}
-      >
-        <h2
-          style={{
-            textAlign: "center",
-            color: "#31708f",
-            fontWeight: "bold",
-            marginBottom: "20px",
-          }}
-        >
-          Documents required depending on the application
-        </h2>
-        {/* <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: "10px",
-            marginBottom: "20px",
-          }}
-        >
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search..."
-            className="dynamic-input-element"
-            style={{ width: "300px" }}
-          />
-          <button
-            className="course-manage-btn course-manage-btn-primary"
-            style={{ width: "50px" }}
-          >
-            <i className="fas fa-search fa-lg" />
-          </button>
-          <div style={{ position: "relative" }}>
-            <button
-              onClick={() => setShowDropdown((prev) => !prev)}
-              className="btn btn-secondary dropdown-toggle"
-              style={{ width: "45px" }}
-            >
-              <i className="fas fa-caret-down fa-lg" />
-            </button>
-            {showDropdown && (
-              <ul
-                className="dropdown-menu"
-                style={{ padding: "10px", width: "200px" }}
-              >
-                {Object.keys(columnsReq).map((key) => (
-                  <label
-                    key={key}
-                    style={{ display: "block", margin: "5px 0" }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={columnsReq[key]}
-                      onChange={() => toggleColumn(key, true)}
-                      style={{ marginRight: "8px" }}
-                    />
-                    {key.charAt(0).toUpperCase() + key.slice(1)}
-                  </label>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>*/}
-
-        <DynamicTable
-          columns={Object.entries(columnsReq)
-            .filter(([, v]) => v)
-            .map(([field]) => ({
-              label: field.charAt(0).toUpperCase() + field.slice(1),
-              field,
-            }))}
-          rows={buildRows(requiredDocs, true)}
-          tableWidth="1500px"
-          page={page}
-          sortable
-        />
-      </div>
       <div style={{ height: "200px" }} />
       {/* Edit Modal */}
       <EditDocumentModal

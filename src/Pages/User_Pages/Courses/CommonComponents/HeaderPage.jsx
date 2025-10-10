@@ -6,6 +6,8 @@ import { useAuth } from "../../../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useLogout } from "../../../../Hooks/useAuth";
 import { useToastError } from "../../../../contexts/ToastErrorContext";
+import { faUser } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const HeaderPage = ({
   headerText,
@@ -15,7 +17,10 @@ const HeaderPage = ({
   hideLogout,
   backPath,
 }) => {
-  const { logout: authLogout } = useAuth();
+  const userFirstName = sessionStorage.getItem("firstname") || "User"; // Fallback to "User" if not available
+  const userLastName = sessionStorage.getItem("lastname") || "";
+  const { logout: authLogout, user } = useAuth();
+
   const { t, i18n } = useTranslation();
   const { changeLanguage } = useAuth();
 
@@ -51,9 +56,22 @@ const HeaderPage = ({
     }
   };
 
+  const userIconStyle = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#337AB7",
+    borderRadius: "100px",
+    padding: "12px",
+    color: "#fff",
+    fontSize: "20px",
+    fontWeight: "bold",
+    marginLeft: "10px",
+  };
+
   const iconButtonStyle = {
     background: "transparent",
-    border: "1px solid rgba(0,0,0,0.2)",
+    border: "3.5px solid black",
     borderRadius: "50%",
     width: "44px",
     height: "44px",
@@ -69,14 +87,49 @@ const HeaderPage = ({
   return (
     <div className="header-text">
       <div className="info-text">
+        {user && (
+          <div
+            className="user-info"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              marginRight: "30px",
+            }}
+          >
+            <div
+              style={{
+                ...userIconStyle,
+                fontSize: "24px",
+                padding: "12px",
+                marginLeft: "15px",
+                marginRight: "10px",
+              }}
+            >
+              <FontAwesomeIcon icon={faUser} />
+            </div>
+            <span
+              style={{
+                fontSize: "30px",
+                fontWeight: "bold",
+                marginLeft: "10px",
+                color: "#fff",
+              }}
+            >
+              {userFirstName}, {userLastName}
+            </span>
+          </div>
+        )}
         {homeButton && (
           <button
             type="button"
             onClick={handleBack}
             aria-label={t("BACK") || "Zurück"}
-            style={{...iconButtonStyle}}
+            style={{ ...iconButtonStyle, padding: "10px" }}
           >
-            <i className="fas fa-arrow-left fa-lg" aria-hidden="true"></i>
+            <i
+              className="fas fa-arrow-left fa-lg bold-icon"
+              aria-hidden="true"
+            ></i>
           </button>
         )}
         {homeButton && (
@@ -85,9 +138,9 @@ const HeaderPage = ({
             className="home-icon-button"
             onClick={handleClick}
             aria-label="Home"
-            style={{...iconButtonStyle}}
+            style={{ ...iconButtonStyle, padding: "10px" }}
           >
-            <i className="fas fa-home fa-lg" aria-hidden="true"></i>
+            <i className="fas fa-home fa-lg bold-icon" aria-hidden="true"></i>
           </button>
         )}
         {/* Render header text if present */}

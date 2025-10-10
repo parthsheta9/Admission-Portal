@@ -5,12 +5,11 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    // Initialize from sessionStorage
     const savedUser = sessionStorage.getItem("user");
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
 
   useEffect(() => {
     const handleUserUpdated = (event) => {
@@ -22,7 +21,6 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
     };
 
-    // Listening the storage changes from axios interceptor
     window.addEventListener("userUpdated", handleUserUpdated);
     window.addEventListener("forceLogout", handleForceLogout);
 
@@ -33,38 +31,26 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (data) => {
-    const userData = {
-      id: data.id,
-      role: data.role,
-    };
+    const userData = { id: data.id, role: data.role };
     setUser(userData);
-    console.log(userData);
     sessionStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {
     setUser(null);
     sessionStorage.removeItem("user");
+    localStorage.clear();
   };
 
-  const changeLanguage = (lng) => {
-    i18n.changeLanguage(lng);
-  };
+  const changeLanguage = (lng) => i18n.changeLanguage(lng);
 
-  const value = {
-    user,
-    login,
-    logout,
-    changeLanguage,
-  };
+  const value = { user, login, logout, changeLanguage };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
-  }
+  if (!context) throw new Error("useAuth must be used within AuthProvider");
   return context;
 };

@@ -56,6 +56,8 @@ const ProfileBearbeiten = ({ userId }) => {
   });
 
   const methods = useForm({
+    mode: "onChange",
+    reValidateMode: "onChange",
     defaultValues: {
       gender: "",
       country_of_birth_id: "",
@@ -121,9 +123,7 @@ const ProfileBearbeiten = ({ userId }) => {
 
       // Ensure at least one grading system is selected
       if (!gradeGerman && !gradeNumerical && !gradeOther) {
-        showError(
-          `${t('GRADE_SELECTED')} ${index + 1}.`
-        );
+        showError(`${t("GRADE_SELECTED")} ${index + 1}.`);
         return false;
       }
 
@@ -134,18 +134,14 @@ const ProfileBearbeiten = ({ userId }) => {
         gradeOther,
       ].filter(Boolean).length;
       if (gradingSystemsSelected > 1) {
-        showError(
-          `${t('GRADE_ONLY_ONE')} ${index + 1}.`
-        );
+        showError(`${t("GRADE_ONLY_ONE")} ${index + 1}.`);
         return false;
       }
 
       // Ensure completeness of numerical grading details
       if (gradeNumerical) {
         if (!gradeNumericalBest || !gradeNumericalMin) {
-          showError(
-            `${t('GRADE_INCOMPLETE')} ${index + 1}.`
-          );
+          showError(`${t("GRADE_INCOMPLETE")} ${index + 1}.`);
           return false;
         }
         if (
@@ -153,15 +149,11 @@ const ProfileBearbeiten = ({ userId }) => {
           isNaN(gradeNumericalBest) ||
           isNaN(gradeNumericalMin)
         ) {
-          showError(
-            `${t('GRADE_NUMERIC_INVALID')} ${index + 1}.`
-          );
+          showError(`${t("GRADE_NUMERIC_INVALID")} ${index + 1}.`);
           return false;
         }
         if (gradeNumericalBest <= gradeNumericalMin) {
-          showError(
-            `${t('GRADE_NUMERIC_WRONG')} ${index + 1}.`
-          );
+          showError(`${t("GRADE_NUMERIC_WRONG")} ${index + 1}.`);
           return false;
         }
       }
@@ -169,9 +161,7 @@ const ProfileBearbeiten = ({ userId }) => {
       // Ensure completeness of alphabetic grading details
       if (gradeOther) {
         if (!gradeOtherBest || !gradeOtherMin) {
-          showError(
-            `${t('GRADE_INCOMPLETE')} ${index + 1}.`
-          );
+          showError(`${t("GRADE_INCOMPLETE")} ${index + 1}.`);
           return false;
         }
       }
@@ -197,6 +187,8 @@ const ProfileBearbeiten = ({ userId }) => {
     setValue("gender", genderUIValue);
 
     if (applicantPersonalDataResponse?.data) {
+      sessionStorage.setItem("firstname", PersonalData.firstname);
+      sessionStorage.setItem("lastname", PersonalData.lastname);
       setValue("firstname", PersonalData.firstname || "");
       setValue("lastname", PersonalData.lastname || "");
       setValue("gender", genderUIValue);
@@ -258,6 +250,35 @@ const ProfileBearbeiten = ({ userId }) => {
   };
 
   const onSubmit = (data) => {
+    const studyDegrees = data.study_degrees;
+    let isValid = true;
+
+    studyDegrees.forEach((degree, index) => {
+      if (
+        !degree.university_id ||
+        !degree.university_country_id ||
+        !degree.type
+      ) {
+        showError(`${t("UNI_DATA_MISSING")}`);
+        isValid = false;
+      }
+
+      if (!degree.finished_degree || !degree.credits) {
+        showError(`${t("FINISHED_DEGREE_ERROR")} `);
+        isValid = false;
+      }
+    });
+
+    if (!isValid) {
+      return;
+    }
+
+    // Check if any other form validation errors exist
+    if (Object.keys(errors).length > 0) {
+      showValidationErrors();
+      return; // Stop submission if there are errors
+    }
+
     if (!validateGrades()) {
       return; // Prevent form submission if validation fails
     }
@@ -348,7 +369,7 @@ const ProfileBearbeiten = ({ userId }) => {
       },
     });
   };
-  
+
   if (isLoading) {
     return (
       <div>
