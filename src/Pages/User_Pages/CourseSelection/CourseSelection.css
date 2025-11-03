@@ -1,3 +1,4 @@
+/* Base styles */
 .nav-course-selection {
   display: flex;
   gap: 30px;
@@ -34,15 +35,23 @@
 .nav-element:hover::after {
   transform: translateX(-50%) scaleX(1);
 }
+
 .course-table {
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 0 15px;
 }
 
 .table {
-  width: 1370px;
-  height: 270px;
+  height: auto;
+  min-height: 270px;
+  max-width: 1300px;
+  min-width: 70%;
+}
+
+.MuiTableContainer-root {
+  overflow-x: auto !important;
 }
 
 .statusApplication-btn {
@@ -70,11 +79,12 @@
   width: 35px;
   height: 35px;
 }
+
 .apply-btn {
   text-decoration: none;
-  display: flex; /* Use flexbox for centering */
-  justify-content: center; /* Horizontally center text */
-  align-items: center; /* Vertically center text */
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 120px;
   height: 40px;
   background-color: #5bc0de;
@@ -84,8 +94,8 @@
   border-radius: 4px;
   cursor: pointer;
   text-align: center;
-  box-sizing: border-box; /* Include padding and border in height/width */
-  padding: 0; /* Ensure no extra padding affects centering */
+  box-sizing: border-box;
+  padding: 0;
 }
 
 .table-metadata {
@@ -94,330 +104,120 @@
   justify-content: center;
   align-items: center;
 }
+
 .apply-btn-container {
   display: flex;
   justify-content: center;
 }
+
 .apply-btn-container button {
   font-size: 18px;
 }
 
-/* Base styles remain the same */
-.nav-course-selection {
-  display: flex;
-  gap: 30px;
-  font-size: 20px;
-}
-
-.course-container {
-  margin: 20px;
-}
-
-.nav-element {
-  text-decoration: none;
-  position: relative;
-  display: inline-block;
-  color: white;
-  overflow: hidden;
-  font-size: 22px;
-  padding-bottom: 3px;
-}
-
-.nav-element::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 100%;
-  height: 14px;
-  background-color: white;
-  transform: translateX(-50%) scaleX(0);
-  transform-origin: center;
-  transition: transform 0.3s ease;
-}
-
-.nav-element:hover::after {
-  transform: translateX(-50%) scaleX(1);
-}
-
-.course-table {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* Mobile view styles - Clean & Beautiful */
+.mobile-courses-container {
   padding: 0 15px;
 }
 
-.table {
-  height: auto;
-  min-height: 270px;
-  width: 100%;
-  min-width: 70%;
+.mobile-course-card {
+  background: #fff;
+  border: 1px solid white;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Ensure table container allows horizontal scroll */
-.MuiTableContainer-root {
-  overflow-x: auto !important;
+.mobile-course-card .course-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 15px 0;
+  color: #212529;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 10px;
 }
 
-/* Large Screens (1400px and below) */
-@media screen and (max-width: 1400px) {
-  .table {
-    width: 100%;
-  }
+.mobile-course-card .course-details {
+  margin-bottom: 15px;
 }
 
-/* Medium Screens (992px and below) */
-@media screen and (max-width: 992px) {
-  .nav-element {
-    font-size: 22px;
+.mobile-course-card .detail-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.mobile-course-card .detail-row:last-child {
+  border-bottom: none;
+}
+
+.mobile-course-card .label {
+  font-weight: 600;
+  color: #495057;
+}
+
+.mobile-course-card .value {
+  font-weight: 500;
+  color: #212529;
+}
+
+.mobile-course-card .section-header {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 15px 0 8px 0;
+  color: #495057;
+}
+
+.mobile-course-card .page-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.mobile-course-card .page-btn {
+  min-width: 60px !important;
+  padding: 6px 10px !important;
+  font-size: 14px !important;
+  border-radius: 6px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+.mobile-course-card .apply-btn-mobile {
+  min-height: 40px !important;
+  border-radius: 6px !important;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 699px) {
+  .mobile-course-card {
+    padding: 15px;
+    margin-bottom: 15px;
   }
 
-  .table-metadata {
-    font-size: 16px !important;
-  }
-
-  .apply-btn {
-    width: 90px;
-    height: 30px;
+  .mobile-course-card .course-title {
     font-size: 16px;
-  }
-}
-
-/* Tablet Screens (768px and below) */
-@media screen and (max-width: 768px) {
-  .nav-course-selection {
-    gap: 15px;
-    font-size: 22px;
-    flex-wrap: wrap;
-    justify-content: center;
+    padding-bottom: 8px;
   }
 
-  .nav-element {
-    font-size: 22px;
+  .mobile-course-card .detail-row {
+    font-size: 13px;
+    padding: 4px 0;
   }
 
-  .course-table {
-    padding: 0 10px;
-  }
-
-  .table-metadata {
-    font-size: 14px !important;
-    padding: 10px !important;
-  }
-
-  .MuiTableCell-root {
-    padding: 8px !important;
-    font-size: 14px !important;
-  }
-
-  .apply-btn {
-    width: 80px;
-    height: 28px;
-    font-size: 14px;
-  }
-
-  .glyphicon {
-    width: 28px;
-    height: 28px;
-  }
-}
-
-/* Base styles remain the same */
-.nav-course-selection {
-  display: flex;
-  gap: 30px;
-  font-size: 20px;
-}
-
-.course-container {
-  margin: 20px;
-}
-
-.nav-element {
-  text-decoration: none;
-  position: relative;
-  display: inline-block;
-  color: white;
-  overflow: hidden;
-  font-size: 22px;
-  padding-bottom: 3px;
-}
-
-.nav-element::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 100%;
-  height: 2px;
-  background-color: white;
-  transform: translateX(-50%) scaleX(0);
-  transform-origin: center;
-  transition: transform 0.3s ease;
-}
-
-.nav-element:hover::after {
-  transform: translateX(-50%) scaleX(1);
-}
-
-/* Updated table container styles */
-.course-table {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  overflow-x: auto;
-  padding: 0 15px;
-  box-sizing: border-box;
-  margin: 0;
-}
-
-.table {
-  width: 100%;
-  max-width: 1370px;
-  min-height: 270px;
-}
-
-/* Ensure table container allows horizontal scroll */
-.MuiTableContainer-root {
-  overflow-x: auto !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Large screens styles remain the same... */
-
-/* Medium screens styles remain the same... */
-
-/* Updated Mobile Screens (650px and below) */
-@media screen and (max-width: 650px) {
-  .course-container {
-    margin: 10px 0;
-    width: 100%;
-  }
-
-  .nav-course-selection {
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 0 10px;
-  }
-
-  .nav-element {
-    font-size: 14px;
-    width: 100%;
-    text-align: center;
-  }
-
-  .course-table {
-    padding: 0;
-    width: 100vw;
-    max-width: 100vw;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    margin: 0;
-  }
-
-  /* Make table container scrollable */
-  .MuiTableContainer-root {
-    width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  /* Ensure table takes minimum width needed */
-  .MuiTable-root {
-    min-width: 500px !important;
-    margin: 0 !important;
-  }
-
-  .table-metadata {
+  .mobile-course-card .page-btn {
+    min-width: 50px !important;
+    padding: 4px 8px !important;
     font-size: 12px !important;
-    padding: 8px !important;
-    white-space: nowrap;
   }
 
-  .MuiTableCell-root {
-    padding: 6px !important;
-    font-size: 12px !important;
-    white-space: nowrap;
-  }
-
-  .apply-btn {
-    width: 70px;
-    height: 26px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  .glyphicon {
-    width: 24px;
-    height: 24px;
-  }
-}
-
-/* Updated Very Small Screens (500px and below) */
-@media screen and (max-width: 500px) {
-  body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    overflow-x: hidden;
-  }
-
-  .course-container {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-  }
-
-  .course-table {
-    padding: 0;
-    margin: 0;
-    width: 100%;
-  }
-
-  .MuiTableContainer-root {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-  }
-
-  .MuiTable-root {
-    min-width: 450px !important;
-    margin: 0 !important;
-  }
-
-  .table-metadata {
-    font-size: 11px !important;
-    padding: 4px !important;
-  }
-
-  .MuiTableCell-root {
-    padding: 4px !important;
-    font-size: 11px !important;
-  }
-
-  .apply-btn {
-    width: 60px;
-    height: 24px;
-    font-size: 11px;
-    padding: 0;
-  }
-
-  .glyphicon {
-    width: 20px;
-    height: 20px;
-  }
-
-  /* Adjust header page for smaller screens */
-  .header-page {
-    padding: 0 5px;
-    width: 100%;
-    box-sizing: border-box;
+  .mobile-course-card .apply-btn-mobile {
+    font-size: 14px !important;
+    padding: 8px 12px !important;
   }
 }

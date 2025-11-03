@@ -1,9 +1,9 @@
 /* Large screens (default) */
 .header-container {
-  width: 100%;
   background-color: #13306a;
   height: 200px;
   display: flex;
+  max-width: 100%;
   justify-content: space-between;
   align-items: center;
   padding: 0 5%;

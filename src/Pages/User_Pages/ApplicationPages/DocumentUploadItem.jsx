@@ -13,6 +13,7 @@ function DocumentUploadItem({
   mandatory,
   missingDocs,
   askExisting,
+  progress = 0,
   t,
 }) {
   const { getRootProps, getInputProps } = useDropzone({
@@ -68,35 +69,31 @@ function DocumentUploadItem({
         }}
       >
         {/* Title & Info Icon */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "left",
-            gap: "8px",
-            position: "relative", // Important for positioning the tooltip
-          }}
-        >
-          <p style={{ fontSize: "28px", fontWeight: "bold" }}>{doc.label}</p>
-          {mandatory && (
-            <span
-              style={{
-                color: "red",
-                marginLeft: "8px",
-                fontSize: "24px",
-                fontWeight: "bold",
-              }}
-            >
-              *
-            </span>
-          )}
+        <div className="header-docupload">
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <p style={{ fontSize: "28px", fontWeight: "bold" }}>{doc.label}</p>
+            {mandatory && (
+              <span
+                style={{
+                  color: "red",
+                  marginLeft: "8px",
+                  fontSize: "24px",
+                  fontWeight: "bold",
+                  marginTop: "20px",
+                  margin: "10px 20px 0px 10px",
+                }}
+              >
+                *
+              </span>
+            )}
+          </div>
+
           <div
             style={{ marginTop: "8px", position: "relative" }}
             onMouseEnter={() => setShowTooltip(true)}
             onMouseLeave={() => setShowTooltip(false)}
           >
             <img src={InfoImage} width="30" height="30" alt="Info" />
-
             {/* Tooltip that appears on hover */}
             {showTooltip && (
               <div
@@ -172,15 +169,15 @@ function DocumentUploadItem({
               style={{
                 fontSize: "24px",
                 padding: "20px",
-                width: "100%",
+                width: "95%",
                 backgroundColor: "#f1f1f1",
                 textAlign: "center",
                 borderRadius: "8px",
                 border: "1px solid #ced4da",
                 cursor: "pointer",
                 display: "inline-block",
-                wordBreak: "break-word", // This ensures long file names don't overflow
-                minHeight: "60px", // Ensure proper height
+                wordBreak: "break-word",
+                minHeight: "40px",
               }}
             >
               {fileName ? fileName : t("NO_FILE_CHOSEN")}
@@ -191,9 +188,48 @@ function DocumentUploadItem({
             </p>
           </div>
         )}
-        {isUploading && (
-          <div style={{ marginTop: "20px" }}>
-            <CircularProgress size={30} />
+        {/* Upload Progress */}
+        {progress > 0 && progress < 100 && (
+          <div
+            style={{
+              width: "100%",
+              backgroundColor: "#f1f1f1",
+              borderRadius: "6px",
+              marginTop: "10px",
+              height: "20px",
+              position: "relative",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                height: "100%",
+                width: `${progress}%`,
+                backgroundColor: "#5cb85c",
+                transition: "width 0.3s ease",
+              }}
+            />
+            <span
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+                color: "#333",
+                fontSize: "14px",
+                fontWeight: "bold",
+              }}
+            >
+              {progress}%
+            </span>
+          </div>
+        )}
+
+        {progress === 100 && (
+          <div
+            style={{ marginTop: "10px", color: "#5cb85c", fontWeight: "bold" }}
+          >
+            ✅ {t("UPLOAD_COMPLETE") || "Upload complete"}
           </div>
         )}
       </div>

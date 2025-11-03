@@ -2,13 +2,7 @@ import React, { useState, useEffect } from "react";
 import PersonalData from "./PersonalData";
 import DegreeData from "./DegreeData";
 import CertificateData from "./CertificateData";
-import {
-  useForm,
-  FormProvider,
-  useFieldArray,
-  Controller,
-} from "react-hook-form";
-import { toast, ToastContainer } from "react-toastify";
+import { useForm, FormProvider, useFieldArray } from "react-hook-form";
 import "react-toastify/dist/ReactToastify.css";
 import "./ProfileBearbeiten.css";
 import { useTranslation } from "react-i18next";
@@ -22,13 +16,11 @@ import {
 } from "../../../Apis/User_Apis/ApplicantData_APIs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToastError } from "../../../contexts/ToastErrorContext";
-import { useAuth } from "../../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { useLogout } from "../../../Hooks/useAuth";
+import "./ProfileBearbeiten.css";
 
 const ProfileBearbeiten = ({ userId }) => {
   const { t, i18n } = useTranslation();
-  const { logout: authLogout } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -56,7 +48,7 @@ const ProfileBearbeiten = ({ userId }) => {
   });
 
   const methods = useForm({
-    mode: "onChange",
+    mode: "onSubmit",
     reValidateMode: "onChange",
     defaultValues: {
       gender: "",
@@ -167,7 +159,7 @@ const ProfileBearbeiten = ({ userId }) => {
       }
     }
 
-    return true; // ✅ All validations passed
+    return true;
   };
 
   useEffect(() => {
@@ -242,6 +234,13 @@ const ProfileBearbeiten = ({ userId }) => {
   const showError = (message) => {
     showToastError(message);
   };
+  const scrollToError = (errors) => {
+    const firstErrorField = Object.keys(errors)[0];
+    if (!firstErrorField) return;
+    const el = document.querySelector(`[name="${firstErrorField}"]`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    showToastError(t("REQUIRED_FIELDS"));
+  };
 
   const showValidationErrors = () => {
     Object.entries(errors).forEach(([key, value]) => {
@@ -252,22 +251,6 @@ const ProfileBearbeiten = ({ userId }) => {
   const onSubmit = (data) => {
     const studyDegrees = data.study_degrees;
     let isValid = true;
-
-    studyDegrees.forEach((degree, index) => {
-      if (
-        !degree.university_id ||
-        !degree.university_country_id ||
-        !degree.type
-      ) {
-        showError(`${t("UNI_DATA_MISSING")}`);
-        isValid = false;
-      }
-
-      if (!degree.finished_degree || !degree.credits) {
-        showError(`${t("FINISHED_DEGREE_ERROR")} `);
-        isValid = false;
-      }
-    });
 
     if (!isValid) {
       return;
@@ -330,7 +313,13 @@ const ProfileBearbeiten = ({ userId }) => {
           ? parseInt(degree.matriculation_number, 10)
           : null,
         credits: degree.credits ? parseInt(degree.credits, 10) : null,
-        credits_other_university: degree.credits_other_university || "",
+        credits_other_university:
+          degree.credits_other_university === "Yes"
+            ? true
+            : degree.credits_other_university === "No"
+            ? false
+            : null,
+
         grade_german: degree.grade_german
           ? degree.grade_german.replace(".", ",")
           : null, // Keep German format
@@ -382,7 +371,10 @@ const ProfileBearbeiten = ({ userId }) => {
     return <div>There is an Error</div>;
   }
   return (
-    <div>
+    <div
+      className="profilebearbeiten-container"
+      style={{ width: "100%", boxSizing: "border-box", overflow: "hidden" }}
+    >
       <HeaderPage
         headerText={t("MASTERPORTAL_HEADER")}
         homeButton={true}
@@ -391,7 +383,7 @@ const ProfileBearbeiten = ({ userId }) => {
 
       <FormProvider {...methods}>
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <form onSubmit={methods.handleSubmit(onSubmit)}>
+          <form onSubmit={methods.handleSubmit(onSubmit, scrollToError)}>
             <PersonalData
               isReadOnly={false}
               sec_heading={t("PERSONAL_DATA")}
@@ -430,8 +422,39 @@ const ProfileBearbeiten = ({ userId }) => {
                   style={{ height: "5px", margin: "40px 0px 40px 0px" }}
                   className="subtle-line"
                 ></div>
-                {index !== 0 && (
+
+                <div className="addStudyDegree-btn-container">
+                  {index !== 0 && (
+                    <div
+                      className="mobile-add-studyDegree "
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        marginTop: "30px",
+                        marginBottom: "30px",
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="dynamic-input-btn delete-btn"
+                        style={{
+                          margin: "30px 65px 0px 40px",
+                          height: "50px",
+                          width: "420px",
+                          fontSize: "22px",
+                          height: "100%",
+                          padding: "20px",
+                        }}
+                        onClick={() => remove(index)}
+                      >
+                        {t("DELETE_STUDY_DEGREE")}
+                      </button>
+                    </div>
+                  )}
+
                   <div
+                    className="mobile-add-studyDegree"
                     style={{
                       display: "flex",
                       justifyContent: "center",
@@ -442,67 +465,45 @@ const ProfileBearbeiten = ({ userId }) => {
                   >
                     <button
                       type="button"
-                      className="dynamic-input-btn delete-btn"
+                      className="add-center-btn dynamic-input-btn add-Study-btn"
                       style={{
                         margin: "30px 65px 0px 40px",
                         height: "50px",
                         width: "420px",
                         fontSize: "22px",
+                        height: "100%",
+                        padding: "20px",
                       }}
-                      onClick={() => remove(index)}
+                      onClick={() =>
+                        append({
+                          university_id: "",
+                          university_city: "",
+                          university_country_id: "",
+                          university_type: "",
+                          university_type_other: "",
+                          degree_type: "",
+                          degree_type_other: "",
+                          university_other: "",
+                          study_program_name: "",
+                          finished_degree: "No",
+                          finished_thesis: "No",
+                          finished_certificate: "No",
+                          further_degrees_yes: "",
+                          credits: "",
+                          credits_other_university: "",
+                          grade_german: "",
+                          grade_numerical: "",
+                          grade_numerical_best: "",
+                          grade_numerical_min: "",
+                        })
+                      }
                     >
-                      {t("DELETE_STUDY_DEGREE")}
+                      {t("ADD_STUDY_DEGREE")}
                     </button>
                   </div>
-                )}
+                </div>
               </div>
             ))}
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                marginTop: "30px",
-                marginBottom: "30px",
-              }}
-            >
-              <button
-                type="button"
-                className="dynamic-input-btn"
-                style={{
-                  margin: "30px 65px 0px 40px",
-                  height: "50px",
-                  width: "420px",
-                  fontSize: "22px",
-                }}
-                onClick={() =>
-                  append({
-                    university_id: "",
-                    university_city: "",
-                    university_country_id: "",
-                    university_type: "",
-                    university_type_other: "",
-                    degree_type: "",
-                    degree_type_other: "",
-                    university_other: "",
-                    study_program_name: "",
-                    finished_degree: "No",
-                    finished_thesis: "No",
-                    finished_certificate: "No",
-                    further_degrees_yes: "",
-                    credits: "",
-                    credits_other_university: "",
-                    grade_german: "",
-                    grade_numerical: "",
-                    grade_numerical_best: "",
-                    grade_numerical_min: "",
-                  })
-                }
-              >
-                {t("ADD_STUDY_DEGREE")}
-              </button>
-            </div>
 
             <div className="center-button">
               <button

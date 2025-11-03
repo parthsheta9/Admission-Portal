@@ -10,6 +10,7 @@ import {
 } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { useAuth } from "../../../contexts/AuthContext";
 import StatusBadge from "./StatusBadge";
+import FinalDecisionBadge from "./FinalDecisionBadge";
 
 const BEWERBUNGSVERWALTUNG = () => {
   const [search, setSearch] = useState("");
@@ -77,7 +78,6 @@ const BEWERBUNGSVERWALTUNG = () => {
     keepPreviousData: true,
   });
 
-  // map API -> table rows
   useEffect(() => {
     const apps = applications?.data;
     if (!Array.isArray(apps) || apps.length === 0) {
@@ -100,9 +100,14 @@ const BEWERBUNGSVERWALTUNG = () => {
             size="lg"
           />
         ),
-
         missing_credits: r.missing_credits ?? "—",
-        current_decision: r.current_decision ?? "—",
+        current_decision: (
+          <FinalDecisionBadge
+            decision={r.final_decision}
+            size="lg"
+            showIcon={true}
+          />
+        ),
         nationality: r.nationality ?? "—",
         internal: r.internal ?? "—",
         last_edited: r.last_edited
@@ -256,14 +261,14 @@ const BEWERBUNGSVERWALTUNG = () => {
             onClick: handleChooseClick,
             type: "button",
             bgColor: "#5Bc0DE",
-            style: { width: "150px" },
+            style: { width: "150px", height: "60px" },
           },
         ]}
       >
         <select
           className="dynamic-input-element"
           onChange={(e) => setSelectedProgram(e.target.value)}
-          style={{ width: "100%", minWidth: "500px" }}
+          style={{ width: "100%", minWidth: "500px", height: "60px" }}
           value={selectedProgram}
         >
           <option value="">Bitte Studiengang auswählen</option>
@@ -276,7 +281,7 @@ const BEWERBUNGSVERWALTUNG = () => {
         <select
           className="dynamic-input-element"
           onChange={(e) => setSelectedSemester(e.target.value)}
-          style={{ width: "100%", minWidth: "400px" }}
+          style={{ width: "100%", minWidth: "400px", height: "60px" }}
           value={selectedSemester}
         >
           <option value="">Bitte Semester auswählen</option>

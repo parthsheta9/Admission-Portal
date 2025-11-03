@@ -8,6 +8,7 @@ import Page1 from "./ApplicationPages/Page1";
 import Page2 from "./ApplicationPages/Page2";
 import Page3 from "./ApplicationPages/Page3";
 import Page4 from "./ApplicationPages/Page4";
+
 import ExtraDocs from "./ApplicationPages/ExtraDocs";
 import { useToastError } from "../../contexts/ToastErrorContext";
 import { useTranslation } from "react-i18next";

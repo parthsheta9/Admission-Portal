@@ -5,7 +5,13 @@ import { useTranslation } from "react-i18next";
 import { useCountryData } from "../../../contexts/CountryData";
 
 const StudyData = ({ index }) => {
-  const { register, control, watch, errors, setValue } = useFormContext();
+  const {
+    register,
+    control,
+    watch,
+    formState: { errors },
+    setValue,
+  } = useFormContext();
   const { t } = useTranslation();
 
   // Use useWatch to get current values of this study degree
@@ -56,7 +62,9 @@ const StudyData = ({ index }) => {
                   : ""
               }`}
               id={`study_degrees.${index}.maximum_credits`}
-              {...register(`study_degrees.${index}.maximum_credits`)}
+              {...register(`study_degrees.${index}.maximum_credits`, {
+                required: t("REQUIRED_FIELD"),
+              })}
               placeholder="Maximum Credits"
               style={{ width: "100%", height: "50px" }}
             />
@@ -72,8 +80,15 @@ const StudyData = ({ index }) => {
           </label>
           <select
             id={`study_degrees.${index}.finished_degree`}
-            {...register(`study_degrees.${index}.finished_degree`)}
+            {...register(`study_degrees.${index}.finished_degree`, {
+              required: t("REQUIRED_FIELD"),
+            })}
             value={studyDegree?.finished_degree || ""}
+            className={` ${
+              errors?.study_degrees?.[index]?.finished_degree
+                ? "invalid-input"
+                : ""
+            }`}
             onChange={(e) => {
               const val = e.target.value;
               setValue(`study_degrees.${index}.finished_degree`, val, {
@@ -120,9 +135,16 @@ const StudyData = ({ index }) => {
             oder aus dem Ausland anerkennen lassen?
           </label>
           <select
+            className={` ${
+              errors?.study_degrees?.[index]?.credits_other_university
+                ? "invalid-input"
+                : ""
+            }`}
             style={{ width: "100%", height: "50px" }}
             id={`study_degrees.${index}.credits_other_university`}
-            {...register(`study_degrees.${index}.credits_other_university`)}
+            {...register(`study_degrees.${index}.credits_other_university`, {
+              required: t("REQUIRED_FIELD"),
+            })}
             defaultValue={studyDegree?.credits_other_university || ""}
           >
             <option value="" disabled hidden>
@@ -148,9 +170,16 @@ const StudyData = ({ index }) => {
                 {t("FINISHED_CERTIFICATE")}
               </label>
               <select
+                className={` ${
+                  errors?.study_degrees?.[index]?.finished_certificate
+                    ? "invalid-input"
+                    : ""
+                }`}
                 style={{ width: "100%", height: "50px" }}
                 id={`study_degrees.${index}.finished_certificate`}
-                {...register(`study_degrees.${index}.finished_certificate`)}
+                {...register(`study_degrees.${index}.finished_certificate`, {
+                  required: t("REQUIRED_FIELD"),
+                })}
                 defaultValue={studyDegree?.finished_certificate || ""}
               >
                 <option value="">{t("PLEASE_SELECT")}</option>
@@ -179,9 +208,16 @@ const StudyData = ({ index }) => {
                 {t("FINISHED_THESIS")}
               </label>
               <select
+                className={` ${
+                  errors?.study_degrees?.[index]?.finished_thesis
+                    ? "invalid-input"
+                    : ""
+                }`}
                 style={{ width: "100%", height: "50px" }}
                 id={`study_degrees.${index}.finished_thesis`}
-                {...register(`study_degrees.${index}.finished_thesis`)}
+                {...register(`study_degrees.${index}.finished_thesis`, {
+                  required: t("REQUIRED_FIELD"),
+                })}
                 defaultValue={studyDegree?.finished_thesis || ""}
               >
                 <option value="" disabled hidden>
@@ -204,6 +240,11 @@ const StudyData = ({ index }) => {
                   {t("HOW_MANY_ECTS")}
                 </label>
                 <input
+                  className={` ${
+                    errors?.study_degrees?.[index]?.credits
+                      ? "invalid-input"
+                      : ""
+                  }`}
                   type="number"
                   onKeyDown={(e) => {
                     if (["e", "E", "+", "-"].includes(e.key)) {
@@ -214,7 +255,9 @@ const StudyData = ({ index }) => {
                     (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
                   }
                   id={`study_degrees.${index}.credits`}
-                  {...register(`study_degrees.${index}.credits`)}
+                  {...register(`study_degrees.${index}.credits`, {
+                    required: t("REQUIRED_FIELD"),
+                  })}
                   placeholder="ECTS Credits"
                   style={{ width: "100%", height: "50px" }}
                 />
@@ -230,6 +273,11 @@ const StudyData = ({ index }) => {
                   {t("HOW_MANY_CREDITS")}
                 </label>
                 <input
+                  className={` ${
+                    errors?.study_degrees?.[index]?.credits_non_ects
+                      ? "invalid-input"
+                      : ""
+                  }`}
                   type="number"
                   onKeyDown={(e) => {
                     if (["e", "E", "+", "-"].includes(e.key)) {
@@ -240,7 +288,9 @@ const StudyData = ({ index }) => {
                     (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
                   }
                   id={`study_degrees.${index}.credits_non_ects`}
-                  {...register(`study_degrees.${index}.credits_non_ects`)}
+                  {...register(`study_degrees.${index}.credits_non_ects`, {
+                    required: t("REQUIRED_FIELD"),
+                  })}
                   placeholder="Credits"
                   style={{ width: "100%", height: "50px" }}
                 />

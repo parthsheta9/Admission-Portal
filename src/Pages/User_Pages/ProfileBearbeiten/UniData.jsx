@@ -21,13 +21,6 @@ const UniData = ({
   } = useFormContext();
   const { t, i18n } = useTranslation();
 
-  const universityCountryError =
-    errors[`study_degrees.${index}.university_country_id`];
-  const universityTypeError = errors[`study_degrees.${index}.university_type`];
-  const typeError = errors[`study_degrees.${index}.type`];
-  const nameError = errors[`study_degrees.${index}.name`];
-  const universityIdError = errors[`study_degrees.${index}.university_id`];
-  const typeOtherError = errors[`study_degrees.${index}.type_other`];
   const [showDegreeOther, setShowDegreeOther] = useState(false);
   const [showCollegeTypeOther, setShowCollegeTypeOther] = useState(false);
   const [universityName, setUniversityName] = useState("");
@@ -119,7 +112,6 @@ const UniData = ({
     return h.includes(n);
   };
 
-  const input = universityName;
   const query = universityName.trim();
   const selectedCountryIdStr =
     selectedCountryId != null ? String(selectedCountryId) : "";
@@ -206,9 +198,13 @@ const UniData = ({
             {t("TYPE_DEGREE")} :
           </label>
           <select
-            className={`input input-design ${typeError ? "invalid-input" : ""}`}
+            className={` ${
+              errors?.study_degrees?.[index]?.type ? "invalid-input" : ""
+            }`}
             id={`study_degrees.${index}.type`}
-            {...register(`study_degrees.${index}.type`)}
+            {...register(`study_degrees.${index}.type`, {
+              required: t("REQUIRED_FIELD"),
+            })}
             onChange={(e) => {
               const val = e.target.value;
               setShowDegreeOther(val === "Other");
@@ -238,9 +234,11 @@ const UniData = ({
             <input
               type="text"
               id={`study_degrees.${index}.degree_type_other`}
-              {...register(`study_degrees.${index}.type_other`)}
+              {...register(`study_degrees.${index}.degree_type_other`, {
+                required: t("REQUIRED_FIELD"),
+              })}
               placeholder={t("WHICH")}
-              className={`input input-design ${
+              className={` ${
                 errors?.study_degrees?.[index]?.type_other
                   ? "invalid-input"
                   : ""
@@ -255,10 +253,14 @@ const UniData = ({
             {t("NAME_DEGREE")} :
           </label>
           <input
-            className={`input input-design ${nameError ? "invalid-input" : ""}`}
+            className={` ${
+              errors?.study_degrees?.[index]?.name ? "invalid-input" : ""
+            }`}
             type="text"
             id={`study_degrees.${index}.name`}
-            {...register(`study_degrees.${index}.name`)}
+            {...register(`study_degrees.${index}.name`, {
+              required: t("REQUIRED_FIELD"),
+            })}
             placeholder={t("NAME_DEGREE")}
             readOnly={isReadOnly}
           />
@@ -270,10 +272,14 @@ const UniData = ({
           </label>
           <select
             id={`study_degrees.${index}.university_country_id`}
-            className={`input input-design ${
-              universityCountryError ? "invalid-input" : ""
+            className={` ${
+              errors?.study_degrees?.[index]?.university_country_id
+                ? "invalid-input"
+                : ""
             }`}
-            {...register(`study_degrees.${index}.university_country_id`)}
+            {...register(`study_degrees.${index}.university_country_id`, {
+              required: t("REQUIRED_FIELD"),
+            })}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -295,8 +301,10 @@ const UniData = ({
             <input
               type="text"
               id={`study_degrees.${index}.university_id`}
-              className={`input input-design ${
-                universityIdError ? "invalid-input" : ""
+              className={` ${
+                errors?.study_degrees?.[index]?.university_id
+                  ? "invalid-input"
+                  : ""
               }`}
               value={universityName} // Use controlled value to show the name
               onChange={handleUniversityInputChange} // Update name on input change
@@ -334,11 +342,15 @@ const UniData = ({
                 {t("MATRICULATION")} :
               </label>
               <input
-                className="input-design"
                 type="number"
                 id={`study_degrees.${index}.matriculation_number`}
                 {...register(`study_degrees.${index}.matriculation_number`)}
                 placeholder={t("MATRICULATION_NUMBER")}
+                className={` ${
+                  errors?.study_degrees?.[index]?.matriculation_number
+                    ? "invalid-input"
+                    : ""
+                }`}
               />
 
               <label
@@ -348,11 +360,20 @@ const UniData = ({
                 Hochschulen oder aus dem Ausland anerkennen lassen?
               </label>
               <select
-                className="input-design"
                 type="number"
                 id={`study_degrees.${index}.credits_other_university`}
-                {...register(`study_degrees.${index}.credits_other_university`)}
+                {...register(
+                  `study_degrees.${index}.credits_other_university`,
+                  {
+                    required: t("REQUIRED_FIELD"),
+                  }
+                )}
                 placeholder={t("credits_other_university")}
+                className={` ${
+                  errors?.study_degrees?.[index]?.credits_other_university
+                    ? "invalid-input"
+                    : ""
+                }`}
               >
                 <option value="" disabled hidden>
                   {t("PLEASE_SELECT")}
@@ -371,14 +392,16 @@ const UniData = ({
           <input
             type="text"
             id={`study_degrees.${index}.university_city`}
-            className={`input input-design ${
+            {...register(`study_degrees.${index}.university_city`, {
+              required: t("REQUIRED_FIELD"),
+            })}
+            placeholder={t("PLACE_UNI")}
+            readOnly={isReadOnly}
+            className={` ${
               errors?.study_degrees?.[index]?.university_city
                 ? "invalid-input"
                 : ""
             }`}
-            {...register(`study_degrees.${index}.university_city`)}
-            placeholder={t("PLACE_UNI")}
-            readOnly={isReadOnly}
           />
         </div>
 
@@ -387,17 +410,19 @@ const UniData = ({
             {t("TYPE_UNI")}:
           </label>
           <select
-            className={`input input-design ${
-              errors?.study_degrees?.[index]?.university_type
-                ? "invalid-input"
-                : ""
-            }`}
             id={`study_degrees.${index}.university_type`}
-            {...register(`study_degrees.${index}.university_type`)}
+            {...register(`study_degrees.${index}.university_type`, {
+              required: t("REQUIRED_FIELD"),
+            })}
             onChange={(e) =>
               setShowCollegeTypeOther(e.target.value === "other")
             }
             disabled={isReadOnly}
+            className={` ${
+              errors?.study_degrees?.[index]?.university_type
+                ? "invalid-input"
+                : ""
+            }`}
           >
             <option value="" disabled hidden>
               {t("PLEASE_SELECT")}

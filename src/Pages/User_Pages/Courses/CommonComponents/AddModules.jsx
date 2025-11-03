@@ -115,14 +115,15 @@ const AddModules = ({ name }) => {
 
         return (
           <div className="dynamic-input" key={item.id}>
-            <input
-              className="dynamic-input-element"
-              placeholder={t("MODULE_NAME")}
-              {...register(`${name}[${index}].module_name`)}
-            />
-
+            <div style={{ marginRight: "20px" }}>
+              <input
+                className="dynamic-input-element"
+                placeholder={t("MODULE_NAME")}
+                {...register(`${name}[${index}].module_name`)}
+              />
+            </div>
             {/* University Input with Suggestions */}
-            <div style={{ position: "relative" }}>
+            <div style={{ position: "relative", marginRight: "20px" }}>
               <input
                 className="dynamic-input-element"
                 placeholder={t("UNI_NAME")}
@@ -157,42 +158,44 @@ const AddModules = ({ name }) => {
                 </ul>
               )}
             </div>
-
-            <input
-              type="number"
-              onKeyDown={(e) =>
-                ["e", "E", "+", "-"].includes(e.key) && e.preventDefault()
-              }
-              min="0"
-              className="dynamic-input-element"
-              placeholder={t("NO_OF_CREDITS")}
-              {...register(`${name}[${index}].credits`)}
-            />
-
-            {index === 0 ? (
-              <div />
-            ) : (
-              <button
-                type="button"
-                className="dynamic-input-element delete-btn"
-                style={{ cursor: "pointer" }}
-                onClick={() => {
-                  remove(index);
-                  setUniversityNames((prev) => {
-                    const updated = { ...prev };
-                    delete updated[index];
-                    return updated;
-                  });
-                  setShowSuggestions((prev) => {
-                    const updated = { ...prev };
-                    delete updated[index];
-                    return updated;
-                  });
-                }}
-              >
-                <FontAwesomeIcon icon={faTrash} color="white" />
-              </button>
-            )}
+            <div style={{ marginRight: "20px" }}>
+              <input
+                type="number"
+                onKeyDown={(e) =>
+                  ["e", "E", "+", "-"].includes(e.key) && e.preventDefault()
+                }
+                min="0"
+                className="dynamic-input-element"
+                placeholder={t("NO_OF_CREDITS")}
+                {...register(`${name}[${index}].credits`)}
+              />
+            </div>
+            <div>
+              {index === 0 ? (
+                <div />
+              ) : (
+                <button
+                  type="button"
+                  className="dynamic-input-element delete-btn"
+                  style={{ cursor: "pointer", height: "90%", marginTop: "2px" }}
+                  onClick={() => {
+                    remove(index);
+                    setUniversityNames((prev) => {
+                      const updated = { ...prev };
+                      delete updated[index];
+                      return updated;
+                    });
+                    setShowSuggestions((prev) => {
+                      const updated = { ...prev };
+                      delete updated[index];
+                      return updated;
+                    });
+                  }}
+                >
+                  <FontAwesomeIcon icon={faTrash} color="white" />
+                </button>
+              )}
+            </div>
           </div>
         );
       })}

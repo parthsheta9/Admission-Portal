@@ -50,6 +50,7 @@ export const getApplications = async (program_id, semester_id) => {
     const { data } = await axios.get(
       `${BASE_URL}/get_applications/${program_id}/${semester_id}`
     );
+    console.log(`${BASE_URL}/get_applications/${program_id}/${semester_id}`);
     console.log(data);
     return data;
   } catch (error) {

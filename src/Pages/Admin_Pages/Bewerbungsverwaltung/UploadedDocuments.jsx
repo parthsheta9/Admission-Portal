@@ -48,7 +48,7 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
         className="confirmation-dialog"
         style={{
           width: "900px",
-          height: "530px",
+          height: "700px",
           padding: "20px",
           marginTop: "150px",
         }}
@@ -70,7 +70,12 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
 
         <form onSubmit={handleSubmit}>
           <div
-            style={{ display: "flex", flexDirection: "column", gap: "15px" }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "15px",
+              width: "660px",
+            }}
           >
             <div
               style={{
@@ -80,11 +85,29 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
                 gap: "15px",
               }}
             >
-              <b> Document Name:</b>
+              <b> Dokument Name:</b>
               <input
                 name="document"
                 type="text"
                 value={formData.document || ""}
+                onChange={handleChange}
+                className="dynamic-input-element"
+              />
+            </div>
+
+            <div
+              style={{
+                margin: "15px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "15px",
+              }}
+            >
+              <b> Kommentar:</b>
+              <input
+                name="comment"
+                type="text"
+                value={formData.comment || ""}
                 onChange={handleChange}
                 className="dynamic-input-element"
               />
@@ -97,14 +120,22 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
                 gap: "15px",
               }}
             >
-              <b> Upload Time:</b>
-              <input
-                name="upload_time"
-                type="datetime-local"
-                value={formData.upload_time || ""}
-                onChange={handleChange}
+              <b> Vorhandenes Dokument:</b>
+              <select
+                name="existing"
+                value={formData.existing ? "true" : "false"}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    existing: e.target.value === "true",
+                  }))
+                }
                 className="dynamic-input-element"
-              />
+                style={{ width: "650px", height: "58px" }}
+              >
+                <option value="true">Ja</option>
+                <option value="false">Nein</option>
+              </select>
             </div>
           </div>
           <div
@@ -158,13 +189,13 @@ const UploadedDocuments = () => {
     edit: true,
     preview: true,
   });
-  const [columnsReq, setColumnsReq] = useState({
-    document: true,
-    upload_time: true,
-    decision: true,
-    edit: true,
-    preview: true,
-  });
+  const germanLabels = {
+    document: "Dokument",
+    upload_time: "Hochgeladen am",
+    decision: "Entscheidung",
+    edit: "Bearbeiten",
+    preview: "Vorschau",
+  };
 
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -204,7 +235,7 @@ const UploadedDocuments = () => {
     id: apiRow.id,
     document_id: apiRow.document_id,
     title: apiRow.title,
-    existing: apiRow.existing,
+    existing: apiRow.existing === true,
     accepted: apiRow.accepted === true || apiRow.accepted === "true", // force boolean
     comment: apiRow.comment,
     file: apiRow.file,
@@ -237,7 +268,6 @@ const UploadedDocuments = () => {
       return next;
     });
 
-    // --- Optimistic update for snappy UX ---
     const qk = ["adminUploadedDocs", application_id];
     const prevData = queryClient.getQueryData(qk);
     queryClient.setQueryData(qk, (old) => {
@@ -298,6 +328,8 @@ const UploadedDocuments = () => {
       ...row,
       document: row.document || row.title || "",
       upload_time: row.upload_time || "",
+      comment: row.comment || "",
+      existing: row.existing,
     };
     setSelectedRow(modalData);
     setIsRequiredTable(required);
@@ -337,6 +369,7 @@ const UploadedDocuments = () => {
   };
   const uploadedDocsRows = useMemo(() => {
     if (!uploadedDocs.length) return [];
+    console.log(uploadedDocs);
     return uploadedDocs
       .map(toUiRow)
       .filter((r) =>
@@ -344,6 +377,8 @@ const UploadedDocuments = () => {
       )
       .map((row) => ({
         document: row.document,
+        comment: row.comment,
+        existing: row.existing,
         upload_time: row.upload_time
           ? new Date(row.upload_time).toLocaleString()
           : "-",
@@ -430,11 +465,6 @@ const UploadedDocuments = () => {
           }
       );
 
-  const toggleColumn = (key, required = false) => {
-    if (required) setColumnsReq((prev) => ({ ...prev, [key]: !prev[key] }));
-    else setColumns((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
   if (isLoading)
     return (
       <div>
@@ -451,14 +481,14 @@ const UploadedDocuments = () => {
   return (
     <div>
       <Header
-        headerDescription="Viewing the uploaded documents by Lennard Wigbers"
+        headerDescription="Anzeige der hochgeladenen Dokumente von"
         buttons={[
           {
-            text: "Back to Applicant view",
+            text: "Zurück zur Bewerberansicht",
             onClick: handleBack,
             type: "button",
             bgColor: "#337AB7",
-            style: { width: "250px" },
+            style: { width: "290px" },
           },
         ]}
       ></Header>
@@ -472,14 +502,14 @@ const UploadedDocuments = () => {
             margin: "50px 0",
           }}
         >
-          Documents pending review
+          Hochgeladene Dokumente zur Überprüfung
         </h2>
 
         <DynamicTable
           columns={Object.entries(columns)
             .filter(([, v]) => v)
             .map(([field]) => ({
-              label: field.charAt(0).toUpperCase() + field.slice(1),
+              label: germanLabels[field] || field,
               field,
             }))}
           rows={uploadedDocsRows}

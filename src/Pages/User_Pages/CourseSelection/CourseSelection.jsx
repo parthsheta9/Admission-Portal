@@ -1,5 +1,3 @@
-// CourseSelection.js
-
 import React, { useEffect, useState } from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -8,7 +6,6 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
-import "./CourseSelection.css";
 import { Link } from "react-router-dom";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import { useTranslation } from "react-i18next";
@@ -35,9 +32,9 @@ import {
   faFileInvoice,
   faCheckCircle,
 } from "@fortawesome/free-solid-svg-icons";
-
 import Tooltip from "@mui/material/Tooltip";
 import { StarRate } from "@mui/icons-material";
+import "./CourseSelection.css";
 
 const CourseSelection = ({ userId }) => {
   const { t, i18n } = useTranslation();
@@ -49,27 +46,39 @@ const CourseSelection = ({ userId }) => {
   const logoutMutation = useLogout();
   const { logout: authLogout } = useAuth();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(false);
 
-  const applicant_id = userId; // Ensure this is correctly set
+  // Check screen size on mount and resize
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobileView(window.innerWidth < 900);
+    };
+
+    handleResize(); // Set initial state
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const applicant_id = userId;
   localStorage.setItem("applicant_id", applicant_id);
-  console.log("userId", userId);
+
   const {
     data: getProgramsDataResponse,
     isLoading,
     isError,
   } = useQuery({
     queryKey: ["getProgramsData", applicant_id],
-    queryFn: () => {
-      return getPrograms(applicant_id);
-    },
+    queryFn: () => getPrograms(applicant_id),
     enabled: Boolean(applicant_id),
   });
 
   const [courses, setCourses] = useState([]);
 
   useEffect(() => {
+    console.log("getProgramsDataResponse", getProgramsDataResponse);
+    console.log("applicant_id", applicant_id);
     if (getProgramsDataResponse?.data) {
-      console.log(getProgramsDataResponse?.data, "program data");
       const backendDataArray = Array.isArray(getProgramsDataResponse.data)
         ? getProgramsDataResponse.data
         : [getProgramsDataResponse.data];
@@ -100,7 +109,7 @@ const CourseSelection = ({ userId }) => {
             status: backendData.status || "",
           };
         })
-        .filter((course) => course !== null); // Filter out invalid courses
+        .filter((course) => course !== null);
 
       setCourses(transformedCourses);
     }
@@ -113,12 +122,9 @@ const CourseSelection = ({ userId }) => {
   const applyMutation = useMutation({
     mutationFn: editApplication,
     onSuccess: () => {
-      // Refresh the course list
       queryClient.invalidateQueries({
         queryKey: ["getProgramsData", applicant_id],
       });
-
-      // Navigate to application page
       navigate("/course/App_page1");
     },
     onError: (error) => {
@@ -130,8 +136,6 @@ const CourseSelection = ({ userId }) => {
   const handleApply = async (course) => {
     const startDate = course.application_start_date;
     const endDate = course.application_end_date;
-
-    console.log("StarRate", startDate);
 
     if (isNaN(startDate) || isNaN(endDate)) {
       showToastError(t("APPLICATION_DATE_INVALID"));
@@ -152,8 +156,6 @@ const CourseSelection = ({ userId }) => {
     localStorage.setItem("application_form_id", backend?.id);
     localStorage.setItem("course_id", backend?.application_id);
 
-    console.log(backend, "backend data");
-
     if (!backend) {
       showToastError(t("APPLICATION_DATA_ERROR"));
       return;
@@ -165,8 +167,6 @@ const CourseSelection = ({ userId }) => {
       application_form_id: backend?.id,
     };
 
-    console.log(applicationData, "applicationData");
-
     try {
       const response = await applyMutation.mutateAsync(applicationData);
       const { data: moduleData } = await getModuleRequirements(response.data);
@@ -174,17 +174,12 @@ const CourseSelection = ({ userId }) => {
         (requirement) => requirement.completed_modules?.length > 0
       );
 
-      console.log(moduleData);
-
       if (response?.message && response?.data) {
         setApplicationId(response.data);
-
         localStorage.setItem("applicationId", response.data);
         localStorage.setItem("selectedCourseNameDe", course.name_de);
         localStorage.setItem("selectedCourseNameEn", course.name_en);
         setApplicationStatus(course.status);
-        console.log(course.status);
-
         setCourseName(i18n.language === "de" ? course.name_de : course.name_en);
 
         if (!hasExistingModules) {
@@ -197,7 +192,6 @@ const CourseSelection = ({ userId }) => {
       }
     } catch (error) {
       console.error("Apply Error:", error);
-
       showToastError(t("FAILED_TO_START_APPLICATION"));
     }
   };
@@ -218,44 +212,159 @@ const CourseSelection = ({ userId }) => {
   const handleLogout = async () => {
     try {
       await logoutMutation.mutateAsync();
-
-      // Clear auth context
       authLogout();
-
-      // Navigate to login
       navigate("/login");
-
       showToastSuccess(t("LOGOUT_SUCCESS"));
     } catch (error) {
       console.error("Logout Error:", error);
       showToastError(t("FAILED_LOGOUT"));
     }
   };
+
   const elements = [
-    <Link to="/user/edit-profile" className="nav-element">
+    <Link
+      to="/user/edit-profile"
+      state={{ margin: "0px" }}
+      className="nav-element"
+    >
       <p
         style={{
           textTransform: "uppercase",
           fontSize: "27px",
           fontWeight: "bold",
+          margin: "0px",
         }}
       >
         {t("EDIT_PROFILE")}
       </p>
     </Link>,
-
     <a type="button" onClick={handleDeleteAccount} className="nav-element">
       <p
         style={{
           textTransform: "uppercase",
           fontSize: "27px",
           fontWeight: "bold",
+          margin: "0px",
         }}
       >
         {t("DELETE_ACCOUNT")}
       </p>
     </a>,
   ];
+
+  // Mobile Card Component
+  const MobileCourseCard = ({ course }) => {
+    const startDate = course.application_start_date;
+    const endDate = course.application_end_date;
+    const now = Date.now();
+    const closed = now > endDate.getTime();
+    const notOpenYet = now < startDate.getTime();
+    const disabled = closed || notOpenYet;
+    const tooltipTitle = closed
+      ? t("APPLICATION_CLOSED")
+      : notOpenYet
+      ? `${t("APPLICATION_OPENS_ON")} ${course.application_start_text}`
+      : t("APPLY");
+
+    return (
+      <div className="mobile-course-card">
+        <h3 className="course-title">
+          {i18n.language === "de" ? course.name_de : course.name_en}
+        </h3>
+
+        <div className="course-details">
+          <div className="detail-row">
+            <span className="label">{t("TERM")}:</span>
+            <span className="value">
+              {i18n.language === "de" ? course.term_de : course.term_en}
+            </span>
+          </div>
+          <div className="detail-row">
+            <span className="label">{t("APP_START")}:</span>
+            <span className="value">{course.application_start_text}</span>
+          </div>
+          <div className="detail-row">
+            <span className="label">{t("APP_END")}:</span>
+            <span className="value">{course.application_end_text}</span>
+          </div>
+        </div>
+
+        <div className="section-header">{t("ANWENDUNGSSEITEN")}:</div>
+        <div className="page-buttons">
+          <Tooltip title={t("PAGE_1")}>
+            <Button
+              variant="contained"
+              onClick={() => navigate(`/user/course/App_page1`)}
+              className="page-btn"
+              style={{ backgroundColor: "#5cB85c" }}
+            >
+              <FontAwesomeIcon
+                icon={faFileAlt}
+                style={{ marginRight: "5px" }}
+              />
+              1
+            </Button>
+          </Tooltip>
+          <Tooltip title={t("PAGE_2")}>
+            <Button
+              variant="contained"
+              onClick={() => navigate(`/user/course/App_page2`)}
+              className="page-btn"
+              style={{ backgroundColor: "#5bc0de" }}
+            >
+              <FontAwesomeIcon
+                icon={faFileInvoice}
+                style={{ marginRight: "5px" }}
+              />
+              2
+            </Button>
+          </Tooltip>
+          <Tooltip title={t("PAGE_3")}>
+            <Button
+              variant="contained"
+              onClick={() => navigate(`/user/course/App_page3`)}
+              className="page-btn"
+              style={{ backgroundColor: "#337AB7" }}
+            >
+              <FontAwesomeIcon
+                icon={faCheckCircle}
+                style={{ marginRight: "5px" }}
+              />
+              3
+            </Button>
+          </Tooltip>
+        </div>
+
+        <div className="section-header">{t("AKTIONEN")}:</div>
+        <Tooltip title={tooltipTitle}>
+          <span>
+            <Button
+              variant="contained"
+              disabled={disabled}
+              onClick={() => handleApply(course)}
+              className="apply-btn-mobile"
+              sx={{
+                textTransform: "uppercase",
+                fontSize: "16px",
+                fontWeight: "bold",
+                width: "100%",
+                backgroundColor: disabled ? "#d3d3d3" : "#5bc0de",
+                "&:hover": {
+                  backgroundColor: disabled ? "#d3d3d3" : "#4ba8c7",
+                },
+                "&.Mui-disabled": {
+                  backgroundColor: "#d3d3d3",
+                  color: "white",
+                },
+              }}
+            >
+              {t("BEWERBEN")}
+            </Button>
+          </span>
+        </Tooltip>
+      </div>
+    );
+  };
 
   return (
     <div>
@@ -267,252 +376,269 @@ const CourseSelection = ({ userId }) => {
           <LoadingAnimation />
         ) : (
           <div style={{ marginTop: "50px" }}>
-            <div className="course-table">
-              <div className="table">
-                <TableContainer component={Paper}>
-                  <Table sx={{ minWidth: 650 }} aria-label="simple table">
-                    <TableHead>
-                      <TableRow
-                        style={{
-                          border: "2px solid #D3D3D3",
-                          padding: "10px",
-                          height: "85px",
-                          borderRadius: "4px",
-                        }}
-                      >
-                        <TableCell
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("MASTER_STUDY")}
-                        </TableCell>
-
-                        <TableCell
-                          align="right"
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            textAlign: "center",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("TERM")}
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            textAlign: "center",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("APP_START")}
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            textAlign: "center",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("APP_END")}
-                        </TableCell>
-
-                        <TableCell
-                          align="right"
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            textAlign: "center",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("APPLICATION_PAGES")}
-                        </TableCell>
-
-                        <TableCell
-                          align="right"
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            textAlign: "center",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("ACTIONS")}
-                        </TableCell>
-
-                        {/* <TableCell
-                          align="right"
-                          className="table-metadata"
-                          style={{
-                            fontWeight: "bold",
-                            textAlign: "center",
-                            fontSize: "22px",
-                          }}
-                        >
-                          {t("WITHDRAW")}
-                        </TableCell>*/}
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {courses.map((course) => (
+            {/* Desktop/Tablet View */}
+            {!isMobileView && (
+              <div className="course-table">
+                <div className="table">
+                  <TableContainer component={Paper}>
+                    <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                      <TableHead>
                         <TableRow
-                          key={course.id}
-                          sx={{
-                            "&:last-child td, &:last-child th": { border: 0 },
-                          }}
                           style={{
                             border: "2px solid #D3D3D3",
-                            backgroundColor: "#eeeeee",
                             padding: "10px",
                             height: "85px",
+                            borderRadius: "4px",
                           }}
                         >
                           <TableCell
-                            style={{ fontSize: "22px" }}
-                            component="th"
-                            scope="row"
-                          >
-                            {i18n.language === "de"
-                              ? course.name_de
-                              : course.name_en}
-                          </TableCell>
-                          <TableCell
-                            style={{ textAlign: "center", fontSize: "22px" }}
-                            align="right"
-                          >
-                            {i18n.language === "de"
-                              ? course.term_de
-                              : course.term_en}
-                          </TableCell>
-                          <TableCell
-                            style={{ textAlign: "center", fontSize: "22px" }}
-                            align="right"
-                          >
-                            {course.application_start_text}
-                          </TableCell>
-                          <TableCell
-                            style={{ textAlign: "center", fontSize: "22px" }}
-                            align="right"
-                          >
-                            {course.application_end_text}
-                          </TableCell>
-                          <TableCell
-                            style={{ textAlign: "center", fontSize: "22px" }}
-                            align="right"
-                          >
-                            <div className="apply-btn-container">
-                              <Tooltip title={t("PAGE_1")}>
-                                <Button
-                                  variant="contained"
-                                  onClick={() =>
-                                    navigate(`/user/course/App_page1`)
-                                  }
-                                  style={{
-                                    fontSize: "16px",
-                                    backgroundColor: "#5cB85c",
-                                    marginBottom: "5px",
-                                    marginRight: "5px",
-                                  }}
-                                >
-                                  <FontAwesomeIcon
-                                    icon={faFileAlt}
-                                    style={{ marginRight: "8px" }}
-                                  />
-                                  1
-                                </Button>
-                              </Tooltip>
-                              <Tooltip title={t("PAGE_2")}>
-                                <Button
-                                  variant="contained"
-                                  onClick={() =>
-                                    navigate(`/user/course/App_page2`)
-                                  }
-                                  style={{
-                                    fontSize: "16px",
-                                    backgroundColor: "#5bc0de",
-                                    marginBottom: "5px",
-                                    marginRight: "5px",
-                                    fontWeight: "bold",
-                                  }}
-                                >
-                                  <FontAwesomeIcon
-                                    icon={faFileInvoice}
-                                    style={{ marginRight: "8px" }}
-                                  />
-                                  2
-                                </Button>
-                              </Tooltip>
-                              <Tooltip title={t("PAGE_3")}>
-                                <Button
-                                  variant="contained"
-                                  onClick={() =>
-                                    navigate(`/user/course/App_page3`)
-                                  }
-                                  style={{
-                                    fontSize: "16px",
-                                    backgroundColor: "#337AB7",
-                                    marginBottom: "5px",
-                                    marginRight: "5px",
-                                  }}
-                                >
-                                  <FontAwesomeIcon
-                                    icon={faCheckCircle}
-                                    style={{ marginRight: "8px" }}
-                                  />
-                                  3
-                                </Button>
-                              </Tooltip>
-                            </div>
-                          </TableCell>
-
-                          {/* <TableCell
+                            className="table-metadata"
                             style={{
-                              textAlign: "center",
-
+                              fontWeight: "bold",
                               fontSize: "22px",
                             }}
-                            align="right"
                           >
-                            <div className="apply-btn-container">
-                              <div> {course.status}</div>
-                            </div>
-                          </TableCell> */}
-
-                          <TableCell style={{ fontSize: "18px" }} align="right">
-                            {(() => {
-                              const startDate = course.application_start_date;
-                              const endDate = course.application_end_date;
-
-                              // Ensure both dates are valid before proceeding
-                              if (isNaN(startDate) || isNaN(endDate)) {
-                                console.error(
-                                  `Invalid date for course ${course.id}: startDate=${startDate} endDate=${endDate}`
-                                );
-                                return (
-                                  <Tooltip
-                                    title={t("APPLICATION_DATE_INVALID")}
+                            {t("MASTER_STUDY")}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            className="table-metadata"
+                            style={{
+                              fontWeight: "bold",
+                              textAlign: "center",
+                              fontSize: "22px",
+                            }}
+                          >
+                            {t("TERM")}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            className="table-metadata"
+                            style={{
+                              fontWeight: "bold",
+                              textAlign: "center",
+                              fontSize: "22px",
+                            }}
+                          >
+                            {t("APP_START")}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            className="table-metadata"
+                            style={{
+                              fontWeight: "bold",
+                              textAlign: "center",
+                              fontSize: "22px",
+                            }}
+                          >
+                            {t("APP_END")}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            className="table-metadata"
+                            style={{
+                              fontWeight: "bold",
+                              textAlign: "center",
+                              fontSize: "22px",
+                            }}
+                          >
+                            {t("APPLICATION_PAGES")}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            className="table-metadata"
+                            style={{
+                              fontWeight: "bold",
+                              textAlign: "center",
+                              fontSize: "22px",
+                            }}
+                          >
+                            {t("ACTIONS")}
+                          </TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {courses.map((course) => (
+                          <TableRow
+                            key={course.id}
+                            sx={{
+                              "&:last-child td, &:last-child th": { border: 0 },
+                            }}
+                            style={{
+                              border: "2px solid #D3D3D3",
+                              backgroundColor: "#eeeeee",
+                              padding: "10px",
+                              height: "85px",
+                            }}
+                          >
+                            <TableCell
+                              style={{ fontSize: "22px" }}
+                              component="th"
+                              scope="row"
+                            >
+                              {i18n.language === "de"
+                                ? course.name_de
+                                : course.name_en}
+                            </TableCell>
+                            <TableCell
+                              style={{ textAlign: "center", fontSize: "22px" }}
+                              align="right"
+                            >
+                              {i18n.language === "de"
+                                ? course.term_de
+                                : course.term_en}
+                            </TableCell>
+                            <TableCell
+                              style={{ textAlign: "center", fontSize: "22px" }}
+                              align="right"
+                            >
+                              {course.application_start_text}
+                            </TableCell>
+                            <TableCell
+                              style={{ textAlign: "center", fontSize: "22px" }}
+                              align="right"
+                            >
+                              {course.application_end_text}
+                            </TableCell>
+                            <TableCell
+                              style={{ textAlign: "center", fontSize: "22px" }}
+                              align="right"
+                            >
+                              <div className="apply-btn-container">
+                                <Tooltip title={t("PAGE_1")}>
+                                  <Button
+                                    variant="contained"
+                                    onClick={() =>
+                                      navigate(`/user/course/App_page1`)
+                                    }
+                                    style={{
+                                      fontSize: "16px",
+                                      backgroundColor: "#5cB85c",
+                                      marginBottom: "5px",
+                                      marginRight: "5px",
+                                    }}
                                   >
+                                    <FontAwesomeIcon
+                                      icon={faFileAlt}
+                                      style={{ marginRight: "8px" }}
+                                    />
+                                    1
+                                  </Button>
+                                </Tooltip>
+                                <Tooltip title={t("PAGE_2")}>
+                                  <Button
+                                    variant="contained"
+                                    onClick={() =>
+                                      navigate(`/user/course/App_page2`)
+                                    }
+                                    style={{
+                                      fontSize: "16px",
+                                      backgroundColor: "#5bc0de",
+                                      marginBottom: "5px",
+                                      marginRight: "5px",
+                                      fontWeight: "bold",
+                                    }}
+                                  >
+                                    <FontAwesomeIcon
+                                      icon={faFileInvoice}
+                                      style={{ marginRight: "8px" }}
+                                    />
+                                    2
+                                  </Button>
+                                </Tooltip>
+                                <Tooltip title={t("PAGE_3")}>
+                                  <Button
+                                    variant="contained"
+                                    onClick={() =>
+                                      navigate(`/user/course/App_page3`)
+                                    }
+                                    style={{
+                                      fontSize: "16px",
+                                      backgroundColor: "#337AB7",
+                                      marginBottom: "5px",
+                                      marginRight: "5px",
+                                    }}
+                                  >
+                                    <FontAwesomeIcon
+                                      icon={faCheckCircle}
+                                      style={{ marginRight: "8px" }}
+                                    />
+                                    3
+                                  </Button>
+                                </Tooltip>
+                              </div>
+                            </TableCell>
+                            <TableCell
+                              style={{ fontSize: "18px" }}
+                              align="right"
+                            >
+                              {(() => {
+                                const startDate = course.application_start_date;
+                                const endDate = course.application_end_date;
+
+                                if (isNaN(startDate) || isNaN(endDate)) {
+                                  return (
+                                    <Tooltip
+                                      title={t("APPLICATION_DATE_INVALID")}
+                                    >
+                                      <span>
+                                        <Button
+                                          variant="contained"
+                                          disabled
+                                          sx={{
+                                            textTransform: "uppercase",
+                                            backgroundColor: "#d3d3d3",
+                                            "&:hover": {
+                                              backgroundColor: "#d3d3d3",
+                                            },
+                                            "&.Mui-disabled": {
+                                              backgroundColor: "#d3d3d3",
+                                              color: "white",
+                                            },
+                                          }}
+                                        >
+                                          {t("APPLY")}
+                                        </Button>
+                                      </span>
+                                    </Tooltip>
+                                  );
+                                }
+
+                                const now = Date.now();
+                                const closed = now > endDate.getTime();
+                                const notOpenYet = now < startDate.getTime();
+                                const disabled = closed || notOpenYet;
+                                const tooltipTitle = closed
+                                  ? t("APPLICATION_CLOSED")
+                                  : notOpenYet
+                                  ? `${t("APPLICATION_OPENS_ON")} ${
+                                      course.application_start_text
+                                    }`
+                                  : t("APPLY");
+
+                                return (
+                                  <Tooltip title={tooltipTitle}>
                                     <span>
                                       <Button
                                         variant="contained"
-                                        disabled
+                                        disabled={disabled}
+                                        onClick={() => handleApply(course)}
                                         sx={{
                                           textTransform: "uppercase",
-                                          backgroundColor: "#d3d3d3", // Gray background for disabled
+                                          fontSize: "18px",
+                                          fontWeight: "bold",
+                                          width: "150px",
+                                          backgroundColor: disabled
+                                            ? "#d3d3d3"
+                                            : "#5bc0de",
                                           "&:hover": {
-                                            backgroundColor: "#d3d3d3", // Same gray color on hover
+                                            backgroundColor: disabled
+                                              ? "#d3d3d3"
+                                              : "#4ba8c7",
                                           },
                                           "&.Mui-disabled": {
-                                            backgroundColor: "#d3d3d3", // Ensure the disabled state has the same color
-                                            color: "white", // Text color for disabled state
+                                            backgroundColor: "#d3d3d3",
+                                            color: "white",
                                           },
                                         }}
                                       >
@@ -521,74 +647,25 @@ const CourseSelection = ({ userId }) => {
                                     </span>
                                   </Tooltip>
                                 );
-                              }
-
-                              const now = Date.now();
-                              const closed = now > endDate.getTime(); // Application is closed if now is after the end date
-                              const notOpenYet = now < startDate.getTime(); // Application is not open yet if now is before the start date
-                              const disabled = closed || notOpenYet;
-                              const tooltipTitle = closed
-                                ? t("APPLICATION_CLOSED")
-                                : notOpenYet
-                                ? `${t("APPLICATION_OPENS_ON")} ${
-                                    course.application_start_text
-                                  }`
-                                : t("APPLY");
-
-                              return (
-                                <Tooltip title={tooltipTitle}>
-                                  <span>
-                                    <Button
-                                      variant="contained"
-                                      disabled={disabled}
-                                      onClick={() => handleApply(course)}
-                                      sx={{
-                                        textTransform: "uppercase",
-                                        fontSize: "18px",
-                                        fontWeight: "bold",
-                                        width: "150px",
-                                        backgroundColor: disabled
-                                          ? "#d3d3d3"
-                                          : "#5bc0de", // Light blue if not disabled, gray if disabled
-                                        "&:hover": {
-                                          backgroundColor: disabled
-                                            ? "#d3d3d3"
-                                            : "#4ba8c7", // Darker blue on hover if not disabled
-                                        },
-                                        "&.Mui-disabled": {
-                                          backgroundColor: "#d3d3d3", // Gray background when disabled
-                                          color: "white", // White text when disabled
-                                        },
-                                      }}
-                                    >
-                                      {t("APPLY")}
-                                    </Button>
-                                  </span>
-                                </Tooltip>
-                              );
-                            })()}
-                          </TableCell>
-
-                          {/* <TableCell
-                            style={{ textAlign: "center", fontSize: "22px" }}
-                            align="right"
-                          >
-                            <div className="apply-btn-container">
-                              <a
-                                style={{ backgroundColor: "#d43f3a" }}
-                                className="apply-btn"
-                              >
-                                Withdraw
-                              </a>
-                            </div>
-                          </TableCell>*/}
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
+                              })()}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Mobile View */}
+            {isMobileView && (
+              <div className="mobile-courses-container">
+                {courses.map((course) => (
+                  <MobileCourseCard key={course.id} course={course} />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

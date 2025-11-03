@@ -1,9 +1,30 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Header from "../AdminCommonComponents/Header";
 import { useNavigate } from "react-router-dom";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
+import { getObligations } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import { useQuery } from "@tanstack/react-query";
 
 const ListOfRequirements = () => {
+  const application_id = localStorage.getItem("application_id");
+  const requirement_id = localStorage.getItem("requirement_id");
+
+  const {
+    data: obligationsData,
+    isError: obligationsDataError,
+    isLoading: obligationsDataLoading,
+  } = useQuery({
+    queryKey: ["obligationsData", application_id, requirement_id],
+    queryFn: () => getObligations(application_id, requirement_id),
+    enabled: Boolean(application_id && requirement_id),
+  });
+
+  useEffect(() => {
+    if (obligationsData) {
+      console.log(obligationsData, "ObligationData");
+    }
+  }, [obligationsData]);
+
   const [rows, setRows] = useState([
     { id: 1, name: "ACB", area: "Maths", credits: 5 },
     { id: 2, name: "ACB", area: "Science", credits: 4 },
@@ -70,6 +91,7 @@ const ListOfRequirements = () => {
         page={0}
         totalPages={1}
       />
+      <div style={{ height: "250px" }}></div>
     </div>
   );
 };

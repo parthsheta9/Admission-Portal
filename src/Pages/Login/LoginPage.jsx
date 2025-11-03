@@ -166,7 +166,9 @@ const LoginPage = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "420px", height: "57px" }}>
+              <label
+                style={{ width: "420px", height: "57px", marginRight: "70px" }}
+              >
                 {t("EMAIL")}
               </label>
               <input
@@ -206,6 +208,7 @@ const LoginPage = () => {
                 flexDirection: "column",
                 justifyContent: "center",
                 alignItems: "center",
+                marginRight: "75px",
               }}
             >
               <label style={{ width: "423px", height: "57px" }}>
@@ -234,7 +237,7 @@ const LoginPage = () => {
                   onClick={() => setShowPassword((prev) => !prev)}
                   style={{
                     position: "absolute",
-                    right: "15px",
+                    right: "-60px",
                     top: "50%",
                     transform: "translateY(-50%)",
                     cursor: "pointer",

@@ -6,8 +6,7 @@ import { useAuth } from "../../../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useLogout } from "../../../../Hooks/useAuth";
 import { useToastError } from "../../../../contexts/ToastErrorContext";
-import { faUser } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import "./Module.css";
 
 const HeaderPage = ({
   headerText,
@@ -42,13 +41,8 @@ const HeaderPage = ({
   const handleLogout = async () => {
     try {
       await logoutMutation.mutateAsync();
-
-      // Clear auth context
       authLogout();
-
-      // Navigate to login
       navigate("/login");
-
       showToastSuccess(t("LOGOUT_SUCCESS"));
     } catch (error) {
       console.error("Logout Error:", error);
@@ -60,10 +54,10 @@ const HeaderPage = ({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#337AB7",
+    //  backgroundColor: "#337AB7",
     borderRadius: "100px",
     padding: "12px",
-    color: "#fff",
+    color: "black",
     fontSize: "20px",
     fontWeight: "bold",
     marginLeft: "10px",
@@ -87,25 +81,54 @@ const HeaderPage = ({
   return (
     <div className="header-text">
       <div className="info-text">
+        <div style={{ display: "flex", marginLeft: "130px" }}>
+          {homeButton && (
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label={t("BACK") || "Zurück"}
+              style={{ ...iconButtonStyle, padding: "10px" }}
+            >
+              <i
+                className="fas fa-arrow-left fa-lg bold-icon"
+                aria-hidden="true"
+              ></i>
+            </button>
+          )}
+          {homeButton && (
+            <button
+              type="button"
+              className="home-icon-button"
+              onClick={handleClick}
+              aria-label="Home"
+              style={{ ...iconButtonStyle, padding: "10px" }}
+            >
+              <i className="fas fa-home fa-lg bold-icon" aria-hidden="true"></i>
+            </button>
+          )}
+        </div>
         {user && (
           <div
             className="user-info"
             style={{
               display: "flex",
               alignItems: "center",
-              marginRight: "30px",
+              marginRight: "70px",
             }}
           >
             <div
               style={{
                 ...userIconStyle,
-                fontSize: "24px",
+                fontSize: "22px",
                 padding: "12px",
                 marginLeft: "15px",
                 marginRight: "10px",
+                borderRadius: "50%",
+                border: "3px solid black",
+                marginRight: "15px",
               }}
             >
-              <FontAwesomeIcon icon={faUser} />
+              <i class="fa-regular fa-user bold-icon"></i>
             </div>
             <span
               style={{
@@ -118,30 +141,6 @@ const HeaderPage = ({
               {userFirstName}, {userLastName}
             </span>
           </div>
-        )}
-        {homeButton && (
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label={t("BACK") || "Zurück"}
-            style={{ ...iconButtonStyle, padding: "10px" }}
-          >
-            <i
-              className="fas fa-arrow-left fa-lg bold-icon"
-              aria-hidden="true"
-            ></i>
-          </button>
-        )}
-        {homeButton && (
-          <button
-            type="button"
-            className="home-icon-button"
-            onClick={handleClick}
-            aria-label="Home"
-            style={{ ...iconButtonStyle, padding: "10px" }}
-          >
-            <i className="fas fa-home fa-lg bold-icon" aria-hidden="true"></i>
-          </button>
         )}
         {/* Render header text if present */}
         {headerText && <p className="center-text">{headerText}</p>}
@@ -174,10 +173,11 @@ const HeaderPage = ({
           className="dynamic-input-btn"
           style={{
             backgroundColor: "#d9534f",
-            height: "55px",
+            height: "35px",
             borderRadius: "14px",
             margin: "0px 20px 0px 20px",
             cursor: "pointer",
+            marginRight: "140px",
           }}
         >
           <a

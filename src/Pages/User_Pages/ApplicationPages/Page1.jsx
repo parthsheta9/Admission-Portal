@@ -209,10 +209,8 @@ const ApplicationPage1 = ({ userId }) => {
     return `${skills.id || "s"}-${reqCount}`;
   }, [skills]);
 
-  // 1) Initialize the form
   const methods = useForm({
     defaultValues,
-    // Optional: Validate on submit or on change, up to you
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
@@ -296,10 +294,6 @@ const ApplicationPage1 = ({ userId }) => {
       id: skills.id || "",
       application_id: skills.application_id,
       original: true,
-<<<<<<< HEAD
-=======
-      //  last_edited: new Date().toISOString(),
->>>>>>> a993fd0 (user pages changes)
       editor_id: skills.editor_id || "",
       german_proficiency: formData.german_proficiency || "",
       english_proficiency: formData.english_proficiency?.[0] || "",

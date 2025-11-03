@@ -709,9 +709,11 @@ const ApplicationPage2 = ({}) => {
                 <button
                   className="delete-btn"
                   style={{
-                    width: "100px",
+                    width: "150px",
                     borderRadius: "5px",
                     cursor: "pointer",
+                    height: "55px",
+                    fontSize: "22px",
                   }}
                   onClick={goBack}
                   type="button"

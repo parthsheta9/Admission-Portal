@@ -39,7 +39,6 @@ function App() {
     <div>
       <Logo />
       <LatinInputValidator />
-
       <Routes>
         /* Login and Authentication Routes
         <Route

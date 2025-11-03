@@ -5,6 +5,10 @@ const BASE_URL = "https://masterbewerberportal.wiwi.uni-goettingen.de/api";
 //Course-Selection
 export const getPrograms = async (applicant_id) => {
   try {
+    console.log(
+      `${BASE_URL}/get_available_application_forms/${applicant_id}`,
+      "getPrograms"
+    );
     const { data } = await axios.get(
       `${BASE_URL}/get_available_application_forms/${applicant_id}`
     );
@@ -111,16 +115,12 @@ export const getUploadDocsData = async (application_id) => {
 //Application Page 3
 //Uplaod Documents
 
-export const uploadDocuments = async (applicationData) => {
+export const uploadDocuments = async (applicationData, onUploadProgress) => {
   try {
     const response = await axios.post(
       `${BASE_URL}/edit_application_documents`,
       applicationData,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+      onUploadProgress
     );
     return response.data;
   } catch (error) {

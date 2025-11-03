@@ -16,6 +16,8 @@ import DocumentUploadItem from "./DocumentUploadItem";
 import Modal from "react-modal";
 import { v4 as uuidv4 } from "uuid";
 import { motion, AnimatePresence } from "framer-motion";
+import "./Page.css";
+// { docId: percent }
 
 const ApplicationPage3 = () => {
   const queryClient = useQueryClient();
@@ -27,12 +29,13 @@ const ApplicationPage3 = () => {
     studyDegree: [],
     doubleDegree: [],
   });
-
+  const [uploadProgress, setUploadProgress] = useState({});
   const [uploadedFiles, setUploadedFiles] = useState({});
   const [isSubmissionSuccessful, setIsSubmissionSuccessful] = useState(false);
   const [getCallDocs, setGetCallDocs] = useState([]);
   const [missingDocs, setMissingDocs] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isProcessingFile, setIsProcessingFile] = useState(false);
   const { applicationId, translatedCourseName } = useApplicationForm();
   const { showToastSuccess, showToastError } = useToastError();
   const application_id = applicationId;
@@ -68,7 +71,7 @@ const ApplicationPage3 = () => {
 
   useEffect(() => {
     if (!uploadDocsDataResponse?.data) return;
-
+    console.log(uploadDocsDataResponse, "uploadDocsDataResponse");
     const {
       application_documents = {},
       language_documents = {},
@@ -199,7 +202,6 @@ const ApplicationPage3 = () => {
 
     if (!allMandatoryUploaded) {
       showToastError(t("PLEASE_UPLOAD_MANDATORY_DOCS"));
-      // Log only mandatory documents that are missing
       const mandatoryDocs = flattenDocuments(documents).filter(
         (doc) => doc.mandatory
       );
@@ -247,11 +249,19 @@ const ApplicationPage3 = () => {
     }
   };
 
+  useEffect(() => {
+    if (isProcessingFile) {
+      setIsProcessingFile(false);
+    }
+  }, [uploadedFiles]);
+
   const handleFileChange = (e, docId) => {
     const file = e.target.files[0];
     if (!file) {
       return;
     }
+
+    setIsProcessingFile(true);
 
     setUploadedFiles((prevFiles) => {
       const newFiles = { ...prevFiles, [docId]: file };
@@ -259,21 +269,13 @@ const ApplicationPage3 = () => {
     });
   };
 
-  const handleFileUpload = async (docId, file) => {
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("docId", docId);
-
-      await uploadDocuments(formData);
-
-      setUploadedFiles((prevFiles) => ({
-        ...prevFiles,
-        [docId]: file,
-      }));
-    } catch (error) {
-      showToastError(t("UPLOAD_FAILED"));
-    }
+  const handleFileUpload = (docId, file) => {
+    if (!file) return;
+    setIsProcessingFile(true);
+    setUploadedFiles((prevFiles) => ({
+      ...prevFiles,
+      [docId]: file,
+    }));
   };
 
   const handleCheckboxChange = (e, docId) => {
@@ -294,7 +296,6 @@ const ApplicationPage3 = () => {
       ),
     }));
 
-    // Use the centralized check function after state update
     setTimeout(() => checkMandatoryDocs(), 0);
   };
 
@@ -327,14 +328,33 @@ const ApplicationPage3 = () => {
   };
 
   const uploadMutation = useMutation({
-    mutationFn: uploadDocuments,
+    mutationFn: async (formData) => {
+      // Pass progress tracking callback to API
+      return uploadDocuments(formData, (progressEvent) => {
+        if (progressEvent.total) {
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          // Extract document ID(s) from formData if possible
+          const parsed = JSON.parse(formData.get("data"));
+          const docIds = Object.values(parsed.documents).map(
+            (d) => d.relevant_document_id
+          );
+          docIds.forEach((id) =>
+            setUploadProgress((prev) => ({ ...prev, [id]: percent }))
+          );
+        }
+      });
+    },
     retry: 3,
     onSuccess: () => {
       showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
       queryClient.invalidateQueries(["uploadDocsData", application_id]);
+      setUploadProgress({});
     },
     onError: () => {
       showToastError(t("FAILED_DOC_UPLOAD"));
+      setUploadProgress({});
     },
   });
 
@@ -367,8 +387,6 @@ const ApplicationPage3 = () => {
     try {
       const formData = new FormData();
       const documentsData = {};
-
-      // ✅ Use flattened list instead of documents.forEach
       const allDocs = flattenDocuments(documents);
 
       allDocs.forEach((doc) => {
@@ -377,14 +395,14 @@ const ApplicationPage3 = () => {
         if (file) {
           formData.append(uploadId, file, file.name);
           documentsData[uploadId] = {
-            uploaded_document_id: doc.id,
+            relevant_document_id: doc.id,
             title: file.name,
             existing: !!doc.existing,
             uploaded_at: new Date().toISOString(),
           };
         } else {
-          documentsData[uploadId] = {
-            uploaded_document_id: doc.id,
+          documentsData[doc.id] = {
+            relevant_document_id: doc.id,
             title: "",
             existing: !!doc.existing,
             uploaded_at: new Date().toISOString(),
@@ -399,7 +417,14 @@ const ApplicationPage3 = () => {
       const debug = JSON.parse(formData.get("data"));
       console.log("docs keys:", Object.keys(debug.documents));
       console.log("data:", debug);
-      await uploadMutation.mutateAsync(formData);
+      //   await uploadMutation.mutateAsync(formData);
+      uploadMutation.mutateAsync(formData).then(async () => {
+        console.log("Waiting 2s before checking GET data...");
+        await new Promise((r) => setTimeout(r, 3000));
+        const response = await getUploadDocsData(application_id);
+        console.log("Fetched after delay:", response.data);
+      });
+
       queryClient.invalidateQueries(["uploadDocsData", application_id]);
     } catch (err) {
       console.error("❌ Upload failed:", err);
@@ -440,24 +465,19 @@ const ApplicationPage3 = () => {
     }).length;
 
     return (
-      <div style={{ width: "100%", maxWidth: "1200px", marginBottom: "100px" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: "100%",
+          maxWidth: "1200px",
+          marginBottom: "100px",
+        }}
+      >
         <button
           type="button"
           onClick={() => toggleSection(sectionKey)}
-          style={{
-            width: "100%",
-            textAlign: "left",
-            background: "#f8f9fa",
-            border: "1px solid #e5e7eb",
-            borderRadius: "10px",
-            padding: "14px 18px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            cursor: "pointer",
-            fontSize: "22px",
-            fontWeight: 600,
-          }}
+          className="sec-container"
         >
           <span
             style={{ fontSize: "30px", fontWeight: "bold", padding: "10px" }}
@@ -528,6 +548,7 @@ const ApplicationPage3 = () => {
                       getCallDocs={getCallDocs}
                       missingDocs={missingDocs}
                       t={t}
+                      progress={uploadProgress[doc.id] || 0}
                     />
 
                     {(alreadyUploadedTitle || newUpload) && (
@@ -677,7 +698,7 @@ const ApplicationPage3 = () => {
               sectionKey="studyDegree"
               docs={documents.studyDegree}
             />
-            {/* {documents.doubleDegree.map((university) => (
+            {documents.doubleDegree.map((university) => (
               <Section
                 key={university.universityName}
                 title={"Double Degree Documents"}
@@ -685,13 +706,14 @@ const ApplicationPage3 = () => {
                 docs={university.docs} // Documents for this specific university
                 universityName={university.universityName} // University name to display
               />
-            ))}*/}
+            ))}
 
             <div className="center-button" style={{ maxWidth: "1350px" }}>
               <button
                 type="submit"
                 className="continue-btn"
                 style={{ width: "250px" }}
+                disabled={isProcessingFile || isSubmitting}
               >
                 {t("DOC_UPLOAD")}
               </button>
