@@ -4,7 +4,7 @@ const metaForDecision = (type) => {
   const s = (type || "").toLowerCase().trim();
   switch (s) {
     case "suitable":
-      return { bg: "#5cb85c", icon: "fas fa-check-circle", label: "Suitable" };
+      return { bg: "#5cb85c", icon: "fas fa-check-circle", label: "Geeignet" };
     case "unsuitable":
       return {
         bg: "#d9534f",
@@ -12,15 +12,15 @@ const metaForDecision = (type) => {
         label: "Unsuitable",
       };
     case "accepted":
-      return { bg: "#0275d8", icon: "fas fa-thumbs-up", label: "Accepted" };
+      return { bg: "#0275d8", icon: "fas fa-thumbs-up", label: "Zugelassen" };
     case "conditionally accepted":
       return {
         bg: "#f0ad4e",
         icon: "fas fa-exclamation-circle",
-        label: "Conditionally Accepted",
+        label: "Bedingt Zugelassen",
       };
     case "rejected":
-      return { bg: "#6c757d", icon: "fas fa-ban", label: "Rejected" };
+      return { bg: "#6c757d", icon: "fas fa-ban", label: "Abgelehnt" };
     default:
       return { bg: "#999", icon: "fas fa-info-circle", label: type || "—" };
   }

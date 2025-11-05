@@ -229,7 +229,7 @@ const ApplicationPage3 = () => {
     setIsSubmitting(true);
 
     try {
-      const id = localStorage.getItem("course_id");
+      const id = localStorage.getItem("applicationId");
       const applicant_id = localStorage.getItem("applicant_id");
       const application_form_id = localStorage.getItem("application_form_id");
 
