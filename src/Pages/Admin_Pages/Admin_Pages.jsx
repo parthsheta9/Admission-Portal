@@ -9,7 +9,6 @@ import DOUBLEDEGREE from "./DoubleDegree/DOUBLEDEGREE";
 import MONITORING from "./Monitoring/MONITORING";
 import NACKRÜCKVERFAHREN from "./Nackrückverfahren/NACKRÜCKVERFAHREN";
 import KOMMISSION from "./Kommission/KOMMISSION";
-import LOGOUT from "./Logout/LOGOUT";
 import { Navbar } from "./NavBar/NavBar";
 import AdminPersonalData from "./Bewerbungsverwaltung/AdminPersonalData";
 import WorkRelatedData from "./Bewerbungsverwaltung/WorkRelatedData";
@@ -23,6 +22,8 @@ import { useToastError } from "../../contexts/ToastErrorContext";
 import "./Admin_Pages.css";
 import CreditsTable from "./Bewerbungsverwaltung/CreditsTable";
 import { useTranslation } from "react-i18next";
+import RankingTable from "./Bewerbungsverwaltung/RankingTable";
+import "./Admin_Pages.css";
 
 const Admin_Pages = () => {
   const { showToastError, showToastSuccess } = useToastError();
@@ -75,7 +76,10 @@ const Admin_Pages = () => {
           element={<WorkRelatedData />}
         />
         <Route path="/Bewerbungsverwaltung/module" element={<CreditsTable />} />
-
+        <Route
+          path="/Bewerbungsverwaltung/ranking"
+          element={<RankingTable />}
+        />
         <Route
           path="/module-certificate/:subjectName"
           element={<ModuleCertificate />}
@@ -99,7 +103,7 @@ const Admin_Pages = () => {
         <Route path="/Monitoring" element={<MONITORING />} />
         <Route path="/Nackrückverfahren" element={<NACKRÜCKVERFAHREN />} />
         <Route path="/Kommission" element={<KOMMISSION />} />
-        <Route path="/Logout" element={<LOGOUT />} />
+
         <Route
           path="*"
           element={<Navigate to="/faculty/Studiengangsverwaltung" replace />}

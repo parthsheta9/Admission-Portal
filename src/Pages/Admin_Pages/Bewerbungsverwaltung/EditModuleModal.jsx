@@ -30,10 +30,10 @@ const EditModuleModal = ({
   const isAuflage = initialData?.isNew;
 
   return (
-    <div className="overlay">
+    <div className="overlay editModulemodal">
       <div
         className="confirmation-dialog"
-        style={{ minWidth: "900px", padding: "10px", marginTop: "150px" }}
+        style={{ minWidth: "900px", padding: "10px", top: "50%" }}
       >
         <div className="modal-content-header">
           <p
@@ -64,10 +64,11 @@ const EditModuleModal = ({
               }}
             >
               <b>Modulname:</b>
-              <input
+              <textarea
                 defaultValue={initialData.Modulname}
                 {...register("Modulname", { required: true })}
                 className="dynamic-input-element"
+                style={{ height: "150px" }}
               />
             </div>
             <div style={{ margin: "15px" }}>
@@ -100,7 +101,11 @@ const EditModuleModal = ({
                 }}
               >
                 <label
-                  style={{ display: "flex", alignItems: "center", gap: "10px" }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
                 >
                   <input type="checkbox" {...register("Part")} />
                   <span>Teilbereich 1</span>
@@ -116,7 +121,11 @@ const EditModuleModal = ({
                 }}
               >
                 <label
-                  style={{ display: "flex", alignItems: "center", gap: "10px" }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
                 >
                   <input type="checkbox" {...register("SubPart")} />
                   <span>Teilbereich 2</span>
@@ -162,6 +171,7 @@ const EditModuleModal = ({
                   defaultValue={initialData?.university_id || ""}
                   className="dynamic-input-element"
                   disabled={uniLoading}
+                  style={{ height: "50px" }}
                 >
                   <option value="">
                     {uniLoading

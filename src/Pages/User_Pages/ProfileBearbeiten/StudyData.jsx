@@ -3,6 +3,7 @@ import Arrow from "../../../Resources/arrow.png";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useCountryData } from "../../../contexts/CountryData";
+import { useUniversityData } from "../../../contexts/UniversityData";
 
 const StudyData = ({ index }) => {
   const {
@@ -16,11 +17,19 @@ const StudyData = ({ index }) => {
 
   // Use useWatch to get current values of this study degree
   const studyDegree = useWatch({ name: `study_degrees.${index}`, control });
+  console.log("studyDegree", studyDegree);
   const universityCountryId = watch(
     `study_degrees.${index}.university_country_id`
   );
   const { countryList } = useCountryData();
+  const { universityList } = useUniversityData();
+  const selectedUniId = studyDegree?.university_id;
+  const selectedUni = universityList?.find((uni) => uni.id === selectedUniId);
 
+  // 4. Check if the name matches exactly
+  const isGoettingen =
+    selectedUni?.name === "Georg-August-Universität Göttingen" ||
+    selectedUni?.uni_name === "Georg-August-Universität Göttingen";
   // Find the selected country based on its id
   const selectedCountry = countryList?.find(
     (country) => country.id === universityCountryId
@@ -129,31 +138,32 @@ const StudyData = ({ index }) => {
           </select>
         </div>
 
-        <div className="form-group">
-          <label htmlFor={`study_degrees.${index}.credits_other_university`}>
-            Haben Sie sich in Ihrem Studium Leistungen anderer dt. Hochschulen
-            oder aus dem Ausland anerkennen lassen?
-          </label>
-          <select
-            className={` ${
-              errors?.study_degrees?.[index]?.credits_other_university
-                ? "invalid-input"
-                : ""
-            }`}
-            style={{ width: "100%", height: "50px" }}
-            id={`study_degrees.${index}.credits_other_university`}
-            {...register(`study_degrees.${index}.credits_other_university`, {
-              required: t("REQUIRED_FIELD"),
-            })}
-            defaultValue={studyDegree?.credits_other_university || ""}
-          >
-            <option value="" disabled hidden>
-              {t("PLEASE_SELECT")}
-            </option>
-            <option value="Yes">{t("YES")}</option>
-            <option value="No">{t("NO")}</option>
-          </select>
-        </div>
+        {isGoettingen && (
+          <div className="form-group">
+            <label htmlFor={`study_degrees.${index}.credits_other_university`}>
+              {t("CREDITS_OTHER_UNIVERSITY")}
+            </label>
+            <select
+              className={` ${
+                errors?.study_degrees?.[index]?.credits_other_university
+                  ? "invalid-input"
+                  : ""
+              }`}
+              style={{ width: "100%", height: "50px" }}
+              id={`study_degrees.${index}.credits_other_university`}
+              {...register(`study_degrees.${index}.credits_other_university`, {
+                required: t("REQUIRED_FIELD"),
+              })}
+              defaultValue={studyDegree?.credits_other_university || ""}
+            >
+              <option value="" disabled hidden>
+                {t("PLEASE_SELECT")}
+              </option>
+              <option value="Yes">{t("YES")}</option>
+              <option value="No">{t("NO")}</option>
+            </select>
+          </div>
+        )}
 
         {studyDegree?.finished_degree === "Yes" && (
           <div
@@ -228,74 +238,71 @@ const StudyData = ({ index }) => {
               </select>
             </div>
 
-            {/* Credits depending on ECTS */}
-            {isECTS ? (
-              <div className="form-group">
-                <label htmlFor={`study_degrees.${index}.credits`}>
-                  <img
-                    src={Arrow}
-                    style={{ width: "20px", height: "15px" }}
-                    alt="arrow"
-                  />{" "}
-                  {t("HOW_MANY_ECTS")}
-                </label>
-                <input
-                  className={` ${
-                    errors?.study_degrees?.[index]?.credits
-                      ? "invalid-input"
-                      : ""
-                  }`}
-                  type="number"
-                  onKeyDown={(e) => {
-                    if (["e", "E", "+", "-"].includes(e.key)) {
-                      e.preventDefault();
-                    }
-                  }}
-                  onInput={(e) =>
-                    (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+            <div className="form-group">
+              <label htmlFor={`study_degrees.${index}.credits`}>
+                <img
+                  src={Arrow}
+                  style={{ width: "20px", height: "15px" }}
+                  alt="arrow"
+                />{" "}
+                {t("HOW_MANY_ECTS")}
+              </label>
+              <input
+                className={` ${
+                  errors?.study_degrees?.[index]?.credits ? "invalid-input" : ""
+                }`}
+                type="number"
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-"].includes(e.key)) {
+                    e.preventDefault();
                   }
-                  id={`study_degrees.${index}.credits`}
-                  {...register(`study_degrees.${index}.credits`, {
-                    required: t("REQUIRED_FIELD"),
-                  })}
-                  placeholder="ECTS Credits"
-                  style={{ width: "100%", height: "50px" }}
-                />
-              </div>
-            ) : (
-              <div className="form-group">
-                <label htmlFor={`study_degrees.${index}.credits_non_ects`}>
-                  <img
-                    src={Arrow}
-                    style={{ width: "20px", height: "15px" }}
-                    alt="arrow"
-                  />{" "}
-                  {t("HOW_MANY_CREDITS")}
-                </label>
-                <input
-                  className={` ${
-                    errors?.study_degrees?.[index]?.credits_non_ects
-                      ? "invalid-input"
-                      : ""
-                  }`}
-                  type="number"
-                  onKeyDown={(e) => {
-                    if (["e", "E", "+", "-"].includes(e.key)) {
-                      e.preventDefault();
-                    }
-                  }}
-                  onInput={(e) =>
-                    (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
-                  }
-                  id={`study_degrees.${index}.credits_non_ects`}
-                  {...register(`study_degrees.${index}.credits_non_ects`, {
-                    required: t("REQUIRED_FIELD"),
-                  })}
-                  placeholder="Credits"
-                  style={{ width: "100%", height: "50px" }}
-                />
-              </div>
-            )}
+                }}
+                onInput={(e) =>
+                  (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                }
+                id={`study_degrees.${index}.credits`}
+                {...register(`study_degrees.${index}.credits`, {
+                  required: t("REQUIRED_FIELD"),
+                })}
+                placeholder="ECTS Credits"
+                style={{ width: "100%", height: "50px" }}
+              />
+            </div>
+          </div>
+        )}
+
+        {!isECTS && studyDegree?.finished_degree === "No" && (
+          <div className="form-group">
+            <label htmlFor={`study_degrees.${index}.credits_non_ects`}>
+              <img
+                src={Arrow}
+                style={{ width: "20px", height: "15px" }}
+                alt="arrow"
+              />{" "}
+              {t("HOW_MANY_CREDITS")}
+            </label>
+            <input
+              className={` ${
+                errors?.study_degrees?.[index]?.credits_non_ects
+                  ? "invalid-input"
+                  : ""
+              }`}
+              type="number"
+              onKeyDown={(e) => {
+                if (["e", "E", "+", "-"].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
+              onInput={(e) =>
+                (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+              }
+              id={`study_degrees.${index}.credits_non_ects`}
+              {...register(`study_degrees.${index}.credits_non_ects`, {
+                required: t("REQUIRED_FIELD"),
+              })}
+              placeholder="Credits"
+              style={{ width: "100%", height: "50px" }}
+            />
           </div>
         )}
       </div>

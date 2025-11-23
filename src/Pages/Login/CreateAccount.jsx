@@ -144,6 +144,7 @@ const CreateAccount = () => {
               margin: "10px",
               width: "100px",
               height: "450px",
+              noValidate: true,
             }}
           >
             <div
@@ -154,7 +155,9 @@ const CreateAccount = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "420px", height: "40px" }}>
+              <label
+                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+              >
                 {t("EMAIL")}
               </label>
               <input
@@ -195,7 +198,9 @@ const CreateAccount = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "420px", height: "40px" }}>
+              <label
+                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+              >
                 {t("PASSWORD")}
               </label>
               <input
@@ -237,7 +242,9 @@ const CreateAccount = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "420px", height: "40px" }}>
+              <label
+                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+              >
                 {t("REP_PASSWORD")}
               </label>
               <input

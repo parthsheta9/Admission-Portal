@@ -143,8 +143,6 @@ const ApplicationPage1 = ({ userId }) => {
       }
     });
 
-    // Rest of your default values
-
     defaultValues["studies_abroad"] = skills.studies_abroad || [
       {
         id: "",
@@ -157,18 +155,20 @@ const ApplicationPage1 = ({ userId }) => {
       },
     ];
 
-    defaultValues["internships"] = skills.internships || [
-      {
-        id: "",
-        company_name: "",
-        industry_id: "",
-        department_id: "",
-        city: "",
-        country_id: "",
-        duration: "",
-        description: "",
-      },
-    ];
+    defaultValues["internships"] =
+      skills.internships?.length > 0
+        ? skills.internships
+        : [
+            {
+              company_name: "",
+              industry_id: "",
+              department_id: "",
+              city: "",
+              country_id: "",
+              duration: "",
+              description: "",
+            },
+          ];
 
     defaultValues["training"] = skills.trainings?.[0] || {
       id: "",
@@ -181,18 +181,30 @@ const ApplicationPage1 = ({ userId }) => {
       country_id: "",
     };
 
-    defaultValues["work_experience"] = skills.experiences || [
-      {
-        id: "",
-        company_name: "",
-        branch_id: "",
-        activity: "",
-        duration: "",
-        city: "",
-        country_id: "",
-        description: "",
-      },
-    ];
+    defaultValues["work_experience"] =
+      skills.experiences && skills.experiences.length > 0
+        ? skills.experiences.map((exp) => ({
+            id: exp.id || "",
+            company_name: exp.company_name || "",
+            industry_id: exp.industry_id || "",
+            department_id: exp.department_id || "",
+            duration: exp.duration || "",
+            city: exp.city || "",
+            country_id: exp.country_id || "",
+            description: exp.description || "",
+          }))
+        : [
+            {
+              id: "",
+              company_name: "",
+              industry_id: "",
+              department_id: "",
+              duration: "",
+              city: "",
+              country_id: "",
+              description: "",
+            },
+          ];
 
     defaultValues["interests"] = skills.interests || "";
     defaultValues["german_proficiency"] = skills.german_proficiency_id || "";
@@ -201,12 +213,6 @@ const ApplicationPage1 = ({ userId }) => {
       : [""];
 
     return defaultValues;
-  }, [skills]);
-
-  const formKey = useMemo(() => {
-    if (!skills) return "loading";
-    const reqCount = skills.requirements?.length ?? 0;
-    return `${skills.id || "s"}-${reqCount}`;
   }, [skills]);
 
   const methods = useForm({
@@ -658,7 +664,7 @@ const ApplicationPage1 = ({ userId }) => {
       ></HeaderPage>
 
       {/* Provide form methods via context */}
-      <FormProvider key={formKey} {...methods}>
+      <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit, onError)}>
           <div className="module-container">
             <div className="component-container">

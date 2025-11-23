@@ -157,7 +157,9 @@ const ForgotPassword = () => {
                 alignItems: "center",
               }}
             >
-              <label style={{ width: "420px", height: "40px" }}>
+              <label
+                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+              >
                 {t("EMAIL")}
               </label>
               <input

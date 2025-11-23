@@ -8,8 +8,6 @@ import { useQuery } from "@tanstack/react-query";
 const CreditsTable = () => {
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
-  const [search, setSearch] = useState("");
-  const [showDropdown, setShowDropdown] = useState(false);
 
   const application_id = localStorage.getItem("application_id");
   console.log(application_id);

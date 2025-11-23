@@ -13,55 +13,30 @@ const AddStuddyAbroad = ({ name, isReadOnly }) => {
     useIndDepTrainingData();
   const { mappedUniOptions } = useUniversityData();
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name,
   });
 
   useEffect(() => {
     const defaultValues = watch(name);
-    if (fields.length === 0 && defaultValues?.length > 0) {
-      reset({ [name]: defaultValues }); // ✅ Set values without appending multiple times
-    } else if (fields.length === 0) {
-      append({
-        duration: "",
-        uniName: "",
-        faculty: "",
-        city: "",
-        country: "",
-        studyType: "",
-      });
-    }
-  }, [watch, name, fields.length, append, reset]);
 
-  useEffect(() => {
-    if (fields.length) {
-      mapFieldValues(
-        fields,
-        countryList,
-        "country_id",
-        "country_id",
-        setValue,
-        name
-      );
-      mapFieldValues(
-        fields,
-        depList,
-        "department_id",
-        "department_id",
-        setValue,
-        name
-      );
-      mapFieldValues(
-        fields,
-        indList,
-        "industry_id",
-        "branch_id",
-        setValue,
-        name
-      );
+    if (Array.isArray(defaultValues) && defaultValues.length > 0) {
+      replace(defaultValues);
+    } else {
+      replace([
+        {
+          duration: "",
+          university_id: "",
+          faculty_name: "",
+          city: "",
+          country_id: "",
+          mandatory: "",
+        },
+      ]);
     }
-  }, [fields, countryList, depList, indList, mapFieldValues, setValue, name]);
+  }, [watch(name)]);
+
   return (
     <div style={{ marginTop: "90px" }}>
       <b style={{ fontSize: "35px" }}>{t("STUDY_ABROAD")}</b>
@@ -224,11 +199,11 @@ const AddStuddyAbroad = ({ name, isReadOnly }) => {
               onClick={() =>
                 append({
                   duration: "",
-                  uniName: "",
-                  faculty: "",
+                  university_id: "",
+                  faculty_name: "",
                   city: "",
-                  country: "",
-                  studyType: "",
+                  country_id: "",
+                  mandatory: "",
                 })
               }
             >

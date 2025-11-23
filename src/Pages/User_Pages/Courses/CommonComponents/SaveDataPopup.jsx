@@ -64,7 +64,11 @@ const SaveDataPopup = ({
                 {headerText}
               </p>
 
-              <button className="close-button" onClick={handleClose}>
+              <button
+                style={{ marginRight: "20px" }}
+                className="close-button"
+                onClick={handleClose}
+              >
                 ×
               </button>
             </div>
@@ -87,7 +91,13 @@ const SaveDataPopup = ({
             </div>
             <div
               className="modal-content-footer"
-              style={{ display: "flex", justifyContent: "center" }}
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                padding: "0px",
+                marginTop: "20px",
+                marginBottom: "20px",
+              }}
             >
               <div>
                 <button

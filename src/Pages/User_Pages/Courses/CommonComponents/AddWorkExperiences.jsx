@@ -24,59 +24,22 @@ const AddWorkExperiences = ({ name1, name2, isReadOnly }) => {
   });
 
   useEffect(() => {
-    const trainingData = watch(name1);
-    if (
-      !trainingData ||
-      Object.values(trainingData).every((val) => val === "")
-    ) {
-      setValue(name1, {
-        type_id: "",
-        company_name: "",
-        industry_id: "",
-        department_id: "",
-        duration: "",
-        city: "",
-        country_id: "",
-      });
-    }
-  }, [watch, name1, setValue]);
-
-  useEffect(() => {
-    const defaultValues = watch(name2);
-    if (fields.length === 0 && defaultValues?.length > 0) {
-      reset({ [name2]: defaultValues }); // ✅ Set values without appending multiple times
-    } else if (fields.length === 0) {
-      append({
-        company_name: "",
-        industry_id: "",
-        department_id: "",
-        duration: "",
-        description: "",
-        city: "",
-        country_id: "",
-      });
-    }
-  }, [watch, name2, fields.length, append, reset]);
-
-  useEffect(() => {
-    if (fields.length) {
-      mapFieldValues(
-        fields,
-        depList,
-        "department_id",
-        "department_id",
-        setValue,
-        name2
-      );
-      mapFieldValues(
-        fields,
-        indList,
-        "industry_id",
-        "industry_id",
-        setValue,
-        name2
-      );
-    }
+    mapFieldValues(
+      fields,
+      depList,
+      "department_id",
+      "department_id",
+      setValue,
+      name2
+    );
+    mapFieldValues(
+      fields,
+      indList,
+      "industry_id",
+      "industry_id",
+      setValue,
+      name2
+    );
   }, [fields, depList, indList, mapFieldValues, setValue, name2]);
 
   return (

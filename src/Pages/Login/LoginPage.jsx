@@ -188,6 +188,7 @@ const LoginPage = () => {
                   setEmailError("");
                 }}
               />
+
               {emailError && (
                 <p
                   style={{

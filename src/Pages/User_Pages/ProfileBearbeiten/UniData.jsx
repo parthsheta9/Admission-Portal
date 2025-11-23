@@ -29,15 +29,14 @@ const UniData = ({
   const { mappedCountryOptions, countryList, countryLoading, countryError } =
     useCountryData();
   const { mappedUniOptions, universityList } = useUniversityData();
-  console.log(mappedCountryOptions);
+
   const selectedUniversityId =
     university_id ?? watch(`study_degrees.${index}.university_id`);
-  console.log(selectedUniversityId);
-  console.log(mappedUniOptions, "mappedUniOptions");
+
   const selectedCountryId = watch(
     `study_degrees.${index}.university_country_id`
   );
-  console.log(selectedCountryId);
+
   useEffect(() => {
     const selectedUniversityId = watch(`study_degrees.${index}.university_id`);
 
@@ -62,7 +61,6 @@ const UniData = ({
       );
 
       if (selectedCountry) {
-        console.log(selectedCountry);
         setValue(
           `study_degrees.${index}.university_country_id`,
           selectedCountry.id
@@ -78,11 +76,6 @@ const UniData = ({
     setValue,
     index,
   ]);
-
-  useEffect(() => {
-    console.log("selectedCountryId", selectedCountryId);
-    console.log("mappedUniOptions sample", mappedUniOptions?.slice?.(0, 3));
-  }, [selectedCountryId, mappedUniOptions]);
 
   const handleUniversityInputChange = (e) => {
     const value = e.target.value;
@@ -183,12 +176,12 @@ const UniData = ({
             }}
           >
             <input
-              style={{ marginTop: "7px" }}
+              style={{ marginTop: "37px" }}
               type="checkbox"
               {...register(`study_degrees.${index}.primary`)}
             ></input>
             <p style={{ fontWeight: "bold", fontSize: "30px" }}>
-              Studienabschluss auswählen?
+              Primary Degree?
             </p>
           </div>
         )}
@@ -352,35 +345,6 @@ const UniData = ({
                     : ""
                 }`}
               />
-
-              <label
-                htmlFor={`study_degrees.${index}.credits_other_university`}
-              >
-                Haben Sie sich in Ihrem Studium Leistungen anderer dt.
-                Hochschulen oder aus dem Ausland anerkennen lassen?
-              </label>
-              <select
-                type="number"
-                id={`study_degrees.${index}.credits_other_university`}
-                {...register(
-                  `study_degrees.${index}.credits_other_university`,
-                  {
-                    required: t("REQUIRED_FIELD"),
-                  }
-                )}
-                placeholder={t("credits_other_university")}
-                className={` ${
-                  errors?.study_degrees?.[index]?.credits_other_university
-                    ? "invalid-input"
-                    : ""
-                }`}
-              >
-                <option value="" disabled hidden>
-                  {t("PLEASE_SELECT")}
-                </option>
-                <option value="Yes">{t("YES")}</option>
-                <option value="No">{t("NO")}</option>
-              </select>
             </>
           )}
         </div>

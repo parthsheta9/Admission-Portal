@@ -7,14 +7,17 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getProgramAndSemester,
   getApplications,
+  getRaking,
 } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { useAuth } from "../../../contexts/AuthContext";
 import StatusBadge from "./StatusBadge";
 import FinalDecisionBadge from "./FinalDecisionBadge";
+import RankingTable from "./RankingTable";
 
 const BEWERBUNGSVERWALTUNG = () => {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+  const [isRankingTableVisible, setIsRankingTableVisible] = useState(false);
   const { user } = useAuth();
   const rowsPerPage = 10;
 
@@ -78,6 +81,13 @@ const BEWERBUNGSVERWALTUNG = () => {
     keepPreviousData: true,
   });
 
+  const { data: ranking } = useQuery({
+    queryKey: ["ranking", selectedProgram, selectedSemester],
+    queryFn: () => getRaking(selectedProgram, selectedSemester),
+    enabled: Boolean(selectedProgram && selectedSemester),
+    keepPreviousData: true,
+  });
+  console.log(ranking);
   useEffect(() => {
     const apps = applications?.data;
     if (!Array.isArray(apps) || apps.length === 0) {
@@ -104,12 +114,19 @@ const BEWERBUNGSVERWALTUNG = () => {
         current_decision: (
           <FinalDecisionBadge
             decision={r.final_decision}
+            applicationId={r.id}
             size="lg"
             showIcon={true}
           />
         ),
         nationality: r.nationality ?? "—",
-        internal: r.internal ?? "—",
+        internal: r.internal ? (
+          <b> {r.matriculation_number}</b>
+        ) : (
+          <div>
+            <i className="fas fa-remove fa-lg" style={{ color: "red" }} />
+          </div>
+        ),
         last_edited: r.last_edited
           ? new Date(r.last_edited).toLocaleString("de-DE")
           : "—",
@@ -125,7 +142,7 @@ const BEWERBUNGSVERWALTUNG = () => {
     }
   };
 
-  const renderEditingButtons = (applicantion_id) => (
+  const renderEditingButtons = (application_id) => (
     <div
       style={{
         display: "inline-flex",
@@ -137,7 +154,7 @@ const BEWERBUNGSVERWALTUNG = () => {
     >
       <Link
         to="/faculty/Bewerbungsverwaltung/admin-personal-data"
-        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+        onClick={() => localStorage.setItem("application_id", application_id)}
       >
         <button
           className="course-manage-btn icon-btn"
@@ -149,7 +166,7 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>
       <Link
         to="/faculty/Bewerbungsverwaltung/work-related-data"
-        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+        onClick={() => localStorage.setItem("application_id", application_id)}
       >
         <button
           className="course-manage-btn icon-btn"
@@ -161,7 +178,7 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>
       <Link
         to="/faculty/Bewerbungsverwaltung/module"
-        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+        onClick={() => localStorage.setItem("application_id", application_id)}
       >
         <button
           className="course-manage-btn icon-btn"
@@ -173,7 +190,7 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>
       <Link
         to="/faculty/Bewerbungsverwaltung/uploaded-data"
-        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+        onClick={() => localStorage.setItem("application_id", application_id)}
       >
         <button
           className="course-manage-btn icon-btn"
@@ -185,7 +202,7 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>
       <Link
         to="/faculty/Bewerbungsverwaltung/langauge-proficiency-data"
-        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+        onClick={() => localStorage.setItem("application_id", application_id)}
       >
         <button
           className="course-manage-btn icon-btn"
@@ -197,7 +214,7 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>
       <Link
         to="/faculty/Bewerbungsverwaltung/list-of-requirements"
-        onClick={() => localStorage.setItem("application_id", applicantion_id)}
+        onClick={() => localStorage.setItem("application_id", application_id)}
       >
         <button
           className="course-manage-btn icon-btn"
@@ -294,70 +311,109 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Header>
 
       <div>
-        <p
-          style={{
-            textAlign: "center",
-            fontWeight: "bold",
-            fontSize: "20px",
-            color: "#777777",
-            marginTop: "20px",
-          }}
-        >
-          Liste aller zu bearbeitenden Bewerbungen
-        </p>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "20px",
-          }}
-        >
-          <input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(0);
-            }}
-            className="dynamic-input-element"
-            style={{ width: "250px", height: "44px" }}
-            placeholder="Search..."
-          />
-          <button
-            className="course-manage-btn course-manage-btn-primary"
-            title="Suchen"
-          >
-            <i className="fas fa-search fa-lg"></i>
-          </button>
+        <div style={{ display: "flex", justifyContent: "center", gap: "50px" }}>
           <div>
-            <button
-              className="btn btn-secondary dropdown-toggle"
-              type="button"
-              onClick={() => setShowDropdown(!showDropdown)}
-              style={{ width: "45px", borderColor: "grey", height: "44px" }}
-              title="Spalten wählen"
+            <p
+              style={{
+                textAlign: "center",
+                fontWeight: "bold",
+                fontSize: "20px",
+                color: "#777777",
+                marginTop: "60px",
+              }}
             >
-              <i className="fas fa-caret-down fa-lg"></i>
-            </button>
-            {showDropdown && (
-              <ul className="dropdown-menu" style={{ padding: "10px" }}>
-                {columns.map((col) => (
-                  <li key={col.field} style={{ listStyle: "none" }}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={!!visible[col.field]}
-                        onChange={() => toggleColumn(col.field)}
-                        style={{ margin: "5px" }}
-                      />
-                      {col.label}
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            )}
+              Liste aller zu bearbeitenden Bewerbungen
+            </p>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                marginTop: "20px",
+              }}
+            >
+              <input
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(0);
+                }}
+                className="dynamic-input-element"
+                style={{ width: "250px", height: "30px" }}
+                placeholder="Search..."
+              />
+              <button
+                className="course-manage-btn course-manage-btn-primary"
+                title="Suchen"
+                style={{ height: "50px" }}
+              >
+                <i className="fas fa-search fa-lg"></i>
+              </button>
+              <div>
+                <button
+                  className="btn btn-secondary dropdown-toggle"
+                  type="button"
+                  onClick={() => setShowDropdown(!showDropdown)}
+                  style={{ width: "45px", borderColor: "grey", height: "50px" }}
+                  title="Spalten wählen"
+                >
+                  <i className="fas fa-caret-down fa-lg"></i>
+                </button>
+                {showDropdown && (
+                  <ul className="dropdown-menu" style={{ padding: "10px" }}>
+                    {columns.map((col) => (
+                      <li key={col.field} style={{ listStyle: "none" }}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={!!visible[col.field]}
+                            onChange={() => toggleColumn(col.field)}
+                            style={{ margin: "5px" }}
+                          />
+                          {col.label}
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              marginTop: "20px",
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            <Link to="/faculty/Bewerbungsverwaltung/ranking">
+              <button
+                className="continue-btn"
+                style={{
+                  margin: "20px",
+                  padding: "10px 20px",
+                  backgroundColor: "#337AB7",
+                  color: "#fff",
+                  border: "none",
+                  cursor: "pointer",
+                  fontSize: "22px",
+                  maxWidth: "300px",
+                  marginTop: "50px",
+                }}
+              >
+                Ranking Anzeigen
+              </button>
+            </Link>
           </div>
         </div>
+        {isRankingTableVisible ? (
+          <RankingTable
+            selectedProgram={selectedProgram}
+            selectedSemester={selectedSemester}
+          />
+        ) : (
+          <div>{/* Existing Bewerbungsverwaltung code here */}</div>
+        )}
 
         <DynamicTable
           columns={visibleColumns}
@@ -374,6 +430,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           }
           handlePageClick={(pageNumber) => setPage(pageNumber)}
         />
+        <div style={{ height: "500px" }}></div>
       </div>
     </div>
   );

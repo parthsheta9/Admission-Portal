@@ -48,7 +48,7 @@ const ProfileBearbeiten = ({ userId }) => {
   });
 
   const methods = useForm({
-    mode: "onSubmit",
+    mode: "onChange",
     reValidateMode: "onChange",
     defaultValues: {
       gender: "",
@@ -61,21 +61,28 @@ const ProfileBearbeiten = ({ userId }) => {
       qualification_type: "",
       study_degrees: [
         {
-          type: "",
-          university_type: "",
+          university_id: "",
+          university_city: "",
           university_country_id: "",
-          gradeGerman: false,
-          gradeNumerical: false,
-          gradeOther: false,
-          further_degrees: null,
-          grade_german: null,
-          grade_numerical: null,
-          grade_numerical_best: null,
-          grade_numerical_min: null,
-          grade_other: null,
-          grade_other_best: null,
-          grade_other_min: null,
+          university_type: "",
+          university_type_other: "",
+          matriculation_number: null,
+          type: "",
+          type_other: "",
+          maximum_credits: null,
+          name: "",
+          finished_thesis: "No",
+          finished_certificate: "No",
+          further_degrees_yes: "",
           credits: null,
+          credits_other_university: "",
+          grade_german: "",
+          grade_numerical: "",
+          grade_numerical_best: "",
+          grade_numerical_min: "",
+          grade_other: "",
+          grade_other_best: "",
+          grade_other_min: "",
         },
       ],
     },
@@ -87,6 +94,7 @@ const ProfileBearbeiten = ({ userId }) => {
     handleSubmit,
     control,
     formState: { errors },
+    trigger,
   } = methods; // Use setValue from methods
 
   const { fields, append, remove } = useFieldArray({
@@ -198,6 +206,7 @@ const ProfileBearbeiten = ({ userId }) => {
         "qualification_country_id",
         PersonalData.qualification_country_id || ""
       );
+      console.log("studyDegrees", studyDegrees);
       setValue(
         "study_degrees",
         studyDegrees.length > 0
@@ -216,8 +225,11 @@ const ProfileBearbeiten = ({ userId }) => {
               finished_thesis: degree.finished_thesis ? "Yes" : "No",
               finished_certificate: degree.finished_certificate ? "Yes" : "No",
               further_degrees_yes: degree.further_degrees_yes || "",
+              finished_degree: degree.finished_degree ? "Yes" : "No",
               credits: degree.credits ? String(degree.credits) : "",
-              credits_other_university: degree.credits_other_university || "",
+              credits_other_university: degree.credits_other_university
+                ? "Yes"
+                : "No",
               grade_german: degree.grade_german || "",
               grade_numerical: degree.grade_numerical || "",
               grade_numerical_best: degree.grade_numerical_best || "",

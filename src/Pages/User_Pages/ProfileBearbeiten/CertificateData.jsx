@@ -85,58 +85,33 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            type="number"
+            type="text"
             id="qualification_date"
             disabled={isReadOnly}
             onKeyDown={(e) => {
-              if (
-                e.key === "e" ||
-                e.key === "E" ||
-                e.key === "+" ||
-                e.key === "-"
-              ) {
-                e.preventDefault();
-              }
+              if (["e", "E", "+", "-"].includes(e.key)) e.preventDefault();
             }}
             onInput={(e) =>
               (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
             }
             {...register("qualification_date", {
-              // treat as number so min/max validation behaves correctly
-              valueAsNumber: true,
-              validate: {
-                // require 4 digits while typing
-                fourDigits: (v, all) => {
-                  const s = String(all?.qualification_date ?? "");
-                  return (
-                    s.length === 0 ||
-                    /^\d{1,4}$/.test(s) ||
-                    t("ENTER_VALID_YEAR")
-                  ); // partial OK until >4
-                },
-                // only show this once 4 digits are present
-                fullYearRange: (v, all) => {
-                  const s = String(all?.qualification_date ?? "");
-                  if (s.length < 4) return true; // wait until 4 digits before range checks
-                  const year = Number(s);
-                  if (Number.isNaN(year)) return t("ENTER_VALID_YEAR");
-                  if (year < 1900) return t("YEAR_TO_LOW");
-                  const current = new Date().getFullYear();
-                  if (year > current) return t("YEAR_TO_HIGH");
-                  return true;
-                },
+              validate: (value) => {
+                if (!value) return t("ENTER_VALID_YEAR");
+                if (!/^\d{4}$/.test(value)) return t("ENTER_VALID_YEAR");
+                const year = Number(value);
+                if (year < 1950) return t("YEAR_TO_LOW");
+                const current = new Date().getFullYear();
+                if (year > current) return t("YEAR_TO_HIGH");
+                return true;
               },
             })}
             placeholder={t("DATE_OF_AWARD")}
-            step="1"
           />
-          {formState.errors.qualification_date && (
-            <>
-              <p style={{ color: "red" }}>
-                {formState.errors.qualification_date.message}
-              </p>
-              <div></div>
-            </>
+
+          {formState.errors?.qualification_date && (
+            <p style={{ color: "red" }}>
+              {formState.errors.qualification_date.message}
+            </p>
           )}
         </div>
       </div>

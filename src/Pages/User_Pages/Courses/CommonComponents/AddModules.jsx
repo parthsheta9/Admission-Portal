@@ -13,7 +13,6 @@ const AddModules = ({ name }) => {
   const { fields, append, remove } = useFieldArray({ control, name });
 
   const initialUniId = localStorage.getItem("initialUniId");
-  const initialUniName = localStorage.getItem("initialUniName");
 
   const { mappedUniOptions } = useUniversityData();
 
@@ -64,27 +63,39 @@ const AddModules = ({ name }) => {
     setShowSuggestions((prev) => ({ ...prev, [index]: false }));
   };
 
-  // Add a new module with default university name from previous module
   const addNewModule = () => {
-    const lastIndex = fields.length - 1;
-    const lastValue = getValues(`${name}[${lastIndex}].university_name`);
+    const currentModules = getValues(name) || [];
+    const lastIndex = currentModules.length - 1;
+    const nextIndex = currentModules.length;
 
-    // Append new module with previous university ID or empty
-    append({ module_name: "", university_name: lastValue || "", credits: "" });
+    let prevUniId = "";
+    let prevUniName = "";
 
-    const newIndex = fields.length;
+    if (lastIndex >= 0) {
+      prevUniId = currentModules[lastIndex].university_name;
 
-    // Ensure the university name of the previous module is passed to the new module
-    setUniversityNames((prev) => {
-      const lastUniName =
-        universityNames[lastIndex] || getUniversityName(lastValue) || "";
-      return {
-        ...prev,
-        [newIndex]: lastUniName, // Copy the name of the previous module's university
-      };
+      if (universityNames[lastIndex]) {
+        prevUniName = universityNames[lastIndex];
+      } else {
+        const uniObj = mappedUniOptions?.find(
+          (u) => String(u.id) === String(prevUniId)
+        );
+        prevUniName = uniObj ? uniObj.uni_name : prevUniId;
+      }
+    }
+
+    append({
+      module_name: "",
+      university_name: prevUniId || "",
+      credits: "",
     });
 
-    setShowSuggestions((prev) => ({ ...prev, [newIndex]: false }));
+    setUniversityNames((prev) => ({
+      ...prev,
+      [nextIndex]: prevUniName || "",
+    }));
+
+    setShowSuggestions((prev) => ({ ...prev, [nextIndex]: false }));
   };
 
   return (
@@ -180,11 +191,20 @@ const AddModules = ({ name }) => {
                   style={{ cursor: "pointer", height: "90%", marginTop: "2px" }}
                   onClick={() => {
                     remove(index);
+
                     setUniversityNames((prev) => {
-                      const updated = { ...prev };
-                      delete updated[index];
+                      const updated = {};
+                      Object.keys(prev).forEach((key) => {
+                        const keyNum = parseInt(key);
+                        if (keyNum < index) {
+                          updated[keyNum] = prev[keyNum];
+                        } else if (keyNum > index) {
+                          updated[keyNum - 1] = prev[keyNum];
+                        }
+                      });
                       return updated;
                     });
+
                     setShowSuggestions((prev) => {
                       const updated = { ...prev };
                       delete updated[index];

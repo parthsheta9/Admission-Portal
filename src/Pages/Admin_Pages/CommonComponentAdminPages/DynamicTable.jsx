@@ -78,6 +78,7 @@ const DynamicTable = ({
                       height: "100px",
                       fontWeight: "bold",
                     }}
+                    className={column.className}
                     onMouseEnter={() => setHoveredColumn(column.field)} // Set hovered column on mouse enter
                     onMouseLeave={() => setHoveredColumn(null)} // Clear hovered column on mouse leave
                   >
@@ -118,6 +119,7 @@ const DynamicTable = ({
                     <TableCell
                       key={colIndex}
                       align="center"
+                      className={column.className}
                       style={{
                         fontSize: "18px",
                       }}

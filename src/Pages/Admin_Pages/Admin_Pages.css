@@ -176,6 +176,10 @@
   background-color: #e0e0e0; /* Slightly darker color on active click */
 }
 
+.custom-width {
+  width: 350px !important; /* Apply custom width to the column */
+}
+
 input[type="text"]:focus + .dropdown-list {
   display: block; /* Ensure dropdown is visible when input is focused */
 }

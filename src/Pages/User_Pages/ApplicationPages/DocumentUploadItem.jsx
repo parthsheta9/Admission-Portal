@@ -13,7 +13,7 @@ function DocumentUploadItem({
   mandatory,
   missingDocs,
   askExisting,
-  progress = 0,
+  progress = 0, // Added progress prop
   t,
 }) {
   const { getRootProps, getInputProps } = useDropzone({
@@ -21,6 +21,7 @@ function DocumentUploadItem({
     accept: { "application/pdf": [".pdf"] },
     multiple: false,
   });
+
   const isMissing = missingDocs.some((missingDoc) => missingDoc.id === doc.id);
 
   const uploadedFile =
@@ -31,27 +32,16 @@ function DocumentUploadItem({
 
   const [showTooltip, setShowTooltip] = useState(false);
   const [fileName, setFileName] = useState(null); // Track the selected file name
-  const [isUploading, setIsUploading] = useState(false);
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFileName(file.name); // Set the file name when a file is selected
+      setFileName(file.name);
+      handleFileChange(e, doc.id);
     } else {
-      setFileName(null); // Reset when no file is chosen
-    }
-    handleFileChange(e, doc.id); // Notify parent component of the file change
-  };
-
-  const handleUploadFile = async (file) => {
-    setIsUploading(true); // Show the spinner while uploading
-    try {
-      await handleFileChange(file); // Pass to parent method to upload file
-    } finally {
-      setIsUploading(false); // Hide the spinner once the upload is complete
+      setFileName(null);
     }
   };
-
   return (
     <div>
       <div
@@ -188,17 +178,17 @@ function DocumentUploadItem({
             </p>
           </div>
         )}
-        {/* Upload Progress */}
+
         {progress > 0 && progress < 100 && (
           <div
             style={{
               width: "100%",
               backgroundColor: "#f1f1f1",
               borderRadius: "6px",
-              marginTop: "10px",
               height: "20px",
               position: "relative",
               overflow: "hidden",
+              marginTop: "10px",
             }}
           >
             <div
@@ -216,7 +206,7 @@ function DocumentUploadItem({
                 top: "50%",
                 transform: "translate(-50%, -50%)",
                 color: "#333",
-                fontSize: "14px",
+                fontSize: "12px",
                 fontWeight: "bold",
               }}
             >
@@ -227,9 +217,14 @@ function DocumentUploadItem({
 
         {progress === 100 && (
           <div
-            style={{ marginTop: "10px", color: "#5cb85c", fontWeight: "bold" }}
+            style={{
+              marginTop: "10px",
+              color: "#5cb85c",
+              fontWeight: "bold",
+              textAlign: "center",
+            }}
           >
-            ✅ {t("UPLOAD_COMPLETE") || "Upload complete"}
+            {t("FILE_UPLOADED")} ✅
           </div>
         )}
       </div>

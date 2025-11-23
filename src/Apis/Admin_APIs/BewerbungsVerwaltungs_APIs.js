@@ -59,6 +59,20 @@ export const getApplications = async (program_id, semester_id) => {
   }
 };
 
+export const getRaking = async (program_id, semester_id) => {
+  try {
+    const { data } = await axios.get(
+      `${BASE_URL}/get_ranking/${program_id}/${semester_id}`
+    );
+    console.log(`${BASE_URL}/get_ranking/${program_id}/${semester_id}`);
+    console.log(data);
+    return data;
+  } catch (error) {
+    console.error("Error fetching get ranking data:", error);
+    throw error;
+  }
+};
+
 export const getCompletedModules = async (application_id, requirement_id) => {
   try {
     const { data } = await axios.get(
@@ -206,5 +220,18 @@ export const editUploadedDocument = async (payload) => {
       "Failed to edit uploaded document";
     console.error("editUploadedDocument error:", err);
     throw new Error(msg);
+  }
+};
+
+export const updateFinalDecision = async (payload) => {
+  try {
+    const { data } = await axios.post(
+      `${BASE_URL}/edit_application_decision`,
+      payload
+    );
+    return data;
+  } catch (error) {
+    console.error("Error updating final decision:", error);
+    throw error;
   }
 };

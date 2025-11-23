@@ -34,6 +34,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 function App() {
   const { user } = useAuth();
+  console.log("user", user);
 
   return (
     <div>

@@ -10,7 +10,7 @@
   gap: 15px;
   max-width: 1500px;
   margin: 0 auto;
-  padding: 10px;
+  padding: 50px;
   font-size: 22px;
 }
 .header-texts {
@@ -122,12 +122,18 @@
 .CRFModule2-container {
   display: grid;
   grid-template-columns: 2fr 3fr 1fr;
-  gap: 250px;
   align-items: center;
   margin-bottom: 10px;
   font-weight: bold;
   text-align: center;
   margin-right: 150px;
+}
+
+.dynamic-input > * {
+  min-width: 0 !important;
+}
+.component-container > * {
+  min-width: 0 !important;
 }
 
 .docHover:hover .tooltip-text {
@@ -250,15 +256,21 @@ input {
     justify-content: center;
     gap: 50px;
     margin-right: 220px;
+    font-size: 20px;
   }
 }
 
 @media screen and (max-width: 576px) {
+  .CRFModule2-container {
+    margin-right: 0px;
+  }
   .info-text {
     flex-direction: column;
   }
   .dynamic-input {
-    grid-template-columns: repeat(4, minmax(80px, 1fr));
+    display: flex;
+    flex: 2;
+    flex-direction: column;
     gap: 8px;
     max-width: 100%;
     overflow-x: hidden;
@@ -286,6 +298,9 @@ input {
 }
 
 @media screen and (max-width: 400px) {
+  .CRFModule2-container {
+    margin-left: 30px;
+  }
   .dynamic-input {
     grid-template-columns: repeat(4, minmax(50px, 1fr));
     gap: 3px;

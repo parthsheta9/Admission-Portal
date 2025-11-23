@@ -20,6 +20,7 @@ import AdminDegreeData from "./AdminDegreeData";
 import { updateApplicantPersonalDataAdmin } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { useCountryData } from "../../../contexts/CountryData";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import { useToastError } from "../../../contexts/ToastErrorContext";
 
 const AdminPersonalData = () => {
   const methods = useForm(); // Correct variable name
@@ -28,7 +29,7 @@ const AdminPersonalData = () => {
   const queryClient = useQueryClient();
   const { getCountryName } = useCountryData();
   const application_id = localStorage.getItem("application_id");
-
+  const { showToastError, showToastSuccess } = useToastError();
   const {
     data: applicantOriginalData,
     isLoading,
@@ -104,6 +105,7 @@ const AdminPersonalData = () => {
               maximum_credits: degree.maximum_credits || null,
               //        university_other: degree.university_other || "",
               name: degree.name || "",
+              primary: degree.primary || false,
               finished_thesis: degree.finished_thesis ? "Yes" : "No",
               finished_certificate: degree.finished_certificate ? "Yes" : "No",
               further_degrees_yes: degree.further_degrees_yes || "",
@@ -178,6 +180,7 @@ const AdminPersonalData = () => {
   const saveMutation = useMutation({
     mutationFn: ({ application_id, payload }) =>
       updateApplicantPersonalDataAdmin({ application_id, payload }),
+    throwOnError: false,
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["applicantOriginalData", application_id],
@@ -188,7 +191,7 @@ const AdminPersonalData = () => {
     },
 
     onError: (err) => {
-      console.error("Save failed", err);
+      showToastError(`${err}`);
     },
   });
 
@@ -212,9 +215,7 @@ const AdminPersonalData = () => {
       telephone: formData["phone_number_admin"],
     };
 
-    // 2) Map the nested study_degrees array:
     const study_degrees = (formData.study_degrees || []).map((deg, idx) => ({
-      // preserve existing identifiers so the backend knows which to update
       id: staticDegrees[idx].id,
       personal_data_id: staticDegrees[idx].personal_data_id,
       university_id: deg.university_id,
@@ -233,6 +234,7 @@ const AdminPersonalData = () => {
       grade_german: deg.grade_german,
       grade_numerical: deg.grade_numerical,
       grade_other: deg.grade_other,
+      primary: deg.primary,
     }));
 
     // 3) Combine into final payload:

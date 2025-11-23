@@ -9,6 +9,8 @@ const resources = {
       CREATE_ACCOUNT: "CREATE ACCOUNT",
       EMAIL: "E-mail",
       FORGET_PASSWORD: "FORGOT PASSWORD",
+      CREDITS_OTHER_UNIVERSITY:
+        "Did you have any credits from other German universities or from abroad recognized during your studies?",
       ALREADY_ACCOUNT: "DO YOU ALREADY HAVE AN ACCOUNT",
       RECOVER_PASSWORD: "RECOVER PASSWORD",
       PASS_DES: `You can get an email with information to reset the password`,
@@ -78,10 +80,13 @@ const resources = {
       GRADE_DESC_ALPHA:
         "Bitte folgende Felder ausfüllen bei Abschlüssen  <strong> mit einer nicht numerischen (z.B. A-Z) Skala: </strong>",
       PROGRESS_STUDY: "Progress of study",
+      DEADLINE: "Available Time Period",
+      PROFILE_NOT_CREATED:
+        "Please create a user profile before applying for any course.",
       FINISHED_DEGREE:
         "Have you finished your Bachelor's degree (other degree)?",
       FINISHED_CERTIFICATE:
-        "Haben Sie bereits ein Hochschulabschlusszeugnis erhalten?",
+        "Have you already received a university degree certificate?",
       FINISHED_THESIS: "Have you already passed your final thesis?",
       HOW_MANY_ECTS:
         "How many ECTS credits have you already earned? (Note: at least 150 credits must already have been achieved)",
@@ -93,7 +98,7 @@ const resources = {
       SECONDARY_SCHOOL_CERTIFICATE: "Secondary School Certificate",
       COUNTRY_CERTIFICATE: "In which country did you acquire your certificate?",
       TYPE_CERTIFICATE: "Type of Certificate",
-      YEAR_TO_LOW: "Year can not be lower than 1900",
+      YEAR_TO_LOW: "Year can not be lower than 1950",
       YEAR_TO_HIGH: "Year can not be in the future",
       DATE_OF_AWARD: "Year of Award",
       SCHOOL_NAME: "Name of the School",
@@ -231,6 +236,8 @@ I am applying in accordance with the information provided above. I certify that 
       ROLE_ERROR: "Login successful but role not recognized !",
       LOGIN_ERR_DETAILS: "Login Error Details",
       INVALID_TRY: "Invalid email or password ! Please try again.",
+      DAYS: "Days",
+      REMAINING: "hours remaining",
       LOGIN_FAILED: "Login failed. Please check your credentials.",
       CORRECT_EMAIL_PASS: "Email or password is incorrect. Please try again.",
       COMPLETE_FIELDS: "Please complete all required fields to proceed.",
@@ -239,6 +246,7 @@ I am applying in accordance with the information provided above. I certify that 
       VALID_EMAIL: "Please enter a valid email address.",
       EMAIL_REQUIRE: "Email is required.",
       PASS_NOT_MATCH: "Passwords do not match.",
+      OTHER_DOCUMENTS: "Other Documents",
       FAILED_LOGOUT: "Failed to logout. Please try again !",
       FAILED_TO_START_APPLICATION:
         "Failed to start application. Please try again.",
@@ -250,6 +258,9 @@ I am applying in accordance with the information provided above. I certify that 
       PROFILE_UPDATED: "Profile updated successfully !",
       DATA_SAVED: "Data saved successfully !",
       APPLICATION_STARTED: "Application successfully started !",
+      FILE_UPLOADED: "File is imported.",
+      MAX_FILE_SIZE:
+        "Each data upload should not exceed the maximum file size of 25 MB.",
       CHOOSE_FILE: "Choose file",
       APPLICATION_SUBMITTED: " Application submitted successfully !",
       NO_FILE_CHOSEN: "No file chosen",
@@ -303,6 +314,7 @@ I am applying in accordance with the information provided above. I certify that 
       PAGE_1: "Page 1",
       PAGE_2: "Page 2",
       PAGE_3: "Page 3",
+      VALID_EMAIL: `Please enter a valid Email. Characters Ä, Ü, Ö, ß are not allowed before "@"`,
       APPLICATION_PAGES: "Application Pages",
       STUDY_DEGREE_DOCUMENTS: "Study Degree Documents",
       ALREADY_UPLOADED: "has already been uploaded",
@@ -324,6 +336,8 @@ I am applying in accordance with the information provided above. I certify that 
       PRIORITY: "Priorität (Nummer)",
       ALREADY_UPLOADED: "wurde bereits hochgeladen",
       APPLICATION_SUBMITTED: "  Bewerbung erfolgreich übermittelt!",
+      CREDITS_OTHER_UNIVERSITY:
+        "Haben Sie sich in Ihrem Studium Leistungen anderer dt. Hochschulen oder aus dem Ausland anerkennen lassen?",
       NO_FILE_CHOSEN: "Keine Datei ausgewählt",
       DRAG_DROP_OR_CLICK:
         "Ziehen Sie eine PDF hierher, oder klicken Sie, um eine auszuwählen",
@@ -397,10 +411,14 @@ I am applying in accordance with the information provided above. I certify that 
       PASSWORD_NUMERIC: "Passwort kann nicht nur aus Zahlen bestehen.",
       PASSWORD_COMMON: "Passwort ist zu generisch.",
       PASSWORD_SIMILAR: "Password ist zu ähnlich zur E-Mail.",
-      VALID_EMAIL: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      VALID_EMAIL: `Bitte geben Sie eine gültige E-Mail-Adresse ein. Die Zeichen Ä, Ü, Ö, ß sind vor dem "@" nicht zulässig.`,
       EMAIL_REQUIRE: "E-Mail ist erforderlich.",
+      VALID_EMAIL: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      PROFILE_NOT_CREATED:
+        "Bitte erstellen Sie ein Benutzerprofil, bevor Sie sich für einen Kurs anmelden.",
       LOGIN_TRY_AGAIN:
         "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      FILE_UPLOADED: "Die Datei wurde importiert.",
       INTERNAL_SERVER_ERROR:
         "Interner Serverfehler. Bitte versuchen Sie es später erneut",
       LOGIN_FAILED:
@@ -449,7 +467,9 @@ I am applying in accordance with the information provided above. I certify that 
       COMPLETE_TRUTHFUL: "Vollständige und wahrheitsgemäße Angabe",
       DOUBLE_DEGREE_APPLY:
         "Möchten Sie sich für das Double Degree Programm bewerben?",
-
+      DEADLINE: "Verfügbarer Zeitraum",
+      DAYS: "Tage",
+      REMAINING: "Stunden verbleibend",
       CLOSELY_RELATED_MASTER: "eng verwandter Master-Studiengang",
       DEGREE_COMPLETE:
         "Haben Sie bereits einen fachlich eng verwandten Master-Studiengang erfolgreich beendet?",
@@ -467,6 +487,9 @@ I am applying in accordance with the information provided above. I certify that 
       FORGET_PASSWORD: "PASSWORD VERGESSEN",
       ALREADY_ACCOUNT: "HABEN SIE BEREITS EINEN ACCOUNT",
       RECOVER_PASSWORD: "PASSWORT WIEDERHERSTELLEN",
+      OTHER_DOCUMENTS: "Andere Dokumente",
+      MAX_FILE_SIZE:
+        "Jeder Daten-Upload darf eine maximale Dateigröße von 25 MB nicht überschreiten.",
       PASSWORD: "Passwort",
       REP_PASSWORD: "Passwort wiederholen",
       PASS_DES: `Sie können sich eine E-Mail mit Informationen zum Zurücksetzen des Passwortes zusenden lassen`,
@@ -549,7 +572,7 @@ I am applying in accordance with the information provided above. I certify that 
       SECONDARY_SCHOOL_CERTIFICATE: "Hochschulzugangsberechtigung (HZB)",
       COUNTRY_CERTIFICATE: "In welchem Land haben Sie ihre HZB erworben?",
       TYPE_CERTIFICATE: "Art der HZB",
-      YEAR_TO_LOW: "Jahr kann nicht kleiner als 1900 sein",
+      YEAR_TO_LOW: "Jahr kann nicht kleiner als 1950 sein",
       YEAR_TO_HIGH: "Jahr kann nicht in der Zukunft liegen",
       DATE_OF_AWARD: "Jahr des Erwerbs der HZB",
       SCHOOL_NAME: "Name der Schule",

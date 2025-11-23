@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Controller, useFieldArray, useFormContext } from "react-hook-form";
+import {
+  Controller,
+  useFieldArray,
+  useFormContext,
+  useWatch,
+} from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useCountryData } from "../../../../contexts/CountryData";
 import { useIndDepTrainingData } from "../../../../contexts/IndDepTrainingData";
@@ -20,12 +25,10 @@ const AddInternships = ({ name, isReadOnly }) => {
     control,
     name,
   });
-
   useEffect(() => {
-    const defaultValues = watch(name);
-    if (fields.length === 0 && defaultValues?.length > 0) {
-      reset({ [name]: defaultValues }); // ✅ Set values without appending multiple times
-    } else if (fields.length === 0) {
+    const values = watch(name);
+
+    if (fields.length === 0 && (!values || values.length === 0)) {
       append({
         company_name: "",
         industry_id: "",
@@ -36,7 +39,7 @@ const AddInternships = ({ name, isReadOnly }) => {
         description: "",
       });
     }
-  }, [watch, name, fields.length, append, reset]);
+  }, [fields.length, watch, name, append]);
 
   useEffect(() => {
     if (fields.length) {

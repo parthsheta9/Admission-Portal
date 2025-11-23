@@ -28,7 +28,10 @@ const CreateModuleRequirements = ({
     data[`${key}_${i18n.language}`] || data[`${key}_de`] || "";
 
   return (
-    <div style={{ marginTop: "20px" }} id={`requirement-section-${reqIndex}`}>
+    <div
+      style={{ marginTop: "20px", display: "flex", flexDirection: "column" }}
+      id={`requirement-section-${reqIndex}`}
+    >
       <b>
         {reqIndex + 1}. {t("REQ_DES_1")} {getLocalizedText("name")} (
         {t("REQ_DES_2")})

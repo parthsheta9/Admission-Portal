@@ -134,14 +134,6 @@ export const Navbar = () => {
               Kommission
             </p>
           </Link>,
-          <Link to="/" className="nav-element" key="logout">
-            <p
-              onClick={handleLogout}
-              style={{ textTransform: "uppercase", fontWeight: "bold" }}
-            >
-              Logout
-            </p>
-          </Link>,
         ],
       };
     }

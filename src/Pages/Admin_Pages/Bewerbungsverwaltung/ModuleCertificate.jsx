@@ -466,7 +466,7 @@ const ModuleCertificate = () => {
   const handlePageClick = (newPage) => setPage(newPage);
 
   const handleBack = () => {
-    navigate("/faculty/Bewerbungsverwaltung");
+    navigate("/faculty/Bewerbungsverwaltung/module");
   };
 
   if (isLoading || obligationsDataLoading) {
@@ -506,7 +506,7 @@ const ModuleCertificate = () => {
           </label>
           <select
             className="dynamic-input-element"
-            style={{ width: "100%", minWidth: "400px" }}
+            style={{ width: "100%", minWidth: "400px", height: "50px" }}
           >
             <option value="Please select the study program">
               Please select the area
@@ -600,7 +600,53 @@ const ModuleCertificate = () => {
             )}
           </div>
         </div>
+<<<<<<< HEAD
 
+=======
+        <div
+          style={{
+            maxWidth: "1250px",
+            display: "flex",
+            marginTop: "40px",
+            marginBottom: "40px",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {subjectName && (
+            <h2
+              style={{
+                color: "#31708f",
+                marginTop: "30px",
+                width: "1450px",
+                textAlign: "center",
+              }}
+            >
+              Module Certificate View for: <br /> <strong>{subjectName}</strong>
+            </h2>
+          )}
+        </div>
+        {satSingleReq && (
+          <div style={{ maxWidth: "800px", margin: "2rem auto" }}>
+            <h2
+              style={{
+                color: "#31708f",
+                textAlign: "center",
+              }}
+            >
+              Detailansicht der Anforderung
+            </h2>
+            <DynamicTable
+              columns={summaryColumns}
+              rows={summaryRows}
+              page={0}
+              totalPages={1}
+              tableWidth="1500px"
+            />
+          </div>
+        )}
+>>>>>>> 136f523 (Ranking and all the minor changes & Ready for testing)
         <DynamicTable
           columns={Object.entries(columns)
             .filter(([, isVisible]) => isVisible)
@@ -621,6 +667,7 @@ const ModuleCertificate = () => {
           handleNextPage={handleNextPage}
           handlePageClick={handlePageClick}
         />
+
         <EditModuleModal
           isOpen={isEditModalOpen}
           onClose={() => {
@@ -639,6 +686,7 @@ const ModuleCertificate = () => {
                   SubPart: false,
                   Accepted: false,
                   skills_id: defaultSkillsIdForRequirement,
+                  isNew: false,
                 }
               : createType === "obligation"
               ? {
@@ -649,10 +697,22 @@ const ModuleCertificate = () => {
                   Part: false,
                   SubPart: false,
                   status: "open",
+<<<<<<< HEAD
                   deadline: "2100-01-01",
+=======
+                  deadline: "",
+                  isNew: true,
+>>>>>>> 136f523 (Ranking and all the minor changes & Ready for testing)
                 }
               : {
                   ...rowsData[editingIndex],
+                  Subject:
+                    satReq?.data?.find(
+                      (item) =>
+                        item.requirement_id ==
+                          rowsData[editingIndex]?.requirement_id ||
+                        item.id == rowsData[editingIndex]?.requirement_id
+                    )?.requirement_name || "",
                   Part: rowsData[editingIndex]?.Teilbereich_1 === "Yes",
                   SubPart: rowsData[editingIndex]?.Teilbereich_2 === "Yes",
                   Accepted: rowsData[editingIndex]?.Accepted ?? false,
@@ -664,7 +724,6 @@ const ModuleCertificate = () => {
           moduleTitle={editingModuleName}
           availableSubjects={subjectList}
         />
-
         <div style={{ display: "flex", gap: "100px" }}>
           <button
             onClick={() => {
