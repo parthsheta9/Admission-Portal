@@ -335,7 +335,7 @@ const ModuleCertificate = () => {
     return hit?.skills_id ?? null;
   }, [completedModules?.data, requirement_id]);
 
-  const totalPages = Math.ceil(rowsData.length/rowsPerPage);
+  const totalPages = Math.ceil(rowsData.length / rowsPerPage);
 
   const paginatedRows = rowsData
     .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
@@ -527,7 +527,6 @@ const ModuleCertificate = () => {
           alignItems: "center",
         }}
       >
-
         {satSingleReq && (
           <div style={{ maxWidth: "800px", margin: "2rem auto" }}>
             <h2
@@ -600,9 +599,6 @@ const ModuleCertificate = () => {
             )}
           </div>
         </div>
-<<<<<<< HEAD
-
-=======
         <div
           style={{
             maxWidth: "1250px",
@@ -646,7 +642,6 @@ const ModuleCertificate = () => {
             />
           </div>
         )}
->>>>>>> 136f523 (Ranking and all the minor changes & Ready for testing)
         <DynamicTable
           columns={Object.entries(columns)
             .filter(([, isVisible]) => isVisible)
@@ -697,12 +692,8 @@ const ModuleCertificate = () => {
                   Part: false,
                   SubPart: false,
                   status: "open",
-<<<<<<< HEAD
-                  deadline: "2100-01-01",
-=======
                   deadline: "",
                   isNew: true,
->>>>>>> 136f523 (Ranking and all the minor changes & Ready for testing)
                 }
               : {
                   ...rowsData[editingIndex],
