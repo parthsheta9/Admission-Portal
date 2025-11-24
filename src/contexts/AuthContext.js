@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (data) => {
-    const userData = { id: data.id, role: data.role };
+    const userData = { id: data.id, role: data.role, firstname: data.firstname, lastname: data.lastname };
     setUser(userData);
     sessionStorage.setItem("user", JSON.stringify(userData));
   };

@@ -26,7 +26,7 @@ export const disableAllInputs = () => {
   // Alle relevanten Eingabefelder deaktivieren
   const disableAllExistingInputs = () => {
     const inputs = document.querySelectorAll(
-      'input:not([type="hidden"]), textarea, [contenteditable="true"], select'
+      'input:not([type="hidden"]), textarea, [contenteditable="true"], select, .input-group'
     );
     inputs.forEach(disableElement);
 
@@ -53,14 +53,15 @@ export const disableAllInputs = () => {
               node.tagName === "SELECT" ||
               node.getAttribute("contenteditable") === "true" ||
               node.classList?.contains("continue-btn") ||
-              node.classList?.contains("delete-btn")
+              node.classList?.contains("delete-btn") ||
+              node.classList?.contains("input-group")
             ) {
               disableElement(node);
             }
 
             // Und ggf. alle passenden Kindelemente
             const childMatches = node.querySelectorAll(
-              'input:not([type="hidden"]), textarea, select, [contenteditable="true"], .continue-btn, .delete-btn'
+              'input:not([type="hidden"]), textarea, select, [contenteditable="true"], .continue-btn, .delete-btn, .input-group'
             );
             childMatches.forEach(disableElement);
           }
@@ -83,7 +84,7 @@ export const disableAllInputs = () => {
 
       // Re-enable all inputs
       const disabledElements = document.querySelectorAll(
-        'input:disabled, textarea:disabled, select:disabled, button:disabled, [contenteditable][readonly], .continue-btn[aria-disabled="true"], .delete-btn[aria-disabled="true"]'
+        'input:disabled, textarea:disabled, select:disabled, button:disabled, [contenteditable][readonly], .continue-btn[aria-disabled="true"], .delete-btn[aria-disabled="true"], .input-group[aria-disabled="true"]'
       );
        disabledElements.forEach((element) => {
         // disabled/aria-disabled zurücksetzen

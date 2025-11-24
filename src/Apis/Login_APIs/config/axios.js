@@ -83,6 +83,8 @@ axiosInstance.interceptors.response.use(
           const userData = {
             id: response.data.data.id,
             role: response.data.data.role,
+            firstname: response.data.data.firstname,
+            lastname: response.data.data.lastname,
           };
           sessionStorage.setItem("user", JSON.stringify(userData));
           window.dispatchEvent(

@@ -16,8 +16,9 @@ const HeaderPage = ({
   hideLogout,
   backPath,
 }) => {
-  const userFirstName = sessionStorage.getItem("firstname") || "User"; // Fallback to "User" if not available
-  const userLastName = sessionStorage.getItem("lastname") || "";
+  const userObject = JSON.parse(sessionStorage.getItem("user") || "{}");
+  const userFirstName = userObject.firstname;
+  const userLastName = userObject.lastname;
   const { logout: authLogout, user } = useAuth();
 
   const { t, i18n } = useTranslation();

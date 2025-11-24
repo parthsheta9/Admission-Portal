@@ -12,6 +12,8 @@ import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import { useToastError } from "../../../contexts/ToastErrorContext";
+import { useNavigate } from "react-router-dom";
+import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 import DocumentUploadItem from "./DocumentUploadItem";
 import { v4 as uuidv4 } from "uuid";
 import { motion, AnimatePresence } from "framer-motion";
@@ -20,6 +22,7 @@ import "./Page.css";
 const ApplicationPage3 = () => {
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
 
   // 1. Updated State Structure: Removed language, added other
   const [documents, setDocuments] = useState({
@@ -68,6 +71,8 @@ const ApplicationPage3 = () => {
     enabled: Boolean(application_id),
   });
 
+  const isLocked = !(uploadDocsDataResponse?.data?.application_status === "Missing Documents");
+  console.log(isLocked);
   const applicationStatus = uploadDocsDataResponse?.data?.application_status;
 
   useEffect(() => {
@@ -210,6 +215,7 @@ const ApplicationPage3 = () => {
       showToastError(t("FAILED_APPLICATION_SUBMIT"));
     } finally {
       setIsSubmitting(false);
+      setTimeout(() => navigate("/"), 1500);
     }
   };
 
@@ -569,6 +575,7 @@ const ApplicationPage3 = () => {
 
                         <button
                           type="button"
+                          class="delete-btn"
                           onClick={() => handleRemove(doc.id)}
                           title={t("REMOVE_UPLOADED_FILE") || "Remove file"}
                           style={{
@@ -800,6 +807,7 @@ const ApplicationPage3 = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      <InputDisabler isDisabled={isLocked} />
     </div>
   );
 };

@@ -82,9 +82,7 @@ const ApplicationPage2 = ({}) => {
     },
   });
 
-  const isLocked =
-    furtherInformationDataResponse?.data?.application_status ===
-    "Missing Documents";
+  const isLocked = !(furtherInformationDataResponse?.data?.application_status === "In edit");
   console.log(isLocked);
 
   const applicationStatus =

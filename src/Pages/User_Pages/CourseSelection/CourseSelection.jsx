@@ -83,9 +83,7 @@ const CourseSelection = ({ userId }) => {
     const days = Math.floor(hours / 24);
     return `${days} ${t("DAYS")}  ${hours % 24} ${t("REMAINING")}`;
   };
-  const hasStarted = (course) => {
-    return Boolean(course?.status && course.status.trim() !== "");
-  };
+
 
   useEffect(() => {
     console.log("getProgramsDataResponse", getProgramsDataResponse);
@@ -126,6 +124,19 @@ const CourseSelection = ({ userId }) => {
       setCourses(transformedCourses);
     }
   }, [getProgramsDataResponse?.data]);
+
+  const STATUS_ORDER = ["Started", "In edit", "Missing Documents", "Submitted"];
+  const BLOCKED_STATUSES = ["Started", "In edit", "Missing Documents"];
+
+  const getPagePermissions = (applicationStatus) => {
+    const doneCount = Math.min(STATUS_ORDER.indexOf(applicationStatus) + 1, 3);
+
+    return {
+      page1: doneCount >= 1,
+      page2: doneCount >= 2,
+      page3: doneCount >= 3,
+    };
+  };
 
   const handleDeleteAccount = () => {
     setIsDeleteDialogOpen(true);
@@ -220,6 +231,46 @@ const CourseSelection = ({ userId }) => {
     }
   };
 
+  const withdrawMutation = useMutation({
+    mutationFn: editApplication,
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["getProgramsData", applicant_id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["moduleRequirements", variables.id]
+      });
+      showToastSuccess(t("APPLICATION_WITHDRAWN"));
+    },
+    onError: (error) => {
+      console.error("Withdraw Error:", error);
+      showToastError(t("FAILED_TO_WITHDRAW_APPLICATION"));
+    },
+  });
+
+  const handleWithdraw = async (course) => {
+    const backend = course.backendData;
+
+    if (!backend) {
+      showToastError(t("APPLICATION_DATA_ERROR"));
+      return;
+    }
+
+    const applicationData = {
+      id: backend?.application_id,
+      applicant_id,
+      application_form_id: backend?.id,
+      status: "Withdrawn",
+    };
+
+    try {
+      await withdrawMutation.mutateAsync(applicationData);
+    } catch (error) {
+      console.error("Withdraw Error:", error);
+      showToastError(t("FAILED_TO_WITHDRAW_APPLICATION"));
+    }
+  };
+
   const deleteAccountMutation = useMutation({
     mutationFn: () => deleteAccount({ applicant_id: applicant_id }),
     onSuccess: () => {
@@ -265,19 +316,52 @@ const CourseSelection = ({ userId }) => {
   ];
 
   const MobileCourseCard = ({ course }) => {
-    const started = Boolean(course?.status && course.status.trim() !== "");
-
     const startDate = course.application_start_date;
     const endDate = course.application_end_date;
     const now = Date.now();
     const closed = now > endDate.getTime();
     const notOpenYet = now < startDate.getTime();
-    const disabled = closed || notOpenYet;
-    const tooltipTitle = closed
+
+    const status = course.status;
+    const isSubmitted = status === "Submitted";
+    const isBlockedStatus = BLOCKED_STATUSES.includes(status);
+    const isNoEEA = course.eea_applicant === false;
+
+    let disabled =
+      closed ||
+      notOpenYet ||
+      isNoEEA ||
+      (!isSubmitted && isBlockedStatus);
+
+    let label = t("APPLY");
+    let color = "#5bc0de";
+    let hover = "#4ba8c7";
+    let onClick = () => handleApply(course);
+    let tooltip = closed
       ? t("APPLICATION_CLOSED")
       : notOpenYet
       ? `${t("APPLICATION_OPENS_ON")} ${course.application_start_text}`
       : t("APPLY");
+
+    // Submitted → Zurückziehen
+    if (isSubmitted) {
+      disabled = false;
+      label = t("WITHDRAW");
+      color = "#d9534f";
+      hover = "#c9302c";
+      tooltip = t("WITHDRAW_APPLICATION");
+      onClick = () => handleWithdraw(course);
+    }
+
+    // Kein EEA
+    if (isNoEEA) {
+      disabled = true;
+      label = t("NO EEA");
+      color = "#f0ad4e";
+      hover = "#ec971f";
+      tooltip = t("NO_EEA_TOOLTIP");
+    }
+    const { page1, page2, page3 } = getPagePermissions(course.status);
 
     return (
       <div className="mobile-course-card">
@@ -314,15 +398,15 @@ const CourseSelection = ({ userId }) => {
         <div className="section-header">{t("ANWENDUNGSSEITEN")}:</div>
         <div className="page-buttons">
           <Tooltip
-            title={!started ? t("START_APPLICATION_FIRST") : t("PAGE_1")}
+            title={t("PAGE_1")}
           >
             <span>
               <Button
                 variant="contained"
-                disabled={!started}
+                disabled={!page1}
                 onClick={() => navigate(`/user/course/App_page1`)}
                 className="page-btn"
-                style={{ backgroundColor: !started ? "#d3d3d3" : "#5cB85c" }}
+                style={{ backgroundColor: "#5cB85c" }}
               >
                 <FontAwesomeIcon
                   icon={faFileAlt}
@@ -334,15 +418,15 @@ const CourseSelection = ({ userId }) => {
           </Tooltip>
 
           <Tooltip
-            title={!started ? t("START_APPLICATION_FIRST") : t("PAGE_2")}
+            title={t("PAGE_2")}
           >
             <span>
               <Button
                 variant="contained"
-                disabled={!started}
+                disabled={!page2}
                 onClick={() => navigate(`/user/course/App_page2`)}
                 className="page-btn"
-                style={{ backgroundColor: !started ? "#d3d3d3" : "#5bc0de" }}
+                style={{ backgroundColor: "#5bc0de" }}
               >
                 <FontAwesomeIcon
                   icon={faFileInvoice}
@@ -354,15 +438,15 @@ const CourseSelection = ({ userId }) => {
           </Tooltip>
 
           <Tooltip
-            title={!started ? t("START_APPLICATION_FIRST") : t("PAGE_3")}
+            title={t("PAGE_3")}
           >
             <span>
               <Button
                 variant="contained"
-                disabled={!started}
+                disabled={!page3}
                 onClick={() => navigate(`/user/course/App_page3`)}
                 className="page-btn"
-                style={{ backgroundColor: !started ? "#d3d3d3" : "#337AB7" }}
+                style={{ backgroundColor: "#337AB7" }}
               >
                 <FontAwesomeIcon
                   icon={faCheckCircle}
@@ -375,21 +459,23 @@ const CourseSelection = ({ userId }) => {
         </div>
 
         <div className="section-header">{t("AKTIONEN")}:</div>
-        <Tooltip title={tooltipTitle}>
-          <span>
+        <Tooltip title={tooltip}>
+          <span style={{ display: "inline-block" }}>
             <Button
               variant="contained"
               disabled={disabled}
-              onClick={() => handleApply(course)}
+              onClick={onClick}
               className="apply-btn-mobile"
               sx={{
                 textTransform: "uppercase",
                 fontSize: "16px",
                 fontWeight: "bold",
                 width: "100%",
-                backgroundColor: disabled ? "#d3d3d3" : "#5bc0de",
+                backgroundColor:
+                  disabled && !isSubmitted && !isNoEEA ? "#d3d3d3" : color,
                 "&:hover": {
-                  backgroundColor: disabled ? "#d3d3d3" : "#4ba8c7",
+                  backgroundColor:
+                    disabled && !isSubmitted && !isNoEEA ? "#d3d3d3" : hover,
                 },
                 "&.Mui-disabled": {
                   backgroundColor: "#d3d3d3",
@@ -397,14 +483,13 @@ const CourseSelection = ({ userId }) => {
                 },
               }}
             >
-              {t("BEWERBEN")}
+              {label}
             </Button>
           </span>
         </Tooltip>
       </div>
     );
   };
-
   return (
     <div>
       <div>
@@ -563,104 +648,92 @@ const CourseSelection = ({ userId }) => {
                               style={{ textAlign: "center", fontSize: "22px" }}
                               align="right"
                             >
-                              <div className="apply-btn-container">
-                                <Tooltip
-                                  title={
-                                    !hasStarted(course)
-                                      ? t("START_APPLICATION_FIRST")
-                                      : t("PAGE_1")
-                                  }
-                                >
-                                  <span>
-                                    <Button
-                                      variant="contained"
-                                      disabled={!hasStarted(course)}
-                                      onClick={() =>
-                                        navigate(`/user/course/App_page1`)
-                                      }
-                                      style={{
-                                        fontSize: "16px",
-                                        backgroundColor: !hasStarted(course)
-                                          ? "#d3d3d3"
-                                          : "#5cB85c",
-                                        marginBottom: "5px",
-                                        marginRight: "5px",
-                                      }}
+                              {(() => {
+                                const { page1, page2, page3 } = getPagePermissions(course.status);
+                                return (
+                                  <div className="apply-btn-container">
+                                    <Tooltip
+                                      title={t("PAGE_1")}
                                     >
-                                      <FontAwesomeIcon
-                                        icon={faFileAlt}
-                                        style={{ marginRight: "8px" }}
-                                      />
-                                      1
-                                    </Button>
-                                  </span>
-                                </Tooltip>
+                                      <span>
+                                        <Button
+                                          variant="contained"
+                                          disabled={!page1}
+                                          onClick={() =>
+                                            navigate(`/user/course/App_page1`)
+                                          }
+                                          style={{
+                                            fontSize: "16px",
+                                            backgroundColor: "#5cB85c",
+                                            marginBottom: "5px",
+                                            marginRight: "5px",
+                                          }}
+                                        >
+                                          <FontAwesomeIcon
+                                            icon={faFileAlt}
+                                            style={{ marginRight: "8px" }}
+                                          />
+                                          1
+                                        </Button>
+                                      </span>
+                                    </Tooltip>
 
-                                <Tooltip
-                                  title={
-                                    !hasStarted(course)
-                                      ? t("START_APPLICATION_FIRST")
-                                      : t("PAGE_2")
-                                  }
-                                >
-                                  <span>
-                                    <Button
-                                      variant="contained"
-                                      disabled={!hasStarted(course)}
-                                      onClick={() =>
-                                        navigate(`/user/course/App_page2`)
-                                      }
-                                      style={{
-                                        fontSize: "16px",
-                                        backgroundColor: !hasStarted(course)
-                                          ? "#d3d3d3"
-                                          : "#5bc0de",
-                                        marginBottom: "5px",
-                                        marginRight: "5px",
-                                        fontWeight: "bold",
-                                      }}
+                                    <Tooltip
+                                      title={t("PAGE_2")}
                                     >
-                                      <FontAwesomeIcon
-                                        icon={faFileInvoice}
-                                        style={{ marginRight: "8px" }}
-                                      />
-                                      2
-                                    </Button>
-                                  </span>
-                                </Tooltip>
+                                      <span>
+                                        <Button
+                                          variant="contained"
+                                          disabled={!page2}
+                                          onClick={() =>
+                                            navigate(`/user/course/App_page2`)
+                                          }
+                                          style={{
+                                            fontSize: "16px",
+                                            backgroundColor: "#5bc0de",
+                                            marginBottom: "5px",
+                                            marginRight: "5px",
+                                            fontWeight: "bold",
+                                          }}
+                                        >
+                                          <FontAwesomeIcon
+                                            icon={faFileInvoice}
+                                            style={{ marginRight: "8px" }}
+                                          />
+                                          2
+                                        </Button>
+                                      </span>
+                                    </Tooltip>
 
-                                <Tooltip
-                                  title={
-                                    !hasStarted(course)
-                                      ? t("START_APPLICATION_FIRST")
-                                      : t("PAGE_3")
-                                  }
-                                >
-                                  <span>
-                                    <Button
-                                      variant="contained"
-                                      disabled={!hasStarted(course)}
-                                      onClick={() =>
-                                        navigate(`/user/course/App_page3`)
+                                    <Tooltip
+                                      title={t("PAGE_3")
                                       }
-                                      style={{
-                                        fontSize: "16px",
-                                        backgroundColor: !hasStarted(course)
-                                          ? "#d3d3d3"
-                                          : "#337AB7",
-                                        marginBottom: "5px",
-                                        marginRight: "5px",
-                                      }}
                                     >
-                                      <FontAwesomeIcon
-                                        icon={faCheckCircle}
-                                        style={{ marginRight: "8px" }}
-                                      />
-                                      3
-                                    </Button>
-                                  </span>
-                                </Tooltip>
-                              </div>
+                                      <span>
+                                        <Button
+                                          variant="contained"
+                                          disabled={!page3}
+                                          onClick={() =>
+                                            navigate(`/user/course/App_page3`)
+                                          }
+                                          style={{
+                                            fontSize: "16px",
+                                            backgroundColor: "#337AB7",
+                                            marginBottom: "5px",
+                                            marginRight: "5px",
+                                          }}
+                                        >
+                                          <FontAwesomeIcon
+                                            icon={faCheckCircle}
+                                            style={{ marginRight: "8px" }}
+                                          />
+                                          3
+                                        </Button>
+                                      </span>
+                                    </Tooltip>
+                                  </div>
+                                );
+                              })()}
                             </TableCell>
                             <TableCell
                               style={{ fontSize: "18px" }}
@@ -669,22 +742,18 @@ const CourseSelection = ({ userId }) => {
                               {(() => {
                                 const startDate = course.application_start_date;
                                 const endDate = course.application_end_date;
+                                const status = course.status;
 
                                 if (isNaN(startDate) || isNaN(endDate)) {
                                   return (
-                                    <Tooltip
-                                      title={t("APPLICATION_DATE_INVALID")}
-                                    >
-                                      <span>
+                                    <Tooltip title={t("APPLICATION_DATE_INVALID")}>
+                                      <span style={{ display: "inline-block" }}>
                                         <Button
                                           variant="contained"
                                           disabled
                                           sx={{
                                             textTransform: "uppercase",
                                             backgroundColor: "#d3d3d3",
-                                            "&:hover": {
-                                              backgroundColor: "#d3d3d3",
-                                            },
                                             "&.Mui-disabled": {
                                               backgroundColor: "#d3d3d3",
                                               color: "white",
@@ -701,34 +770,60 @@ const CourseSelection = ({ userId }) => {
                                 const now = Date.now();
                                 const closed = now > endDate.getTime();
                                 const notOpenYet = now < startDate.getTime();
-                                const disabled = closed || notOpenYet;
-                                const tooltipTitle = closed
+
+                                const isSubmitted = status === "Submitted";
+                                const isBlockedStatus = BLOCKED_STATUSES.includes(status);
+                                const isNoEEA = course.eea_applicant === false;
+
+                                const disabled =
+                                  isNoEEA ||
+                                  (!isSubmitted && isBlockedStatus) ||
+                                  closed ||
+                                  notOpenYet;
+
+                                let label = t("APPLY");
+                                let color = "#5bc0de";
+                                let hover = "#4ba8c7";
+                                let onClick = () => handleApply(course);
+                                let tooltip = closed
                                   ? t("APPLICATION_CLOSED")
                                   : notOpenYet
-                                  ? `${t("APPLICATION_OPENS_ON")} ${
-                                      course.application_start_text
-                                    }`
+                                  ? `${t("APPLICATION_OPENS_ON")} ${course.application_start_text}`
                                   : t("APPLY");
 
+                                if (isSubmitted) {
+                                  label = t("WITHDRAW") || "Zurückziehen";
+                                  color = "#d9534f";
+                                  hover = "#c9302c";
+                                  onClick = () => handleWithdraw(course);
+                                  tooltip = t("WITHDRAW_APPLICATION");
+                                }
+
+                                if (isNoEEA) {
+                                  label = t("NO EEA");
+                                  color = "#f0ad4e";   
+                                  hover = "#ec971f";
+                                  tooltip = t("NO_EEA_TOOLTIP");
+                                  onClick = () => {};
+                                }
+
                                 return (
-                                  <Tooltip title={tooltipTitle}>
-                                    <span>
+                                  <Tooltip title={tooltip}>
+                                    <span style={{ display: "inline-block" }}>
                                       <Button
                                         variant="contained"
                                         disabled={disabled}
-                                        onClick={() => handleApply(course)}
+                                        onClick={onClick}
                                         sx={{
                                           textTransform: "uppercase",
-                                          fontSize: "18px",
+                                          fontSize: isMobileView ? "16px" : "18px",
                                           fontWeight: "bold",
-                                          width: "150px",
-                                          backgroundColor: disabled
-                                            ? "#d3d3d3"
-                                            : "#5bc0de",
+                                          width: isMobileView ? "100%" : "150px",
+                                          backgroundColor:
+                                            disabled && !isSubmitted && !isNoEEA ? "#d3d3d3" : color,
                                           "&:hover": {
-                                            backgroundColor: disabled
-                                              ? "#d3d3d3"
-                                              : "#4ba8c7",
+                                            backgroundColor:
+                                              disabled && !isSubmitted && !isNoEEA ? "#d3d3d3" : hover,
                                           },
                                           "&.Mui-disabled": {
                                             backgroundColor: "#d3d3d3",
@@ -736,7 +831,7 @@ const CourseSelection = ({ userId }) => {
                                           },
                                         }}
                                       >
-                                        {t("APPLY")}
+                                        {label}
                                       </Button>
                                     </span>
                                   </Tooltip>
