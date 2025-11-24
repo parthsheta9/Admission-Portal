@@ -201,12 +201,10 @@ const ApplicationPage3 = () => {
     try {
       const id = localStorage.getItem("applicationId");
       const applicant_id = localStorage.getItem("applicant_id");
-      const application_form_id = localStorage.getItem("application_form_id");
 
       await editApplication({
         id,
         applicant_id,
-        application_form_id,
         status: "Submitted",
       });
 

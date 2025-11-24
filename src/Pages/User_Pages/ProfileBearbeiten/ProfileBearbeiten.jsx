@@ -75,6 +75,7 @@ const ProfileBearbeiten = ({ userId }) => {
           finished_certificate: "No",
           further_degrees_yes: "",
           credits: null,
+          credits_non_ects: null,
           credits_other_university: "",
           grade_german: "",
           grade_numerical: "",
@@ -227,6 +228,7 @@ const ProfileBearbeiten = ({ userId }) => {
               further_degrees_yes: degree.further_degrees_yes || "",
               finished_degree: degree.finished_degree ? "Yes" : "No",
               credits: degree.credits ? String(degree.credits) : "",
+              credits_non_ects: degree.credits_non_ects ? String(degree.credits_non_ects) : "",
               credits_other_university: degree.credits_other_university
                 ? "Yes"
                 : "No",
@@ -325,6 +327,7 @@ const ProfileBearbeiten = ({ userId }) => {
           ? parseInt(degree.matriculation_number, 10)
           : null,
         credits: degree.credits ? parseInt(degree.credits, 10) : null,
+        credits_non_ects: degree.credits_non_ects ? parseInt(degree.credits_non_ects, 10) : null,
         credits_other_university:
           degree.credits_other_university === "Yes"
             ? true
@@ -502,6 +505,7 @@ const ProfileBearbeiten = ({ userId }) => {
                           finished_certificate: "No",
                           further_degrees_yes: "",
                           credits: "",
+                          credits_non_ects: "",
                           credits_other_university: "",
                           grade_german: "",
                           grade_numerical: "",

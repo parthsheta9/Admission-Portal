@@ -117,6 +117,7 @@ const CourseSelection = ({ userId }) => {
             application_start_text: startDate.toLocaleString(),
             application_end_text: endDate.toLocaleString(),
             status: backendData.status || "",
+            eea_applicant: backendData.eea_applicant,
           };
         })
         .filter((course) => course !== null);
@@ -773,7 +774,9 @@ const CourseSelection = ({ userId }) => {
 
                                 const isSubmitted = status === "Submitted";
                                 const isBlockedStatus = BLOCKED_STATUSES.includes(status);
-                                const isNoEEA = course.eea_applicant === false;
+                                const isNoEEA = !course.eea_applicant;
+                                console.log(course);
+                                console.log("EEA", isNoEEA);
 
                                 const disabled =
                                   isNoEEA ||
