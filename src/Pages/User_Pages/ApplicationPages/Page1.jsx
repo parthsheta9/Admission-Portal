@@ -421,7 +421,7 @@ const ApplicationPage1 = ({ userId }) => {
       return (
         <p style={{ fontSize: "22px" }} key={req.id}>
           {t("CREDIT_SUMMARY1")}
-          {idx + 1} <strong>"{req.name_de}"</strong>
+          <strong>{req.name_de}</strong>
           {t("CREDIT_SUMMARY2")}
           <strong>
             {total}
@@ -498,7 +498,7 @@ const ApplicationPage1 = ({ userId }) => {
 
           // surface a toast
           showToastError(
-            `${t("CREDITS_REQUIRED_VALID")} — ${t("REQUIREMENT")} ${
+            `${t("CREDITS_REQUIRED_VALID")} - ${t("REQUIREMENT")} ${
               reqIndex + 1
             }, ${t("MODULE")} ${modIndex + 1}`
           );
@@ -752,7 +752,7 @@ const ApplicationPage1 = ({ userId }) => {
         navPath="/applicationPage2"
         handleConfirm={handlePopupContinue}
         confirmButtonText={t("CONTINUE")}
-        cancelButtonText={t("CLOSE")}
+        cancelButtonText={t("BACK")}
         buttonColor="#5bc0de"
       />
     </div>

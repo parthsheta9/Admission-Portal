@@ -10,7 +10,7 @@ const ToastErrorContext = createContext();
 export const ToastErrorProvider = ({ children }) => {
   const location = useLocation();
   useEffect(() => {
-    toast.dismiss(); 
+    toast.dismiss("error-toast"); 
     if (toast.clearWaitingQueue) toast.clearWaitingQueue(); 
   }, [location.key]); 
 
@@ -21,6 +21,7 @@ export const ToastErrorProvider = ({ children }) => {
         <span>{message}</span>
       </div>,
       {
+        toastId: "error-toast",
         position: "top-right",
         autoClose: false,
         hideProgressBar: false,
@@ -74,6 +75,7 @@ export const ToastErrorProvider = ({ children }) => {
       </div>,
       {
         position: "top-right",
+        toastId: "success-toast",
         autoClose: 5000,
         hideProgressBar: false,
         closeOnClick: true,

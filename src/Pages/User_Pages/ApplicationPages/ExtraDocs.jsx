@@ -140,7 +140,7 @@ const AdditionalDocsRequestPage = () => {
                 }}
               >
                 <span style={{ color: "red", fontSize: "20px" }}>
-                  * {t("MANDTORY_FIELD")}
+                  * {t("MANDATORY_DOCUMENT")}
                 </span>
               </div>
 

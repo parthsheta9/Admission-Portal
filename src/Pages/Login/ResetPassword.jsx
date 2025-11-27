@@ -40,7 +40,7 @@ const ResetPassword = () => {
     const newErrors = {};
 
     if (!password) {
-      newErrors.password = t("PASSWORD_REQUIRED");
+      newErrors.password = t("PASSWORD_REQUIRE");
     } else if (password.length < 8) {
       newErrors.password = t("PASSWORD_LENGTH");
     }

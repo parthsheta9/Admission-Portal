@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import "./LoginPage.css";
 import EnglishLogo from "../../Resources/gb.png";
 import GermanLogo from "../../Resources/ger.png";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Footer from "../../components/Footer/Footer";
 import { fab } from "@fortawesome/free-brands-svg-icons";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -13,11 +14,14 @@ import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useToastError } from "../../contexts/ToastErrorContext";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 
 const CreateAccount = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [showPassword1, setShowPassword1] = useState(false);
+  const [showPassword2, setShowPassword2] = useState(false);
   const [errors, setErrors] = useState({});
   const [repeatPassword, setRepeatPassword] = useState("");
   const { changeLanguage } = useAuth();
@@ -199,29 +203,43 @@ const CreateAccount = () => {
               }}
             >
               <label
-                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+                style={{ width: "420px", height: "40px", marginRight: "70px"}}
               >
                 {t("PASSWORD")}
               </label>
-              <input
-                className="input"
-                type="password"
-                style={{
-                  fontSize: "22px",
-                  width: "420px",
-                  backgroundColor:
-                    errors.password || passwordError ? "#F8E4E4" : "#F6F6F6",
-                  border:
-                    errors.password || passwordError
-                      ? "2px solid #a94442"
-                      : "2px solid #696969",
-                }}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (errors.password) setErrors({ ...errors, password: "" });
-                }}
-              />
+              <div style={{ position: "relative", width: "420px", marginRight: "70px"}}>
+                <input
+                  className="input"
+                  type={showPassword1 ? "text" : "password"}
+                  style={{
+                    fontSize: "22px",
+                    width: "420px",
+                    backgroundColor:
+                      errors.password || passwordError ? "#F8E4E4" : "#F6F6F6",
+                    border:
+                      errors.password || passwordError
+                        ? "2px solid #a94442"
+                        : "2px solid #696969",
+                  }}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (errors.password) setErrors({ ...errors, password: "" });
+                  }}
+                />
+                <span
+                  onClick={() => setShowPassword1((prev) => !prev)}
+                  style={{
+                    position: "absolute",
+                    right: "-50px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <FontAwesomeIcon icon={showPassword1 ? faEyeSlash : faEye} />
+                </span>
+              </div>
               {errors.password && (
                 <p
                   style={{
@@ -243,30 +261,44 @@ const CreateAccount = () => {
               }}
             >
               <label
-                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+                style={{ width: "420px", height: "40px", marginRight: "70px"}}
               >
                 {t("REP_PASSWORD")}
               </label>
-              <input
-                className="input"
-                type="password"
-                style={{
-                  fontSize: "22px",
-                  width: "420px",
-                  backgroundColor: errors.repeatPassword
-                    ? "#F8E4E4"
-                    : "#F6F6F6",
-                  border: errors.repeatPassword
-                    ? "2px solid #a94442"
-                    : "2px solid #696969",
-                }}
-                value={repeatPassword}
-                onChange={(e) => {
-                  setRepeatPassword(e.target.value);
-                  if (errors.repeatPassword)
-                    setErrors({ ...errors, repeatPassword: "" });
-                }}
-              />
+              <div style={{ position: "relative", width: "420px", marginRight: "70px"}}>
+                <input
+                  className="input"
+                  type={showPassword2 ? "text" : "password"}
+                  style={{
+                    fontSize: "22px",
+                    width: "100%",
+                    backgroundColor: errors.repeatPassword
+                      ? "#F8E4E4"
+                      : "#F6F6F6",
+                    border: errors.repeatPassword
+                      ? "2px solid #a94442"
+                      : "2px solid #696969",
+                  }}
+                  value={repeatPassword}
+                  onChange={(e) => {
+                    setRepeatPassword(e.target.value);
+                    if (errors.repeatPassword)
+                      setErrors({ ...errors, repeatPassword: "" });
+                  }}
+                />
+                <span
+                  onClick={() => setShowPassword2((prev) => !prev)}
+                  style={{
+                    position: "absolute",
+                    right: "-50px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <FontAwesomeIcon icon={showPassword2 ? faEyeSlash : faEye} />
+                </span>
+              </div>
               {errors.repeatPassword && (
                 <p
                   style={{

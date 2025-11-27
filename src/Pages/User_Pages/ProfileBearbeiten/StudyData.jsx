@@ -53,7 +53,8 @@ const StudyData = ({ index }) => {
               htmlFor={`study_degrees.${index}.maximum_credits`}
               style={{ fontSize: "22px" }}
             >
-              {t("HOW_MANY_CREDITS_NEEDED")}
+              {t("HOW_MANY_CREDITS_NEEDED")}{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
             </label>
             <input
               type="number"
@@ -74,7 +75,7 @@ const StudyData = ({ index }) => {
               {...register(`study_degrees.${index}.maximum_credits`, {
                 required: t("REQUIRED_FIELD"),
               })}
-              placeholder="Maximum Credits"
+              placeholder={t("MAXIMUM_CREDITS")}
               style={{ width: "100%", height: "50px" }}
             />
           </div>
@@ -85,7 +86,8 @@ const StudyData = ({ index }) => {
             htmlFor={`study_degrees.${index}.finished_degree`}
             style={{ fontSize: "22px" }}
           >
-            {t("FINISHED_DEGREE")}
+            {t("FINISHED_DEGREE")}{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
             id={`study_degrees.${index}.finished_degree`}
@@ -141,7 +143,8 @@ const StudyData = ({ index }) => {
         {isGoettingen && (
           <div className="form-group">
             <label htmlFor={`study_degrees.${index}.credits_other_university`}>
-              {t("CREDITS_OTHER_UNIVERSITY")}
+              {t("CREDITS_OTHER_UNIVERSITY")}{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
             </label>
             <select
               className={` ${
@@ -177,7 +180,8 @@ const StudyData = ({ index }) => {
                   style={{ width: "20px", height: "15px" }}
                   alt="arrow"
                 />{" "}
-                {t("FINISHED_CERTIFICATE")}
+                {t("FINISHED_CERTIFICATE")}{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
               </label>
               <select
                 className={` ${
@@ -215,7 +219,8 @@ const StudyData = ({ index }) => {
                   style={{ width: "20px", height: "15px" }}
                   alt="arrow"
                 />{" "}
-                {t("FINISHED_THESIS")}
+                {t("FINISHED_THESIS")}{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
               </label>
               <select
                 className={` ${
@@ -237,7 +242,10 @@ const StudyData = ({ index }) => {
                 <option value="No">{t("NO")}</option>
               </select>
             </div>
-
+          </div>
+          )}
+          {isECTS && studyDegree?.finished_degree === "No" && (
+          <div>
             <div className="form-group">
               <label htmlFor={`study_degrees.${index}.credits`}>
                 <img
@@ -245,7 +253,8 @@ const StudyData = ({ index }) => {
                   style={{ width: "20px", height: "15px" }}
                   alt="arrow"
                 />{" "}
-                {t("HOW_MANY_ECTS")}
+                {t("HOW_MANY_ECTS")}{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
               </label>
               <input
                 className={` ${
@@ -279,7 +288,8 @@ const StudyData = ({ index }) => {
                 style={{ width: "20px", height: "15px" }}
                 alt="arrow"
               />{" "}
-              {t("HOW_MANY_CREDITS")}
+              {t("HOW_MANY_CREDITS")}{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
             </label>
             <input
               className={` ${

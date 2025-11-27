@@ -84,8 +84,6 @@ const ApplicationPage2 = ({}) => {
 
   const applicationStatus = furtherInformationDataResponse?.data?.application_status;
   const isLocked = !(applicationStatus === "In edit");
-  console.log("Locked:", isLocked);
-  console.log(furtherInformationDataResponse?.data);
 
   useEffect(() => {
     if (watchEnglishProficiency) {

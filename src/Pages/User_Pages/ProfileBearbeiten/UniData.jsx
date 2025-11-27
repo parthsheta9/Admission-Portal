@@ -188,7 +188,8 @@ const UniData = ({
 
         <div className="form-group">
           <label htmlFor={`study_degrees.${index}.type`}>
-            {t("TYPE_DEGREE")} :
+            {t("TYPE_DEGREE")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
             className={` ${
@@ -222,7 +223,8 @@ const UniData = ({
         {showDegreeOther && (
           <div className="form-group">
             <label htmlFor={`study_degrees.${index}.type_other`}>
-              {t("WHICH")}
+              {t("NAME_OTHER_DEGREE")} :{" "}
+              <span style={{ color: "red", fontSize: "25px" }}>*</span>
             </label>
             <input
               type="text"
@@ -230,7 +232,7 @@ const UniData = ({
               {...register(`study_degrees.${index}.degree_type_other`, {
                 required: t("REQUIRED_FIELD"),
               })}
-              placeholder={t("WHICH")}
+              placeholder={t("NAME_OTHER_DEGREE")}
               className={` ${
                 errors?.study_degrees?.[index]?.type_other
                   ? "invalid-input"
@@ -243,7 +245,8 @@ const UniData = ({
 
         <div className="form-group">
           <label htmlFor={`study_degrees.${index}.name`}>
-            {t("NAME_DEGREE")} :
+            {t("NAME_DEGREE")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
             className={` ${
@@ -261,7 +264,8 @@ const UniData = ({
 
         <div className="form-group">
           <label htmlFor={`study_degrees.${index}.university_country_id`}>
-            {t("COUNTRY_UNI")} :
+            {t("COUNTRY_UNI")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
             id={`study_degrees.${index}.university_country_id`}
@@ -288,7 +292,8 @@ const UniData = ({
 
         <div className="form-group">
           <label htmlFor={`study_degrees.${index}.university_id`}>
-            {t("NAME_UNI")} :
+            {t("NAME_UNI")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <div style={{ position: "relative" }}>
             <input
@@ -302,7 +307,7 @@ const UniData = ({
               value={universityName} // Use controlled value to show the name
               onChange={handleUniversityInputChange} // Update name on input change
               onFocus={() => setShowSuggestions(true)}
-              placeholder="Universität auswählen oder neu eingeben"
+              placeholder={t("NAME_UNI")}
               disabled={isReadOnly}
             />
             {showSuggestions &&
@@ -351,7 +356,8 @@ const UniData = ({
 
         <div className="form-group">
           <label htmlFor={`study_degrees.${index}.university_city`}>
-            {t("PLACE_UNI")} :
+            {t("PLACE_UNI")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
             type="text"
@@ -371,7 +377,8 @@ const UniData = ({
 
         <div className="form-group">
           <label htmlFor={`study_degrees.${index}.university_type`}>
-            {t("TYPE_UNI")}:
+            {t("TYPE_UNI")} :{" "}
+            <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
             id={`study_degrees.${index}.university_type`}
@@ -402,14 +409,15 @@ const UniData = ({
           {showCollegeTypeOther && (
             <>
               <label htmlFor={`study_degrees.${index}.university_type_other`}>
-                {t("WHICH")}
+                {t("NAME_OTHER_UNIVERSITY")} :{" "}
+                <span style={{ color: "red", fontSize: "25px" }}>*</span>
               </label>
               <input
                 className="input-design"
                 type="text"
                 id={`study_degrees.${index}.university_type_other`}
                 {...register(`study_degrees.${index}.university_type_other`)}
-                placeholder={t("WHICH")}
+                placeholder={t("NAME_OTHER_UNIVERSITY")}
               />
             </>
           )}

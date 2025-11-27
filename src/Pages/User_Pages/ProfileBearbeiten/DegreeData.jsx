@@ -71,16 +71,16 @@ const DegreeData = ({ index, isReadOnly }) => {
                 <tr className="grade-table-row">
                   <td>
                     <button
-                      className="btn-grading"
+                      className={`btn-grading ${gradeGerman ? "btn-grading--active" : ""}`}
                       type="button"
                       onClick={() => handleGradeChange("gradeGerman")}
                     >
-                      {t("GRADING")} : {t("GERMAN")}
+                      {t("GRADING")} ({t("GERMAN")})
                     </button>
                   </td>
                   <td>
                     <button
-                      className="btn-grading"
+                      className={`btn-grading ${gradeNumerical ? "btn-grading--active" : ""}`}
                       type="button"
                       onClick={() => handleGradeChange("gradeNumerical")}
                     >
@@ -89,7 +89,7 @@ const DegreeData = ({ index, isReadOnly }) => {
                   </td>
                   <td>
                     <button
-                      className="btn-grading"
+                      className={`btn-grading ${gradeOther ? "btn-grading--active" : ""}`}
                       type="button"
                       onClick={() => handleGradeChange("gradeOther")}
                     >

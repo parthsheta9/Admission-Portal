@@ -81,7 +81,7 @@ const CourseSelection = ({ userId }) => {
     const diff = endDate - now; // Time difference in milliseconds
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const days = Math.floor(hours / 24);
-    return `${days} ${t("DAYS")}  ${hours % 24} ${t("REMAINING")}`;
+    return `${days} ${t("DAYS")},  ${hours % 24} ${t("REMAINING")}`;
   };
 
 
@@ -127,7 +127,7 @@ const CourseSelection = ({ userId }) => {
   }, [getProgramsDataResponse?.data]);
 
   const STATUS_ORDER = ["Started", "In edit", "Missing Documents", "Submitted"];
-  const BLOCKED_STATUSES = ["Started", "In edit", "Missing Documents"];
+  const OPEN_STATUSES = ["Started", "In edit", "Missing Documents"];
 
   const getPagePermissions = (applicationStatus) => {
     const doneCount = Math.min(STATUS_ORDER.indexOf(applicationStatus) + 1, 3);
@@ -232,6 +232,34 @@ const CourseSelection = ({ userId }) => {
     }
   };
 
+  const handleContinue = (course) => {
+    const backend = course.backendData;
+
+    if (!backend?.application_id) {
+      showToastError(t("APPLICATION_DATA_ERROR"));
+      return;
+    }
+
+    const applicationId = backend.application_id;
+    setApplicationId(applicationId);
+    localStorage.setItem("applicationId", applicationId);
+    localStorage.setItem("selectedCourseNameDe", course.name_de);
+    localStorage.setItem("selectedCourseNameEn", course.name_en);
+    setApplicationStatus(course.status);
+    setCourseName(i18n.language === "de" ? course.name_de : course.name_en);
+
+    const statusIndex = STATUS_ORDER.indexOf(course.status);
+
+    let page = 1;
+    if (statusIndex === 1) {
+      page = 2;
+    } else if (statusIndex >= 2) {
+      page = 3;
+    }
+
+    navigate(`/user/course/App_page${page}`);
+  };
+
   const withdrawMutation = useMutation({
     mutationFn: editApplication,
     onSuccess: (_data, variables) => {
@@ -325,26 +353,28 @@ const CourseSelection = ({ userId }) => {
 
     const status = course.status;
     const isSubmitted = status === "Submitted";
-    const isBlockedStatus = BLOCKED_STATUSES.includes(status);
+    const isOpenStatus = OPEN_STATUSES.includes(status);
     const isNoEEA = course.eea_applicant === false;
 
     let disabled =
       closed ||
       notOpenYet ||
-      isNoEEA ||
-      (!isSubmitted && isBlockedStatus);
+      isNoEEA;
 
-    let label = t("APPLY");
+    let label = isOpenStatus
+      ? t("CONTINUE")
+      : t("APPLY");
     let color = "#5bc0de";
     let hover = "#4ba8c7";
-    let onClick = () => handleApply(course);
+    let onClick = isOpenStatus
+      ? () => handleContinue(course)
+      : () => handleApply(course);
     let tooltip = closed
       ? t("APPLICATION_CLOSED")
       : notOpenYet
       ? `${t("APPLICATION_OPENS_ON")} ${course.application_start_text}`
       : t("APPLY");
 
-    // Submitted → Zurückziehen
     if (isSubmitted) {
       disabled = false;
       label = t("WITHDRAW");
@@ -354,13 +384,12 @@ const CourseSelection = ({ userId }) => {
       onClick = () => handleWithdraw(course);
     }
 
-    // Kein EEA
     if (isNoEEA) {
       disabled = true;
       label = t("NO EEA");
       color = "#f0ad4e";
       hover = "#ec971f";
-      tooltip = t("NO_EEA_TOOLTIP");
+      tooltip = t("NO_EEA_INFO");
     }
     const { page1, page2, page3 } = getPagePermissions(course.status);
 
@@ -773,21 +802,22 @@ const CourseSelection = ({ userId }) => {
                                 const notOpenYet = now < startDate.getTime();
 
                                 const isSubmitted = status === "Submitted";
-                                const isBlockedStatus = BLOCKED_STATUSES.includes(status);
+                                const isOpenStatus = OPEN_STATUSES.includes(status);
                                 const isNoEEA = !course.eea_applicant;
-                                console.log(course);
-                                console.log("EEA", isNoEEA);
 
                                 const disabled =
                                   isNoEEA ||
-                                  (!isSubmitted && isBlockedStatus) ||
                                   closed ||
                                   notOpenYet;
 
-                                let label = t("APPLY");
+                                let label = isOpenStatus
+                                  ? t("CONTINUE")
+                                  : t("APPLY");
                                 let color = "#5bc0de";
                                 let hover = "#4ba8c7";
-                                let onClick = () => handleApply(course);
+                                let onClick = isOpenStatus
+                                ? () => handleContinue(course)
+                                : () => handleApply(course);
                                 let tooltip = closed
                                   ? t("APPLICATION_CLOSED")
                                   : notOpenYet
@@ -806,7 +836,7 @@ const CourseSelection = ({ userId }) => {
                                   label = t("NO EEA");
                                   color = "#f0ad4e";   
                                   hover = "#ec971f";
-                                  tooltip = t("NO_EEA_TOOLTIP");
+                                  tooltip = t("NO_EEA_INFO");
                                   onClick = () => {};
                                 }
 

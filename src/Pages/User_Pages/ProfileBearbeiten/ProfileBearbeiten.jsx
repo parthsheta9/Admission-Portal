@@ -16,6 +16,7 @@ import {
 } from "../../../Apis/User_Apis/ApplicantData_APIs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToastError } from "../../../contexts/ToastErrorContext";
+import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 import { useNavigate } from "react-router-dom";
 import "./ProfileBearbeiten.css";
 
@@ -26,6 +27,7 @@ const ProfileBearbeiten = ({ userId }) => {
 
   const { showToastError, showToastSuccess } = useToastError();
   const applicant_id = userId;
+  const [isLocked, setIsLocked] = useState(false);
   const {
     data: applicantPersonalDataResponse,
     isLoading,
@@ -153,10 +155,6 @@ const ProfileBearbeiten = ({ userId }) => {
           showError(`${t("GRADE_NUMERIC_INVALID")} ${index + 1}.`);
           return false;
         }
-        if (gradeNumericalBest <= gradeNumericalMin) {
-          showError(`${t("GRADE_NUMERIC_WRONG")} ${index + 1}.`);
-          return false;
-        }
       }
 
       // Ensure completeness of alphabetic grading details
@@ -184,10 +182,15 @@ const ProfileBearbeiten = ({ userId }) => {
     const genderAPIValue = PersonalData?.gender; // Direct value from API, e.g., "U"
     const genderUIValue = genderAPIValue || ""; // Default to empty string if undefined
 
-    console.log(PersonalData);
     setValue("gender", genderUIValue);
 
     if (applicantPersonalDataResponse?.data) {
+      console.log(PersonalData);
+      if (PersonalData.open_applications === true) {
+        setIsLocked(true);
+      } else {
+        setIsLocked(false);
+      }
       sessionStorage.setItem("firstname", PersonalData.firstname);
       sessionStorage.setItem("lastname", PersonalData.lastname);
       setValue("firstname", PersonalData.firstname || "");
@@ -402,6 +405,7 @@ const ProfileBearbeiten = ({ userId }) => {
             <PersonalData
               isReadOnly={false}
               sec_heading={t("PERSONAL_DATA")}
+              isLocked={isLocked}
               nationality_id={
                 applicantPersonalDataResponse?.data?.nationality_id
               }
@@ -533,6 +537,7 @@ const ProfileBearbeiten = ({ userId }) => {
           </form>
         </div>
       </FormProvider>
+      <InputDisabler isDisabled={isLocked} />
     </div>
   );
 };

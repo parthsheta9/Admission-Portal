@@ -179,6 +179,9 @@ const AddModules = ({ name }) => {
                 className="dynamic-input-element"
                 placeholder={t("NO_OF_CREDITS")}
                 {...register(`${name}[${index}].credits`)}
+                onInput={(e) =>
+                  (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
+                }
               />
             </div>
             <div>

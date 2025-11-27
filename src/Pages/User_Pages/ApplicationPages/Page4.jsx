@@ -446,7 +446,7 @@ const ApplicationPage3 = () => {
             {title}
           </span>
           <span style={{ fontSize: "20px", fontWeight: 500 }}>
-            {doneCount}/{docs.length} • {mandatoryCount} {t("MANDTORY_FIELD")}
+            {doneCount}/{docs.length} • {mandatoryCount} {t("MANDATORY_DOCUMENT")}
           </span>
         </button>
 
@@ -635,7 +635,7 @@ const ApplicationPage3 = () => {
                   margin: "50px 0px 50px 0px",
                 }}
               >
-                * {t("MANDTORY_FIELD")}
+                * {t("MANDATORY_FIELD")}
               </span>
             </div>
 

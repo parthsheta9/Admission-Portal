@@ -51,7 +51,7 @@ const LoginPage = () => {
 
     if (!trimmedEmail || !trimmedPassword) {
       if (!trimmedEmail) setEmailError(t("EMAIL_REQUIRED"));
-      if (!trimmedPassword) setPasswordError(t("PASSWORD_REQUIRED"));
+      if (!trimmedPassword) setPasswordError(t("PASSWORD_REQUIRE"));
       showToastError(t("COMPLETE_FIELDS"));
       return;
     }
@@ -212,7 +212,7 @@ const LoginPage = () => {
                 marginRight: "75px",
               }}
             >
-              <label style={{ width: "423px", height: "57px" }}>
+              <label style={{ width: "420px", height: "40px" }}>
                 {t("PASSWORD")}
               </label>
               <div style={{ position: "relative", width: "420px" }}>

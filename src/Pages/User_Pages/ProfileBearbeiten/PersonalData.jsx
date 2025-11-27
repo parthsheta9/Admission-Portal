@@ -12,6 +12,7 @@ const PersonalData = ({
   nationality_id,
   address_country_id,
   selectiveHeading,
+  isLocked,
 }) => {
   const { t, i18n } = useTranslation();
 
@@ -74,6 +75,11 @@ const PersonalData = ({
             <p style={{ margin: "10px 0px 30px 0px", fontSize: "22px" }}>
               {t("PROFILE_INFO")}
             </p>
+            {isLocked && (
+              <p style={{ margin: "10px 0px 30px 0px", fontSize: "22px", color: "red"}}>
+                  {t("PROFILE_INFO_LOCKED")}
+              </p>
+              )}
           </div>
         )}
 
@@ -81,7 +87,7 @@ const PersonalData = ({
           {sec_heading}{" "}
         </p>
         <span style={{ color: "red", fontSize: "25px" }}>
-          * {t("MANDTORY_FIELD")}
+          * {t("MANDATORY_FIELD")}
         </span>
         <div className="subtle-line"></div>
         <div className="form-group">
