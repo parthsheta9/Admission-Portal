@@ -10,7 +10,7 @@ service:
   
 ingress:
   annotations:
-    cert-manager.io/cluster-issuer: acme-cluster-issuer
+    cert-manager.io/cluster-issuer: harica-masterbewerberportal
 
   path: /app
   pathType: Prefix
