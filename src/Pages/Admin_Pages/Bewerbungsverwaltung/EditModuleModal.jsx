@@ -73,10 +73,10 @@ const EditModuleModal = ({
             </div>
             <div style={{ margin: "15px" }}>
               <div style={{ marginBottom: "15px" }}>
-                <b>Anforderung:</b>
+                <b>Subject:</b>
               </div>
               <select {...register("Subject")}>
-                <option value="">Anforderung auswählen…</option>
+                <option value="">Select subject…</option>
                 {availableSubjects.map((name) => (
                   <option key={name} value={name}>
                     {name}
@@ -204,13 +204,13 @@ const EditModuleModal = ({
             </div>
             <div style={{ margin: "15px" }}>
               <div style={{ marginBottom: "15px" }}>
-                <b>Niveau:</b>
+                <b>Niveu:</b>
               </div>
               <select
                 defaultValue={initialData?.Niveu || ""}
                 {...register("Niveu")}
               >
-                <option value="">Niveau wählen…</option>
+                <option value="">Select subject…</option>
                 <option value="High">High</option>
                 <option value="Medium">Medium</option>
                 <option value="Low">Low</option>

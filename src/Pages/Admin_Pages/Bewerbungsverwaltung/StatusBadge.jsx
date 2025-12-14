@@ -6,23 +6,23 @@ const metaFor = (status) => {
   const s = (status || "").toLowerCase().trim();
   switch (s) {
     case "submitted":
-      return { bg: "#5cb85c", icon: "fas fa-paper-plane", short: "Eingereicht" };
+      return { bg: "#5cb85c", icon: "fas fa-paper-plane", short: "Submitted" };
     case "in edit":
-      return { bg: "#f0ad4e", icon: "fas fa-edit", short: "In Bearbeitung" };
+      return { bg: "#f0ad4e", icon: "fas fa-edit", short: "In edit" };
     case "missing documents":
       return {
         bg: "#d9534f",
         icon: "fas fa-exclamation-triangle",
-        short: "Fehlende Dokumente",
+        short: "Missing",
       };
     case "withdrawn":
-      return { bg: "#777", icon: "fas fa-ban", short: "Zurückgezogen" };
+      return { bg: "#777", icon: "fas fa-ban", short: "Withdrawn" };
     case "postponed":
-      return { bg: "#5bc0de", icon: "fas fa-clock", short: "Zurückgestellt" };
+      return { bg: "#5bc0de", icon: "fas fa-clock", short: "Postponed" };
     case "decided":
-      return { bg: "#337ab7", icon: "fas fa-gavel", short: "Entschieden" };
+      return { bg: "#337ab7", icon: "fas fa-gavel", short: "Decided" };
     case "new document":
-      return { bg: "#6610f2", icon: "fas fa-file-upload", short: "Neue Dokumente" };
+      return { bg: "#6610f2", icon: "fas fa-file-upload", short: "New doc" };
     case "follow-up":
       return {
         bg: "#20c997",

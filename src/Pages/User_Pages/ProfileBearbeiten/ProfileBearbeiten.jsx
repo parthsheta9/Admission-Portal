@@ -50,8 +50,8 @@ const ProfileBearbeiten = ({ userId }) => {
   });
 
   const methods = useForm({
-    mode: "onChange",
-    reValidateMode: "onChange",
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
     defaultValues: {
       gender: "",
       country_of_birth_id: "",
@@ -98,6 +98,8 @@ const ProfileBearbeiten = ({ userId }) => {
     control,
     formState: { errors },
     trigger,
+    setError,
+    clearErrors,
   } = methods; // Use setValue from methods
 
   const { fields, append, remove } = useFieldArray({
@@ -109,58 +111,71 @@ const ProfileBearbeiten = ({ userId }) => {
     const studyDegrees = watch("study_degrees");
 
     for (let index = 0; index < studyDegrees.length; index++) {
-      const gradeGerman = watch(`study_degrees.${index}.grade_german`);
-      const gradeNumerical = watch(`study_degrees.${index}.grade_numerical`);
+      const gradeGermanVal = watch(`study_degrees.${index}.grade_german`);
+      const gradeNumericalVal = watch(`study_degrees.${index}.grade_numerical`);
       const gradeNumericalBest = watch(
         `study_degrees.${index}.grade_numerical_best`
       );
       const gradeNumericalMin = watch(
         `study_degrees.${index}.grade_numerical_min`
       );
-      const gradeOther = watch(`study_degrees.${index}.grade_other`);
+      const gradeOtherVal = watch(`study_degrees.${index}.grade_other`);
       const gradeOtherBest = watch(`study_degrees.${index}.grade_other_best`);
       const gradeOtherMin = watch(`study_degrees.${index}.grade_other_min`);
-      const qualificationDate = watch(
-        `study_degrees.${index}.qualification_date`
-      );
 
-      // Ensure at least one grading system is selected
-      if (!gradeGerman && !gradeNumerical && !gradeOther) {
-        showError(`${t("GRADE_SELECTED")} ${index + 1}.`);
+      const isGradeGerman = !!gradeGermanVal;
+      const isGradeNumerical = !!gradeNumericalVal;
+      const isGradeOther = !!gradeOtherVal;
+
+      // 1️⃣ At least one grading system
+      if (!isGradeGerman && !isGradeNumerical && !isGradeOther) {
+        showToastError(`${t("GRADE_SELECTED")} ${index + 1}.`);
         return false;
       }
 
-      // Ensure only one grading system is used at a time
-      const gradingSystemsSelected = [
-        gradeGerman,
-        gradeNumerical,
-        gradeOther,
+      // 2️⃣ Only one grading system
+      const gradingSelectedCount = [
+        isGradeGerman,
+        isGradeNumerical,
+        isGradeOther,
       ].filter(Boolean).length;
-      if (gradingSystemsSelected > 1) {
-        showError(`${t("GRADE_ONLY_ONE")} ${index + 1}.`);
+      if (gradingSelectedCount > 1) {
+        showToastError(`${t("GRADE_ONLY_ONE")} ${index + 1}.`);
         return false;
       }
 
-      // Ensure completeness of numerical grading details
-      if (gradeNumerical) {
+      // 3️⃣ Numerical grade completeness
+      if (isGradeNumerical) {
         if (!gradeNumericalBest || !gradeNumericalMin) {
-          showError(`${t("GRADE_INCOMPLETE")} ${index + 1}.`);
+          showToastError(`${t("GRADE_INCOMPLETE")} ${index + 1}.`);
           return false;
         }
         if (
-          isNaN(gradeNumerical) ||
+          isNaN(gradeNumericalVal) ||
           isNaN(gradeNumericalBest) ||
           isNaN(gradeNumericalMin)
         ) {
-          showError(`${t("GRADE_NUMERIC_INVALID")} ${index + 1}.`);
+          showToastError(`${t("GRADE_NUMERIC_INVALID")} ${index + 1}.`);
+          return false;
+        }
+        if (+gradeNumericalBest <= +gradeNumericalMin) {
+          showToastError(`${t("GRADE_NUMERIC_WRONG")} ${index + 1}.`);
           return false;
         }
       }
 
-      // Ensure completeness of alphabetic grading details
-      if (gradeOther) {
+      // 4️⃣ German grade completeness
+      if (isGradeGerman) {
+        if (!gradeGermanVal) {
+          showToastError(`${t("GRADE_INCOMPLETE")} ${index + 1}.`);
+          return false;
+        }
+      }
+
+      // 5️⃣ Other grade completeness
+      if (isGradeOther) {
         if (!gradeOtherBest || !gradeOtherMin) {
-          showError(`${t("GRADE_INCOMPLETE")} ${index + 1}.`);
+          showToastError(`${t("GRADE_INCOMPLETE")} ${index + 1}.`);
           return false;
         }
       }
@@ -231,7 +246,9 @@ const ProfileBearbeiten = ({ userId }) => {
               further_degrees_yes: degree.further_degrees_yes || "",
               finished_degree: degree.finished_degree ? "Yes" : "No",
               credits: degree.credits ? String(degree.credits) : "",
-              credits_non_ects: degree.credits_non_ects ? String(degree.credits_non_ects) : "",
+              credits_non_ects: degree.credits_non_ects
+                ? String(degree.credits_non_ects)
+                : "",
               credits_other_university: degree.credits_other_university
                 ? "Yes"
                 : "No",
@@ -251,12 +268,22 @@ const ProfileBearbeiten = ({ userId }) => {
   const showError = (message) => {
     showToastError(message);
   };
+
   const scrollToError = (errors) => {
     const firstErrorField = Object.keys(errors)[0];
-    if (!firstErrorField) return;
-    const el = document.querySelector(`[name="${firstErrorField}"]`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-    showToastError(t("REQUIRED_FIELDS"));
+    if (firstErrorField) {
+      const fieldName = firstErrorField.includes(".")
+        ? firstErrorField.split(".")[0]
+        : firstErrorField;
+      const el = document.querySelector(`[name="${firstErrorField}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    const errorKeys = Object.keys(errors);
+
+    if (errorKeys.length > 0 && !errors[errorKeys[0]]?.message) {
+      showToastError(t("REQUIRED_FIELDS"));
+    }
   };
 
   const showValidationErrors = () => {
@@ -330,7 +357,9 @@ const ProfileBearbeiten = ({ userId }) => {
           ? parseInt(degree.matriculation_number, 10)
           : null,
         credits: degree.credits ? parseInt(degree.credits, 10) : null,
-        credits_non_ects: degree.credits_non_ects ? parseInt(degree.credits_non_ects, 10) : null,
+        credits_non_ects: degree.credits_non_ects
+          ? parseInt(degree.credits_non_ects, 10)
+          : null,
         credits_other_university:
           degree.credits_other_university === "Yes"
             ? true

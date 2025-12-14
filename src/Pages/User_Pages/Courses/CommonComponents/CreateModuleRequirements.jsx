@@ -50,11 +50,14 @@ const CreateModuleRequirements = ({
             fontSize: "22px",
           }}
         >
-          {t("AT_LEAST")} {" "} {data.credits} {t("CREDITS")} {" in "} {getLocalizedText("name")}
+          {t("AT_LEAST")} {data.credits} {t("CREDITS")} {" in "}{" "}
+          {getLocalizedText("name")}
         </label>
         <select
           defaultValue=""
-          {...register(requirementField)}
+          {...register(requirementField, {
+            required: t("REQUIRED_FIELD"),
+          })}
           style={{
             backgroundColor: errors?.[requirementField] ? "#F8E4E4" : "white",
             border: errors?.[requirementField]
@@ -87,12 +90,14 @@ const CreateModuleRequirements = ({
               fontSize: "22px",
             }}
           >
-            {t("AT_LEAST")} {" "} {data.part_credits} {t("CREDITS")} {" in "} {getLocalizedText("part_name")}
-            
+            {t("AT_LEAST")} {data.part_credits} {t("CREDITS")} {" in "}{" "}
+            {getLocalizedText("part_name")}
           </label>
           <select
             defaultValue=""
-            {...register(partField)}
+            {...register(partField, {
+              required: t("REQUIRED_FIELD"),
+            })}
             style={{
               backgroundColor: errors?.[partField] ? "#F8E4E4" : "white",
               border: errors?.[requirementField]
@@ -127,11 +132,14 @@ const CreateModuleRequirements = ({
               fontSize: "22px",
             }}
           >
-            {t("AT_LEAST")} {" "} {data.sub_part_credits} {t("CREDITS")} {" in "} {getLocalizedText("sub_part_name")}
+            {t("AT_LEAST")} {data.sub_part_credits} {t("CREDITS")} {" in "}{" "}
+            {getLocalizedText("sub_part_name")}
           </label>
           <select
             defaultValue=""
-            {...register(subPartField)}
+            {...register(subPartField, {
+              required: t("REQUIRED_FIELD"),
+            })}
             style={{
               backgroundColor: errors?.[subPartField] ? "#F8E4E4" : "white",
               border: errors?.[requirementField]

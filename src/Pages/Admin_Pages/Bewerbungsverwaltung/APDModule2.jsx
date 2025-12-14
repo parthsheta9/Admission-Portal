@@ -18,6 +18,10 @@ const APDModule2 = ({ index }) => {
         <option value="Other">Other</option>
       </select>
       <input
+
+
+
+
         className="admin-input-userdata"
         type="text"
         name="degreeProgramName"

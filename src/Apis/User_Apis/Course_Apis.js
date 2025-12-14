@@ -24,7 +24,6 @@ export const getPrograms = async (applicant_id) => {
 export const editApplication = async (data) => {
   try {
     const response = await axios.post(`${BASE_URL}/edit_application`, data);
-
     return response.data;
   } catch (error) {
     throw error;

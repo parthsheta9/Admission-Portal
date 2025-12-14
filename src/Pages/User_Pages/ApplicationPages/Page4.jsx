@@ -13,7 +13,6 @@ import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import DocumentUploadItem from "./DocumentUploadItem";
-import Modal from "react-modal";
 import { v4 as uuidv4 } from "uuid";
 import { motion, AnimatePresence } from "framer-motion";
 

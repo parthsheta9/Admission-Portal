@@ -667,9 +667,10 @@ const ApplicationPage2 = ({}) => {
                     disabled={isLocked}
                     {...register("privacyPolicy")}
                     style={{
-                      minWidth: "20px",
-                      height: "30px",
+                      height: "20px",
                       cursor: "pointer",
+                      marginTop: "27px",
+                      width: "50px",
                     }}
                   />
                   <div

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import "./App.css";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
@@ -38,6 +38,7 @@ function App() {
 
   return (
     <div>
+      {/* */}
       <Logo />
       <LatinInputValidator />
       <Routes>

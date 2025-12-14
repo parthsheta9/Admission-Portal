@@ -16,7 +16,12 @@ const PersonalData = ({
 }) => {
   const { t, i18n } = useTranslation();
 
-  const { register, setValue } = useFormContext();
+  const {
+    register,
+    setValue,
+    formState: { errors },
+    clearErrors,
+  } = useFormContext();
   const { mappedCountryOptions, countryList, isLoading, isError } =
     useCountryData();
 
@@ -96,12 +101,13 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            className="input-design"
+            className={`input-design ${errors.lastname ? "invalid-input" : ""}`}
             type="text"
             id="lastname"
             placeholder={t("LASTNAME")}
             {...register("lastname", {
-              required: {},
+              required: t("LASTNAME") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("lastname"),
             })}
             readOnly={isReadOnly}
           />
@@ -110,12 +116,15 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            className="input-design"
+            className={`input-design ${
+              errors.firstname ? "invalid-input" : ""
+            }`}
             type="text"
             id="firstname"
             placeholder={t("FIRSTNAME")}
             {...register("firstname", {
-              required: {},
+              required: t("FIRSTNAME") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("firstname"),
             })}
             readOnly={isReadOnly}
           />
@@ -124,10 +133,11 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
-            className="input"
+            className={`input ${errors.gender ? "invalid-input" : ""}`}
             id="gender"
             {...register("gender", {
-              required: {},
+              required: t("GENDER") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("gender"),
             })}
             disabled={isReadOnly}
           >
@@ -143,11 +153,16 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            className="input-design"
+            className={`input-design ${
+              errors.birthdate ? "invalid-input" : ""
+            }`}
             type="date"
             id="birthdate"
             placeholder={t("BIRTHDATE")}
-            {...register("birthdate")}
+            {...register("birthdate", {
+              required: t("BIRTHDATE") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("birthdate"),
+            })}
             readOnly={isReadOnly}
           />
           <label>
@@ -155,9 +170,14 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
-            className="input"
+            className={`input ${
+              errors.country_of_birth_id ? "invalid-input" : ""
+            }`}
             id="country_of_birth_id"
-            {...register("country_of_birth_id")}
+            {...register("country_of_birth_id", {
+              required: t("BIRTHCOUNTRY") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("country_of_birth_id"),
+            })}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -174,10 +194,15 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            className="input-design"
+            className={`input-design ${
+              errors.city_of_birth ? "invalid-input" : ""
+            }`}
             type="text"
             id="city_of_birth"
-            {...register("city_of_birth")}
+            {...register("city_of_birth", {
+              required: t("BIRTHPLACE") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("city_of_birth"),
+            })}
             placeholder={t("BIRTHPLACE")}
             readOnly={isReadOnly}
           />
@@ -186,9 +211,12 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
-            className="input"
+            className={`input ${errors.nationality_id ? "invalid-input" : ""}`}
             id="nationality_id"
-            {...register("nationality_id", {})}
+            {...register("nationality_id", {
+              required: t("CITIZENSHIP") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("nationality_id"),
+            })}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -205,18 +233,22 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            className="input-design"
+            className={`input-design ${errors.address ? "invalid-input" : ""}`}
             type="text"
             id="address"
             placeholder={t("STREET_AND_HOUSENUMBER")}
-            {...register("address")}
+            {...register("address", {
+              required:
+                t("STREET_AND_HOUSENUMBER") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("address"),
+            })}
             readOnly={isReadOnly}
           />
-          <label htmlFor="addition_to_address">
-            {t("ADDRESS")} :{" "}
-          </label>
+          <label htmlFor="addition_to_address">{t("ADDRESS")} : </label>
           <input
-            className="input-design"
+            className={`input-design ${
+              errors.addition_to_address ? "invalid-input" : ""
+            }`}
             type="text"
             id="addition_to_address"
             placeholder={t("ADDRESS")}
@@ -228,9 +260,14 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
-            className="input"
+            className={`input ${
+              errors.address_country_id ? "invalid-input" : ""
+            }`}
             id="address_country_id"
-            {...register("address_country_id", {})}
+            {...register("address_country_id", {
+              required: t("COUNTRY") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("address_country_id"),
+            })}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -247,11 +284,16 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            className="input-design"
+            className={`input-design ${
+              errors.postal_code ? "invalid-input" : ""
+            }`}
             type="text"
             id="postal_code"
             placeholder={t("PINCODE")}
-            {...register("postal_code")}
+            {...register("postal_code", {
+              required: t("PINCODE") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("postal_code"),
+            })}
             readOnly={isReadOnly}
           />
           <label htmlFor="city">
@@ -259,18 +301,21 @@ const PersonalData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
-            className="input-design"
+            className={`input-design ${errors.city ? "invalid-input" : ""}`}
             type="text"
             id="city"
-            {...register("city")}
+            {...register("city", {
+              required: t("PLACE") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("city"),
+            })}
             placeholder={t("PLACE")}
             readOnly={isReadOnly}
           />
-          <label htmlFor="telephone">
-            {t("PHONE_NUMBER")} :{" "}
-          </label>
+          <label htmlFor="telephone">{t("PHONE_NUMBER")} : </label>
           <input
-            className="input-design"
+            className={`input-design ${
+              errors.telephone ? "invalid-input" : ""
+            }`}
             type="number"
             id="telephone"
             placeholder={t("PHONE_NUMBER")}
@@ -289,7 +334,6 @@ const PersonalData = ({
             onInput={(e) =>
               (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
             }
-            
           />
         </div>
       </div>

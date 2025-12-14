@@ -46,7 +46,7 @@ const ModuleCertificate = () => {
     Credits: true,
     Universität: true,
     [subjectColField]: true,
-    Niveau: true,
+    Niveu: true,
     "Teilbereich 1": true,
     "Teilbereich 2": true,
     Eintragende: true,
@@ -150,7 +150,7 @@ const ModuleCertificate = () => {
       university_id: item.university_id,
       Universität: getUniversityName(item.university_id),
       Eintragende: item.creator_name,
-      Niveau: item.scientific_level,
+      Niveu: item.scientific_level,
       Accepted: item.requirement_accepted,
       Teilbereich_1: item.requirement_part_accepted ? "Yes" : "No",
       Teilbereich_2: item.requirement_sub_part_accepted ? "Yes" : "No",
@@ -165,7 +165,7 @@ const ModuleCertificate = () => {
       Credits: item.credits,
       Universität: "Georg-August-Universität Göttingen",
       Eintragende: item.creator_name,
-      Niveau: item.scientific_level,
+      Niveu: item.scientific_level,
       deadline: item.deadline,
       Teilbereich_1: item.fulfils_part ? "Yes" : "No",
       Teilbereich_2: item.fulfils_sub_part ? "Yes" : "No",
@@ -242,7 +242,7 @@ const ModuleCertificate = () => {
     { label: "Akzeptiert", field: "Akzeptiert" },
     { label: "Auflagen", field: "Auflagen" },
     { label: "Verbleibend", field: "Verbleibend" },
-    { label: "Erfüllt", field: "Erfüllt" },
+    { label: "Erfülalt", field: "Erfüllt" },
   ];
 
   const handleSaveEdit = async (formData) => {
@@ -256,7 +256,7 @@ const ModuleCertificate = () => {
         university_id: formData.university_id ?? null,
         module_name: formData.Modulname,
         credits: Number(formData.Credits),
-        scientific_level: formData.Niveau,
+        scientific_level: formData.Niveu,
         requirement_accepted: !!formData.Accepted,
         requirement_part_accepted: !!formData.Part,
         requirement_sub_part_accepted: !!formData.SubPart,
@@ -276,7 +276,7 @@ const ModuleCertificate = () => {
         module_name: formData.Modulname,
         module_number: formData.Modulnummer,
         credits: Number(formData.Credits),
-        scientific_level: formData.Niveau,
+        scientific_level: formData.Niveu,
         fulfils_part: !!formData.Part,
         fulfils_sub_part: !!formData.SubPart,
         status: formData.status,
@@ -300,7 +300,7 @@ const ModuleCertificate = () => {
         module_name: formData.Modulname,
         module_number: formData.Modulnummer,
         credits: Number(formData.Credits),
-        scientific_level: formData.Niveau,
+        scientific_level: formData.Niveu,
         fulfils_part: !!formData.Part,
         fulfils_sub_part: !!formData.SubPart,
         status: formData.status,
@@ -317,7 +317,7 @@ const ModuleCertificate = () => {
       university_id: original.university_id,
       module_name: formData.Modulname,
       credits: Number(formData.Credits),
-      scientific_level: formData.Niveau,
+      scientific_level: formData.Niveu,
       requirement_accepted: formData.Accepted ?? original.Accepted ?? false,
       requirement_part_accepted: !!formData.Part,
       requirement_sub_part_accepted: !!formData.SubPart,
@@ -335,7 +335,7 @@ const ModuleCertificate = () => {
     return hit?.skills_id ?? null;
   }, [completedModules?.data, requirement_id]);
 
-  const totalPages = Math.ceil(rowsData.length / rowsPerPage);
+  const totalPages = 5;
 
   const paginatedRows = rowsData
     .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
@@ -400,7 +400,7 @@ const ModuleCertificate = () => {
                         university_id: row.university_id,
                         module_name: row.Modulname,
                         credits: Number(row.Credits),
-                        scientific_level: row.Niveau,
+                        scientific_level: row.Niveu,
                         requirement_accepted: nextAccepted,
                         requirement_part_accepted: row.Teilbereich_1 === "Yes",
                         requirement_sub_part_accepted:
@@ -481,7 +481,7 @@ const ModuleCertificate = () => {
     <div>
       <div>
         <Header
-          headerDescription={subjectName}
+          headerDescription="View of module and language information"
           buttons={[
             {
               text: "Back to Applicant view",
@@ -527,26 +527,6 @@ const ModuleCertificate = () => {
           alignItems: "center",
         }}
       >
-        {satSingleReq && (
-          <div style={{ maxWidth: "800px", margin: "2rem auto" }}>
-            <h2
-              style={{
-                color: "#31708f",
-                textAlign: "center",
-              }}
-            >
-              Detailansicht der Anforderung
-            </h2>
-            <DynamicTable
-              columns={summaryColumns}
-              rows={summaryRows}
-              page={0}
-              totalPages={1}
-              tableWidth="1500px"
-            />
-          </div>
-        )}
-
         <div
           style={{
             display: "flex",
@@ -557,7 +537,7 @@ const ModuleCertificate = () => {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Suchen..."
+            placeholder="Search..."
             className="dynamic-input-element"
           />
           <button
@@ -676,7 +656,7 @@ const ModuleCertificate = () => {
                   Modulname: "",
                   Credits: 0,
                   Universität: "",
-                  Niveau: "Low",
+                  Niveu: "Low",
                   Part: false,
                   SubPart: false,
                   Accepted: false,
@@ -688,7 +668,7 @@ const ModuleCertificate = () => {
                   Modulnummer: "",
                   Modulname: "",
                   Credits: 0,
-                  Niveau: "Low",
+                  Niveu: "Low",
                   Part: false,
                   SubPart: false,
                   status: "open",
@@ -758,7 +738,7 @@ const ModuleCertificate = () => {
               marginTop: "80px",
             }}
           >
-            Modul hinzufügen
+            Completed Module hinzufügen
           </button>
         </div>
       </div>

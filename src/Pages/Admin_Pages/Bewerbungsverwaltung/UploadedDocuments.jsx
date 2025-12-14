@@ -465,6 +465,11 @@ const UploadedDocuments = () => {
           }
       );
 
+  const toggleColumn = (key, required = false) => {
+    if (required) setColumnsReq((prev) => ({ ...prev, [key]: !prev[key] }));
+    else setColumns((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   if (isLoading)
     return (
       <div>

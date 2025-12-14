@@ -62,6 +62,7 @@ const CourseSelection = ({ userId }) => {
 
   const applicant_id = userId;
   localStorage.setItem("applicant_id", applicant_id);
+  console.log(applicant_id);
 
   const {
     data: getProgramsDataResponse,
@@ -87,7 +88,7 @@ const CourseSelection = ({ userId }) => {
 
   useEffect(() => {
     console.log("getProgramsDataResponse", getProgramsDataResponse);
-    console.log("applicant_id", applicant_id);
+
     if (getProgramsDataResponse?.data) {
       const backendDataArray = Array.isArray(getProgramsDataResponse.data)
         ? getProgramsDataResponse.data

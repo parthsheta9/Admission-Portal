@@ -17,7 +17,9 @@ const UniData = ({
     register,
     watch,
     setValue,
+    trigger,
     formState: { errors },
+    clearErrors,
   } = useFormContext();
   const { t, i18n } = useTranslation();
 
@@ -29,7 +31,7 @@ const UniData = ({
   const { mappedCountryOptions, countryList, countryLoading, countryError } =
     useCountryData();
   const { mappedUniOptions, universityList } = useUniversityData();
-
+  console.log(mappedUniOptions, "mappedUniOptions");
   const selectedUniversityId =
     university_id ?? watch(`study_degrees.${index}.university_id`);
 
@@ -38,8 +40,6 @@ const UniData = ({
   );
 
   useEffect(() => {
-    const selectedUniversityId = watch(`study_degrees.${index}.university_id`);
-
     if (selectedUniversityId && universityList?.length) {
       const selectedUni = universityList.find(
         (uni) => uni.id === selectedUniversityId
@@ -82,7 +82,6 @@ const UniData = ({
     setUniversityName(value);
 
     setValue(`study_degrees.${index}.university_id`, "", {
-      shouldValidate: true,
       shouldDirty: true,
     });
 
@@ -140,7 +139,6 @@ const UniData = ({
     );
 
     setValue(`study_degrees.${index}.university_id`, option.id, {
-      shouldValidate: true,
       shouldDirty: true,
     });
     setShowSuggestions(false);
@@ -198,6 +196,7 @@ const UniData = ({
             id={`study_degrees.${index}.type`}
             {...register(`study_degrees.${index}.type`, {
               required: t("REQUIRED_FIELD"),
+              onChange: () => clearErrors(`study_degrees.${index}.type`),
             })}
             onChange={(e) => {
               const val = e.target.value;
@@ -231,6 +230,8 @@ const UniData = ({
               id={`study_degrees.${index}.degree_type_other`}
               {...register(`study_degrees.${index}.degree_type_other`, {
                 required: t("REQUIRED_FIELD"),
+                onChange: () =>
+                  clearErrors(`study_degrees.${index}.degree_type_other`),
               })}
               placeholder={t("NAME_OTHER_DEGREE")}
               className={` ${
@@ -256,6 +257,7 @@ const UniData = ({
             id={`study_degrees.${index}.name`}
             {...register(`study_degrees.${index}.name`, {
               required: t("REQUIRED_FIELD"),
+              onChange: () => clearErrors(`study_degrees.${index}.name`),
             })}
             placeholder={t("NAME_DEGREE")}
             readOnly={isReadOnly}
@@ -276,6 +278,8 @@ const UniData = ({
             }`}
             {...register(`study_degrees.${index}.university_country_id`, {
               required: t("REQUIRED_FIELD"),
+              onChange: () =>
+                clearErrors(`study_degrees.${index}.university_country_id`),
             })}
             disabled={isReadOnly}
           >
@@ -297,14 +301,23 @@ const UniData = ({
           </label>
           <div style={{ position: "relative" }}>
             <input
+              type="hidden"
+              {...register(`study_degrees.${index}.university_id`, {
+                required: t("REQUIRED_FIELD"),
+                onChange: () =>
+                  clearErrors(`study_degrees.${index}.university_id`),
+              })}
+            />
+
+            <input
               type="text"
-              id={`study_degrees.${index}.university_id`}
+              id={`study_degrees.${index}.university_id_display`}
               className={` ${
                 errors?.study_degrees?.[index]?.university_id
                   ? "invalid-input"
                   : ""
               }`}
-              value={universityName} // Use controlled value to show the name
+              value={universityName} //  controlled value to show the name
               onChange={handleUniversityInputChange} // Update name on input change
               onFocus={() => setShowSuggestions(true)}
               placeholder={t("NAME_UNI")}
@@ -364,6 +377,8 @@ const UniData = ({
             id={`study_degrees.${index}.university_city`}
             {...register(`study_degrees.${index}.university_city`, {
               required: t("REQUIRED_FIELD"),
+              onChange: () =>
+                clearErrors(`study_degrees.${index}.university_city`),
             })}
             placeholder={t("PLACE_UNI")}
             readOnly={isReadOnly}
@@ -384,6 +399,8 @@ const UniData = ({
             id={`study_degrees.${index}.university_type`}
             {...register(`study_degrees.${index}.university_type`, {
               required: t("REQUIRED_FIELD"),
+              onChange: () =>
+                clearErrors(`study_degrees.${index}.university_type`),
             })}
             onChange={(e) =>
               setShowCollegeTypeOther(e.target.value === "other")

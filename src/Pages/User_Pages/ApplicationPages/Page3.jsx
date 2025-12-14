@@ -20,6 +20,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import "./Page.css";
 
 const ApplicationPage3 = () => {
+  const id = localStorage.getItem("course_id");
+  const applicant_id = localStorage.getItem("applicant_id");
+  const application_form_id = localStorage.getItem("application_form_id");
+  console.log(
+    "id",
+    id,
+    "applicant_id",
+    applicant_id,
+    "application_form_id",
+    application_form_id
+  );
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -71,7 +82,9 @@ const ApplicationPage3 = () => {
     enabled: Boolean(application_id),
   });
 
-  const isLocked = !(uploadDocsDataResponse?.data?.application_status === "Missing Documents");
+  const isLocked = !(
+    uploadDocsDataResponse?.data?.application_status === "Missing Documents"
+  );
   console.log(isLocked);
   const applicationStatus = uploadDocsDataResponse?.data?.application_status;
 
@@ -199,9 +212,6 @@ const ApplicationPage3 = () => {
     setIsSubmitting(true);
 
     try {
-      const id = localStorage.getItem("applicationId");
-      const applicant_id = localStorage.getItem("applicant_id");
-
       await editApplication({
         id,
         applicant_id,
@@ -210,7 +220,8 @@ const ApplicationPage3 = () => {
 
       showToastSuccess(t("APPLICATION_SUBMITTED"));
     } catch (error) {
-      showToastError(t("FAILED_APPLICATION_SUBMIT"));
+      showToastError(t(error));
+      console.error(error);
     } finally {
       setIsSubmitting(false);
       setTimeout(() => navigate("/"), 1500);
@@ -238,65 +249,52 @@ const ApplicationPage3 = () => {
     const file = e.target.files[0];
     if (!file) return;
 
-    setIsProcessingFile(true);
+    // 1. Visual Progress Bar setup
     setFileLoadProgress((prev) => ({ ...prev, [docId]: 10 }));
-
     const fileReader = new FileReader();
 
     fileReader.onprogress = (event) => {
       if (event.lengthComputable) {
-        const percentLoaded = Math.round((event.loaded / event.total) * 100);
         setFileLoadProgress((prev) => ({
           ...prev,
-          [docId]: percentLoaded,
+          [docId]: Math.round((event.loaded / event.total) * 50), // Load to 50% locally
         }));
       }
     };
 
     fileReader.onload = () => {
-      setFileLoadProgress((prev) => ({ ...prev, [docId]: 100 }));
-      setTimeout(() => {
-        setFileLoadProgress((prev) => {
-          const newProgress = { ...prev };
-          delete newProgress[docId];
-          return newProgress;
-        });
-      }, 1000);
-    };
-
-    fileReader.onerror = () => {
-      setFileLoadProgress((prev) => {
-        const newProgress = { ...prev };
-        delete newProgress[docId];
-        return newProgress;
-      });
+      setUploadedFiles((prevFiles) => ({ ...prevFiles, [docId]: file }));
+      setFileLoadProgress((prev) => ({ ...prev, [docId]: 80 })); // 80% before server push
+      // 2. Trigger Server Upload
+      uploadSingleDocument(docId, file);
     };
 
     fileReader.readAsArrayBuffer(file);
-    setUploadedFiles((prevFiles) => ({ ...prevFiles, [docId]: file }));
   };
 
   const handleCheckboxChange = (e, docId) => {
-    e.preventDefault();
     const checked = e.target.checked;
 
-    setDocuments((prev) => ({
-      application: prev.application.map((d) =>
-        d.id === docId ? { ...d, existing: checked } : d
-      ),
-      // Language removed from here
-      studyDegree: prev.studyDegree.map((d) =>
-        d.id === docId ? { ...d, existing: checked } : d
-      ),
-      doubleDegree: prev.doubleDegree.map((d) =>
-        d.id === docId ? { ...d, existing: checked } : d
-      ),
-      other: prev.other.map(
-        (
-          d // Added other
-        ) => (d.id === docId ? { ...d, existing: checked } : d)
-      ),
-    }));
+    setDocuments((prev) => {
+      const updateDocs = (list) =>
+        list.map((d) => (d.id === docId ? { ...d, existing: checked } : d));
+
+      const updatedDouble = prev.doubleDegree.map((uni) => ({
+        ...uni,
+        docs: updateDocs(uni.docs),
+      }));
+
+      return {
+        ...prev,
+        application: updateDocs(prev.application),
+        studyDegree: updateDocs(prev.studyDegree),
+        doubleDegree: updatedDouble,
+        other: updateDocs(prev.other),
+      };
+    });
+
+    // Trigger Server Update
+    uploadSingleDocument(docId, null, checked);
   };
 
   const handleRemove = async (docId) => {
@@ -366,60 +364,57 @@ const ApplicationPage3 = () => {
     },
   });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
+  // ADD THIS FUNCTION
+  const uploadSingleDocument = async (docId, file = null, existing = null) => {
     try {
       const formData = new FormData();
       const documentsData = {};
-      const allDocs = flattenDocuments(documents);
 
-      allDocs.forEach((doc) => {
-        const file = uploadedFiles[doc.id];
-        const isExistingChecked = doc.existing;
-
-        if (file || isExistingChecked !== undefined) {
-          const uploadId = uuidv4();
-
-          if (file) {
-            formData.append(uploadId, file, file.name);
-            documentsData[uploadId] = {
-              relevant_document_id: doc.id,
-              title: file.name,
-              existing: false,
-              uploaded_at: new Date().toISOString(),
-            };
-          } else if (isExistingChecked === true) {
-            documentsData[doc.id] = {
-              relevant_document_id: doc.id,
-              title: "",
-              existing: true,
-              uploaded_at: new Date().toISOString(),
-            };
-          } else if (isExistingChecked === false) {
-            documentsData[doc.id] = {
-              relevant_document_id: doc.id,
-              title: "",
-              existing: false,
-              uploaded_at: new Date().toISOString(),
-            };
-          }
-        }
-      });
+      if (file) {
+        // Case 1: Uploading a new file
+        const uploadId = uuidv4();
+        formData.append(uploadId, file, file.name);
+        documentsData[uploadId] = {
+          relevant_document_id: docId,
+          title: file.name,
+          existing: false,
+          uploaded_at: new Date().toISOString(),
+        };
+      } else if (existing !== null) {
+        // Case 2: Toggling "Already Uploaded" checkbox
+        documentsData[docId] = {
+          relevant_document_id: docId,
+          title: "",
+          existing: existing,
+          uploaded_at: new Date().toISOString(),
+        };
+      }
 
       formData.append(
         "data",
-        JSON.stringify({ id: application_id, documents: documentsData })
+        JSON.stringify({ id: applicationId, documents: documentsData })
       );
 
+      // Send to server immediately
       await uploadMutation.mutateAsync(formData);
-      queryClient.invalidateQueries(["uploadDocsData", application_id]);
-    } catch (err) {
-      console.error("❌ Upload failed:", err);
-      showToastError(err.message || t("FAILED_DOC_UPLOAD"));
-    } finally {
-      setIsSubmitting(false);
+
+      // Clear local progress on success
+      if (file) {
+        setFileLoadProgress((prev) => {
+          const newProgress = { ...prev };
+          delete newProgress[docId];
+          return newProgress;
+        });
+      }
+    } catch (error) {
+      console.error("Auto-upload failed:", error);
+      showToastError(t("FAILED_DOC_UPLOAD"));
+      // Clear progress on error
+      setFileLoadProgress((prev) => {
+        const newProgress = { ...prev };
+        delete newProgress[docId];
+        return newProgress;
+      });
     }
   };
 
@@ -467,7 +462,8 @@ const ApplicationPage3 = () => {
             {universityName && `(${universityName})`}
           </span>
           <span style={{ fontSize: "20px", fontWeight: 500 }}>
-            {doneCount}/{docs.length} • {mandatoryCount} {t("MANDATORY_DOCUMENT")}
+            {doneCount}/{docs.length} • {mandatoryCount}{" "}
+            {t("MANDATORY_DOCUMENT")}
           </span>
         </button>
 
@@ -633,7 +629,7 @@ const ApplicationPage3 = () => {
           ></p>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <div>
           <div
             style={{
               display: "flex",
@@ -701,19 +697,8 @@ const ApplicationPage3 = () => {
               sectionKey="other"
               docs={documents.other}
             />
-
-            <div className="center-button" style={{ maxWidth: "1350px" }}>
-              <button
-                type="submit"
-                className="continue-btn"
-                style={{ width: "250px" }}
-                disabled={isProcessingFile || isSubmitting}
-              >
-                {t("DOC_UPLOAD")}
-              </button>
-            </div>
           </div>
-        </form>
+        </div>
 
         <div
           style={{

@@ -4,9 +4,8 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 const DegreeData = ({ index, isReadOnly }) => {
-  const { register, setValue, control } = useFormContext();
+  const { register, setValue, control, methods } = useFormContext();
   const { t } = useTranslation();
-
   const studyDegree = useWatch({ name: `study_degrees.${index}`, control });
 
   // Extracting grading fields

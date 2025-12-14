@@ -47,7 +47,7 @@ const ApplicationPage1 = ({ userId }) => {
 
   console.log(applicantPersonalData);
 
-  const application_id = applicationId;
+  const application_id = applicationId || localStorage.getItem("applicationId");
 
   const {
     data: moduleRequirementsResponse,

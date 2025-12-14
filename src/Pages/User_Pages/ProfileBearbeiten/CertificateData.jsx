@@ -5,9 +5,13 @@ import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useCountryData } from "../../../contexts/CountryData";
 
 const CertificateData = ({ isReadOnly }) => {
-  const { register, setValue, formState } = useFormContext(); // Access formState directly
-  const { t, i18n } = useTranslation();
-
+  const {
+    register,
+    formState,
+    formState: { errors },
+    clearErrors,
+  } = useFormContext();
+  const { t } = useTranslation();
   const { mappedCountryOptions, countryList, isLoading, isError } =
     useCountryData();
 
@@ -32,9 +36,14 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
-            className="input"
+            className={`input ${
+              errors.qualification_country_id ? "invalid-input" : ""
+            }`}
             id="qualification_country"
-            {...register("qualification_country_id")}
+            {...register("qualification_country_id", {
+              required: t("COUNTRY") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("qualification_country_id"),
+            })}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -52,9 +61,15 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
+            className={`input-design ${
+              errors.qualification_city ? "invalid-input" : ""
+            }`}
             type="text"
             id="qualification_city"
-            {...register("qualification_city")}
+            {...register("qualification_city", {
+              required: t("ACQUISITION_PLACE") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("qualification_city"),
+            })}
             placeholder={t("ACQUISITION_PLACE")}
             readOnly={isReadOnly}
           ></input>
@@ -64,8 +79,14 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
+            className={`input ${
+              errors.qualification_type ? "invalid-input" : ""
+            }`}
             id="qualification_type"
-            {...register("qualification_type")}
+            {...register("qualification_type", {
+              required: t("TYPE_CERTIFICATE") + " " + t("IS_REQUIRED_ERROR"),
+              onChange: () => clearErrors("qualification_type"),
+            })}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -85,6 +106,9 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <input
+            className={`input-design ${
+              errors.qualification_date ? "invalid-input" : ""
+            }`}
             type="text"
             id="qualification_date"
             disabled={isReadOnly}
@@ -108,10 +132,8 @@ const CertificateData = ({ isReadOnly }) => {
             placeholder={t("DATE_OF_AWARD")}
           />
 
-          {formState.errors?.qualification_date && (
-            <p style={{ color: "red" }}>
-              {formState.errors.qualification_date.message}
-            </p>
+          {errors?.qualification_date && (
+            <p style={{ color: "red" }}>{errors.qualification_date.message}</p>
           )}
         </div>
       </div>

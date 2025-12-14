@@ -14,7 +14,7 @@ const metaForDecision = (type) => {
         label: "Undetermined",
       };
     case "suitable":
-      return { bg: "#5cb85c", icon: "fas fa-check-circle", label: "Geeignet" };
+      return { bg: "#5cb85c", icon: "fas fa-check-circle", label: "Suitable" };
     case "unsuitable":
       return {
         bg: "#d9534f",
@@ -22,15 +22,15 @@ const metaForDecision = (type) => {
         label: "Unsuitable",
       };
     case "accepted":
-      return { bg: "#0275d8", icon: "fas fa-thumbs-up", label: "Zugelassen" };
+      return { bg: "#0275d8", icon: "fas fa-thumbs-up", label: "Accepted" };
     case "conditionally accepted":
       return {
         bg: "#f0ad4e",
         icon: "fas fa-exclamation-circle",
-        label: "Bedingt Zugelassen",
+        label: "Conditionally Accepted",
       };
     case "rejected":
-      return { bg: "#6c757d", icon: "fas fa-ban", label: "Abgelehnt" };
+      return { bg: "#6c757d", icon: "fas fa-ban", label: "Rejected" };
     case "interview":
       return { bg: "#8E44AD", icon: "fas fa-comments", label: "Interview" }; // purple interview badge
     default:
