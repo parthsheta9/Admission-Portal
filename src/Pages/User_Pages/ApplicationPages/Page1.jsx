@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useForm, FormProvider } from "react-hook-form";
-import AddInternships from "../Courses/CommonComponents/AddInternships";
 import CreateModuleRequirements from "../Courses/CommonComponents/CreateModuleRequirements";
-import AddModules from "../Courses/CommonComponents/AddModules";
-import AddWorkExperiences from "../Courses/CommonComponents/AddWorkExperiences";
 import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import SaveDataPopup from "../Courses/CommonComponents/SaveDataPopup";
 import { useNavigate } from "react-router-dom";
-import AddStuddyAbroad from "../Courses/CommonComponents/AddStuddyAbroad";
+import AddModules from "../Courses/CommonComponents/AddModules";
 import AddGermanProficiency from "../Courses/CommonComponents/AddGermanProficiency";
 import AddEnglishProficiency from "../Courses/CommonComponents/AddEnglishProficiency";
 import { useTranslation } from "react-i18next";
@@ -142,71 +139,7 @@ const ApplicationPage1 = ({ userId }) => {
         defaultValues[`requirement_${reqIndex}_sub_part_accepted`] = "";
       }
     });
-
-    defaultValues["studies_abroad"] = skills.studies_abroad || [
-      {
-        id: "",
-        university_id: "",
-        faculty_name: "",
-        city: "",
-        country_id: "",
-        duration: "",
-        mandatory: false,
-      },
-    ];
-
-    defaultValues["internships"] =
-      skills.internships?.length > 0
-        ? skills.internships
-        : [
-            {
-              company_name: "",
-              industry_id: "",
-              department_id: "",
-              city: "",
-              country_id: "",
-              duration: "",
-              description: "",
-            },
-          ];
-
-    defaultValues["training"] = skills.trainings?.[0] || {
-      id: "",
-      type_id: "",
-      company_name: "",
-      industry_id: "",
-      department_id: "",
-      duration: "",
-      city: "",
-      country_id: "",
-    };
-
-    defaultValues["work_experience"] =
-      skills.experiences && skills.experiences.length > 0
-        ? skills.experiences.map((exp) => ({
-            id: exp.id || "",
-            company_name: exp.company_name || "",
-            industry_id: exp.industry_id || "",
-            department_id: exp.department_id || "",
-            duration: exp.duration || "",
-            city: exp.city || "",
-            country_id: exp.country_id || "",
-            description: exp.description || "",
-          }))
-        : [
-            {
-              id: "",
-              company_name: "",
-              industry_id: "",
-              department_id: "",
-              duration: "",
-              city: "",
-              country_id: "",
-              description: "",
-            },
-          ];
-
-    defaultValues["interests"] = skills.interests || "";
+    defaultValues["activities_other"] = skills.activities_other || "";
     defaultValues["german_proficiency"] = skills.german_proficiency_id || "";
     defaultValues["english_proficiency"] = skills.english_proficiency_id
       ? [skills.english_proficiency_id]
@@ -304,72 +237,9 @@ const ApplicationPage1 = ({ userId }) => {
       german_proficiency: formData.german_proficiency || "",
       english_proficiency: formData.english_proficiency?.[0] || "",
       completed_modules: [],
-      studies_abroad: [],
-      internships: [],
-      trainings: [],
-      experiences: [],
     });
 
     const transformedData = buildBaseStructure();
-
-    if (!isEmptyArray(formData.studies_abroad)) {
-      transformedData.studies_abroad = formData.studies_abroad
-        .filter((study) => !isEmpty(study))
-        .map((study) => ({
-          id: study.id || "",
-          university_id: study.university_id,
-          faculty_name: study.faculty_name,
-          city: study.city,
-          country_id: study.country_id,
-          duration: study.duration,
-          mandatory: study.mandatory,
-        }));
-    }
-
-    if (!isEmptyArray(formData.internships)) {
-      transformedData.internships = formData.internships
-        .filter((internship) => !isEmpty(internship))
-        .map((internship) => ({
-          id: internship.id || "",
-          company_name: internship.company_name,
-          industry_id: internship.industry_id,
-          department_id: internship.department_id,
-          city: internship.city,
-          country_id: internship.country_id,
-          duration: internship.duration,
-          description: internship.description,
-        }));
-    }
-
-    if (!isEmptyArray(formData.work_experience)) {
-      transformedData.experiences = formData.work_experience
-        .filter((experience) => !isEmpty(experience))
-        .map((experience) => ({
-          id: experience.id || "",
-          company_name: experience.company_name,
-          branch: experience.branch,
-          activity: experience.activity,
-          city: experience.city,
-          country_id: experience.country_id,
-          duration: experience.duration,
-          description: experience.description,
-        }));
-    }
-
-    if (!isEmpty(formData.training)) {
-      transformedData.trainings = [
-        {
-          id: formData.training_id || "",
-          type_id: formData.training.type_id,
-          company_name: formData.training.company_name,
-          industry_id: formData.training.industry_id,
-          department_id: formData.training.department_id,
-          duration: formData.training.duration,
-          city: formData.training.city,
-          country_id: formData.training.country_id,
-        },
-      ];
-    }
 
     // Process module requirements
     skills.requirements?.forEach((requirement, index) => {
@@ -718,14 +588,6 @@ const ApplicationPage1 = ({ userId }) => {
                     />
                   )}
                 </>
-              )}
-
-              {skills?.internship && <AddInternships name="internships" />}
-              {skills?.work_experience && (
-                <AddWorkExperiences name1="training" name2="work_experience" />
-              )}
-              {skills?.study_abroad && (
-                <AddStuddyAbroad name="studies_abroad" />
               )}
 
               <div className="center-button">

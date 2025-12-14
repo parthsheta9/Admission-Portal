@@ -11,7 +11,7 @@ const resources = {
       FORGET_PASSWORD: "FORGOT PASSWORD",
       CREDITS_OTHER_UNIVERSITY:
         "Did you have any credits from other German universities or from abroad recognized during your studies?",
-      ALREADY_ACCOUNT: "DO YOU ALREADY HAVE AN ACCOUNT",
+      ALREADY_ACCOUNT: "ACCOUNT EXISTS",
       RECOVER_PASSWORD: "RECOVER PASSWORD",
       IS_REQUIRED_ERROR: "is required",
       PASS_DES: `You can get an email with information to reset the password`,
@@ -75,8 +75,8 @@ const resources = {
       ENGLISH: "English",
       GRADE_DESC:
         'Please fill in the following field if the grade was awarded according to the <strong>"german"  grading system </strong> with the grade 1.0 as the best grade and 4.0 as the minimum grade for passing',
-      HIGH_SCORE: "Bestmögliche Note",
-      LOW_SCORE: "Note, die mind. zum Bestehen notwendig ist",
+      HIGH_SCORE: "Highest grade",
+      LOW_SCORE: "Lowest grade for passing",
       GRADE_DESC_NUM:
         "Please fill in the following fields for degrees with <strong> a numerical (e.g. 0-100) Scale</strong>",
       GRADE_DESC_ALPHA:
@@ -151,12 +151,9 @@ const resources = {
       NAME_CERTIFICATE: "Name of the proof/Certificate",
       COMPANY_NAME: "Name of the company / institution",
       BRANCH: "Branch",
-      DEPARTMENT_ACTIVITY: "Department or area of ​​activity",
       DURATION: "Duration (in Months)",
       ACTIVITY_DESCRIPTION:
         "Short description of the activity (e.g. research work, preparation of presentation documents)",
-      ADD_INTERNSHIP: "Add Internship",
-      DELETE_INTERNSHIP: "Delete Internship",
       VOCATIONAL_TRAINING: "Vocational Training",
       TYPE_TRAINING: "Type of vocational training",
       TRAINING_COMPANY: "Ausbildungsbetrieb",
@@ -203,7 +200,6 @@ I am applying in accordance with the information provided above. I certify that 
         "Have you already failed a closely related Master's degree program and lost your right to take the exam?",
       WHICH_COURSE: "Which course of study at which university?",
       INVALID_TOKEN: "Invalid Token",
-      INTERNSHIP: "Internship",
       PRIORITY: "Priority (Number)",
       WITHDRAW: "Withdraw",
       APP_START: "Application Start",
@@ -297,9 +293,6 @@ I am applying in accordance with the information provided above. I certify that 
       WITH: "with",
       CONTINUE: "Continue",
       CLOSE: "Close",
-      INTERNSHIPS_DESC:
-        "Please list the three most important internships here:",
-      INTERNSHIPS: "Internship",
       BACK: "Back",
       IN: "in",
       PREVIOUS_COMPLETED_MASTER:
@@ -487,7 +480,7 @@ I am applying in accordance with the information provided above. I certify that 
       CREATE_ACCOUNT: "ACCOUNT ERSTELLEN",
       EMAIL: "E-Mail",
       FORGET_PASSWORD: "PASSWORD VERGESSEN",
-      ALREADY_ACCOUNT: "HABEN SIE BEREITS EINEN ACCOUNT",
+      ALREADY_ACCOUNT: "ACCOUNT VORHANDEN",
       RECOVER_PASSWORD: "PASSWORT WIEDERHERSTELLEN",
       OTHER_DOCUMENTS: "Andere Dokumente",
       MAX_FILE_SIZE:
@@ -553,8 +546,8 @@ I am applying in accordance with the information provided above. I certify that 
       GRADE_DESC:
         'Bitte hier ausfüllen, wenn die Note nach dem <strong>"deutschen" Notensystem</strong>  mit der Note 1,0 als beste Note und 4,0 als schlechteste Note zum Bestehen vergeben wurde:',
       FINAL_GRADE: "Eigene Note",
-      HIGH_SCORE: "Highest grade",
-      LOW_SCORE: "Lowest grade for passing",
+      HIGH_SCORE: "Bestmögliche Note",
+      LOW_SCORE: "Note, die mind. zum Bestehen notwendig ist",
       GRADE_DESC_NUM:
         "Bitte hier ausfüllen bei Abschlüssen <strong> mit anderer numerischer (z.B. 0-100) Skala</strong>",
       GRADE_DESC_ALPHA:
@@ -616,15 +609,8 @@ I am applying in accordance with the information provided above. I certify that 
       MANDATORY_DOCUMENT: "Pflichtdokument",
       NO_OF_CREDITS: "Anzahl an Credits",
       CONTINUE_SAVE: "Speichern & Fortsetzen",
-      STUDY_ABROAD: "Auslandsstudium",
-      STUDY_ABROAD_DES:
-        "Studium in einem anderen Land, als in 3. für den Studienabschluss angegeben:",
-      DURATION_IN_MONTHS: "Dauer des Auslandsstudiums in Monaten",
-      FACULTY: "Fakultät/Institut",
       CITY: "Ort",
       COUNTRY: "Land",
-      STUDY_ABROAD_TYPE: "Art des Auslandsstudiums",
-      ADD_STUDY_ABROAD: "Auslandsstudium hinzufügen",
       LANGUAGE_KNOWN: "Sprachkenntnisse",
       GERMAN_LEVEL: "Deutsch (Level / Nachweis)",
       ENGLISH_LEVEL: "Englisch (Level / Nachweis)",
@@ -637,34 +623,7 @@ I am applying in accordance with the information provided above. I certify that 
       DELETE_LANGUAGE: "löschen",
       PLEASE_SELECT: "Bitte auswählen",
       NAME_CERTIFICATE: "Name des Nachweises/Zertifikat",
-      DELETE_STUDY_ABROAD: "Auslandsstudium löschen",
-      INTERNSHIPS: "Praktika",
-      INTERNSHIPS_DESC:
-        "Bitte an dieser Stelle die drei wichtigsten Praktika angeben:",
-      INTERNSHIP: "Praktikum",
-      COMPANY_NAME: "Name des Unternehmens/der Institution",
-      BRANCH: "Branche",
-      DEPARTMENT_ACTIVITY: "Abteilung bzw. Tätigkeitsbereich",
       DURATION: "Dauer (in Monaten)",
-      ACTIVITY_DESCRIPTION:
-        "Kurzbeschreibung der Tätigkeit (z.B. Recherchearbeit, Vorbereitung von Präsentationsunterlagen)",
-      ADD_INTERNSHIP: "Praktikum hinzufüngen",
-      DELETE_INTERNSHIP: "Praktikum löschen",
-      VOCATIONAL_TRAINING: "Berufliche Ausbildung",
-      TYPE_TRAINING: "Art der beruflichen Ausbildung",
-      TRAINING_COMPANY: "Ausbildungsbetrieb",
-      PRO_EXPERIENCE: "Berufserfahrungen",
-      PRO_EXPERIENCE_OUT_TRAINING:
-        "Berufserfahrungen (außerhalb der beruflichen Ausbildung)",
-      PRO_TRAINING: "Berufliche Ausbildung",
-      PRO_ACT_DESC:
-        "Kurzbeschreibung der Tätigkeit (z. B. Kundenberatung, Verwaltungstätigkeit)",
-      ADD_PRO_EXP: "Berufserfahrung hinzufügen",
-      DELETE_PRO_EXP: "Berufserfahrung löschen",
-      EXTERNAL_ACT_INTEREST: "Außerfachliche Interessen und Aktivitäten",
-      EXTERNAL_ACT_INTEREST_DESC:
-        "(z.B. Ämter in Vereinen, soziale und kirchliche Dienste, Hobbys, Sportarten usw.)",
-
       SKILL_SAVED_HEADER: "Die Eingaben wurden gespeichert",
       SKILL_SAVED_BODY1: "Folgende Angaben haben Sie gemacht:",
       SKILL_SAVED_BODY2:

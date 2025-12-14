@@ -368,18 +368,13 @@ const CreateAccount = () => {
                 alignItems: "center",
                 fontSize: "16px",
                 height: "120px",
-                padding: "60px 80px 60px 80px",
+                padding: "25",
               }}
             >
               <Link to="/" className="account-details">
                 {t("ALREADY_ACCOUNT")}
               </Link>
-              <p
-                style={{ fontSize: "50px", marginRight: "25px" }}
-                className="account-details"
-              >
-                /
-              </p>
+              <p className="account-details">/</p>
               <Link to="/Forgot-Password" className="account-details">
                 {t("FORGET_PASSWORD")}?
               </Link>

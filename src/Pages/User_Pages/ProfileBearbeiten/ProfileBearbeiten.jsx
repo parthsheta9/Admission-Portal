@@ -533,9 +533,9 @@ const ProfileBearbeiten = ({ userId }) => {
                           degree_type_other: "",
                           university_other: "",
                           study_program_name: "",
-                          finished_degree: "No",
-                          finished_thesis: "No",
-                          finished_certificate: "No",
+                          finished_degree: "",
+                          finished_thesis: "",
+                          finished_certificate: "",
                           further_degrees_yes: "",
                           credits: "",
                           credits_non_ects: "",
@@ -544,6 +544,8 @@ const ProfileBearbeiten = ({ userId }) => {
                           grade_numerical: "",
                           grade_numerical_best: "",
                           grade_numerical_min: "",
+                          type: "",
+                          type_other: ""
                         })
                       }
                     >

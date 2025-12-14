@@ -3,7 +3,6 @@ import "./LoginPage.css";
 import EnglishLogo from "../../Resources/gb.png";
 import GermanLogo from "../../Resources/ger.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFacebookF } from "@fortawesome/free-brands-svg-icons";
 import { fab } from "@fortawesome/free-brands-svg-icons";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import Footer from "../../components/Footer/Footer";
@@ -280,12 +279,30 @@ const LoginPage = () => {
               </button>
             </div>
           </form>
-
+          
           <div
             style={{
               display: "flex",
-              flexDirection: "column",
-              gap: "20px",
+              gap: "15px",
+              justifyContent: "center",
+              alignItems: "center",
+              padding: "25px",
+            }}
+          >
+            <div className="nav-element" onClick={() => changeLanguage("de")}>
+              <img className="language-option" src={GermanLogo} alt="German" />
+            </div>
+            <div className="nav-element" onClick={() => changeLanguage("en")}>
+              <img
+                className="language-option"
+                src={EnglishLogo}
+                alt="English"
+              />
+            </div>
+          </div>
+          
+         <div
+            style={{
               backgroundColor: "#f6f6f6",
               width: "100%",
             }}
@@ -293,34 +310,11 @@ const LoginPage = () => {
             <div
               style={{
                 display: "flex",
-                gap: "15px",
-                justifyContent: "center",
-                alignItems: "center",
-                padding: "25px",
-              }}
-            >
-              <div className="nav-element" onClick={() => changeLanguage("de")}>
-                <img
-                  className="language-option"
-                  src={GermanLogo}
-                  alt="German"
-                />
-              </div>
-              <div className="nav-element" onClick={() => changeLanguage("en")}>
-                <img
-                  className="language-option"
-                  src={EnglishLogo}
-                  alt="English"
-                />
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
                 fontSize: "16px",
+                height: "120px",
+                padding: "25",
               }}
             >
               <Link to="/Create-an-account" className="account-details">
@@ -330,44 +324,6 @@ const LoginPage = () => {
               <Link to="/Forgot-Password" className="account-details">
                 {t("FORGET_PASSWORD")} ?
               </Link>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: "20px",
-                marginBottom: "40px",
-              }}
-            >
-              <div className="icon-element">
-                <FontAwesomeIcon
-                  style={{ color: "#56baed" }}
-                  icon={faFacebookF}
-                />
-              </div>
-              <div className="icon-element">
-                <FontAwesomeIcon
-                  style={{ color: "#56baed" }}
-                  icon={["fab", "x-twitter"]}
-                />
-              </div>
-              <div className="icon-element">
-                <FontAwesomeIcon
-                  style={{ color: "#56baed" }}
-                  icon={["fab", "instagram"]}
-                />
-              </div>
-              <a
-                href="https://www.uni-goettingen.de/de/2165.html"
-                className="icon-element"
-              >
-                <FontAwesomeIcon
-                  style={{ color: "#56baed" }}
-                  icon={["fab", "readme"]}
-                />
-              </a>
             </div>
           </div>
         </div>

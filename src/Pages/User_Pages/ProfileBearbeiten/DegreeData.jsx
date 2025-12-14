@@ -108,7 +108,8 @@ const DegreeData = ({ index, isReadOnly }) => {
                     style={{ fontWeight: "normal" }}
                     htmlFor={`study_degrees.${index}.grade_german`}
                   >
-                    {t("FINAL_GRADE")} :
+                    {t("FINAL_GRADE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
                   </label>
                   <input
                     className="input-design"
@@ -140,7 +141,8 @@ const DegreeData = ({ index, isReadOnly }) => {
                     style={{ fontWeight: "normal" }}
                     htmlFor={`study_degrees.${index}.grade_numerical`}
                   >
-                    {t("FINAL_GRADE")} :
+                    {t("FINAL_GRADE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
                   </label>
                   <input
                     className="input-design"
@@ -173,7 +175,8 @@ const DegreeData = ({ index, isReadOnly }) => {
                   <label
                     htmlFor={`study_degrees.${index}.grade_numerical_best`}
                   >
-                    {t("HIGH_SCORE")} :
+                    {t("HIGH_SCORE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
                   </label>
                   <input
                     className="input-design"
@@ -198,7 +201,8 @@ const DegreeData = ({ index, isReadOnly }) => {
                     placeholder={t("HIGH_SCORE")}
                   />
                   <label htmlFor={`study_degrees.${index}.grade_numerical_min`}>
-                    {t("LOW_SCORE")} :
+                    {t("LOW_SCORE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
                   </label>
                   <input
                     className="input-design"
@@ -240,7 +244,8 @@ const DegreeData = ({ index, isReadOnly }) => {
                     style={{ fontWeight: "normal" }}
                     htmlFor={`study_degrees.${index}.grade_other`}
                   >
-                    {t("FINAL_GRADE")} :
+                    {t("FINAL_GRADE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
                   </label>
                   <input
                     className="input-design"
@@ -251,7 +256,8 @@ const DegreeData = ({ index, isReadOnly }) => {
                     {...register(`study_degrees.${index}.grade_other`)}
                   />
                   <label htmlFor={`study_degrees.${index}.grade_other_best`}>
-                    {t("HIGH_SCORE")} :
+                    {t("HIGH_SCORE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
                   </label>
                   <input
                     className="input-design"
@@ -262,7 +268,8 @@ const DegreeData = ({ index, isReadOnly }) => {
                     placeholder={t("HIGH_SCORE")}
                   />
                   <label htmlFor={`study_degrees.${index}.grade_other_min`}>
-                    {t("LOW_SCORE")} :
+                    {t("LOW_SCORE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
                   </label>
                   <input
                     className="input-design"

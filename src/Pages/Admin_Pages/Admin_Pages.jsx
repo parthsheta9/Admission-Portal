@@ -11,7 +11,6 @@ import NACKRÜCKVERFAHREN from "./Nackrückverfahren/NACKRÜCKVERFAHREN";
 import KOMMISSION from "./Kommission/KOMMISSION";
 import { Navbar } from "./NavBar/NavBar";
 import AdminPersonalData from "./Bewerbungsverwaltung/AdminPersonalData";
-import WorkRelatedData from "./Bewerbungsverwaltung/WorkRelatedData";
 import ModuleCertificate from "./Bewerbungsverwaltung/ModuleCertificate";
 import UploadedDocuments from "./Bewerbungsverwaltung/UploadedDocuments";
 import ListOfRequirements from "./Bewerbungsverwaltung/ListOfRequirements";
@@ -70,10 +69,6 @@ const Admin_Pages = () => {
         <Route
           path="/Bewerbungsverwaltung/admin-personal-data"
           element={<AdminPersonalData />}
-        />
-        <Route
-          path="/Bewerbungsverwaltung/work-related-data"
-          element={<WorkRelatedData />}
         />
         <Route path="/Bewerbungsverwaltung/module" element={<CreditsTable />} />
         <Route

@@ -804,7 +804,7 @@ const CourseSelection = ({ userId }) => {
 
                                 const isSubmitted = status === "Submitted";
                                 const isOpenStatus = OPEN_STATUSES.includes(status);
-                                const isNoEEA = !course.eea_applicant;
+                                const isNoEEA = course.eea_applicant === false;
 
                                 const disabled =
                                   isNoEEA ||

@@ -25,42 +25,6 @@ export const getCountryData = async () => {
   }
 };
 
-//Industry Data
-export const getIngData = async () => {
-  try {
-    const { data } = await axios.get(`${BASE_URL}/get_industries`);
-
-    return data;
-  } catch (error) {
-    console.error("Error fetching Ind data:", error);
-    throw error; // Rethrow the error so React Query handles it properly
-  }
-};
-
-//Departments Data
-export const getDepData = async () => {
-  try {
-    const { data } = await axios.get(`${BASE_URL}/get_departments`);
-
-    return data;
-  } catch (error) {
-    console.error("Error fetching Departmentss data:", error);
-    throw error; // Rethrow the error so React Query handles it properly
-  }
-};
-
-//Training Type Data
-export const getTrainingData = async () => {
-  try {
-    const { data } = await axios.get(`${BASE_URL}/get_training_types`);
-
-    return data;
-  } catch (error) {
-    console.error("Error fetching Training data:", error);
-    throw error; // Rethrow the error so React Query handles it properly
-  }
-};
-
 //English Proficiency
 export const getEnglishProficiency = async (
   application_form_id,

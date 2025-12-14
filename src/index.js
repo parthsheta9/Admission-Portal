@@ -8,7 +8,6 @@ import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CountryDataProvider } from "./contexts/CountryData";
 import { UniversityDataProvider } from "./contexts/UniversityData";
-import { IndDepTrainingDataProvider } from "./contexts/IndDepTrainingData";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ToastErrorProvider } from "./contexts/ToastErrorContext";
 import ErrorBoundary from "./contexts/ErrorBoundary";
@@ -40,9 +39,7 @@ root.render(
           <AuthProvider>
             <CountryDataProvider>
               <UniversityDataProvider>
-                <IndDepTrainingDataProvider>
                   <App />
-                </IndDepTrainingDataProvider>
               </UniversityDataProvider>
             </CountryDataProvider>
           </AuthProvider>

@@ -68,21 +68,8 @@ const EditCourseForm = ({
        );*/
         }
         setValue(
-          "study_abroad",
-          fetchedApplicationFormData.study_abroad ? "Yes" : "No"
-        );
-        console.log(fetchedApplicationFormData.study_abroad);
-        setValue(
-          "training",
-          fetchedApplicationFormData.training ? "Yes" : "No"
-        );
-        setValue(
-          "internship",
-          fetchedApplicationFormData.internship ? "Yes" : "No"
-        );
-        setValue(
-          "work_experience",
-          fetchedApplicationFormData.work_experience ? "Yes" : "No"
+          "activities",
+          fetchedApplicationFormData.activities ? "Yes" : "No"
         );
         setValue("semester_id", fetchedApplicationFormData.semester_id || "");
         setValue(
@@ -127,23 +114,9 @@ const EditCourseForm = ({
       },
 
       {
-        field: "study_abroad",
+        field: "activities",
         message:
-          "Bitte auswählen, ob ein Auslandsstudium abgefragt werden soll.",
-      },
-      {
-        field: "internship",
-        message: "Bitte auswählen, ob Praktika abgefragt werden sollen.",
-      },
-      {
-        field: "work_experience",
-        message:
-          "Bitte auswählen, ob Berufserfahrungen abgefragt werden sollen.",
-      },
-
-      {
-        field: "training",
-        message: "Bitte auswählen, ob Training abgefragt werden soll.",
+          "Bitte auswählen, ob zusätzliche Aktivitäten abgefragt werden soll.",
       },
     ];
 
@@ -173,10 +146,7 @@ const EditCourseForm = ({
       application_start: toUTC(data.application_start),
       application_end: toUTC(data.application_end),
       language_proficiency: data.language_proficiency || "",
-      study_abroad: convertYesNoToBool(data.study_abroad),
-      internship: convertYesNoToBool(data.internship),
-      work_experience: convertYesNoToBool(data.work_experience),
-      training: convertYesNoToBool(data.training),
+      activities: convertYesNoToBool(data.activities),
     };
 
     console.log("Final payload:", updatedCourse);
@@ -242,41 +212,14 @@ const EditCourseForm = ({
               <option>Deutsch oder Englisch (Pflicht)</option>
             </select>
 
-            <label>Auslandsstudium abfragen:</label>
-            <select {...register("study_abroad")}>
+            <label>Zuästzliche Aktivitäten abfragen:</label>
+            <select {...register("activities")}>
               <option value="" disabled hidden>
                 Bitte auswählen
               </option>
               <option value="Yes">Ja</option>
               <option value="No">Nein</option>
             </select>
-            <label>Praktika abfragen:</label>
-            <select {...register("internship")}>
-              <option value="" disabled hidden>
-                Bitte auswählen
-              </option>
-              <option value="Yes">Ja</option>
-              <option value="No">Nein</option>
-            </select>
-
-            <label>Berufserfahrungen abfragen:</label>
-            <select {...register("work_experience")}>
-              <option value="" disabled hidden>
-                Bitte auswählen
-              </option>
-              <option value="Yes">Ja</option>
-              <option value="No">Nein</option>
-            </select>
-
-            <label> Berufliche Ausbildung abfragen:</label>
-            <select {...register("training")}>
-              <option value="" disabled hidden>
-                Bitte auswählen
-              </option>
-              <option value="Yes">Ja</option>
-              <option value="No">Nein</option>
-            </select>
-
             <label>Bewerbungsstart:</label>
             <input
               type="datetime-local"
