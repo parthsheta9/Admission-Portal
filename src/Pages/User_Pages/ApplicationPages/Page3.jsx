@@ -20,7 +20,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import "./Page.css";
 
 const ApplicationPage3 = () => {
-  const id = localStorage.getItem("course_id");
+  const id = localStorage.getItem("applicationId");
   const applicant_id = localStorage.getItem("applicant_id");
   const application_form_id = localStorage.getItem("application_form_id");
   console.log(
@@ -35,7 +35,6 @@ const ApplicationPage3 = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
-  // 1. Updated State Structure: Removed language, added other
   const [documents, setDocuments] = useState({
     application: [],
     studyDegree: [],
@@ -44,6 +43,7 @@ const ApplicationPage3 = () => {
   });
 
   const [uploadedFiles, setUploadedFiles] = useState({});
+  const [fileLoadProgress, setFileLoadProgress] = useState({});
   const [getCallDocs, setGetCallDocs] = useState([]);
   const [missingDocs, setMissingDocs] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,22 +52,38 @@ const ApplicationPage3 = () => {
   const { showToastSuccess, showToastError } = useToastError();
   const application_id = applicationId;
   const [previewUrl, setPreviewUrl] = useState(null);
-
-  // 2. Updated Flatten Logic
+  const getDocKey = (doc) =>
+    doc.parentId ? `${doc.parentId}_${doc.id}` : doc.id;
   const flattenDocuments = (grouped) => [
     ...(grouped.application || []),
-    ...(grouped.studyDegree || []),
-    ...(grouped.other || []), // Added other
+    ...grouped.studyDegree.flatMap((deg) => deg.docs || []),
+    ...(grouped.other || []),
     ...grouped.doubleDegree.flatMap((university) => university.docs || []),
   ];
 
-  // 3. Updated Open Sections State
   const [openSections, setOpenSections] = useState({
     application: true,
     studyDegree: true,
     doubleDegree: true,
-    other: true, // Added other
+    other: true,
   });
+
+  useEffect(() => {
+    const initial = {
+      application: true,
+      other: true,
+    };
+
+    documents.studyDegree.forEach((degree) => {
+      initial[`studyDegree-${degree.degreeName}`] = true;
+    });
+
+    documents.doubleDegree.forEach((uni) => {
+      initial[`doubleDegree-${uni.universityName}`] = true;
+    });
+
+    setOpenSections(initial);
+  }, [documents]);
 
   const toggleSection = (key) =>
     setOpenSections((s) => ({ ...s, [key]: !s[key] }));
@@ -90,117 +106,130 @@ const ApplicationPage3 = () => {
 
   useEffect(() => {
     if (!uploadDocsDataResponse?.data) return;
-    console.log(uploadDocsDataResponse, "uploadDocsDataResponse");
 
-    // 4. Updated Destructuring from API response
     const {
       application_documents = {},
-      // language_documents removed
       study_degree_documents = {},
       double_degree_documents = {},
-      other_documents = {}, // Added other_documents
+      other_documents = {},
     } = uploadDocsDataResponse.data;
 
-    // Filter out null values properly
-    const existingAppDocs = (application_documents.data || []).filter(Boolean);
-    // existingLangDocs removed
-    const existingOtherDocs = (other_documents.data || []).filter(Boolean); // Added existingOtherDocs
-
-    const existingStudyDocs = Object.values(study_degree_documents || {})
-      .flatMap((prog) => prog.data || [])
-      .filter(Boolean);
-    const existingDoubleDocs = Object.values(double_degree_documents || {})
-      .flatMap((university) => university.data || [])
-      .filter(Boolean);
-
-    // Map of { [document_id]: existing }
-    const buildMap = (arr) =>
-      (arr || [])
-        .filter(Boolean)
-        .reduce((acc, d) => ({ ...acc, [d.document_id]: d.existing }), {});
-
-    const existingMap = {
-      ...buildMap(existingAppDocs),
-      ...buildMap(existingOtherDocs), // Added
-      ...buildMap(existingStudyDocs),
-      ...buildMap(existingDoubleDocs),
-    };
-
-    const buildDocs = (settings = [], existingDocs = []) =>
-      (settings || []).filter(Boolean).map((doc) => {
-        const matched = (existingDocs || [])
-          .filter(Boolean)
-          .find((d) => d && d.document_id === doc.id);
+    const buildDocs = (settings = [], sectionData = [], parentId = null) =>
+      (settings || []).filter(Boolean).map((doc, index) => {
+        const matched = (sectionData || [])[index] || null;
 
         return {
           id: doc.id,
+          parentId: parentId,
           relevant_document_id: doc.id,
           label: i18n.language === "de" ? doc.name_de : doc.name_en,
           description:
             i18n.language === "de" ? doc.description_de : doc.description_en,
           askExisting: doc.ask_existing || false,
           mandatory: doc.mandatory || false,
-          existing: matched?.existing ?? existingMap[doc.id] ?? false,
+          existing: matched?.existing ?? false,
           title: matched?.title || "",
           file: matched?.file || "",
+          serverRecordId: matched?.id || null,
         };
       });
 
-    const applicationSettings = (application_documents.settings || []).filter(
-      Boolean
-    );
-
-    // New Other Settings
-    const otherSettings = (other_documents.settings || []).filter(Boolean);
-
-    const doubleDegreeSettings = Object.keys(double_degree_documents).map(
-      (universityName) => {
-        const universityDocs = double_degree_documents[universityName];
-        const docs = buildDocs(universityDocs.settings, universityDocs.data);
-        return { universityName, docs };
-      }
-    );
-
     const grouped = {
-      application: buildDocs(applicationSettings, existingAppDocs),
-      // language removed
-      studyDegree: Object.values(study_degree_documents || {}).flatMap((prog) =>
-        buildDocs(
-          (prog.settings || []).filter(Boolean),
-          (prog.data || []).filter(Boolean)
-        )
+      application: buildDocs(
+        application_documents.settings,
+        application_documents.data,
+        "app"
       ),
-      doubleDegree: doubleDegreeSettings,
-      other: buildDocs(otherSettings, existingOtherDocs), // Added logic
+      studyDegree: Object.keys(study_degree_documents).map((degreeName) => ({
+        degreeName,
+        docs: buildDocs(
+          study_degree_documents[degreeName].settings,
+          study_degree_documents[degreeName].data,
+          study_degree_documents[degreeName].id
+        ),
+      })),
+      doubleDegree: Object.keys(double_degree_documents).map((uniName) => ({
+        universityName: uniName,
+        docs: buildDocs(
+          double_degree_documents[uniName].settings,
+          double_degree_documents[uniName].data,
+          uniName
+        ),
+      })),
+      other: buildDocs(other_documents.settings, other_documents.data, "other"),
     };
 
     setDocuments(grouped);
-    setGetCallDocs([
-      ...existingAppDocs,
-      ...existingOtherDocs, // Added
-      ...existingStudyDocs,
-      ...existingDoubleDocs,
-    ]);
+
+    const allExisting = [
+      ...(application_documents.data || []),
+      ...Object.values(study_degree_documents).flatMap(
+        (prog) => prog.data || []
+      ),
+      ...Object.values(double_degree_documents).flatMap(
+        (uni) => uni.data || []
+      ),
+      ...(other_documents.data || []),
+    ].filter(Boolean);
+
+    setGetCallDocs(allExisting);
   }, [uploadDocsDataResponse?.data, i18n.language]);
 
   const checkMandatoryDocs = useCallback(() => {
-    const mandatoryDocs = flattenDocuments(documents).filter(
-      (doc) => doc.mandatory
-    );
-
-    const missing = mandatoryDocs.filter((doc) => {
-      const hasFile = uploadedFiles[doc.id];
-      const hasServerFile = getCallDocs.some(
-        (uploadedDoc) => uploadedDoc.document_id === doc.id
-      );
-      const hasCheckedExisting = doc.existing;
-      const isProvided = hasFile || hasServerFile || hasCheckedExisting;
-      return !isProvided;
+    const allDocs = flattenDocuments(documents);
+    const missing = allDocs.filter((doc) => {
+      if (!doc.mandatory) return false;
+      const key = getDocKey(doc);
+      const hasLocalFile = !!uploadedFiles[key];
+      const hasServerFile = !!doc.title;
+      const hasExisting = doc.existing;
+      return !(hasLocalFile || hasServerFile || hasExisting);
     });
-
     setMissingDocs(missing);
     return missing.length === 0;
-  }, [documents, uploadedFiles, getCallDocs]);
+  }, [documents, uploadedFiles]);
+
+  const uploadSingleDocument = async (doc, file = null, existing = null) => {
+    const trackingKey = getDocKey(doc);
+    try {
+      const formData = new FormData();
+      const documentsData = {};
+
+      if (file) {
+        const uploadId = uuidv4();
+        formData.append(uploadId, file, file.name);
+        documentsData[uploadId] = {
+          relevant_document_id: doc.id,
+          study_degree_id: doc.parentId,
+          title: file.name,
+          existing: false,
+          uploaded_at: new Date().toISOString(),
+        };
+      } else if (existing !== null) {
+        documentsData[doc.id] = {
+          relevant_document_id: doc.id,
+          study_degree_id: doc.parentId,
+          title: "",
+          existing: existing,
+          uploaded_at: new Date().toISOString(),
+        };
+      }
+
+      formData.append(
+        "data",
+        JSON.stringify({ id: applicationId, documents: documentsData })
+      );
+      await uploadMutation.mutateAsync(formData);
+    } catch (error) {
+      console.error("Upload failed:", error);
+    } finally {
+      setFileLoadProgress((prev) => {
+        const copy = { ...prev };
+        delete copy[trackingKey];
+        return copy;
+      });
+    }
+  };
 
   const handleSubmitApplication = async () => {
     const allMandatoryUploaded = checkMandatoryDocs();
@@ -214,7 +243,6 @@ const ApplicationPage3 = () => {
     try {
       await editApplication({
         id,
-        applicant_id,
         status: "Submitted",
       });
 
@@ -234,100 +262,47 @@ const ApplicationPage3 = () => {
     }
   }, [uploadedFiles]);
 
-  const handleFileUpload = (docId, file) => {
+  const handleFileUpload = (doc, file) => {
     if (!file) return;
     setIsProcessingFile(true);
     setUploadedFiles((prevFiles) => ({
       ...prevFiles,
-      [docId]: file,
+      [getDocKey(doc)]: file,
     }));
+    uploadSingleDocument(doc, file);
   };
 
-  const [fileLoadProgress, setFileLoadProgress] = useState({});
-
-  const handleFileChange = async (e, docId) => {
+  const handleFileChange = async (e, doc) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // 1. Visual Progress Bar setup
-    setFileLoadProgress((prev) => ({ ...prev, [docId]: 10 }));
+    const key = getDocKey(doc);
+    setFileLoadProgress((prev) => ({ ...prev, [key]: 10 }));
+
     const fileReader = new FileReader();
-
-    fileReader.onprogress = (event) => {
-      if (event.lengthComputable) {
-        setFileLoadProgress((prev) => ({
-          ...prev,
-          [docId]: Math.round((event.loaded / event.total) * 50), // Load to 50% locally
-        }));
-      }
-    };
-
     fileReader.onload = () => {
-      setUploadedFiles((prevFiles) => ({ ...prevFiles, [docId]: file }));
-      setFileLoadProgress((prev) => ({ ...prev, [docId]: 80 })); // 80% before server push
-      // 2. Trigger Server Upload
-      uploadSingleDocument(docId, file);
+      setUploadedFiles((prev) => ({ ...prev, [key]: file }));
+      setFileLoadProgress((prev) => ({ ...prev, [key]: 80 }));
+      uploadSingleDocument(doc, file);
     };
-
     fileReader.readAsArrayBuffer(file);
   };
 
-  const handleCheckboxChange = (e, docId) => {
-    const checked = e.target.checked;
-
-    setDocuments((prev) => {
-      const updateDocs = (list) =>
-        list.map((d) => (d.id === docId ? { ...d, existing: checked } : d));
-
-      const updatedDouble = prev.doubleDegree.map((uni) => ({
-        ...uni,
-        docs: updateDocs(uni.docs),
-      }));
-
-      return {
-        ...prev,
-        application: updateDocs(prev.application),
-        studyDegree: updateDocs(prev.studyDegree),
-        doubleDegree: updatedDouble,
-        other: updateDocs(prev.other),
-      };
-    });
-
-    // Trigger Server Update
-    uploadSingleDocument(docId, null, checked);
+  const handleCheckboxChange = (e, doc) => {
+    uploadSingleDocument(doc, null, e.target.checked);
   };
 
-  const handleRemove = async (docId) => {
-    const serverDoc = getCallDocs.find((d) => d.document_id === docId);
-
-    if (serverDoc) {
-      await deleteMutation.mutateAsync({ id: serverDoc.id });
+  const handleRemove = async (doc) => {
+    if (doc.serverRecordId) {
+      await deleteMutation.mutateAsync({ id: doc.serverRecordId });
     } else {
       setUploadedFiles((prev) => {
         const copy = { ...prev };
-        delete copy[docId];
+        delete copy[getDocKey(doc)];
         return copy;
       });
-      setDocuments((prev) => ({
-        application: prev.application.map((d) =>
-          d.id === docId ? { ...d, existing: false } : d
-        ),
-        // Language removed
-        studyDegree: prev.studyDegree.map((d) =>
-          d.id === docId ? { ...d, existing: false } : d
-        ),
-        doubleDegree: prev.doubleDegree.map((d) =>
-          d.id === docId ? { ...d, existing: false } : d
-        ),
-        other: prev.other.map(
-          (
-            d // Added other
-          ) => (d.id === docId ? { ...d, existing: false } : d)
-        ),
-      }));
     }
   };
-
   const uploadMutation = useMutation({
     mutationFn: async (formData) => {
       return uploadDocuments(formData);
@@ -335,7 +310,7 @@ const ApplicationPage3 = () => {
     retry: 3,
     onSuccess: () => {
       showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
-      queryClient.invalidateQueries(["uploadDocsData", application_id]);
+      queryClient.invalidateQueries(["upload  DocsData", application_id]);
     },
     onError: () => {
       showToastError(t("FAILED_DOC_UPLOAD"));
@@ -364,60 +339,6 @@ const ApplicationPage3 = () => {
     },
   });
 
-  // ADD THIS FUNCTION
-  const uploadSingleDocument = async (docId, file = null, existing = null) => {
-    try {
-      const formData = new FormData();
-      const documentsData = {};
-
-      if (file) {
-        // Case 1: Uploading a new file
-        const uploadId = uuidv4();
-        formData.append(uploadId, file, file.name);
-        documentsData[uploadId] = {
-          relevant_document_id: docId,
-          title: file.name,
-          existing: false,
-          uploaded_at: new Date().toISOString(),
-        };
-      } else if (existing !== null) {
-        // Case 2: Toggling "Already Uploaded" checkbox
-        documentsData[docId] = {
-          relevant_document_id: docId,
-          title: "",
-          existing: existing,
-          uploaded_at: new Date().toISOString(),
-        };
-      }
-
-      formData.append(
-        "data",
-        JSON.stringify({ id: applicationId, documents: documentsData })
-      );
-
-      // Send to server immediately
-      await uploadMutation.mutateAsync(formData);
-
-      // Clear local progress on success
-      if (file) {
-        setFileLoadProgress((prev) => {
-          const newProgress = { ...prev };
-          delete newProgress[docId];
-          return newProgress;
-        });
-      }
-    } catch (error) {
-      console.error("Auto-upload failed:", error);
-      showToastError(t("FAILED_DOC_UPLOAD"));
-      // Clear progress on error
-      setFileLoadProgress((prev) => {
-        const newProgress = { ...prev };
-        delete newProgress[docId];
-        return newProgress;
-      });
-    }
-  };
-
   if (isLoading) return <LoadingAnimation />;
   if (isError) return <p>There is an Error</p>;
 
@@ -428,16 +349,10 @@ const ApplicationPage3 = () => {
 
     const mandatoryCount = docs.filter((d) => d.mandatory).length;
     const doneCount = docs.filter((doc) => {
-      const hasFile = Boolean(uploadedFiles[doc.id]);
-      const hasServerFile = getCallDocs.some(
-        (uploadedDoc) =>
-          uploadedDoc.document_id === doc.id &&
-          uploadedDoc.file &&
-          uploadedDoc.file !== "" &&
-          uploadedDoc.title &&
-          uploadedDoc.title !== ""
-      );
-      return hasFile || hasServerFile;
+      const hasFile = Boolean(uploadedFiles[doc.uniqueId]);
+      const hasServerFile = Boolean(doc.title && doc.file);
+      const isChecked = doc.existing;
+      return hasFile || hasServerFile || isChecked;
     }).length;
 
     return (
@@ -471,9 +386,20 @@ const ApplicationPage3 = () => {
           {openSections[sectionKey] && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              animate={{
+                height: "auto",
+                opacity: 1,
+
+                transitionEnd: {
+                  overflow: openSections[sectionKey] ? "visible" : "hidden",
+                },
+              }}
+              exit={{
+                height: 0,
+                opacity: 0,
+                transition: { duration: 0.2 },
+                overflow: "hidden",
+              }}
               style={{
                 overflow: "hidden",
                 border: "1px solid #e5e7eb",
@@ -481,28 +407,28 @@ const ApplicationPage3 = () => {
                 borderRadius: "0 0 10px 10px",
                 padding: "16px 18px",
                 background: "white",
+                zIndex: openSections[sectionKey] ? 10 : 1,
               }}
             >
               {docs.map((doc) => {
-                const matchedDoc = getCallDocs.find(
-                  (uploadedDoc) => uploadedDoc.document_id === doc.id
-                );
+                const alreadyUploadedTitle = doc.title;
+                const alreadyUploadedFile = doc.file;
+                const docKey = getDocKey(doc);
+                const newUpload = uploadedFiles[docKey];
+                const progress = fileLoadProgress[docKey] || 0;
 
-                const alreadyUploadedTitle = matchedDoc?.title;
-                const newUpload = uploadedFiles[doc.id];
                 const BASE_URL =
                   "https://masterbewerberportal.wiwi.uni-goettingen.de/media";
-
                 let fileUrl = null;
-                if (alreadyUploadedTitle && matchedDoc?.file) {
-                  fileUrl = `${BASE_URL}/${matchedDoc.file}`;
+                if (alreadyUploadedTitle && alreadyUploadedFile) {
+                  fileUrl = `${BASE_URL}/${alreadyUploadedFile}`;
                 } else if (newUpload) {
                   fileUrl = URL.createObjectURL(newUpload);
                 }
 
                 return (
                   <div
-                    key={doc.id}
+                    key={docKey}
                     style={{
                       marginBottom: "20px",
                       textAlign: "center",
@@ -512,18 +438,19 @@ const ApplicationPage3 = () => {
                   >
                     <DocumentUploadItem
                       doc={doc}
+                      docKey={docKey}
                       onDropFile={(acceptedFiles) =>
-                        handleFileUpload(doc.id, acceptedFiles[0])
+                        handleFileUpload(doc, acceptedFiles[0])
                       }
-                      handleFileChange={handleFileChange}
-                      handleCheckboxChange={handleCheckboxChange}
+                      handleFileChange={(e) => handleFileChange(e, doc)}
+                      handleCheckboxChange={(e) => handleCheckboxChange(e, doc)}
                       uploadedFiles={uploadedFiles}
                       mandatory={doc.mandatory}
                       askExisting={doc.askExisting}
                       getCallDocs={getCallDocs}
                       missingDocs={missingDocs}
                       t={t}
-                      progress={fileLoadProgress[doc.id] || 0}
+                      progress={progress}
                     />
 
                     {(alreadyUploadedTitle || newUpload) && (
@@ -531,18 +458,16 @@ const ApplicationPage3 = () => {
                         style={{
                           marginTop: "10px",
                           padding: "10px",
-                          minHeight: "80px",
                           backgroundColor: "#f5f5f5",
                           borderRadius: "5px",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           gap: "20px",
-                          flexWrap: "wrap",
                         }}
                       >
                         <span style={{ fontWeight: "bold" }}>
-                          {t("UPLOADED") || "Uploaded"}:{" "}
+                          {t("UPLOADED")}:{" "}
                           {alreadyUploadedTitle || newUpload?.name}
                         </span>
 
@@ -570,7 +495,7 @@ const ApplicationPage3 = () => {
                         <button
                           type="button"
                           class="delete-btn"
-                          onClick={() => handleRemove(doc.id)}
+                          onClick={() => handleRemove(doc)}
                           title={t("REMOVE_UPLOADED_FILE") || "Remove file"}
                           style={{
                             fontSize: "20px",
@@ -619,10 +544,6 @@ const ApplicationPage3 = () => {
             textAlign: "center",
           }}
         >
-          <p
-            style={{ fontSize: "30px" }}
-            dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_1") }}
-          ></p>
           <p
             style={{ fontSize: "30px" }}
             dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_2") }}
@@ -675,11 +596,14 @@ const ApplicationPage3 = () => {
             />
             {/* REMOVED LANGUAGE SECTION */}
 
-            <Section
-              title={t("STUDY_DEGREE_DOCUMENTS") || "Study Degree Documents"}
-              sectionKey="studyDegree"
-              docs={documents.studyDegree}
-            />
+            {documents.studyDegree.map((degree) => (
+              <Section
+                key={degree.degreeName}
+                title={`${t("STUDY_DEGREE_DOCUMENTS")} - ${degree.degreeName}`}
+                sectionKey={`studyDegree-${degree.degreeName}`}
+                docs={degree.docs}
+              />
+            ))}
 
             {documents.doubleDegree.map((university) => (
               <Section

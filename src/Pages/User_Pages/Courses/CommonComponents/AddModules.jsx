@@ -7,55 +7,72 @@ import { useUniversityData } from "../../../../contexts/UniversityData";
 import "./Module.css";
 
 const AddModules = ({ name }) => {
-  const { control, register, setValue, getValues } = useFormContext();
+  const {
+    control,
+    register,
+    setValue,
+    watch,
+    getValues,
+    formState: { errors },
+  } = useFormContext();
   const { t } = useTranslation();
-  const { getUniversityName } = useUniversityData();
+  const { getUniversityName, mappedUniOptions } = useUniversityData();
   const { fields, append, remove } = useFieldArray({ control, name });
-
-  const initialUniId = localStorage.getItem("initialUniId");
-
-  const { mappedUniOptions } = useUniversityData();
-
-  // Track university names & suggestion visibility per field
+  const watchedModules = watch(name);
   const [universityNames, setUniversityNames] = useState({});
   const [showSuggestions, setShowSuggestions] = useState({});
 
+  const getFieldError = (index, fieldName) => {
+    return errors?.[name]?.[index]?.[fieldName];
+  };
+
   useEffect(() => {
-    // Check if fields are empty, and if so, set the first field with university name and ID
-    if (fields.length === 0 && initialUniId) {
-      append({
-        module_name: "",
-        university_name: initialUniId, // store the university ID in form state
-        credits: "",
+    if (watchedModules && watchedModules.length > 0) {
+      const namesMapping = {};
+      watchedModules.forEach((mod, index) => {
+        const val = mod.university_name;
+        if (val) {
+          const resolved = getUniversityName(val);
+          namesMapping[index] = resolved || val;
+        }
       });
 
-      // Set the display name for the university in local state for the first field
-      const displayName = getUniversityName(initialUniId) || "";
-      setUniversityNames((prev) => ({ ...prev, 0: displayName }));
+      setUniversityNames((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(namesMapping)) return prev;
+        return namesMapping;
+      });
     } else if (fields.length === 0) {
-      append({ module_name: "", university_name: "", credits: "" });
+      const initialUniId = localStorage.getItem("initialUniId");
+      const initialUniName = localStorage.getItem("initialUniName");
+      append({
+        module_name: "",
+        university_name: initialUniId || "",
+        credits: "",
+      });
+      setUniversityNames({ 0: initialUniName || "" });
     }
-  }, [fields.length, append, initialUniId, getUniversityName]);
+  }, [watchedModules, getUniversityName, fields.length]);
 
-  // Handle university name input change
   const handleUniversityInputChange = (index, value) => {
     setUniversityNames((prev) => ({ ...prev, [index]: value }));
 
-    // Update the form state with the new university name (ID is still saved in form state)
-    setValue(`${name}[${index}].university_name`, value, {
-      shouldValidate: true,
-      shouldDirty: true,
-    });
+    const foundUni = mappedUniOptions.find(
+      (u) => u.uni_name.toLowerCase() === value.trim().toLowerCase()
+    );
+
+    setValue(
+      `${name}.${index}.university_name`,
+      foundUni ? foundUni.id : value,
+      { shouldValidate: true, shouldDirty: true }
+    );
 
     setShowSuggestions((prev) => ({ ...prev, [index]: value.length > 0 }));
   };
 
-  // Handle university suggestion selection
   const handleSuggestionSelect = (index, option) => {
     setUniversityNames((prev) => ({ ...prev, [index]: option.uni_name }));
 
-    // Store the university ID in the form state, not the name
-    setValue(`${name}[${index}].university_name`, option.id, {
+    setValue(`${name}.${index}.university_name`, option.id, {
       shouldValidate: true,
       shouldDirty: true,
     });
@@ -73,29 +90,23 @@ const AddModules = ({ name }) => {
 
     if (lastIndex >= 0) {
       prevUniId = currentModules[lastIndex].university_name;
-
-      if (universityNames[lastIndex]) {
-        prevUniName = universityNames[lastIndex];
-      } else {
-        const uniObj = mappedUniOptions?.find(
-          (u) => String(u.id) === String(prevUniId)
-        );
-        prevUniName = uniObj ? uniObj.uni_name : prevUniId;
-      }
+      prevUniName =
+        universityNames[lastIndex] || getUniversityName(prevUniId) || prevUniId;
+    } else {
+      prevUniId = localStorage.getItem("initialUniId") || "";
+      prevUniName = getUniversityName(prevUniId) || "";
     }
 
     append({
       module_name: "",
-      university_name: prevUniId || "",
+      university_name: prevUniId,
       credits: "",
     });
 
     setUniversityNames((prev) => ({
       ...prev,
-      [nextIndex]: prevUniName || "",
+      [nextIndex]: prevUniName,
     }));
-
-    setShowSuggestions((prev) => ({ ...prev, [nextIndex]: false }));
   };
 
   return (
@@ -108,51 +119,63 @@ const AddModules = ({ name }) => {
       <div className="line"></div>
 
       {fields.map((item, index) => {
-        // Always get the latest university name from state or form values
-        const currentUniversityName =
-          universityNames[index] ??
-          getValues(`${name}[${index}].university_name`) ??
-          "";
+        const currentDisplayValue = universityNames[index] || "";
 
-        // Filter university suggestions based on input
         const filteredUnis =
           mappedUniOptions?.filter(
             (uni) =>
-              currentUniversityName &&
+              currentDisplayValue &&
               uni.uni_name
                 .toLowerCase()
-                .includes(currentUniversityName.toLowerCase())
+                .includes(currentDisplayValue.toLowerCase())
           ) || [];
 
         return (
           <div className="dynamic-input" key={item.id}>
+            {/* Module Name Field */}
             <div style={{ marginRight: "20px" }}>
               <input
-                className="dynamic-input-element"
+                className={`dynamic-input-element ${
+                  getFieldError(index, "module_name") ? "invalid-input" : ""
+                }`}
                 placeholder={t("MODULE_NAME")}
-                {...register(`${name}[${index}].module_name`)}
+                {...register(`${name}.${index}.module_name`, {
+                  required: t("MODULE_NAME_REQUIRED"),
+                })}
               />
             </div>
-            {/* University Input with Suggestions */}
+
             <div style={{ position: "relative", marginRight: "20px" }}>
               <input
-                className="dynamic-input-element"
+                className={`dynamic-input-element ${
+                  getFieldError(index, "university_name") ? "invalid-input" : ""
+                }`}
                 placeholder={t("UNI_NAME")}
-                value={
-                  universityNames[index] ??
-                  mappedUniOptions.find(
-                    (uni) =>
-                      uni.id === getValues(`${name}[${index}].university_name`)
-                  )?.uni_name ??
-                  getValues(`${name}[${index}].university_name`) ??
-                  ""
-                }
+                autoComplete="off"
+                value={currentDisplayValue}
                 onChange={(e) =>
                   handleUniversityInputChange(index, e.target.value)
                 }
                 onFocus={() =>
                   setShowSuggestions((prev) => ({ ...prev, [index]: true }))
                 }
+                onBlur={() => {
+                  setTimeout(
+                    () =>
+                      setShowSuggestions((prev) => ({
+                        ...prev,
+                        [index]: false,
+                      })),
+                    200
+                  );
+                }}
+              />
+
+              <input
+                type="hidden"
+                {...register(`${name}.${index}.university_name`, {
+                  required: true,
+                })}
               />
 
               {showSuggestions[index] && filteredUnis.length > 0 && (
@@ -169,21 +192,26 @@ const AddModules = ({ name }) => {
                 </ul>
               )}
             </div>
+
+            {/* Credits Field */}
             <div style={{ marginRight: "20px" }}>
               <input
                 type="number"
                 onKeyDown={(e) =>
                   ["e", "E", "+", "-"].includes(e.key) && e.preventDefault()
                 }
-                min="0"
-                className="dynamic-input-element"
+                className={`dynamic-input-element ${
+                  getFieldError(index, "credits") ? "invalid-input" : ""
+                }`}
                 placeholder={t("NO_OF_CREDITS")}
-                {...register(`${name}[${index}].credits`)}
+                {...register(`${name}.${index}.credits`, { required: true })}
                 onInput={(e) =>
                   (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
                 }
               />
             </div>
+
+            {/* Delete Action */}
             <div>
               {index === 0 ? (
                 <div />
@@ -194,25 +222,9 @@ const AddModules = ({ name }) => {
                   style={{ cursor: "pointer", height: "90%", marginTop: "2px" }}
                   onClick={() => {
                     remove(index);
-
-                    setUniversityNames((prev) => {
-                      const updated = {};
-                      Object.keys(prev).forEach((key) => {
-                        const keyNum = parseInt(key);
-                        if (keyNum < index) {
-                          updated[keyNum] = prev[keyNum];
-                        } else if (keyNum > index) {
-                          updated[keyNum - 1] = prev[keyNum];
-                        }
-                      });
-                      return updated;
-                    });
-
-                    setShowSuggestions((prev) => {
-                      const updated = { ...prev };
-                      delete updated[index];
-                      return updated;
-                    });
+                    const updatedNames = { ...universityNames };
+                    delete updatedNames[index];
+                    setUniversityNames(updatedNames);
                   }}
                 >
                   <FontAwesomeIcon icon={faTrash} color="white" />

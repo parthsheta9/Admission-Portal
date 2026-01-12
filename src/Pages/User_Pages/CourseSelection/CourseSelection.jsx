@@ -85,7 +85,6 @@ const CourseSelection = ({ userId }) => {
     return `${days} ${t("DAYS")},  ${hours % 24} ${t("REMAINING")}`;
   };
 
-
   useEffect(() => {
     console.log("getProgramsDataResponse", getProgramsDataResponse);
 
@@ -268,7 +267,7 @@ const CourseSelection = ({ userId }) => {
         queryKey: ["getProgramsData", applicant_id],
       });
       queryClient.invalidateQueries({
-        queryKey: ["moduleRequirements", variables.id]
+        queryKey: ["moduleRequirements", variables.id],
       });
       showToastSuccess(t("APPLICATION_WITHDRAWN"));
     },
@@ -345,6 +344,23 @@ const CourseSelection = ({ userId }) => {
     </a>,
   ];
 
+  const handlePageNavigation = (course, pageNumber) => {
+    const backend = course.backendData;
+    if (!backend?.application_id) {
+      showToastError(t("APPLICATION_DATA_ERROR"));
+      return;
+    }
+    const applicationId = backend.application_id;
+    setApplicationId(applicationId);
+    setApplicationStatus(course.status);
+    setCourseName(i18n.language === "de" ? course.name_de : course.name_en);
+    localStorage.setItem("applicationId", applicationId);
+    localStorage.setItem("selectedCourseNameDe", course.name_de);
+    localStorage.setItem("selectedCourseNameEn", course.name_en);
+    localStorage.setItem("application_form_id", backend.id);
+    navigate(`/user/course/App_page${pageNumber}`);
+  };
+
   const MobileCourseCard = ({ course }) => {
     const startDate = course.application_start_date;
     const endDate = course.application_end_date;
@@ -357,14 +373,9 @@ const CourseSelection = ({ userId }) => {
     const isOpenStatus = OPEN_STATUSES.includes(status);
     const isNoEEA = course.eea_applicant === false;
 
-    let disabled =
-      closed ||
-      notOpenYet ||
-      isNoEEA;
+    let disabled = closed || notOpenYet || isNoEEA;
 
-    let label = isOpenStatus
-      ? t("CONTINUE")
-      : t("APPLY");
+    let label = isOpenStatus ? t("CONTINUE") : t("APPLY");
     let color = "#5bc0de";
     let hover = "#4ba8c7";
     let onClick = isOpenStatus
@@ -428,14 +439,12 @@ const CourseSelection = ({ userId }) => {
 
         <div className="section-header">{t("ANWENDUNGSSEITEN")}:</div>
         <div className="page-buttons">
-          <Tooltip
-            title={t("PAGE_1")}
-          >
+          <Tooltip title={t("PAGE_1")}>
             <span>
               <Button
                 variant="contained"
                 disabled={!page1}
-                onClick={() => navigate(`/user/course/App_page1`)}
+                onClick={() => handlePageNavigation(course, 1)}
                 className="page-btn"
                 style={{ backgroundColor: "#5cB85c" }}
               >
@@ -448,14 +457,12 @@ const CourseSelection = ({ userId }) => {
             </span>
           </Tooltip>
 
-          <Tooltip
-            title={t("PAGE_2")}
-          >
+          <Tooltip title={t("PAGE_2")}>
             <span>
               <Button
                 variant="contained"
                 disabled={!page2}
-                onClick={() => navigate(`/user/course/App_page2`)}
+                onClick={() => handlePageNavigation(course, 2)}
                 className="page-btn"
                 style={{ backgroundColor: "#5bc0de" }}
               >
@@ -468,14 +475,12 @@ const CourseSelection = ({ userId }) => {
             </span>
           </Tooltip>
 
-          <Tooltip
-            title={t("PAGE_3")}
-          >
+          <Tooltip title={t("PAGE_3")}>
             <span>
               <Button
                 variant="contained"
                 disabled={!page3}
-                onClick={() => navigate(`/user/course/App_page3`)}
+                onClick={() => handlePageNavigation(course, 3)}
                 className="page-btn"
                 style={{ backgroundColor: "#337AB7" }}
               >
@@ -680,18 +685,17 @@ const CourseSelection = ({ userId }) => {
                               align="right"
                             >
                               {(() => {
-                                const { page1, page2, page3 } = getPagePermissions(course.status);
+                                const { page1, page2, page3 } =
+                                  getPagePermissions(course.status);
                                 return (
                                   <div className="apply-btn-container">
-                                    <Tooltip
-                                      title={t("PAGE_1")}
-                                    >
+                                    <Tooltip title={t("PAGE_1")}>
                                       <span>
                                         <Button
                                           variant="contained"
                                           disabled={!page1}
                                           onClick={() =>
-                                            navigate(`/user/course/App_page1`)
+                                            handlePageNavigation(course, 1)
                                           }
                                           style={{
                                             fontSize: "16px",
@@ -709,15 +713,13 @@ const CourseSelection = ({ userId }) => {
                                       </span>
                                     </Tooltip>
 
-                                    <Tooltip
-                                      title={t("PAGE_2")}
-                                    >
+                                    <Tooltip title={t("PAGE_2")}>
                                       <span>
                                         <Button
                                           variant="contained"
                                           disabled={!page2}
                                           onClick={() =>
-                                            navigate(`/user/course/App_page2`)
+                                            handlePageNavigation(course, 2)
                                           }
                                           style={{
                                             fontSize: "16px",
@@ -736,16 +738,13 @@ const CourseSelection = ({ userId }) => {
                                       </span>
                                     </Tooltip>
 
-                                    <Tooltip
-                                      title={t("PAGE_3")
-                                      }
-                                    >
+                                    <Tooltip title={t("PAGE_3")}>
                                       <span>
                                         <Button
                                           variant="contained"
                                           disabled={!page3}
                                           onClick={() =>
-                                            navigate(`/user/course/App_page3`)
+                                            handlePageNavigation(course, 3)
                                           }
                                           style={{
                                             fontSize: "16px",
@@ -777,7 +776,9 @@ const CourseSelection = ({ userId }) => {
 
                                 if (isNaN(startDate) || isNaN(endDate)) {
                                   return (
-                                    <Tooltip title={t("APPLICATION_DATE_INVALID")}>
+                                    <Tooltip
+                                      title={t("APPLICATION_DATE_INVALID")}
+                                    >
                                       <span style={{ display: "inline-block" }}>
                                         <Button
                                           variant="contained"
@@ -803,13 +804,12 @@ const CourseSelection = ({ userId }) => {
                                 const notOpenYet = now < startDate.getTime();
 
                                 const isSubmitted = status === "Submitted";
-                                const isOpenStatus = OPEN_STATUSES.includes(status);
+                                const isOpenStatus =
+                                  OPEN_STATUSES.includes(status);
                                 const isNoEEA = course.eea_applicant === false;
 
                                 const disabled =
-                                  isNoEEA ||
-                                  closed ||
-                                  notOpenYet;
+                                  isNoEEA || closed || notOpenYet;
 
                                 let label = isOpenStatus
                                   ? t("CONTINUE")
@@ -817,12 +817,14 @@ const CourseSelection = ({ userId }) => {
                                 let color = "#5bc0de";
                                 let hover = "#4ba8c7";
                                 let onClick = isOpenStatus
-                                ? () => handleContinue(course)
-                                : () => handleApply(course);
+                                  ? () => handleContinue(course)
+                                  : () => handleApply(course);
                                 let tooltip = closed
                                   ? t("APPLICATION_CLOSED")
                                   : notOpenYet
-                                  ? `${t("APPLICATION_OPENS_ON")} ${course.application_start_text}`
+                                  ? `${t("APPLICATION_OPENS_ON")} ${
+                                      course.application_start_text
+                                    }`
                                   : t("APPLY");
 
                                 if (isSubmitted) {
@@ -835,7 +837,7 @@ const CourseSelection = ({ userId }) => {
 
                                 if (isNoEEA) {
                                   label = t("NO EEA");
-                                  color = "#f0ad4e";   
+                                  color = "#f0ad4e";
                                   hover = "#ec971f";
                                   tooltip = t("NO_EEA_INFO");
                                   onClick = () => {};
@@ -850,14 +852,24 @@ const CourseSelection = ({ userId }) => {
                                         onClick={onClick}
                                         sx={{
                                           textTransform: "uppercase",
-                                          fontSize: isMobileView ? "16px" : "18px",
+                                          fontSize: isMobileView
+                                            ? "16px"
+                                            : "18px",
                                           fontWeight: "bold",
-                                          width: isMobileView ? "100%" : "150px",
+                                          width: isMobileView
+                                            ? "100%"
+                                            : "200px",
                                           backgroundColor:
-                                            disabled && !isSubmitted && !isNoEEA ? "#d3d3d3" : color,
+                                            disabled && !isSubmitted && !isNoEEA
+                                              ? "#d3d3d3"
+                                              : color,
                                           "&:hover": {
                                             backgroundColor:
-                                              disabled && !isSubmitted && !isNoEEA ? "#d3d3d3" : hover,
+                                              disabled &&
+                                              !isSubmitted &&
+                                              !isNoEEA
+                                                ? "#d3d3d3"
+                                                : hover,
                                           },
                                           "&.Mui-disabled": {
                                             backgroundColor: "#d3d3d3",

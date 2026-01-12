@@ -7,7 +7,7 @@ import { useCountryData } from "../../../contexts/CountryData";
 const CertificateData = ({ isReadOnly }) => {
   const {
     register,
-    formState,
+    trigger,
     formState: { errors },
     clearErrors,
   } = useFormContext();
@@ -115,10 +115,11 @@ const CertificateData = ({ isReadOnly }) => {
             onKeyDown={(e) => {
               if (["e", "E", "+", "-"].includes(e.key)) e.preventDefault();
             }}
-            onInput={(e) =>
-              (e.target.value = e.target.value.replace(/[^0-9]/g, ""))
-            }
             {...register("qualification_date", {
+              onChange: (e) => {
+                e.target.value = e.target.value.replace(/[^0-9]/g, "");
+                trigger("qualification_date");
+              },
               validate: (value) => {
                 if (!value) return t("ENTER_VALID_YEAR");
                 if (!/^\d{4}$/.test(value)) return t("ENTER_VALID_YEAR");

@@ -92,11 +92,11 @@ const DynamicTable = ({
                       {column.label}
                       {sortable && (
                         <span style={{ marginLeft: "5px" }}>
-                          {hoveredColumn === column.field && ( // Show icon only if this column is hovered
+                          {hoveredColumn === column.field && (
                             <i
                               className={`fas fa-sort fa-lg`}
-                              onClick={() => handleSort(column.field)} // Add click handler for sorting
-                              style={{ cursor: "pointer" }} // Change cursor to pointer
+                              onClick={() => handleSort(column.field)}
+                              style={{ cursor: "pointer" }}
                             />
                           )}
                         </span>
@@ -121,7 +121,7 @@ const DynamicTable = ({
                       align="center"
                       className={column.className}
                       style={{
-                        fontSize: "18px",
+                        fontSize: "22px",
                       }}
                     >
                       {row[column.field]}

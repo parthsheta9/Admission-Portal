@@ -32,11 +32,13 @@ export const UniversityDataProvider = ({ children }) => {
 
       setUniversityList(universityListData);
       setMappedUniOptions(mapped);
+      console.log(universityDataResponse, "universityDataResponse");
     }
   }, [universityDataResponse]);
 
   const getUniversityName = (universityId) => {
-    const university = universityList.find((uni) => uni.id === universityId);
+    const university = universityList.find((uni) => uni.id == universityId);
+
     return university ? university.name : "";
   };
 

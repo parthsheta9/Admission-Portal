@@ -206,8 +206,7 @@ const ProfileBearbeiten = ({ userId }) => {
       } else {
         setIsLocked(false);
       }
-      sessionStorage.setItem("firstname", PersonalData.firstname);
-      sessionStorage.setItem("lastname", PersonalData.lastname);
+
       setValue("firstname", PersonalData.firstname || "");
       setValue("lastname", PersonalData.lastname || "");
       setValue("gender", genderUIValue);
@@ -545,7 +544,7 @@ const ProfileBearbeiten = ({ userId }) => {
                           grade_numerical_best: "",
                           grade_numerical_min: "",
                           type: "",
-                          type_other: ""
+                          type_other: "",
                         })
                       }
                     >

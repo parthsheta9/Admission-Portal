@@ -10,6 +10,8 @@ export const getProgramAndSemester = async () => {
     const { data } = await axiosInstance.get(
       `/get_programs_and_semesters/wiwi`
     );
+
+    console.log(data, "getProgramAndSemester");
     return data;
   } catch (error) {
     console.error("Error fetching Program and Semester data:", error);
@@ -106,6 +108,7 @@ export const editCompletedModuleAdmin = async (payload) => {
       `${BASE_URL}/edit_completed_module`,
       payload
     );
+    console.log(payload, "payload");
     return data;
   } catch (error) {
     console.error("Error editing completed module:", error);
@@ -142,19 +145,6 @@ export const deleteCompletedModules = async (payload) => {
     return data;
   } catch (error) {
     console.error("Error deleting Completed Module:", error);
-    throw error;
-  }
-};
-
-export const getskillsData = async ({ application_id }) => {
-  try {
-    const { data } = await axios.get(
-      `${BASE_URL}/get_skills_data/${application_id}/true`
-    );
-
-    return data;
-  } catch (error) {
-    console.error("Error fetching Get Skills  data:", error);
     throw error;
   }
 };

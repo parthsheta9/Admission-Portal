@@ -9,6 +9,7 @@ const EditModuleModal = ({
   initialData,
   moduleTitle,
   availableSubjects,
+  isLastItem,
 }) => {
   const { register, handleSubmit, reset } = useForm();
 
@@ -22,7 +23,6 @@ const EditModuleModal = ({
 
   const onSubmit = (data) => {
     onSave(data);
-    onClose();
   };
 
   if (!isOpen) return null;
@@ -204,11 +204,11 @@ const EditModuleModal = ({
             </div>
             <div style={{ margin: "15px" }}>
               <div style={{ marginBottom: "15px" }}>
-                <b>Niveu:</b>
+                <b>Niveau:</b>
               </div>
               <select
-                defaultValue={initialData?.Niveu || ""}
-                {...register("Niveu")}
+                defaultValue={initialData?.Niveau || ""}
+                {...register("Niveau")}
               >
                 <option value="">Select subject…</option>
                 <option value="High">High</option>
@@ -244,10 +244,10 @@ const EditModuleModal = ({
                 backgroundColor: "#337ab7",
                 color: "white",
                 margin: "0px",
-                width: "140px",
+                width: "240px",
               }}
             >
-              Speichern
+              {isLastItem ? "Speichern & Schließen" : "Speichern & Weiter"}
             </button>
           </div>
         </form>

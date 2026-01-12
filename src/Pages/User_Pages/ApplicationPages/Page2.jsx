@@ -1,15 +1,13 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import Arrow from "../../../Resources/arrow.png";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
 import NavBarUserPages from "../NavBarUserPages/NavBarUserPages";
-import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import SaveDataPopup from "../Courses/CommonComponents/SaveDataPopup";
 import HeaderPage from "../Courses/CommonComponents/HeaderPage";
 import AddEnglishProficiency from "../Courses/CommonComponents/AddEnglishProficiency";
-import { toast, ToastContainer } from "react-toastify";
 import {
   getfurtherInformationData,
   editFurtherInformationData,
@@ -82,16 +80,16 @@ const ApplicationPage2 = ({}) => {
     },
   });
 
-  const applicationStatus = furtherInformationDataResponse?.data?.application_status;
-  const isLocked = !(applicationStatus === "In edit");
+  const applicationStatus =
+    furtherInformationDataResponse?.data?.application_status;
+  const isLocked =
+    furtherInformationDataResponse?.data && applicationStatus !== "In edit";
 
   useEffect(() => {
     if (watchEnglishProficiency) {
       clearErrors("english_proficiency");
     }
   }, [watchEnglishProficiency]);
-  
-  
 
   useEffect(() => {
     const settings =
@@ -728,7 +726,7 @@ const ApplicationPage2 = ({}) => {
               </div>
             </form>
           </FormProvider>
-          <InputDisabler isDisabled={isLocked} />
+          {isFormReady && <InputDisabler isDisabled={isLocked} />}
           <SaveDataPopup
             headerText={t("FURTHER_INFO_HEADER")}
             bodyText={bodyText}

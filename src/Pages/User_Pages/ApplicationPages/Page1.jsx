@@ -20,6 +20,7 @@ import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import { useUniversityData } from "../../../contexts/UniversityData";
 import InputDisabler from "../Courses/CommonComponents/InputDisabler";
+import { getApplicantPersonalData } from "../../../Apis/User_Apis/ApplicantData_APIs";
 
 const ApplicationPage1 = ({ userId }) => {
   const { applicationId, translatedCourseName } = useApplicationForm();
@@ -29,18 +30,22 @@ const ApplicationPage1 = ({ userId }) => {
   const [skills, setSkills] = useState(null);
   const queryClient = useQueryClient();
 
-  const applicantPersonalData = queryClient.getQueryData([
-    "applicantPersonalData",
-    userId,
-  ]);
+  const { data: applicantPersonalData } = useQuery({
+    queryKey: ["applicantPersonalData", userId],
+    queryFn: () => getApplicantPersonalData(userId),
+    enabled: !!userId,
+  });
 
   const uniId = applicantPersonalData?.data?.study_degrees?.[0]?.university_id;
   const uniName = mappedUniOptions.find((u) => u.id === uniId)?.uni_name || "";
+  console.log(uniId, uniName);
 
-  if (uniId) {
-    localStorage.setItem("initialUniId", uniId);
-    localStorage.setItem("initialUniName", uniName);
-  }
+  useEffect(() => {
+    if (uniId) {
+      localStorage.setItem("initialUniId", uniId);
+      localStorage.setItem("initialUniName", uniName);
+    }
+  }, [uniId, uniName]);
 
   console.log(applicantPersonalData);
 
@@ -80,27 +85,13 @@ const ApplicationPage1 = ({ userId }) => {
       const updatedData = moduleRequirementsResponse.data.requirements.map(
         (requirement) => ({
           ...requirement,
-          completed_modules: requirement.completed_modules.map((module) => {
-            // ✅ Ensure university_name exists by mapping from university__name
-            const universityId =
-              module.university_name || module.university__name;
-
-            const universityObject = mappedUniOptions.find(
-              (uni) => String(uni.id) === String(universityId)
-            );
-
-            return {
-              ...module,
-              university_name: universityObject
-                ? universityObject.uni_name
-                : universityId, // Keep ID if not found
-            };
-          }),
+          completed_modules: requirement.completed_modules.map((module) => ({
+            ...module,
+            university_name: module.university_name || module.university__name, // Keep the ID
+          })),
         })
       );
 
-      console.log(moduleRequirementsResponse?.data, "");
-      console.log(skills);
       setSkills({
         ...moduleRequirementsResponse.data,
         requirements: updatedData,
@@ -108,24 +99,20 @@ const ApplicationPage1 = ({ userId }) => {
     }
   }, [moduleRequirementsResponse?.data, mappedUniOptions]);
 
-  // Build default values dynamically from skills data
   const defaultValues = useMemo(() => {
     if (!skills) return {};
 
     const defaultValues = {};
 
     skills.requirements?.forEach((requirement, reqIndex) => {
-      // Set the modules
       defaultValues[`requirement_${reqIndex}_modules`] =
         requirement.completed_modules?.length > 0
           ? requirement.completed_modules
-          : [{ module_name: "", university__name: "", credits: null }];
+          : [{ module_name: "", university_name: uniId || "", credits: null }];
 
-      // If there are completed modules, set all acceptance fields to true
       if (requirement.completed_modules?.length > 0) {
         defaultValues[`requirement_${reqIndex}_accepted`] = "true";
 
-        // Only set part and sub-part if they are shown in the requirement
         if (requirement.part_show) {
           defaultValues[`requirement_${reqIndex}_part_accepted`] = "true";
         }
@@ -146,7 +133,7 @@ const ApplicationPage1 = ({ userId }) => {
       : [""];
 
     return defaultValues;
-  }, [skills]);
+  }, [skills, uniId]);
 
   const methods = useForm({
     defaultValues,
@@ -224,11 +211,6 @@ const ApplicationPage1 = ({ userId }) => {
       return false;
     };
 
-    const isEmptyArray = (array) => {
-      if (!Array.isArray(array) || array.length === 0) return true;
-      return array.every((item) => isEmpty(item));
-    };
-
     const buildBaseStructure = () => ({
       id: skills.id || "",
       application_id: skills.application_id,
@@ -246,23 +228,14 @@ const ApplicationPage1 = ({ userId }) => {
       const modules = formData[`requirement_${index}_modules`] || [];
 
       modules.forEach((module) => {
-        if (!isEmpty(module)) {
-          const universityObject = mappedUniOptions.find(
-            (uni) => uni.id === module.university_name
-          );
-
-          // ✅ If found, use the name, otherwise, keep the input value
-          const universityName = universityObject
-            ? universityObject.uni_name
-            : module.university_name;
-
+        if (module.module_name || module.credits) {
           transformedData.completed_modules.push({
             id: module.id || "",
             module_name: module.module_name,
             last_edited: new Date().toISOString(),
             creator_id: userId,
             credits: toNumberStrict(module.credits),
-            university__name: universityName,
+            university_id: module.university_name,
             requirement_id: requirement.id,
             requirement_accepted:
               formData[`requirement_${index}_accepted`] === "true",
@@ -315,6 +288,7 @@ const ApplicationPage1 = ({ userId }) => {
       });
       showToastSuccess(t("DATA_SAVED"));
     },
+    throwOnError: false,
     onError: (error) => {
       showToastError(t("SUBMIT_FAILED") + error.message);
       const apiMsg =
@@ -333,13 +307,16 @@ const ApplicationPage1 = ({ userId }) => {
     try {
       const transformedData = transformFormDataForBackend(formData);
 
-      console.log(transformedData);
+      console.log("Transformed Data for Backend:", transformedData);
 
-      if (!transformedData) return;
+      if (!transformedData) return false;
+
       await saveMutation.mutateAsync(transformedData);
+
+      return true;
     } catch (error) {
       console.error("Submit error:", error);
-      showToastError(t("FAILED_SUBMITION_TRY_AGAIN"));
+      return false;
     }
   };
 
@@ -443,9 +420,9 @@ const ApplicationPage1 = ({ userId }) => {
     }
 
     const creditsOk = validateModuleCredits(formData);
-    if (!creditsOk) return;
-
-    if (hasErrors) return;
+    if (hasErrors || !creditsOk) {
+      return;
+    }
 
     const creditParagraphs = buildCreditSummaries(formData);
     const newBody = [
@@ -457,8 +434,17 @@ const ApplicationPage1 = ({ userId }) => {
     console.log(formData);
 
     console.log("Form Data sending to backend:", formData);
-    await Page2Data(formData);
-    setIsDialogOpen(true);
+    const saveSuccessful = await Page2Data(formData);
+    if (saveSuccessful) {
+      const creditParagraphs = buildCreditSummaries(formData);
+      const newBody = [
+        <p key="body1">{t("SKILL_SAVED_BODY1")}</p>,
+        ...creditParagraphs,
+        <p key="body2">{t("SKILL_SAVED_BODY2")}</p>,
+      ];
+      setPopupBodyText(newBody);
+      setIsDialogOpen(true);
+    }
   };
 
   // onError
@@ -481,6 +467,9 @@ const ApplicationPage1 = ({ userId }) => {
           t("ENGLISH_PROFICIENCY_REQUIRED")
       );
       return;
+    }
+    if (Object.keys(errors).some((key) => key.includes("requirement"))) {
+      showToastError(t("REQUIRED_FIELDS"));
     }
   };
 

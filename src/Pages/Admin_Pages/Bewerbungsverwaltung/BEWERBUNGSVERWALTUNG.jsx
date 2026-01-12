@@ -164,6 +164,8 @@ const BEWERBUNGSVERWALTUNG = () => {
           <i className="fas fa-user fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
+
+      {/* Work Related Data 
       <Link
         to="/faculty/Bewerbungsverwaltung/work-related-data"
         onClick={() => localStorage.setItem("application_id", application_id)}
@@ -175,7 +177,7 @@ const BEWERBUNGSVERWALTUNG = () => {
         >
           <i className="fas fa-briefcase fa-lg" style={{ color: "#fff" }}></i>
         </button>
-      </Link>
+      </Link>*/}
       <Link
         to="/faculty/Bewerbungsverwaltung/module"
         onClick={() => localStorage.setItem("application_id", application_id)}
@@ -200,18 +202,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           <i className="fas fa-folder-open fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link
-        to="/faculty/Bewerbungsverwaltung/langauge-proficiency-data"
-        onClick={() => localStorage.setItem("application_id", application_id)}
-      >
-        <button
-          className="course-manage-btn icon-btn"
-          style={{ background: "#337AB7" }}
-          title="Sprachnachweise"
-        >
-          <i className="fas fa-globe fa-lg" style={{ color: "#fff" }}></i>
-        </button>
-      </Link>
+
       <Link
         to="/faculty/Bewerbungsverwaltung/list-of-requirements"
         onClick={() => localStorage.setItem("application_id", application_id)}
@@ -291,7 +282,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           <option value="">Bitte Studiengang auswählen</option>
           {data?.data?.programs?.map((program) => (
             <option key={program.id} value={program.id}>
-              {program.name_en}
+              {program.name_de}
             </option>
           ))}
         </select>
@@ -304,7 +295,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           <option value="">Bitte Semester auswählen</option>
           {data?.data?.semesters?.map((sem) => (
             <option key={sem.id} value={sem.id}>
-              {sem.description_en}
+              {sem.description_de}
             </option>
           ))}
         </select>

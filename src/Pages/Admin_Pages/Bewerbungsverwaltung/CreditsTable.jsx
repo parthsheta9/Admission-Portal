@@ -127,6 +127,7 @@ const CreditsTable = () => {
           handlePageClick={(pageNumber) => setPage(pageNumber)}
         />
       </div>
+      <div style={{ height: "300px" }}></div>
     </div>
   );
 };

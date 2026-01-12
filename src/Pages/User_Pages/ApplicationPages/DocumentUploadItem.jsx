@@ -5,6 +5,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 
 function DocumentUploadItem({
   doc,
+  docKey,
   onDropFile,
   handleFileChange,
   handleCheckboxChange,
@@ -13,22 +14,22 @@ function DocumentUploadItem({
   mandatory,
   missingDocs,
   askExisting,
-  progress = 0, // Added progress prop
+  progress = 0,
   t,
 }) {
   const { getRootProps, getInputProps } = useDropzone({
-    onDrop: (acceptedFiles) => onDropFile(acceptedFiles, doc.id),
+    onDrop: (acceptedFiles) => onDropFile(acceptedFiles),
     accept: { "application/pdf": [".pdf"] },
     multiple: false,
   });
 
-  const isMissing = missingDocs.some((missingDoc) => missingDoc.id === doc.id);
-
-  const uploadedFile =
-    uploadedFiles[doc.id] ||
-    getCallDocs.find((d) => d.document_id === doc.id)?.file;
-
-  const isUploaded = uploadedFile ? true : false;
+  const isMissing = missingDocs.some(
+    (missingDoc) =>
+      (missingDoc.parentId
+        ? `${missingDoc.parentId}_${missingDoc.id}`
+        : missingDoc.id) === docKey
+  );
+  const isUploaded = !!uploadedFiles[doc.uniqueId] || !!doc.file;
 
   const [showTooltip, setShowTooltip] = useState(false);
   const [fileName, setFileName] = useState(null); // Track the selected file name
@@ -37,10 +38,31 @@ function DocumentUploadItem({
     const file = e.target.files[0];
     if (file) {
       setFileName(file.name);
-      handleFileChange(e, doc.id);
+      handleFileChange(e, doc);
     } else {
       setFileName(null);
     }
+  };
+
+  const renderFormattedDescription = (text) => {
+    if (!text) return null;
+
+    const highlightedText = text.replace(
+      /(150 ECTS|ECTS|Credits|Durchschnittsnote|Übersetzung|Leistungsnachweis|Modulhandbuch|Modulbeschreibungen)/gi,
+      (match) => `<strong>${match}</strong>`
+    );
+
+    return (
+      <div
+        style={{
+          fontSize: "16px",
+          lineHeight: "1.6",
+          color: "#444",
+          whiteSpace: "pre-wrap",
+        }}
+        dangerouslySetInnerHTML={{ __html: highlightedText }}
+      />
+    );
   };
   return (
     <div>
@@ -84,26 +106,63 @@ function DocumentUploadItem({
             onMouseLeave={() => setShowTooltip(false)}
           >
             <img src={InfoImage} width="30" height="30" alt="Info" />
-            {/* Tooltip that appears on hover */}
             {showTooltip && (
               <div
                 style={{
                   position: "absolute",
-                  top: "100%",
-                  left: "0",
-                  minWidth: "400px",
+                  top: "125%",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  width: "600px",
+                  maxWidth: "90vw",
                   padding: "20px",
-                  textAlign: "left",
-                  backgroundColor: "#f9f9f9",
-                  border: "1px solid #ddd",
-                  borderRadius: "4px",
-                  boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
-                  zIndex: "1000",
-                  fontSize: "20px",
-                  color: "#333",
+                  backgroundColor: "#ffffff",
+                  borderRadius: "8px",
+                  boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
+                  zIndex: "9999",
+                  border: "1px solid #dcdde1",
+                  pointerEvents: "none",
                 }}
               >
-                {doc.description}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginBottom: "12px",
+                    color: "#3498db",
+                    borderBottom: "1px solid #f1f2f6",
+                    paddingBottom: "8px",
+                  }}
+                >
+                  <img src={InfoImage} width="20" height="20" alt="info" />
+                  <span
+                    style={{
+                      fontWeight: "bold",
+                      fontSize: "26px",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.5px",
+                    }}
+                  >
+                    {t("DETAILS") || "Information"}
+                  </span>
+                </div>
+
+                {renderFormattedDescription(doc.description)}
+
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "-10px",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    width: "0",
+                    height: "0",
+                    borderLeft: "10px solid transparent",
+                    borderRight: "10px solid transparent",
+                    borderBottom: "10px solid #ffffff",
+                  }}
+                />
               </div>
             )}
           </div>
@@ -123,7 +182,7 @@ function DocumentUploadItem({
             <input
               type="checkbox"
               checked={doc.existing}
-              onChange={(e) => handleCheckboxChange(e, doc.id)}
+              onChange={(e) => handleCheckboxChange(e, doc)}
               style={{
                 width: "20px",
                 height: "20px",
@@ -144,7 +203,6 @@ function DocumentUploadItem({
             className="input-group"
             style={{ width: "100%" }}
           >
-            {/* Hidden file input */}
             <input
               {...getInputProps()}
               style={{ display: "none" }}
@@ -153,9 +211,7 @@ function DocumentUploadItem({
               onChange={handleFileSelect}
             />
 
-            {/* Custom label to display "Choose file" or selected file name */}
             <label
-              htmlFor={`fileInput-${doc.id}`}
               style={{
                 fontSize: "24px",
                 padding: "20px",

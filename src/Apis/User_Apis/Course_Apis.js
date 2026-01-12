@@ -38,7 +38,7 @@ export const getModuleRequirements = async (application_id) => {
     const { data } = await axios.get(
       `${BASE_URL}/get_skills/${application_id}/true`
     );
-
+    console.log(data, "getModuleRequirements");
     return data;
   } catch (error) {
     console.error("Error fetching getModuleRequirements data:", error);

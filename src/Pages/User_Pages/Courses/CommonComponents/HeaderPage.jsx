@@ -16,10 +16,11 @@ const HeaderPage = ({
   hideLogout,
   backPath,
 }) => {
-  const userObject = JSON.parse(sessionStorage.getItem("user") || "{}");
-  const userFirstName = userObject.firstname;
-  const userLastName = userObject.lastname;
   const { logout: authLogout, user } = useAuth();
+  console.log(user.firstname);
+  const userObject = JSON.parse(sessionStorage.getItem("user") || "{}");
+  const userFirstName = user.firstname ? user.firstname : "";
+  const userLastName = user.lastname ? user.lastname : "";
 
   const { t, i18n } = useTranslation();
   const { changeLanguage } = useAuth();
@@ -43,6 +44,8 @@ const HeaderPage = ({
     try {
       await logoutMutation.mutateAsync();
       authLogout();
+      localStorage.clear();
+      sessionStorage.clear();
       navigate("/login");
       showToastSuccess(t("LOGOUT_SUCCESS"));
     } catch (error) {
