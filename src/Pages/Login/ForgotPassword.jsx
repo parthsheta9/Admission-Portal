@@ -11,7 +11,6 @@ import { useAuth } from "../../contexts/AuthContext";
 import EnglishLogo from "../../Resources/gb.png";
 import GermanLogo from "../../Resources/ger.png";
 import { useForgotPassword } from "../../Hooks/useAuth";
-import { toast, ToastContainer } from "react-toastify";
 import { useToastError } from "../../contexts/ToastErrorContext";
 
 const ForgotPassword = () => {
@@ -117,7 +116,7 @@ const ForgotPassword = () => {
               marginBottom: "20px",
               marginTop: "20px",
               color: "#31708f",
-              fontSize: "30px",
+              fontSize: "50px",
               fontWeight: "normal",
             }}
           >
@@ -146,7 +145,7 @@ const ForgotPassword = () => {
               alignItems: "center",
               margin: "10px",
               width: "100px",
-              height: "300px",
+              height: "200px",
             }}
           >
             <div

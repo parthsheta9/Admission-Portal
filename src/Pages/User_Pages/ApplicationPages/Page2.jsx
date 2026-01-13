@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Arrow from "../../../Resources/arrow.png";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useForm, FormProvider } from "react-hook-form";
@@ -17,12 +17,11 @@ import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import InputDisabler from "../Courses/CommonComponents/InputDisabler";
 
-const ApplicationPage2 = ({}) => {
+const ApplicationPage2 = () => {
   const { showToastError, showToastSuccess } = useToastError();
   const { getUniversityName } = useUniversityData();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const methods = useForm({
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -51,6 +50,7 @@ const ApplicationPage2 = ({}) => {
   };
   const successfulCompMaster = watch("successfulCompletion");
   const failedMaster = watch("failedExam");
+  const privacyPolicyChecked = watch("privacyPolicy");
   const [formDataToSubmit, setFormDataToSubmit] = useState(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false); // Controls SaveDataPopup visibility
 
@@ -60,9 +60,6 @@ const ApplicationPage2 = ({}) => {
 
   const {
     data: furtherInformationDataResponse,
-    isLoading,
-    isError,
-    error: queryError,
   } = useQuery({
     queryKey: ["furtherInformationData", application_id],
     queryFn: () => getfurtherInformationData(application_id),
@@ -89,7 +86,13 @@ const ApplicationPage2 = ({}) => {
     if (watchEnglishProficiency) {
       clearErrors("english_proficiency");
     }
-  }, [watchEnglishProficiency]);
+  }, [watchEnglishProficiency, clearErrors]);
+
+  useEffect(() => {
+    if (privacyPolicyChecked) {
+      clearErrors("privacyPolicy");
+    }
+  }, [privacyPolicyChecked, clearErrors]);
 
   useEffect(() => {
     const settings =
@@ -185,7 +188,7 @@ const ApplicationPage2 = ({}) => {
         });
       }
     }
-  }, [furtherInformationDataResponse?.data, setValue]);
+  }, [furtherInformationDataResponse?.data, isLocked, setValue]);
 
   const parseDescriptionWithLinks = (description) => {
     const text = typeof description === "string" ? description : "";
@@ -352,7 +355,7 @@ const ApplicationPage2 = ({}) => {
     setIsDialogOpen(true);
   };
 
-  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
+  const headerText = `${t("APPLICATION_HEADER")} ${translatedCourseName}`;
   const isFormReady = Boolean(furtherInformationDataResponse?.data);
   return (
     <div>
@@ -360,7 +363,6 @@ const ApplicationPage2 = ({}) => {
       <HeaderPage
         headerText={headerText}
         homeButton={true}
-        hideLogout={false}
       ></HeaderPage>
 
       <div
@@ -385,7 +387,6 @@ const ApplicationPage2 = ({}) => {
                       key={programInfo.id}
                       className="p-4 border-b"
                       style={{
-                        border: "2px red solid",
                         marginTop: "30px",
                         border: "2.5px solid #515151",
                         padding: "30px",
@@ -411,7 +412,10 @@ const ApplicationPage2 = ({}) => {
                         style={{ marginTop: "30px", marginBottom: "80px" }}
                         className="form-group"
                       >
-                        <label>{t("DOUBLE_DEGREE_APPLY")}</label>
+                        <label>
+                          {t("DOUBLE_DEGREE_APPLY")}{" "}
+                          <span style={{ color: "#a94442" }}>*</span>
+                        </label>
                         <select
                           {...register(`doubleDegreeDecision.${index}`)}
                           style={{
@@ -442,7 +446,9 @@ const ApplicationPage2 = ({}) => {
                         {isMultiplePrograms &&
                           doubleDegreeSelected === "true" && (
                             <>
-                              <label>{t("PRIORITY")}</label>
+                              <label>
+                                {t("PRIORITY")} <span style={{ color: "#a94442" }}>*</span>
+                              </label>
                               <input
                                 type="number"
                                 {...register(`priority.${index}`, {
@@ -511,12 +517,23 @@ const ApplicationPage2 = ({}) => {
 
                 <div>
                   <div className="form-group">
-                    <label>{t("DEGREE_COMPLETE")}</label>
+                    <label>
+                      {t("DEGREE_COMPLETE")}{" "}
+                      <span style={{ color: "#a94442" }}>*</span>
+                    </label>
                     <select
                       {...register("successfulCompletion")}
                       style={{
-                        borderColor: "#696969",
-                        borderRadius: "2.5px",
+                        minHeight: "40px",
+                        minWidth: "300px",
+                        backgroundColor: errors?.successfulCompletion
+                          ? "#F8E4E4"
+                          : "white",
+                        border: errors?.successfulCompletion
+                          ? "3px solid #a94442"
+                          : "2.5px solid #696969",
+                        padding: "5px",
+                        borderRadius: "4px",
                       }}
                     >
                       <option value="" disabled>
@@ -544,7 +561,10 @@ const ApplicationPage2 = ({}) => {
                           }}
                           alt="arrow"
                         ></img>
-                        <label>{t("WHICH_COURSE")}</label>
+                        <label>
+                          {t("WHICH_COURSE")}{" "}
+    <span style={{ color: "#a94442" }}>*</span>
+                        </label>
                       </div>
 
                       <input
@@ -563,11 +583,6 @@ const ApplicationPage2 = ({}) => {
                             : "#696969",
                         }}
                       ></input>
-                      {errors.uniCourseData1 && (
-                        <p style={{ color: "#a94442" }}>
-                          {errors.uniCourseData1.message}
-                        </p>
-                      )}
                     </div>
                   )}
                 </div>
@@ -576,12 +591,21 @@ const ApplicationPage2 = ({}) => {
 
                 <div>
                   <div className="form-group">
-                    <label>{t("FAILED_DEGREE")}</label>
+                    <label>
+                      {t("FAILED_DEGREE")}{" "}
+                      <span style={{ color: "#a94442" }}>*</span>
+                    </label>
                     <select
                       {...register("failedExam")}
                       style={{
-                        borderColor: "#696969",
-                        borderRadius: "2.5px",
+                        minHeight: "40px",
+                        minWidth: "300px",
+                        backgroundColor: errors?.failedExam ? "#F8E4E4" : "white",
+                        border: errors?.failedExam
+                          ? "3px solid #a94442"
+                          : "2.5px solid #696969",
+                        padding: "5px",
+                        borderRadius: "4px",
                       }}
                     >
                       <option value="" disabled>
@@ -609,7 +633,10 @@ const ApplicationPage2 = ({}) => {
                           }}
                           alt="arrow"
                         ></img>
-                        <label>{t("WHICH_COURSE")}</label>
+                        <label>
+                          {t("WHICH_COURSE")}{" "}
+                          <span style={{ color: "#a94442" }}>*</span>
+                        </label>
                       </div>
 
                       <input
@@ -628,11 +655,6 @@ const ApplicationPage2 = ({}) => {
                             : "#696969",
                         }}
                       ></input>
-                      {errors.uniCourseData2 && (
-                        <p style={{ color: "#a94442" }}>
-                          {errors.uniCourseData2.message}
-                        </p>
-                      )}
                     </div>
                   )}
                 </div>
@@ -657,6 +679,7 @@ const ApplicationPage2 = ({}) => {
                     marginTop: "25px",
                     cursor: "pointer",
                     alignItems: "flex-start",
+                    position: "relative",
                   }}
                 >
                   <input
@@ -665,12 +688,46 @@ const ApplicationPage2 = ({}) => {
                     disabled={isLocked}
                     {...register("privacyPolicy")}
                     style={{
-                      height: "20px",
-                      cursor: "pointer",
-                      marginTop: "27px",
-                      width: "50px",
+                      position: "absolute",
+                      opacity: 0,
+                      width: 0,
+                      height: 0,
                     }}
                   />
+                  <span
+                    style={{
+                      width: "30px",
+                      height: "30px",
+                      borderRadius: "8px",
+                      border: errors.privacyPolicy
+                        ? "2px solid #a94442"
+                        : "2px solid #696969",
+                      backgroundColor: privacyPolicyChecked ? "#5CB85C" : "white",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                      marginTop: "22px",
+                      boxShadow: "0 1px 2px rgba(0,0,0,0.15)",
+                      cursor: isLocked ? "not-allowed" : "pointer",
+                      opacity: isLocked ? 0.75 : 1,
+                      transition: "all 0.15s ease",
+                    }}
+                    aria-hidden="true"
+                  >
+                    {privacyPolicyChecked ? (
+                      <span
+                        style={{
+                          color: "white",
+                          fontWeight: 700,
+                          fontSize: "18px",
+                          lineHeight: 1,
+                        }}
+                      >
+                        ✓
+                      </span>
+                    ) : null}
+                  </span>
                   <div
                     style={{
                       color: errors.privacyPolicy ? "#a94442" : "black",
@@ -681,16 +738,10 @@ const ApplicationPage2 = ({}) => {
                     <p>{t("PRIVACY")}</p>
                     <p
                       style={{ marginTop: "20px" }}
-                      dangerouslySetInnerHTML={{ __html: t("PRIVACY_TWO") }}
+                      dangerouslySetInnerHTML={{ __html: t("PRIVACY_ONE") + ' <a href="https://www.uni-goettingen.de/en/609454.html" target="_blank" style="color: blue; text-decoration: underline;">' + t("PRIVACY_TWO") }}
                     />
                   </div>
                 </label>
-
-                {errors.privacyPolicy && (
-                  <p style={{ color: "#a94442", marginTop: "20px" }}>
-                    {errors.privacyPolicy.message}
-                  </p>
-                )}
               </div>
 
               {/* Submit Section */}

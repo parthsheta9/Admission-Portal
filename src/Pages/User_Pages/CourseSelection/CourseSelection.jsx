@@ -14,11 +14,8 @@ import {
   getModuleRequirements,
 } from "../../../Apis/User_Apis/Course_Apis";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { authService } from "../../../Apis/Login_APIs/services/authServices";
 import { useNavigate } from "react-router-dom";
-import { useLogout } from "../../../Hooks/useAuth";
 import { useAuth } from "../../../contexts/AuthContext";
-import { ToastContainer, toast } from "react-toastify";
 import { editApplication } from "../../../Apis/User_Apis/Course_Apis";
 import { useApplicationForm } from "../../../contexts/ApplicationFormContext";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
@@ -33,7 +30,6 @@ import {
   faCheckCircle,
 } from "@fortawesome/free-solid-svg-icons";
 import Tooltip from "@mui/material/Tooltip";
-import { StarRate } from "@mui/icons-material";
 import "./CourseSelection.css";
 
 const CourseSelection = ({ userId }) => {
@@ -43,7 +39,6 @@ const CourseSelection = ({ userId }) => {
   const { showToastError, showToastSuccess } = useToastError();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const logoutMutation = useLogout();
   const { logout: authLogout } = useAuth();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
@@ -67,7 +62,6 @@ const CourseSelection = ({ userId }) => {
   const {
     data: getProgramsDataResponse,
     isLoading,
-    isError,
   } = useQuery({
     queryKey: ["getProgramsData", applicant_id],
     queryFn: () => getPrograms(applicant_id),
@@ -124,7 +118,7 @@ const CourseSelection = ({ userId }) => {
 
       setCourses(transformedCourses);
     }
-  }, [getProgramsDataResponse?.data]);
+  }, [getProgramsDataResponse]);
 
   const STATUS_ORDER = ["Started", "In edit", "Missing Documents", "Submitted"];
   const OPEN_STATUSES = ["Started", "In edit", "Missing Documents"];
@@ -269,6 +263,15 @@ const CourseSelection = ({ userId }) => {
       queryClient.invalidateQueries({
         queryKey: ["moduleRequirements", variables.id],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["furtherInformationData", variables.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["uploadDocsData", variables.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["applicantPersonalData", applicant_id],
+      });
       showToastSuccess(t("APPLICATION_WITHDRAWN"));
     },
     onError: (error) => {
@@ -330,7 +333,12 @@ const CourseSelection = ({ userId }) => {
         {t("EDIT_PROFILE")}
       </p>
     </Link>,
-    <a type="button" onClick={handleDeleteAccount} className="nav-element">
+    <button
+      type="button"
+      onClick={handleDeleteAccount}
+      className="nav-element"
+      style={{ background: "none", border: "none", padding: 0 }}
+    >
       <p
         style={{
           textTransform: "uppercase",
@@ -341,7 +349,7 @@ const CourseSelection = ({ userId }) => {
       >
         {t("DELETE_ACCOUNT")}
       </p>
-    </a>,
+    </button>,
   ];
 
   const handlePageNavigation = (course, pageNumber) => {
@@ -439,7 +447,7 @@ const CourseSelection = ({ userId }) => {
 
         <div className="section-header">{t("ANWENDUNGSSEITEN")}:</div>
         <div className="page-buttons">
-          <Tooltip title={t("PAGE_1")}>
+          <Tooltip title={t("SKILLS_TOOLTIP")}>
             <span>
               <Button
                 variant="contained"
@@ -457,7 +465,7 @@ const CourseSelection = ({ userId }) => {
             </span>
           </Tooltip>
 
-          <Tooltip title={t("PAGE_2")}>
+          <Tooltip title={t("FURTHER_INFORMATION_TOOLTIP")}>
             <span>
               <Button
                 variant="contained"
@@ -475,7 +483,7 @@ const CourseSelection = ({ userId }) => {
             </span>
           </Tooltip>
 
-          <Tooltip title={t("PAGE_3")}>
+          <Tooltip title={t("DOCUMENTS_TOOLTIP")}>
             <span>
               <Button
                 variant="contained"
@@ -530,7 +538,7 @@ const CourseSelection = ({ userId }) => {
     <div>
       <div>
         <div>
-          <HeaderPage centerElements={elements} hideLogout={true} />
+          <HeaderPage centerElements={elements} />
         </div>
         {isLoading ? (
           <LoadingAnimation />
@@ -689,7 +697,7 @@ const CourseSelection = ({ userId }) => {
                                   getPagePermissions(course.status);
                                 return (
                                   <div className="apply-btn-container">
-                                    <Tooltip title={t("PAGE_1")}>
+                                    <Tooltip title={t("SKILLS_TOOLTIP")}>
                                       <span>
                                         <Button
                                           variant="contained"
@@ -713,7 +721,7 @@ const CourseSelection = ({ userId }) => {
                                       </span>
                                     </Tooltip>
 
-                                    <Tooltip title={t("PAGE_2")}>
+                                    <Tooltip title={t("FURTHER_INFORMATION_TOOLTIP")}>
                                       <span>
                                         <Button
                                           variant="contained"
@@ -738,7 +746,7 @@ const CourseSelection = ({ userId }) => {
                                       </span>
                                     </Tooltip>
 
-                                    <Tooltip title={t("PAGE_3")}>
+                                    <Tooltip title={t("DOCUMENTS_TOOLTIP")}>
                                       <span>
                                         <Button
                                           variant="contained"

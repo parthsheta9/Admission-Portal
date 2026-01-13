@@ -329,7 +329,7 @@ const CreateAccount = () => {
                 }}
                 disabled={signup.isPending}
               >
-                {signup.isPending ? "Creating Account..." : t("CREATE_ACCOUNT")}
+                {signup.isPending ? "..." : t("SAVE_NEW_ACCOUNT")}
               </button>
             </div>
           </form>
@@ -376,7 +376,7 @@ const CreateAccount = () => {
               </Link>
               <p className="account-details">/</p>
               <Link to="/Forgot-Password" className="account-details">
-                {t("FORGET_PASSWORD")}?
+                {t("FORGOT_PASSWORD")}
               </Link>
             </div>
           </div>

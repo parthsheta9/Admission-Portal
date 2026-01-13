@@ -5,14 +5,17 @@ import { useTranslation } from "react-i18next";
 import { getGermanProficiency } from "../../../../Apis/User_Apis/CommonDataApplicants_APIs";
 import { useQuery } from "@tanstack/react-query";
 
-const AddGermanProficiency = ({ errors, application_form_id }) => {
-  const { register, watch, clearErrors } = useFormContext();
+const AddGermanProficiency = ({ application_form_id }) => {
+  const {
+    register,
+    watch,
+    formState: { errors },
+  } = useFormContext();
   const { t, i18n } = useTranslation();
 
   const {
     data: germanProficiencyDataResponse,
     isLoading,
-    isError,
   } = useQuery({
     queryKey: ["german_proficiency", application_form_id],
     queryFn: () => getGermanProficiency(application_form_id),
@@ -29,6 +32,7 @@ const AddGermanProficiency = ({ errors, application_form_id }) => {
       }
     }
   }, [isLoading, germanProficiencyDataResponse, selectedValue]);
+
   return (
     <div style={{ marginTop: "90px" }}>
       <p style={{ fontSize: "35px", fontWeight: "bold" }}>
@@ -55,11 +59,6 @@ const AddGermanProficiency = ({ errors, application_form_id }) => {
             </option>
           ))}
         </select>
-        {errors?.german_proficiency && (
-          <p style={{ color: "#a94442" }} role="alert">
-            {errors?.german_proficiency.message || t("PART_ERROR_NORMAL")}
-          </p>
-        )}
       </div>
     </div>
   );

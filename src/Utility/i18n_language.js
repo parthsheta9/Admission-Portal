@@ -6,13 +6,14 @@ const resources = {
   en: {
     //Profilebearbeiten
     translation: {
-      CREATE_ACCOUNT: "CREATE ACCOUNT",
+      CREATE_ACCOUNT: "Create Account",
+      SAVE_NEW_ACCOUNT: "SAVE NEW ACCOUNT",
       EMAIL: "E-mail",
-      FORGET_PASSWORD: "FORGOT PASSWORD",
+      FORGOT_PASSWORD: "FORGOT PASSWORD?",
       CREDITS_OTHER_UNIVERSITY:
         "Did you have any credits from other German universities or from abroad recognized during your studies?",
       ALREADY_ACCOUNT: "ACCOUNT EXISTS",
-      RECOVER_PASSWORD: "RECOVER PASSWORD",
+      RECOVER_PASSWORD: "Recover Password",
       IS_REQUIRED_ERROR: "is required",
       PASS_DES: `You can get an email with information to reset the password`,
       SEND_REQUEST: "SEND REQUEST",
@@ -27,7 +28,6 @@ const resources = {
       DELETE_ACCOUNT_BODY2:
         "The only way to apply again will be to create a new account.",
       EDIT_PROFILE: "Edit Profile",
-      MASTER_PROGRAM_NAME: "Master's degree program",
       FACULTY_NAME: "Faculty of Business and Economics",
       DATA_PROTECTION: "Data privacy statement",
       LEGAL_NOTICE: "Site Info",
@@ -58,7 +58,8 @@ const resources = {
       STATUS: "Status of Application",
       FINAL_GRADE: "Grade",
       PERSONAL_DATA: "Personal Data",
-      DEGREE_SEC_HEADING: "Study Degree",
+      MAIN_DEGREE: "Main Degree",
+      FURTHER_DEGREE: "Further Degree",
       TYPE_DEGREE: "Type of degree (e.g. bachelor)",
       NAME_DEGREE: "Name of degree program",
       NAME_UNI: "Name of college or university",
@@ -149,27 +150,8 @@ const resources = {
       PROOF_CERTIFICATE: "Proof/Certificate",
       LANGUAGE_NAME: "Name of the Language",
       NAME_CERTIFICATE: "Name of the proof/Certificate",
-      COMPANY_NAME: "Name of the company / institution",
-      BRANCH: "Branch",
-      DURATION: "Duration (in Months)",
-      ACTIVITY_DESCRIPTION:
-        "Short description of the activity (e.g. research work, preparation of presentation documents)",
-      VOCATIONAL_TRAINING: "Vocational Training",
-      TYPE_TRAINING: "Type of vocational training",
-      TRAINING_COMPANY: "Ausbildungsbetrieb",
-      PRO_EXPERIENCE: "Professional Experience",
-      PRO_EXPERIENCE_OUT_TRAINING:
-        "Professional experience (outside vocational training)",
-      PRO_TRAINING: "Professional Training",
-      PART_ERROR_NORMAL: `This field cannot be remain empty`,
-      PRO_ACT_DESC:
-        "Brief description of the activity (e.g. customer advice, administrative work)",
-      ADD_PRO_EXP: "Add professional experience",
-      DELETE_PRO_EXP: "Delete professional experience",
       EXTERNAL_ACT_INTEREST: "Extracurricular interests and activities",
-      EXTERNAL_ACT_INTEREST_DESC:
-        "(e.g. positions in clubs, social and church services, hobbies, sports, etc.)",
-
+      OTHER_ACTIVITIES: "Other activities",
       SKILL_SAVED_HEADER: "Your data has been saved.",
       SKILL_SAVED_BODY1: "You have provided the following information:",
       SKILL_SAVED_BODY2:
@@ -191,8 +173,6 @@ const resources = {
       COMPLETE_TRUTHFUL: "Complete and Truthful Information",
       PRIVACY: `
 I am applying in accordance with the information provided above. I certify that I have provided the information in this application completely and truthfully. I am aware that I must show original documents upon request. I am aware that negligently or intentionally providing false information is an administrative offense and - if discovered after admission - will lead to the revocation of the admission, i.e., to exmatriculation.`,
-      PRIVACY_TWO:
-        "By submitting this form, you confirm that you have read and accept our privacy policy.",
       FURTHER_MANDATORY: "Further Mandatory Information",
       DEGREE_COMPLETE:
         "Have you already successfully completed a closely related Master's degree program?",
@@ -203,9 +183,8 @@ I am applying in accordance with the information provided above. I certify that 
       PRIORITY: "Priority (Number)",
       WITHDRAW: "Withdraw",
       APP_START: "Application Start",
-      INVALID_TOKEN: "Invalid Token ",
       MANDATORY_FIELD: "Mandatory field",
-      MANDATORY_DOCUMENT: "Mandatory document",
+      MANDATORY_DOCUMENT: "Mandatory",
       RESET_PASSWORD: "Reset Password",
       NEW_PASSWORD: "New Password",
       CONFIRM_PASSWORD: "Confirm Password",
@@ -231,7 +210,6 @@ I am applying in accordance with the information provided above. I certify that 
       SERVER_ERROR: "Server unreachable. Please try again later.",
       ROLE_ERROR: "Login successful but role not recognized !",
       LOGIN_ERR_DETAILS: "Login Error Details",
-      INVALID_TRY: "Invalid email or password ! Please try again.",
       DAYS: "Days",
       REMAINING: "hours remaining",
       LOGIN_FAILED: "Login failed. Please check your credentials.",
@@ -239,7 +217,6 @@ I am applying in accordance with the information provided above. I certify that 
       COMPLETE_FIELDS: "Please complete all required fields to proceed.",
       INTERNAL_SERVER_ERROR: "Internal server error. Please try again later",
       LOGIN_TRY_AGAIN: "Login failed. Please try again.",
-      VALID_EMAIL: "Please enter a valid email address.",
       EMAIL_REQUIRE: "Email is required.",
       PASS_NOT_MATCH: "Passwords do not match.",
       OTHER_DOCUMENTS: "Other Documents",
@@ -273,8 +250,8 @@ I am applying in accordance with the information provided above. I certify that 
       DOC_UPLOAD_SUCCESS: "Documents uploaded successfully !",
       NO_FILE_SELECTED: "No files selected for upload !",
       MASTERPORTAL_HEADER:
-        "CREATE APPLICATION PROFILE FOR MASTER'S PROGRAMMES OF THE FACULTY OF BUSINESS AND ECONOMICS OF THE UNIVERSITY OF GÖTTINGEN",
-      COURSE_HEADER: "APPLICATION FORM FOR",
+        "Create Application Profile for Master’s Programmes of the Faculty of Business and Economics of the University of Göttingen",
+      APPLICATION_HEADER: "Application Form for",
       GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
         "German or English proficiency is required.",
       LOGOUT: "LOGOUT",
@@ -309,8 +286,7 @@ I am applying in accordance with the information provided above. I certify that 
       PAGE_2: "Page 2",
       PAGE_3: "Page 3",
       VALID_EMAIL: `Please enter a valid Email. Characters Ä, Ü, Ö, ß are not allowed before "@"`,
-      APPLICATION_PAGES: "Application Step",
-      STUDY_DEGREE_DOCUMENTS: "Study Degree Documents",
+      APPLICATION_PAGES: "Application Steps",
       ALREADY_UPLOADED: "has already been uploaded",
       PREVIEW: "Preview",
       UPLOADED: "Uploaded",
@@ -319,8 +295,8 @@ I am applying in accordance with the information provided above. I certify that 
         "Please enter at least one study degree progress data",
       UNDEFINED_GENDER: "Diverse",
       CREDITS_REQUIRED_VALID: "Please enter a valid number of credits",
-      PRIVACY_TWO:
-        "By submitting this form, you confirm that you have read and accept our <a href='http://134.76.17.234/Datenschutzverordnung.pdf' target='_blank' style='color: blue; text-decoration: underline;'>privacy policy</a>.",
+      PRIVACY_ONE: "By submitting this form, you confirm that you have read and accept our",
+      PRIVACY_TWO: "privacy policy</a>.",
       APPLICATION_WITHDRAWN: "The application has been withdrawn. The application data has been reset."  
     },
   },
@@ -339,7 +315,6 @@ I am applying in accordance with the information provided above. I certify that 
 
       UPLOADED: "Uploaded",
       LANGUAGE_DOCUMENTS: "Sprachendokumente",
-      STUDY_DEGREE_DOCUMENTS: "Studienabschlussdokumente",
       PREVIEW: "Vorschau",
       APPLICATION_PAGES: "Bewerbungsschritte",
       UNI_DATA_MISSING: "Bitte geben Sie mindestens einen Studienabschluss ein",
@@ -369,8 +344,8 @@ I am applying in accordance with the information provided above. I certify that 
         "Wie viele Credits müssen für den Abschluss Ihres Studienganges erworben werden?",
       MAXIMUM_CREDITS: "Benötigte Credits",
       MASTERPORTAL_HEADER:
-        "Bewerbungsprofil anlegen für Master-Studiengänge der Wirtschaftswissenschaftlichen Fakultät der Georg-August-Universität Göttingen",
-      COURSE_HEADER: "BEWERBUNGSFORMULAR FÜR",
+        "Bewerbungsprofil anlegen für Masterstudiengänge der Wirtschaftswissenschaftlichen Fakultät der Georg-August-Universität Göttingen",
+      APPLICATION_HEADER: "Bewerbungsformular für",
       DOC_UPLOAD_SUCCESS: "Dokumente erfolgreich hochgeladen !",
       REQUIRED_FIELD: "Dieses Feld ist erforderlich",
       DOUBLE_DEGREE_QUESTION:
@@ -409,7 +384,6 @@ I am applying in accordance with the information provided above. I certify that 
       PASSWORD_SIMILAR: "Password ist zu ähnlich zur E-Mail.",
       VALID_EMAIL: `Bitte geben Sie eine gültige E-Mail-Adresse ein. Die Zeichen Ä, Ü, Ö, ß sind vor dem "@" nicht zulässig.`,
       EMAIL_REQUIRE: "E-Mail ist erforderlich.",
-      VALID_EMAIL: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
       PROFILE_NOT_CREATED:
         "Bitte erstellen Sie ein Benutzerprofil, bevor Sie sich für einen Kurs anmelden.",
       LOGIN_TRY_AGAIN:
@@ -428,8 +402,6 @@ I am applying in accordance with the information provided above. I certify that 
       ROLE_ERROR: "Anmeldung erfolgreich, aber Rolle nicht erkannt !",
       PLEASE_UPLOAD_MANDATORY_DOCS:
         "Bitte laden Sie die erforderlichen Dokumente vor dem Absenden der Bewerbung hoch.",
-      INVALID_TRY:
-        "Ungültige E-Mail oder ungültiges Passwort ! Bitte versuchen Sie es erneut.",
       INVALID_EMAIL_PASSWORD: "Ungültige E-Mail oder ungültiges Passwort !",
       COMPLETE_FIELDS:
         "Bitte füllen Sie alle erforderlichen Felder aus, um fortzufahren.",
@@ -440,7 +412,7 @@ I am applying in accordance with the information provided above. I certify that 
         "Das Zurücksetzen der E-Mail ist fehlgeschlagen. Bitte versuchen Sie es erneut !",
       SIGNUP_FAILED: "Anmeldung fehlgeschlagen !",
       CORRECT_ERROR: "Bitte korrigieren Sie alle Fehler vor dem Absenden.",
-      ACCOUNT_CREATION: "Konto erfolgreich erstellt !",
+      ACCOUNT_CREATION: "Account erfolgreich erstellt !",
       DOC_UPLOAD: "Dokumente Hochladen",
       COMPLETE_AND_TRUTHFUL: "Vollständige und wahrheitsgemäße Angabe",
       AT_LEAST: "Mindestens",
@@ -465,23 +437,24 @@ I am applying in accordance with the information provided above. I certify that 
       DEADLINE: "Verfügbarer Zeitraum",
       DAYS: "Tage",
       REMAINING: "Stunden verbleibend",
-      CLOSELY_RELATED_MASTER: "eng verwandter Master-Studiengang",
+      CLOSELY_RELATED_MASTER: "eng verwandter Masterstudiengang",
       DEGREE_COMPLETE:
-        "Haben Sie bereits einen fachlich eng verwandten Master-Studiengang erfolgreich beendet?",
+        "Haben Sie bereits einen fachlich eng verwandten Masterstudiengang erfolgreich beendet?",
       FAILED_DEGREE:
-        "Sind Sie bereits durch einen fachlich eng verwandten Master-Studiengang endgültig durchgefallen und haben ihren Prüfungsanspruch verloren?",
+        "Sind Sie bereits durch einen fachlich eng verwandten Masterstudiengang endgültig durchgefallen und haben ihren Prüfungsanspruch verloren?",
       FURTHER_MANDATORY: "Weitere Pflichtangaben",
       WHICH_COURSE: "Welchen Studiengang an welcher Hochschule?",
       PRIVACY:
         "Ich bewerbe mich nach Maßgabe meiner vorstehenden Angaben. Ich versichere, dass ich die Angaben in dieser Bewerbung vollständig und wahrheitsgemäß gemacht habe. Mir ist bewusst, dass ich Originaldokumente auf Nachfrage vorzeigen muss. Mir ist bekannt, dass fahrlässig oder vorsätzlich falsche Angaben ordnungswidrig sind und - bei Feststellung nach der Zulassung - zum Widerruf der Zulassung führen, d. h. zur Exmatrikulation.",
+      PRIVACY_ONE: "Mit dem Absenden dieses Formulars bestätigen Sie, dass Sie unsere",      
       PRIVACY_TWO:
-        "Mit dem Absenden dieses Formulars bestätigen Sie, dass Sie unsere <a href='http://134.76.17.234/Datenschutzverordnung.pdf' target='_blank' style='color: blue; text-decoration: underline;'>Datenschutzerklärung</a> gelesen haben und akzeptieren.",
-
-      CREATE_ACCOUNT: "ACCOUNT ERSTELLEN",
+      "Datenschutzerklärung</a> gelesen haben und akzeptieren.",
+      CREATE_ACCOUNT: "Account erstellen",
+      SAVE_NEW_ACCOUNT: "NEUEN ACCOUNT ANLEGEN",
       EMAIL: "E-Mail",
-      FORGET_PASSWORD: "PASSWORD VERGESSEN",
+      FORGOT_PASSWORD: "PASSWORD VERGESSEN?",
       ALREADY_ACCOUNT: "ACCOUNT VORHANDEN",
-      RECOVER_PASSWORD: "PASSWORT WIEDERHERSTELLEN",
+      RECOVER_PASSWORD: "Passwort wiederherstellen",
       OTHER_DOCUMENTS: "Andere Dokumente",
       MAX_FILE_SIZE:
         "Jeder Daten-Upload darf eine maximale Dateigröße von 25 MB nicht überschreiten.",
@@ -499,10 +472,9 @@ I am applying in accordance with the information provided above. I certify that 
         "Sind Sie sicher, dass Sie ihren Account löschen wollen?",
       DELETE_ACCOUNT_BODY1: "Alle Ihre Daten werden endgültig gelöscht.",
       DELETE_ACCOUNT_BODY2:
-        "Die einzige Möglichkeit, sich erneut zu bewerben, besteht darin, ein neues Konto zu erstellen.",
+        "Die einzige Möglichkeit, sich erneut zu bewerben, besteht darin, einen neuen Account zu erstellen.",
       EDIT_PROFILE: "Profil bearbeiten",
       LOGOUT: "LOGOUT",
-      MASTER_PROGRAM_NAME: "Master-Studiengang",
       FACULTY_NAME: "Wirtschaftswissenschaftliche Fakultät",
       DATA_PROTECTION: "Datenschutzerklärung",
       LEGAL_NOTICE: "Impressum",
@@ -525,10 +497,11 @@ I am applying in accordance with the information provided above. I certify that 
       PINCODE: "Postleitzahl",
       PLACE: "Ort",
       PHONE_NUMBER: "Telefonnummer",
-      MASTER_STUDY: "Master-Studiengang",
+      MASTER_STUDY: "Masterstudiengang",
       STATUS: "Status der Bewerbung",
       PERSONAL_DATA: "Angaben zur Person",
-      DEGREE_SEC_HEADING: "Studienabschluss",
+      MAIN_DEGREE: "Studienabschluss",
+      FURTHER_DEGREE: "Weiterer Studienabschluss",
       TYPE_DEGREE: "Art des Abschlusses",
       NAME_DEGREE: "Name des Studiengangs",
       NAME_UNI: "Name der Hochschule",
@@ -579,7 +552,7 @@ I am applying in accordance with the information provided above. I certify that 
       SKILLS_TOOLTIP: "Kenntnisse",
       FURTHER_INFORMATION_TOOLTIP: "Weitere Angaben",
       DOCUMENTS_TOOLTIP: "Dokumente",
-      SKILLS_HEADER: "Kenntnisse für den Master-Studiengang",
+      SKILLS_HEADER: "Kenntnisse für den Masterstudiengang",
       REQ_DES_1: "Erfolgreich absolvierte Module in",
       YES: "Ja",
       NO: "Nein",
@@ -606,7 +579,7 @@ I am applying in accordance with the information provided above. I certify that 
       IS_REQUIRED_ERROR: "ist erforderlich",
       MODULE_NAME: "Modulname",
       MANDATORY_FIELD: "Pflichtfeld",
-      MANDATORY_DOCUMENT: "Pflichtdokument",
+      MANDATORY_DOCUMENT: "Pflicht",
       NO_OF_CREDITS: "Anzahl an Credits",
       CONTINUE_SAVE: "Speichern & Fortsetzen",
       CITY: "Ort",
@@ -623,7 +596,8 @@ I am applying in accordance with the information provided above. I certify that 
       DELETE_LANGUAGE: "löschen",
       PLEASE_SELECT: "Bitte auswählen",
       NAME_CERTIFICATE: "Name des Nachweises/Zertifikat",
-      DURATION: "Dauer (in Monaten)",
+      EXTERNAL_ACT_INTEREST: "Außeruniversitäre Interessen und Aktivitäten",
+      OTHER_ACTIVITIES: "Weitere Aktivitäten",
       SKILL_SAVED_HEADER: "Die Eingaben wurden gespeichert",
       SKILL_SAVED_BODY1: "Folgende Angaben haben Sie gemacht:",
       SKILL_SAVED_BODY2:

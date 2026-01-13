@@ -13,7 +13,6 @@ const HeaderPage = ({
   centerElements,
   hideLanguageSwitch,
   homeButton,
-  hideLogout,
   backPath,
 }) => {
   const { logout: authLogout, user } = useAuth();
@@ -142,7 +141,7 @@ const HeaderPage = ({
                 color: "#fff",
               }}
             >
-              {userFirstName}, {userLastName}
+              {userFirstName} {userLastName}
             </span>
           </div>
         )}

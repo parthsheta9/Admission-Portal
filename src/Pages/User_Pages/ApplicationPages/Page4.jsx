@@ -409,7 +409,7 @@ const ApplicationPage3 = () => {
     return <p>There is an Error</p>;
   }
 
-  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
+  const headerText = `${t("APPLICATION_HEADER")} ${translatedCourseName}`;
 
   const Section = ({ title, sectionKey, docs }) => {
     if (!docs || docs.length === 0) return null;
@@ -585,7 +585,6 @@ const ApplicationPage3 = () => {
       <HeaderPage
         headerText={headerText}
         homeButton={true}
-        hideLogout={false}
       ></HeaderPage>
 
       <div className="module-container">

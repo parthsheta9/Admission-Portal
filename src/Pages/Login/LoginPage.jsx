@@ -154,7 +154,7 @@ const LoginPage = () => {
               margin: "10px",
               width: "100px",
               height: "300px",
-              marginBottom: "60px",
+              marginBottom: "30px",
             }}
           >
             <div
@@ -269,13 +269,13 @@ const LoginPage = () => {
                   height: "70px",
                   width: "420px",
                   fontSize: "22px",
-                  marginBottom: "50px",
+                  marginBottom: "30px",
                   borderRadius: "10px",
                   boxShadow: "0 10px 30px 0 rgba(95, 186, 233, 0.4)",
                 }}
                 disabled={loginMutation.isPending}
               >
-                {loginMutation.isPending ? "Logging in..." : "LOGIN"}
+                {loginMutation.isPending ? "..." : "LOGIN"}
               </button>
             </div>
           </form>
@@ -322,7 +322,7 @@ const LoginPage = () => {
               </Link>
               <p className="account-details">/</p>
               <Link to="/Forgot-Password" className="account-details">
-                {t("FORGET_PASSWORD")} ?
+                {t("FORGOT_PASSWORD")}
               </Link>
             </div>
           </div>

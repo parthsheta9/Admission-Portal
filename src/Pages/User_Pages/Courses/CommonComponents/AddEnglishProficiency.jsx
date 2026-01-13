@@ -75,11 +75,6 @@ const AddEnglishProficiency = ({
             </select>
           )}
         />
-        {errors?.english_proficiency?.[index] && (
-          <p style={{ color: "#a94442", marginTop: "5px" }} role="alert">
-            {errors.english_proficiency[index].message}
-          </p>
-        )}
       </div>
     </div>
   );

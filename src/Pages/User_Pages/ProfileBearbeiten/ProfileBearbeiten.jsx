@@ -63,6 +63,7 @@ const ProfileBearbeiten = ({ userId }) => {
       qualification_type: "",
       study_degrees: [
         {
+          primary: true,
           university_id: "",
           university_city: "",
           university_country_id: "",
@@ -73,8 +74,9 @@ const ProfileBearbeiten = ({ userId }) => {
           type_other: "",
           maximum_credits: null,
           name: "",
-          finished_thesis: "No",
-          finished_certificate: "No",
+          finished_degree: "",
+          finished_thesis: "",
+          finished_certificate: "",
           further_degrees_yes: "",
           credits: null,
           credits_non_ects: null,
@@ -186,7 +188,7 @@ const ProfileBearbeiten = ({ userId }) => {
 
   useEffect(() => {
     if (fields.length === 0) {
-      append({});
+      append({ primary: true });
     }
   }, [fields, append]);
 
@@ -228,7 +230,8 @@ const ProfileBearbeiten = ({ userId }) => {
       setValue(
         "study_degrees",
         studyDegrees.length > 0
-          ? studyDegrees.map((degree) => ({
+          ? studyDegrees.map((degree, index) => ({
+              primary: index === 0,
               university_id: degree.university_id || "",
               university_city: degree.university_city || "",
               university_country_id: degree.university_country_id || "",
@@ -240,10 +243,25 @@ const ProfileBearbeiten = ({ userId }) => {
               maximum_credits: degree.maximum_credits || null,
               //        university_other: degree.university_other || "",
               name: degree.name || "",
-              finished_thesis: degree.finished_thesis ? "Yes" : "No",
-              finished_certificate: degree.finished_certificate ? "Yes" : "No",
+              finished_thesis:
+                degree.finished_thesis === true
+                  ? "Yes"
+                  : degree.finished_thesis === false
+                  ? "No"
+                  : "",
+              finished_certificate:
+                degree.finished_certificate === true
+                  ? "Yes"
+                  : degree.finished_certificate === false
+                  ? "No"
+                  : "",
               further_degrees_yes: degree.further_degrees_yes || "",
-              finished_degree: degree.finished_degree ? "Yes" : "No",
+              finished_degree:
+                degree.finished_degree === true
+                  ? "Yes"
+                  : degree.finished_degree === false
+                  ? "No"
+                  : "",
               credits: degree.credits ? String(degree.credits) : "",
               credits_non_ects: degree.credits_non_ects
                 ? String(degree.credits_non_ects)
@@ -259,7 +277,7 @@ const ProfileBearbeiten = ({ userId }) => {
               grade_other_best: degree.grade_other_best || "",
               grade_other_min: degree.grade_other_min || "",
             }))
-          : [{}] // Initialize with an empty object if no degrees exist
+          : [{ primary: true }] // Initialize with an empty object if no degrees exist
       );
     }
   }, [applicantPersonalDataResponse?.data, setValue]);
@@ -337,7 +355,8 @@ const ProfileBearbeiten = ({ userId }) => {
       qualification_type: data.qualification_type,
       qualification_date: data.qualification_date,
       qualification_city: data.qualification_city,
-      study_degrees: data.study_degrees.map((degree) => ({
+      study_degrees: data.study_degrees.map((degree, index) => ({
+        primary: index === 0,
         university_id: degree.university_id || "",
         university_city: degree.university_city || "",
         university_country_id: degree.university_country_id || "",
@@ -350,8 +369,10 @@ const ProfileBearbeiten = ({ userId }) => {
           ? parseInt(degree.maximum_credits, 10)
           : null,
         finished_degree: degree.finished_degree === "Yes",
-        finished_thesis: degree.finished_thesis === "Yes",
-        finished_certificate: degree.finished_certificate === "Yes",
+        finished_thesis:
+          degree.finished_degree === "Yes" ? true : degree.finished_thesis === "Yes",
+        finished_certificate:
+          degree.finished_degree === "No" ? false : degree.finished_certificate === "Yes",
         matriculation_number: degree.matriculation_number
           ? parseInt(degree.matriculation_number, 10)
           : null,
@@ -380,7 +401,7 @@ const ProfileBearbeiten = ({ userId }) => {
           : null,
         grade_other: degree.grade_other || "",
         grade_other_best: degree.grade_other_best || "",
-        grade_other_min: degree.grade_other_min || "",
+        grade_other_min: degree.grade_other_min || ""
       })),
     };
 
@@ -423,8 +444,7 @@ const ProfileBearbeiten = ({ userId }) => {
     >
       <HeaderPage
         headerText={t("MASTERPORTAL_HEADER")}
-        homeButton={true}
-        hideLogout={false}
+        homeButton={isLocked}
       ></HeaderPage>
 
       <FormProvider {...methods}>
@@ -457,7 +477,6 @@ const ProfileBearbeiten = ({ userId }) => {
                 <UniData
                   isReadOnly={false}
                   index={index}
-                  sec_heading={t("DEGREE_SEC_HEADING")}
                   university_country_id={watch(
                     `study_degrees.${index}.university_country_id`
                   )}
@@ -465,64 +484,25 @@ const ProfileBearbeiten = ({ userId }) => {
                 />
                 <StudyData index={index} />
                 <DegreeData index={index} />
-                <div
-                  style={{ height: "5px", margin: "40px 0px 40px 0px" }}
-                  className="subtle-line"
-                ></div>
-
-                <div className="addStudyDegree-btn-container">
+                <div className="study-degree-actions">
                   {index !== 0 && (
-                    <div
-                      className="mobile-add-studyDegree "
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        marginTop: "30px",
-                        marginBottom: "30px",
-                      }}
-                    >
-                      <button
-                        type="button"
-                        className="dynamic-input-btn delete-btn"
-                        style={{
-                          margin: "30px 65px 0px 40px",
-                          height: "50px",
-                          width: "420px",
-                          fontSize: "22px",
-                          height: "100%",
-                          padding: "20px",
-                        }}
-                        onClick={() => remove(index)}
-                      >
-                        {t("DELETE_STUDY_DEGREE")}
-                      </button>
-                    </div>
-                  )}
-
-                  <div
-                    className="mobile-add-studyDegree"
-                    style={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      marginTop: "30px",
-                      marginBottom: "30px",
-                    }}
-                  >
                     <button
                       type="button"
-                      className="add-center-btn dynamic-input-btn add-Study-btn"
-                      style={{
-                        margin: "30px 65px 0px 40px",
-                        height: "50px",
-                        width: "420px",
-                        fontSize: "22px",
-                        height: "100%",
-                        padding: "20px",
-                      }}
+                      className="dynamic-input-btn delete-btn study-degree-action-btn"
+                      onClick={() => remove(index)}
+                    >
+                      {t("DELETE_STUDY_DEGREE")}
+                    </button>
+                  )}
+
+                  {index === fields.length - 1 && (
+                    <button
+                      type="button"
+                      className="add-center-btn dynamic-input-btn add-Study-btn study-degree-action-btn"
+                      disabled={isLocked}
                       onClick={() =>
                         append({
+                          primary: false,
                           university_id: "",
                           university_city: "",
                           university_country_id: "",
@@ -550,8 +530,10 @@ const ProfileBearbeiten = ({ userId }) => {
                     >
                       {t("ADD_STUDY_DEGREE")}
                     </button>
-                  </div>
+                  )}
                 </div>
+
+                <div className="subtle-line study-degree-divider"></div>
               </div>
             ))}
 

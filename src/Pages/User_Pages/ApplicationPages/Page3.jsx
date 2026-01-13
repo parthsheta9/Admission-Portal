@@ -114,13 +114,19 @@ const ApplicationPage3 = () => {
       other_documents = {},
     } = uploadDocsDataResponse.data;
 
-    const buildDocs = (settings = [], sectionData = [], parentId = null) =>
+    const buildDocs = (
+      settings = [],
+      sectionData = [],
+      parentId = null,
+      docGroup = null
+    ) =>
       (settings || []).filter(Boolean).map((doc, index) => {
         const matched = (sectionData || [])[index] || null;
 
         return {
           id: doc.id,
           parentId: parentId,
+          docGroup: docGroup,
           relevant_document_id: doc.id,
           label: i18n.language === "de" ? doc.name_de : doc.name_en,
           description:
@@ -138,14 +144,16 @@ const ApplicationPage3 = () => {
       application: buildDocs(
         application_documents.settings,
         application_documents.data,
-        "app"
+        "app",
+        "application"
       ),
       studyDegree: Object.keys(study_degree_documents).map((degreeName) => ({
         degreeName,
         docs: buildDocs(
           study_degree_documents[degreeName].settings,
           study_degree_documents[degreeName].data,
-          study_degree_documents[degreeName].id
+          study_degree_documents[degreeName].id,
+          "studyDegree"
         ),
       })),
       doubleDegree: Object.keys(double_degree_documents).map((uniName) => ({
@@ -153,10 +161,16 @@ const ApplicationPage3 = () => {
         docs: buildDocs(
           double_degree_documents[uniName].settings,
           double_degree_documents[uniName].data,
-          uniName
+          uniName,
+          "doubleDegree"
         ),
       })),
-      other: buildDocs(other_documents.settings, other_documents.data, "other"),
+      other: buildDocs(
+        other_documents.settings,
+        other_documents.data,
+        "other",
+        "other"
+      ),
     };
 
     setDocuments(grouped);
@@ -198,21 +212,27 @@ const ApplicationPage3 = () => {
       if (file) {
         const uploadId = uuidv4();
         formData.append(uploadId, file, file.name);
-        documentsData[uploadId] = {
+        const payload = {
           relevant_document_id: doc.id,
-          study_degree_id: doc.parentId,
           title: file.name,
           existing: false,
           uploaded_at: new Date().toISOString(),
         };
+        if (doc.docGroup === "studyDegree") {
+          payload.study_degree_id = doc.parentId;
+        }
+        documentsData[uploadId] = payload;
       } else if (existing !== null) {
-        documentsData[doc.id] = {
+        const payload = {
           relevant_document_id: doc.id,
-          study_degree_id: doc.parentId,
           title: "",
           existing: existing,
           uploaded_at: new Date().toISOString(),
         };
+        if (doc.docGroup === "studyDegree") {
+          payload.study_degree_id = doc.parentId;
+        }
+        documentsData[doc.id] = payload;
       }
 
       formData.append(
@@ -260,7 +280,7 @@ const ApplicationPage3 = () => {
     if (isProcessingFile) {
       setIsProcessingFile(false);
     }
-  }, [uploadedFiles]);
+  }, [uploadedFiles, isProcessingFile]);
 
   const handleFileUpload = (doc, file) => {
     if (!file) return;
@@ -342,7 +362,7 @@ const ApplicationPage3 = () => {
   if (isLoading) return <LoadingAnimation />;
   if (isError) return <p>There is an Error</p>;
 
-  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
+  const headerText = `${t("APPLICATION_HEADER")} ${translatedCourseName}`;
 
   const Section = ({ title, sectionKey, docs, universityName }) => {
     if (!docs || docs.length === 0) return null;
@@ -361,7 +381,7 @@ const ApplicationPage3 = () => {
           display: "flex",
           flexDirection: "column",
           width: "100%",
-          maxWidth: "1200px",
+          maxWidth: "1600px",
           marginBottom: "100px",
         }}
       >
@@ -371,7 +391,7 @@ const ApplicationPage3 = () => {
           className="sec-container"
         >
           <span
-            style={{ fontSize: "30px", fontWeight: "bold", padding: "10px" }}
+            style={{ fontSize: "30px", fontWeight: "bold", padding: "10px", display: "flex", alignItems: "center", justifyContent: "space-between" }}
           >
             {title} <br /> <br />
             {universityName && `(${universityName})`}
@@ -529,7 +549,6 @@ const ApplicationPage3 = () => {
       <HeaderPage
         headerText={headerText}
         homeButton={true}
-        hideLogout={false}
       ></HeaderPage>
 
       <div className="module-container">
@@ -565,14 +584,15 @@ const ApplicationPage3 = () => {
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "left",
-                width: "1200px",
+                width: "1600px",
               }}
             >
               <span
                 style={{
                   color: "red",
-                  fontSize: "30px",
-                  margin: "50px 0px 50px 0px",
+                  fontSize: "25px",
+                  fontWeight: 500,
+                  marginBottom: "40px",
                 }}
               >
                 * {t("MANDATORY_DOCUMENT")}
@@ -599,7 +619,7 @@ const ApplicationPage3 = () => {
             {documents.studyDegree.map((degree) => (
               <Section
                 key={degree.degreeName}
-                title={`${t("STUDY_DEGREE_DOCUMENTS")} - ${degree.degreeName}`}
+                title={degree.degreeName}
                 sectionKey={`studyDegree-${degree.degreeName}`}
                 docs={degree.docs}
               />
@@ -694,7 +714,6 @@ const ApplicationPage3 = () => {
                   right: "10px",
                   cursor: "pointer",
                   backgroundColor: "transparent",
-                  border: "none",
                   fontSize: "20px",
                   fontWeight: "bold",
                   border: "3px solid white",

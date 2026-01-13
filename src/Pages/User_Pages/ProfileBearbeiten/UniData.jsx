@@ -23,6 +23,17 @@ const UniData = ({
   } = useFormContext();
   const { t, i18n } = useTranslation();
 
+  const typeRegister = register(`study_degrees.${index}.type`, {
+    required: t("REQUIRED_FIELD"),
+  });
+
+  const universityTypeRegister = register(
+    `study_degrees.${index}.university_type`,
+    {
+      required: t("REQUIRED_FIELD"),
+    }
+  );
+
   const [showDegreeOther, setShowDegreeOther] = useState(false);
   const [showCollegeTypeOther, setShowCollegeTypeOther] = useState(false);
   const [universityName, setUniversityName] = useState("");
@@ -140,7 +151,9 @@ const UniData = ({
 
     setValue(`study_degrees.${index}.university_id`, option.id, {
       shouldDirty: true,
+      shouldValidate: true,
     });
+    clearErrors(`study_degrees.${index}.university_id`);
     setShowSuggestions(false);
   };
 
@@ -160,8 +173,7 @@ const UniData = ({
     <div className="centerAll">
       <div className="profile-form">
         <p className="sec-header">
-          {index + 1}. {""} {""}
-          {t("DEGREE_SEC_HEADING")}
+          {index === 0 ? t("MAIN_DEGREE") : `${t("FURTHER_DEGREE")} (${index})`}
         </p>
         <div className="subtle-line"></div>
 
@@ -179,7 +191,7 @@ const UniData = ({
               {...register(`study_degrees.${index}.primary`)}
             ></input>
             <p style={{ fontWeight: "bold", fontSize: "30px" }}>
-              Primary Degree?
+              Primärer Studienabschluss?
             </p>
           </div>
         )}
@@ -194,12 +206,11 @@ const UniData = ({
               errors?.study_degrees?.[index]?.type ? "invalid-input" : ""
             }`}
             id={`study_degrees.${index}.type`}
-            {...register(`study_degrees.${index}.type`, {
-              required: t("REQUIRED_FIELD"),
-              onChange: () => clearErrors(`study_degrees.${index}.type`),
-            })}
+            {...typeRegister}
             onChange={(e) => {
+              typeRegister.onChange(e);
               const val = e.target.value;
+              clearErrors(`study_degrees.${index}.type`);
               setShowDegreeOther(val === "Other");
 
               if (val !== "Other") {
@@ -207,6 +218,7 @@ const UniData = ({
                   shouldValidate: true,
                   shouldDirty: true,
                 });
+                clearErrors(`study_degrees.${index}.type_other`);
               }
             }}
             disabled={isReadOnly}
@@ -227,11 +239,10 @@ const UniData = ({
             </label>
             <input
               type="text"
-              id={`study_degrees.${index}.degree_type_other`}
-              {...register(`study_degrees.${index}.degree_type_other`, {
+              id={`study_degrees.${index}.type_other`}
+              {...register(`study_degrees.${index}.type_other`, {
                 required: t("REQUIRED_FIELD"),
-                onChange: () =>
-                  clearErrors(`study_degrees.${index}.degree_type_other`),
+                onChange: () => clearErrors(`study_degrees.${index}.type_other`),
               })}
               placeholder={t("NAME_OTHER_DEGREE")}
               className={` ${
@@ -397,14 +408,21 @@ const UniData = ({
           </label>
           <select
             id={`study_degrees.${index}.university_type`}
-            {...register(`study_degrees.${index}.university_type`, {
-              required: t("REQUIRED_FIELD"),
-              onChange: () =>
-                clearErrors(`study_degrees.${index}.university_type`),
-            })}
-            onChange={(e) =>
-              setShowCollegeTypeOther(e.target.value === "other")
-            }
+            {...universityTypeRegister}
+            onChange={(e) => {
+              universityTypeRegister.onChange(e);
+              const val = e.target.value;
+              clearErrors(`study_degrees.${index}.university_type`);
+              setShowCollegeTypeOther(val === "other");
+
+              if (val !== "other") {
+                setValue(`study_degrees.${index}.university_type_other`, "", {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                });
+                clearErrors(`study_degrees.${index}.university_type_other`);
+              }
+            }}
             disabled={isReadOnly}
             className={` ${
               errors?.study_degrees?.[index]?.university_type
@@ -430,11 +448,20 @@ const UniData = ({
                 <span style={{ color: "red", fontSize: "25px" }}>*</span>
               </label>
               <input
-                className="input-design"
                 type="text"
                 id={`study_degrees.${index}.university_type_other`}
-                {...register(`study_degrees.${index}.university_type_other`)}
+                {...register(`study_degrees.${index}.university_type_other`, {
+                  required: t("REQUIRED_FIELD"),
+                  onChange: () =>
+                    clearErrors(`study_degrees.${index}.university_type_other`),
+                })}
                 placeholder={t("NAME_OTHER_UNIVERSITY")}
+                readOnly={isReadOnly}
+                className={`input-design ${
+                  errors?.study_degrees?.[index]?.university_type_other
+                    ? "invalid-input"
+                    : ""
+                }`}
               />
             </>
           )}

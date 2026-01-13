@@ -116,7 +116,7 @@ const ResetPassword = () => {
               marginBottom: "20px",
               marginTop: "20px",
               color: "#31708f",
-              fontSize: "30px",
+              fontSize: "50px",
               fontWeight: "normal",
             }}
           >

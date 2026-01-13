@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useFormContext, useFieldArray } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useUniversityData } from "../../../../contexts/UniversityData";
+import { useCountryData } from "../../../../contexts/CountryData";
 import "./Module.css";
 
 const AddModules = ({ name }) => {
@@ -17,10 +18,22 @@ const AddModules = ({ name }) => {
   } = useFormContext();
   const { t } = useTranslation();
   const { getUniversityName, mappedUniOptions } = useUniversityData();
+  const { mappedCountryOptions } = useCountryData();
   const { fields, append, remove } = useFieldArray({ control, name });
   const watchedModules = watch(name);
   const [universityNames, setUniversityNames] = useState({});
   const [showSuggestions, setShowSuggestions] = useState({});
+
+  const inferCountryIdFromUniId = useCallback(
+    (uniId) => {
+      if (!uniId || !mappedUniOptions?.length) return "";
+      return (
+        mappedUniOptions.find((u) => String(u.id) === String(uniId))
+          ?.country_id || ""
+      );
+    },
+    [mappedUniOptions]
+  );
 
   const getFieldError = (index, fieldName) => {
     return errors?.[name]?.[index]?.[fieldName];
@@ -34,6 +47,19 @@ const AddModules = ({ name }) => {
         if (val) {
           const resolved = getUniversityName(val);
           namesMapping[index] = resolved || val;
+
+          const currentCountry = getValues(
+            `${name}.${index}.country_id`
+          );
+          if (!currentCountry) {
+            const inferredCountryId = inferCountryIdFromUniId(val);
+            if (inferredCountryId) {
+              setValue(
+                `${name}.${index}.country_id`,
+                String(inferredCountryId)
+              );
+            }
+          }
         }
       });
 
@@ -44,20 +70,55 @@ const AddModules = ({ name }) => {
     } else if (fields.length === 0) {
       const initialUniId = localStorage.getItem("initialUniId");
       const initialUniName = localStorage.getItem("initialUniName");
+
+      const initialUniCountryId = initialUniId
+        ? inferCountryIdFromUniId(initialUniId)
+        : "";
+
       append({
         module_name: "",
+        country_id: String(initialUniCountryId || ""),
         university_name: initialUniId || "",
         credits: "",
       });
       setUniversityNames({ 0: initialUniName || "" });
     }
-  }, [watchedModules, getUniversityName, fields.length]);
+  }, [
+    watchedModules,
+    getUniversityName,
+    fields.length,
+    append,
+    inferCountryIdFromUniId,
+    mappedUniOptions,
+    getValues,
+    name,
+    setValue,
+  ]);
+
+  const handleCountryChange = (index) => {
+    setValue(`${name}.${index}.university_name`, "", {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    setUniversityNames((prev) => ({ ...prev, [index]: "" }));
+    setShowSuggestions((prev) => ({ ...prev, [index]: false }));
+  };
 
   const handleUniversityInputChange = (index, value) => {
     setUniversityNames((prev) => ({ ...prev, [index]: value }));
 
-    const foundUni = mappedUniOptions.find(
-      (u) => u.uni_name.toLowerCase() === value.trim().toLowerCase()
+    const selectedCountryId = getValues(
+      `${name}.${index}.country_id`
+    );
+
+    const countryFilteredUnis = selectedCountryId
+      ? mappedUniOptions?.filter(
+          (u) => String(u.country_id) === String(selectedCountryId)
+        ) || []
+      : [];
+
+    const foundUni = countryFilteredUnis.find(
+      (u) => (u.uni_name || "").toLowerCase() === value.trim().toLowerCase()
     );
 
     setValue(
@@ -66,7 +127,10 @@ const AddModules = ({ name }) => {
       { shouldValidate: true, shouldDirty: true }
     );
 
-    setShowSuggestions((prev) => ({ ...prev, [index]: value.length > 0 }));
+    setShowSuggestions((prev) => ({
+      ...prev,
+      [index]: Boolean(selectedCountryId) && value.length > 0,
+    }));
   };
 
   const handleSuggestionSelect = (index, option) => {
@@ -97,8 +161,18 @@ const AddModules = ({ name }) => {
       prevUniName = getUniversityName(prevUniId) || "";
     }
 
+    let prevCountryId =
+      lastIndex >= 0 ? currentModules[lastIndex].country_id : "";
+
+    if (!prevCountryId) {
+      prevCountryId = inferCountryIdFromUniId(prevUniId);
+    }
+
+    prevCountryId = String(prevCountryId || "");
+
     append({
       module_name: "",
+      country_id: prevCountryId,
       university_name: prevUniId,
       credits: "",
     });
@@ -113,6 +187,7 @@ const AddModules = ({ name }) => {
     <div style={{ marginTop: "70px", marginBottom: "20px" }}>
       <div className="CRFModule2-container">
         <div>{t("MODULE_TITEL")}</div>
+        <div>{t("COUNTRY_UNI")}</div>
         <div>{t("UNI_NAME")}</div>
         <div>{t("CREDITS")}</div>
       </div>
@@ -121,14 +196,21 @@ const AddModules = ({ name }) => {
       {fields.map((item, index) => {
         const currentDisplayValue = universityNames[index] || "";
 
+        const selectedCountryId = watchedModules?.[index]?.country_id;
+
         const filteredUnis =
-          mappedUniOptions?.filter(
-            (uni) =>
-              currentDisplayValue &&
-              uni.uni_name
-                .toLowerCase()
-                .includes(currentDisplayValue.toLowerCase())
-          ) || [];
+          mappedUniOptions?.filter((uni) => {
+            if (!selectedCountryId) return false;
+            if (String(uni.country_id) !== String(selectedCountryId)) return false;
+            if (!currentDisplayValue) return false;
+            return (uni.uni_name || "")
+              .toLowerCase()
+              .includes(currentDisplayValue.toLowerCase());
+          }) || [];
+
+        const countryRegister = register(`${name}.${index}.country_id`, {
+          required: true,
+        });
 
         return (
           <div className="dynamic-input" key={item.id}>
@@ -145,6 +227,30 @@ const AddModules = ({ name }) => {
               />
             </div>
 
+            <div style={{ marginRight: "20px" }}>
+              <select
+                className={`dynamic-input-element ${
+                  getFieldError(index, "country_id")
+                    ? "invalid-input"
+                    : ""
+                }`}
+                {...countryRegister}
+                onChange={(e) => {
+                  countryRegister.onChange(e);
+                  handleCountryChange(index);
+                }}
+              >
+                <option value="" disabled hidden>
+                  {t("PLEASE_SELECT")}
+                </option>
+                {(mappedCountryOptions || []).map((option) => (
+                  <option key={option.id} value={String(option.id)}>
+                    {option.country_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div style={{ position: "relative", marginRight: "20px" }}>
               <input
                 className={`dynamic-input-element ${
@@ -159,6 +265,7 @@ const AddModules = ({ name }) => {
                 onFocus={() =>
                   setShowSuggestions((prev) => ({ ...prev, [index]: true }))
                 }
+                disabled={!selectedCountryId}
                 onBlur={() => {
                   setTimeout(
                     () =>

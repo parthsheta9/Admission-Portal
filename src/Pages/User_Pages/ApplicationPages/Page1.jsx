@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import AddModules from "../Courses/CommonComponents/AddModules";
 import AddGermanProficiency from "../Courses/CommonComponents/AddGermanProficiency";
 import AddEnglishProficiency from "../Courses/CommonComponents/AddEnglishProficiency";
+import AddActivities from "../Courses/CommonComponents/AddActivities";
 import { useTranslation } from "react-i18next";
 import "react-toastify/dist/ReactToastify.css";
 import {
@@ -37,6 +38,7 @@ const ApplicationPage1 = ({ userId }) => {
   });
 
   const uniId = applicantPersonalData?.data?.study_degrees?.[0]?.university_id;
+  const uniCountryId = mappedUniOptions.find((u) => u.id === uniId)?.country_id;
   const uniName = mappedUniOptions.find((u) => u.id === uniId)?.uni_name || "";
   console.log(uniId, uniName);
 
@@ -87,7 +89,36 @@ const ApplicationPage1 = ({ userId }) => {
           ...requirement,
           completed_modules: requirement.completed_modules.map((module) => ({
             ...module,
-            university_name: module.university_name || module.university__name, // Keep the ID
+            university_name: (() => {
+              const idCandidate =
+                module.university_id ??
+                module.university__id ??
+                module.university_name;
+
+              const hasMatchingId = (val) =>
+                mappedUniOptions?.some((u) => String(u.id) === String(val));
+
+              if (idCandidate != null && hasMatchingId(idCandidate)) {
+                return idCandidate;
+              }
+
+              const nameCandidate =
+                module.university__name ?? module.university_name ?? "";
+              const byName = mappedUniOptions?.find(
+                (u) =>
+                  (u.uni_name || "").trim().toLowerCase() ===
+                  String(nameCandidate).trim().toLowerCase()
+              );
+              if (byName) return byName.id;
+
+              return idCandidate ?? nameCandidate;
+            })(),
+            country_id: String(
+              module.country_id ||
+                module.university__country_id ||
+                module.university_country_id ||
+                ""
+            ),
           })),
         })
       );
@@ -108,7 +139,14 @@ const ApplicationPage1 = ({ userId }) => {
       defaultValues[`requirement_${reqIndex}_modules`] =
         requirement.completed_modules?.length > 0
           ? requirement.completed_modules
-          : [{ module_name: "", university_name: uniId || "", credits: null }];
+          : [
+              {
+                module_name: "",
+                country_id: String(uniCountryId || ""),
+                university_name: uniId || "",
+                credits: null,
+              },
+            ];
 
       if (requirement.completed_modules?.length > 0) {
         defaultValues[`requirement_${reqIndex}_accepted`] = "true";
@@ -126,14 +164,27 @@ const ApplicationPage1 = ({ userId }) => {
         defaultValues[`requirement_${reqIndex}_sub_part_accepted`] = "";
       }
     });
-    defaultValues["activities_other"] = skills.activities_other || "";
+
+    const activityOther =
+      skills.activities_other || skills.activity_other || skills.activitiesOther || "";
+    defaultValues["activities_other"] = activityOther;
+
+    const activitiesDefaults = {};
+    (skills.activities_list || []).filter(Boolean).forEach((activity) => {
+      const saved = (skills.saved_activities || []).find(
+        (s) => String(s?.activity_type_id) === String(activity?.id)
+      );
+      activitiesDefaults[activity.id] = saved?.selected ? "true" : "false";
+    });
+    defaultValues["activities"] = activitiesDefaults;
+
     defaultValues["german_proficiency"] = skills.german_proficiency_id || "";
     defaultValues["english_proficiency"] = skills.english_proficiency_id
       ? [skills.english_proficiency_id]
       : [""];
 
     return defaultValues;
-  }, [skills, uniId]);
+  }, [skills, uniId, uniCountryId]);
 
   const methods = useForm({
     defaultValues,
@@ -202,15 +253,6 @@ const ApplicationPage1 = ({ userId }) => {
       return null;
     }
 
-    const isEmpty = (value) => {
-      if (value == null) return true;
-      if (typeof value === "string") return value.trim() === "";
-      if (typeof value === "object") {
-        return Object.values(value).every((v) => isEmpty(v));
-      }
-      return false;
-    };
-
     const buildBaseStructure = () => ({
       id: skills.id || "",
       application_id: skills.application_id,
@@ -222,6 +264,17 @@ const ApplicationPage1 = ({ userId }) => {
     });
 
     const transformedData = buildBaseStructure();
+
+    if (Boolean(skills?.activities)) {
+      const activitiesMap = formData.activities || {};
+      transformedData.saved_activities = (skills.activities_list || [])
+        .filter(Boolean)
+        .map((a) => ({
+          activity_type_id: a.id,
+          selected: String(activitiesMap?.[a.id] ?? "false") === "true",
+        }));
+      transformedData.activities_other = formData.activities_other || "";
+    }
 
     // Process module requirements
     skills.requirements?.forEach((requirement, index) => {
@@ -236,6 +289,7 @@ const ApplicationPage1 = ({ userId }) => {
             creator_id: userId,
             credits: toNumberStrict(module.credits),
             university_id: module.university_name,
+            country_id: module.country_id,
             requirement_id: requirement.id,
             requirement_accepted:
               formData[`requirement_${index}_accepted`] === "true",
@@ -303,7 +357,7 @@ const ApplicationPage1 = ({ userId }) => {
     },
   });
 
-  const Page2Data = async (formData, showPopup = false) => {
+  const saveSkills = async (formData) => {
     try {
       const transformedData = transformFormDataForBackend(formData);
 
@@ -434,7 +488,7 @@ const ApplicationPage1 = ({ userId }) => {
     console.log(formData);
 
     console.log("Form Data sending to backend:", formData);
-    const saveSuccessful = await Page2Data(formData);
+    const saveSuccessful = await saveSkills(formData);
     if (saveSuccessful) {
       const creditParagraphs = buildCreditSummaries(formData);
       const newBody = [
@@ -482,7 +536,7 @@ const ApplicationPage1 = ({ userId }) => {
     navigate("/user/course/App_page2");
   };
 
-  const headerText = `${t("COURSE_HEADER")} ${translatedCourseName}`;
+  const headerText = `${t("APPLICATION_HEADER")} ${translatedCourseName}`;
   const isFormReady = skills && Object.keys(defaultValues).length > 0;
   if (isLoading || !mappedUniOptions?.length || !isFormReady) {
     return (
@@ -519,7 +573,6 @@ const ApplicationPage1 = ({ userId }) => {
         headerText={headerText}
         backPath="/user/course"
         homeButton={true}
-        hideLogout={false}
       ></HeaderPage>
 
       {/* Provide form methods via context */}
@@ -527,9 +580,23 @@ const ApplicationPage1 = ({ userId }) => {
         <form onSubmit={handleSubmit(onSubmit, onError)}>
           <div className="module-container">
             <div className="component-container">
-              <b style={{ marginTop: "20px", fontSize: "25px" }}>
+               
+              <p style={{ fontSize: "35px", fontWeight: "bold", marginBottom: "20px" }}>
                 {t("SKILLS_HEADER")}
-              </b>
+              </p>
+              {Boolean(
+                skills?.[`skills_text_${i18n.language}`] || skills?.skills_text_de
+              ) && (
+                <p
+                  style={{ margin: "30px 0px 30px 0px", fontSize: "22px" }}
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      skills?.[`skills_text_${i18n.language}`] ||
+                      skills?.skills_text_de ||
+                      "",
+                  }}
+                ></p>
+              )}
               <div className="subtle-line"></div>
 
               {/* Iterate over requirements */}
@@ -543,7 +610,6 @@ const ApplicationPage1 = ({ userId }) => {
                   />
                   <AddModules
                     name={`requirement_${reqIndex}_modules`}
-                    Page2Data={Page2Data}
                   />
                 </React.Fragment>
               ))}
@@ -577,6 +643,10 @@ const ApplicationPage1 = ({ userId }) => {
                     />
                   )}
                 </>
+              )}
+
+              {Boolean(skills?.activities) && (
+                <AddActivities activitiesList={skills.activities_list || []} />
               )}
 
               <div className="center-button">

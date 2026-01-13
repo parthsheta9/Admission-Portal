@@ -72,11 +72,6 @@ const CreateModuleRequirements = ({
           <option value="true">{t("YES")}</option>
           <option value="false">{t("NO")}</option>
         </select>
-        {errors?.[requirementField] && (
-          <p style={{ color: "#a94442" }} role="alert">
-            {errors[requirementField].message}
-          </p>
-        )}
       </div>
 
       {/* Part requirement */}
@@ -100,7 +95,7 @@ const CreateModuleRequirements = ({
             })}
             style={{
               backgroundColor: errors?.[partField] ? "#F8E4E4" : "white",
-              border: errors?.[requirementField]
+              border: errors?.[partField]
                 ? "3px solid #a94442"
                 : "2.5px solid #696969",
             }}
@@ -112,12 +107,6 @@ const CreateModuleRequirements = ({
             <option value="true">{t("YES")}</option>
             <option value="false">{t("NO")}</option>
           </select>
-
-          {errors?.[partField] && (
-            <p style={{ color: "#a94442" }} role="alert">
-              {errors[partField].message}
-            </p>
-          )}
         </div>
       )}
 
@@ -142,7 +131,7 @@ const CreateModuleRequirements = ({
             })}
             style={{
               backgroundColor: errors?.[subPartField] ? "#F8E4E4" : "white",
-              border: errors?.[requirementField]
+              border: errors?.[subPartField]
                 ? "3px solid #a94442"
                 : "2.5px solid #696969",
             }}
@@ -154,11 +143,6 @@ const CreateModuleRequirements = ({
             <option value="true">{t("YES")}</option>
             <option value="false">{t("NO")}</option>
           </select>
-          {errors?.[subPartField] && (
-            <p style={{ color: "#a94442" }} role="alert">
-              {errors[subPartField].message}
-            </p>
-          )}
         </div>
       )}
 

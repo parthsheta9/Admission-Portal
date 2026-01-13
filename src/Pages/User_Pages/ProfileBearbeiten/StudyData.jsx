@@ -11,6 +11,7 @@ const StudyData = ({ index }) => {
     control,
     formState: { errors },
     setValue,
+    clearErrors,
   } = useFormContext();
   const { t } = useTranslation();
 
@@ -29,9 +30,7 @@ const StudyData = ({ index }) => {
     (uni) => String(uni.id) === String(selectedUniId)
   );
 
-  const isGoettingen =
-    selectedUni?.name === "Georg-August-Universität Göttingen" ||
-    selectedUni?.uni_name === "Georg-August-Universität Göttingen";
+  const isHomeUniversity = selectedUni?.is_home === true;
 
   return (
     <div className="centerAll">
@@ -69,6 +68,8 @@ const StudyData = ({ index }) => {
               id={`study_degrees.${index}.maximum_credits`}
               {...register(`study_degrees.${index}.maximum_credits`, {
                 required: !isECTS ? t("REQUIRED_FIELD") : false,
+                onChange: () =>
+                  clearErrors(`study_degrees.${index}.maximum_credits`),
               })}
               placeholder={t("MAXIMUM_CREDITS")}
               style={{ width: "100%", height: "50px" }}
@@ -95,12 +96,17 @@ const StudyData = ({ index }) => {
               required: t("REQUIRED_FIELD"),
               onChange: (e) => {
                 const val = e.target.value;
+                clearErrors(`study_degrees.${index}.finished_degree`);
                 if (val === "Yes") {
                   setValue(`study_degrees.${index}.credits`, null);
                   setValue(`study_degrees.${index}.credits_non_ects`, null);
-                  setValue(`study_degrees.${index}.finished_thesis`, "");
+                  setValue(`study_degrees.${index}.finished_thesis`, "Yes");
+                  clearErrors(`study_degrees.${index}.credits`);
+                  clearErrors(`study_degrees.${index}.credits_non_ects`);
+                  clearErrors(`study_degrees.${index}.finished_thesis`);
                 } else if (val === "No") {
-                  setValue(`study_degrees.${index}.finished_certificate`, "");
+                  setValue(`study_degrees.${index}.finished_certificate`, "No");
+                  clearErrors(`study_degrees.${index}.finished_certificate`);
                 }
               },
             })}
@@ -134,6 +140,8 @@ const StudyData = ({ index }) => {
                   studyDegree?.finished_degree === "Yes"
                     ? t("REQUIRED_FIELD")
                     : false,
+                onChange: () =>
+                  clearErrors(`study_degrees.${index}.finished_certificate`),
               })}
             >
               <option value="">{t("PLEASE_SELECT")}</option>
@@ -169,6 +177,8 @@ const StudyData = ({ index }) => {
                     studyDegree?.finished_degree === "No"
                       ? t("REQUIRED_FIELD")
                       : false,
+                  onChange: () =>
+                    clearErrors(`study_degrees.${index}.finished_thesis`),
                 })}
               >
                 <option value="">{t("PLEASE_SELECT")}</option>
@@ -215,6 +225,12 @@ const StudyData = ({ index }) => {
                       studyDegree?.finished_degree === "No"
                         ? t("REQUIRED_FIELD")
                         : false,
+                    onChange: () =>
+                      clearErrors(
+                        `study_degrees.${index}.${
+                          isECTS ? "credits" : "credits_non_ects"
+                        }`
+                      ),
                   }
                 )}
                 placeholder={isECTS ? "ECTS Credits" : "Credits"}
@@ -224,7 +240,7 @@ const StudyData = ({ index }) => {
           </div>
         )}
 
-        {isGoettingen && (
+        {isHomeUniversity && (
           <div className="form-group">
             <label htmlFor={`study_degrees.${index}.credits_other_university`}>
               {t("CREDITS_OTHER_UNIVERSITY")}{" "}
@@ -238,7 +254,9 @@ const StudyData = ({ index }) => {
               }
               id={`study_degrees.${index}.credits_other_university`}
               {...register(`study_degrees.${index}.credits_other_university`, {
-                required: isGoettingen ? t("REQUIRED_FIELD") : false,
+                required: isHomeUniversity ? t("REQUIRED_FIELD") : false,
+                onChange: () =>
+                  clearErrors(`study_degrees.${index}.credits_other_university`),
               })}
             >
               <option value="">{t("PLEASE_SELECT")}</option>
