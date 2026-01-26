@@ -21,6 +21,10 @@ const BEWERBUNGSVERWALTUNG = () => {
   const { user } = useAuth();
   const rowsPerPage = 10;
 
+  const [statusFilter, setStatusFilter] = useState("");
+  const [decisionFilter, setDecisionFilter] = useState("");
+  const [internalFilter, setInternalFilter] = useState("");
+
   const [showDropdown, setShowDropdown] = useState(false);
   const [row, setRow] = useState([]);
 
@@ -33,7 +37,7 @@ const BEWERBUNGSVERWALTUNG = () => {
     { field: "missing_credits", label: "Fehlende Credits" },
     { field: "current_decision", label: "Vorläufige Entscheidung" },
     { field: "nationality", label: "Staatsangehörigkeit" },
-    { field: "internal", label: "Internal" },
+    { field: "internal", label: "Intern" },
     { field: "last_edited", label: "Zuletzt Bearbeitet" },
     { field: "actions", label: "Aktionen" },
   ];
@@ -74,7 +78,7 @@ const BEWERBUNGSVERWALTUNG = () => {
     },
   });
 
-  const { data: applications, refetch: refetchApplications } = useQuery({
+  const { data: applications } = useQuery({
     queryKey: ["applications", selectedProgram, selectedSemester],
     queryFn: () => getApplications(selectedProgram, selectedSemester),
     enabled: Boolean(selectedProgram && selectedSemester),
@@ -101,6 +105,12 @@ const BEWERBUNGSVERWALTUNG = () => {
         application_number: r.application_number,
         firstname: r.firstname,
         lastname: r.lastname,
+        _status_value: r.status ?? "",
+        _decision_value:
+          typeof r.final_decision === "string"
+            ? r.final_decision
+            : r.final_decision?.type ?? "",
+        _internal_value: Boolean(r.internal),
         status: (
           <StatusBadge
             status={r.status}
@@ -135,12 +145,25 @@ const BEWERBUNGSVERWALTUNG = () => {
     );
   }, [applications]);
 
-  const handleChooseClick = () => {
-    if (selectedProgram && selectedSemester) {
-      setPage(0);
-      refetchApplications();
-    }
-  };
+  const statusOptions = useMemo(() => {
+    const values = new Set(
+      row
+        .map((r) => r._status_value)
+        .filter((v) => v !== null && v !== undefined && String(v).trim() !== "")
+        .map((v) => String(v))
+    );
+    return Array.from(values).sort((a, b) => a.localeCompare(b, "de"));
+  }, [row]);
+
+  const decisionOptions = useMemo(() => {
+    const values = new Set(
+      row
+        .map((r) => r._decision_value)
+        .filter((v) => v !== null && v !== undefined && String(v).trim() !== "")
+        .map((v) => String(v))
+    );
+    return Array.from(values).sort((a, b) => a.localeCompare(b, "de"));
+  }, [row]);
 
   const renderEditingButtons = (application_id) => (
     <div
@@ -221,13 +244,32 @@ const BEWERBUNGSVERWALTUNG = () => {
   // filter rows by search (app number, first, last, nationality)
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return row;
-    return row.filter((r) =>
-      [r.application_number, r.firstname, r.lastname, r.nationality]
-        .map((v) => String(v || "").toLowerCase())
-        .some((v) => v.includes(q))
-    );
-  }, [row, search]);
+    const statusQ = String(statusFilter || "").trim().toLowerCase();
+    const decisionQ = String(decisionFilter || "").trim().toLowerCase();
+    const internalQ = String(internalFilter || "").trim().toLowerCase();
+
+    return row
+      .filter((r) => {
+        if (statusQ && String(r._status_value || "").toLowerCase() !== statusQ) {
+          return false;
+        }
+        if (
+          decisionQ &&
+          String(r._decision_value || "").toLowerCase() !== decisionQ
+        ) {
+          return false;
+        }
+        if (internalQ === "internal" && !r._internal_value) return false;
+        if (internalQ === "external" && r._internal_value) return false;
+        return true;
+      })
+      .filter((r) => {
+        if (!q) return true;
+        return [r.application_number, r.firstname, r.lastname, r.nationality]
+          .map((v) => String(v || "").toLowerCase())
+          .some((v) => v.includes(q));
+      });
+  }, [row, search, statusFilter, decisionFilter, internalFilter]);
 
   // pagination on filtered rows
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / rowsPerPage));
@@ -263,19 +305,13 @@ const BEWERBUNGSVERWALTUNG = () => {
     <div>
       <Header
         headerDescription="Filter auswählen"
-        buttons={[
-          {
-            text: "Auswählen",
-            onClick: handleChooseClick,
-            type: "button",
-            bgColor: "#5Bc0DE",
-            style: { width: "150px", height: "60px" },
-          },
-        ]}
       >
         <select
           className="dynamic-input-element"
-          onChange={(e) => setSelectedProgram(e.target.value)}
+          onChange={(e) => {
+            setSelectedProgram(e.target.value);
+            setPage(0);
+          }}
           style={{ width: "100%", minWidth: "500px", height: "60px" }}
           value={selectedProgram}
         >
@@ -288,7 +324,10 @@ const BEWERBUNGSVERWALTUNG = () => {
         </select>
         <select
           className="dynamic-input-element"
-          onChange={(e) => setSelectedSemester(e.target.value)}
+          onChange={(e) => {
+            setSelectedSemester(e.target.value);
+            setPage(0);
+          }}
           style={{ width: "100%", minWidth: "400px", height: "60px" }}
           value={selectedSemester}
         >
@@ -319,41 +358,106 @@ const BEWERBUNGSVERWALTUNG = () => {
               style={{
                 display: "flex",
                 justifyContent: "center",
+                alignItems: "center",
+                gap: "10px",
+                flexWrap: "wrap",
                 marginTop: "20px",
               }}
             >
-              <input
-                value={search}
+              <div style={{ display: "flex", alignItems: "center", gap: "0px" }}>
+                <input
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(0);
+                  }}
+                  className="dynamic-input-element"
+                  style={{ width: "250px", height: "50px" }}
+                  placeholder="Suche..."
+                />
+              </div>
+              <select
+                className="dynamic-input-element"
+                value={statusFilter}
                 onChange={(e) => {
-                  setSearch(e.target.value);
+                  setStatusFilter(e.target.value);
                   setPage(0);
                 }}
-                className="dynamic-input-element"
-                style={{ width: "250px", height: "30px" }}
-                placeholder="Search..."
-              />
-              <button
-                className="course-manage-btn course-manage-btn-primary"
-                title="Suchen"
-                style={{ height: "50px" }}
+                style={{ width: "250px", height: "50px" }}
               >
-                <i className="fas fa-search fa-lg"></i>
-              </button>
-              <div>
+                <option value="">Status: Alle</option>
+                {statusOptions.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="dynamic-input-element"
+                value={decisionFilter}
+                onChange={(e) => {
+                  setDecisionFilter(e.target.value);
+                  setPage(0);
+                }}
+                style={{ width: "320px", height: "50px" }}
+              >
+                <option value="">Vorläufige Entscheidung: Alle</option>
+                {decisionOptions.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="dynamic-input-element"
+                value={internalFilter}
+                onChange={(e) => {
+                  setInternalFilter(e.target.value);
+                  setPage(0);
+                }}
+                style={{ width: "200px", height: "50px" }}
+              >
+                <option value="">Intern: Alle</option>
+                <option value="internal">Intern</option>
+                <option value="external">Extern</option>
+              </select>
+              <div style={{ position: "relative", display: "inline-block" }}>
                 <button
-                  className="btn btn-secondary dropdown-toggle"
+                  className="btn btn-primary dropdown-toggle"
                   type="button"
                   onClick={() => setShowDropdown(!showDropdown)}
-                  style={{ width: "45px", borderColor: "grey", height: "50px" }}
+                  style={{ width: "50px", height: "50px" }}
                   title="Spalten wählen"
                 >
-                  <i className="fas fa-caret-down fa-lg"></i>
+                  <i className="fas fa-list fa-lg"></i>
                 </button>
                 {showDropdown && (
-                  <ul className="dropdown-menu" style={{ padding: "10px" }}>
+                  <ul
+                    className="dropdown-menu"
+                    style={{
+                      padding: "10px",
+                      position: "absolute",
+                      top: "100%",
+                      right: 0,
+                      left: "auto",
+                      zIndex: 1000,
+                      marginTop: "6px",
+                      minWidth: "300px",
+                      maxHeight: "400px",
+                      overflowY: "auto",
+                    }}
+                  >
                     {columns.map((col) => (
                       <li key={col.field} style={{ listStyle: "none" }}>
-                        <label>
+                        <label
+                          style={{
+                            whiteSpace: "nowrap",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            lineHeight: 1,
+                          }}
+                        >
                           <input
                             type="checkbox"
                             checked={!!visible[col.field]}

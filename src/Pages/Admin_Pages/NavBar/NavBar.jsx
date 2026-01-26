@@ -147,7 +147,6 @@ export const Navbar = () => {
         headerText={headerText}
         centerElements={centerElements}
         hideLanguageSwitch={true}
-        hideLogout={true}
       />
       <ToastContainer />
     </div>
