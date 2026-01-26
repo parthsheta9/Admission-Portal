@@ -13,6 +13,7 @@ const PersonalData = ({
   address_country_id,
   selectiveHeading,
   isLocked,
+  adminMode = false,
 }) => {
   const { t, i18n } = useTranslation();
 
@@ -30,7 +31,7 @@ const PersonalData = ({
     if (countryList?.length > 0) {
       if (country_of_birth_id) {
         const birthCountry = countryList.find(
-          (country) => country.id === country_of_birth_id
+          (country) => country.id === country_of_birth_id,
         );
         if (birthCountry) {
           setValue("country_of_birth_id", birthCountry.id);
@@ -39,7 +40,7 @@ const PersonalData = ({
 
       if (nationality_id) {
         const nationalityCountry = countryList.find(
-          (country) => country.id === nationality_id
+          (country) => country.id === nationality_id,
         );
         if (nationalityCountry) {
           setValue("nationality_id", nationalityCountry.id);
@@ -48,7 +49,7 @@ const PersonalData = ({
 
       if (address_country_id) {
         const addressCountry = countryList.find(
-          (country) => country.id === address_country_id
+          (country) => country.id === address_country_id,
         );
         if (addressCountry) {
           setValue("address_country_id", addressCountry.id);
@@ -81,10 +82,16 @@ const PersonalData = ({
               {t("PROFILE_INFO")}
             </p>
             {isLocked && (
-              <p style={{ margin: "10px 0px 30px 0px", fontSize: "22px", color: "red"}}>
-                  {t("PROFILE_INFO_LOCKED")}
+              <p
+                style={{
+                  margin: "10px 0px 30px 0px",
+                  fontSize: "22px",
+                  color: "red",
+                }}
+              >
+                {t("PROFILE_INFO_LOCKED")}
               </p>
-              )}
+            )}
           </div>
         )}
 
@@ -106,7 +113,9 @@ const PersonalData = ({
             id="lastname"
             placeholder={t("LASTNAME")}
             {...register("lastname", {
-              required: t("LASTNAME") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("LASTNAME") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("lastname"),
             })}
             readOnly={isReadOnly}
@@ -123,7 +132,9 @@ const PersonalData = ({
             id="firstname"
             placeholder={t("FIRSTNAME")}
             {...register("firstname", {
-              required: t("FIRSTNAME") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("FIRSTNAME") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("firstname"),
             })}
             readOnly={isReadOnly}
@@ -136,9 +147,12 @@ const PersonalData = ({
             className={`input ${errors.gender ? "invalid-input" : ""}`}
             id="gender"
             {...register("gender", {
-              required: t("GENDER") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("GENDER") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("gender"),
             })}
+            style={{ color: adminMode ? "black" : "" }}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -160,7 +174,9 @@ const PersonalData = ({
             id="birthdate"
             placeholder={t("BIRTHDATE")}
             {...register("birthdate", {
-              required: t("BIRTHDATE") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("BIRTHDATE") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("birthdate"),
             })}
             readOnly={isReadOnly}
@@ -175,9 +191,12 @@ const PersonalData = ({
             }`}
             id="country_of_birth_id"
             {...register("country_of_birth_id", {
-              required: t("BIRTHCOUNTRY") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("BIRTHCOUNTRY") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("country_of_birth_id"),
             })}
+            style={{ color: adminMode ? "black" : "" }}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -200,7 +219,9 @@ const PersonalData = ({
             type="text"
             id="city_of_birth"
             {...register("city_of_birth", {
-              required: t("BIRTHPLACE") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("BIRTHPLACE") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("city_of_birth"),
             })}
             placeholder={t("BIRTHPLACE")}
@@ -213,8 +234,11 @@ const PersonalData = ({
           <select
             className={`input ${errors.nationality_id ? "invalid-input" : ""}`}
             id="nationality_id"
+            style={{ color: adminMode ? "black" : "" }}
             {...register("nationality_id", {
-              required: t("CITIZENSHIP") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("CITIZENSHIP") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("nationality_id"),
             })}
             disabled={isReadOnly}
@@ -238,8 +262,9 @@ const PersonalData = ({
             id="address"
             placeholder={t("STREET_AND_HOUSENUMBER")}
             {...register("address", {
-              required:
-                t("STREET_AND_HOUSENUMBER") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("STREET_AND_HOUSENUMBER") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("address"),
             })}
             readOnly={isReadOnly}
@@ -263,9 +288,12 @@ const PersonalData = ({
             className={`input ${
               errors.address_country_id ? "invalid-input" : ""
             }`}
+            style={{ color: adminMode ? "black" : "" }}
             id="address_country_id"
             {...register("address_country_id", {
-              required: t("COUNTRY") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("COUNTRY") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("address_country_id"),
             })}
             disabled={isReadOnly}
@@ -291,7 +319,9 @@ const PersonalData = ({
             id="postal_code"
             placeholder={t("PINCODE")}
             {...register("postal_code", {
-              required: t("PINCODE") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("PINCODE") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("postal_code"),
             })}
             readOnly={isReadOnly}
@@ -305,7 +335,9 @@ const PersonalData = ({
             type="text"
             id="city"
             {...register("city", {
-              required: t("PLACE") + " " + t("IS_REQUIRED_ERROR"),
+              required: !adminMode
+                ? t("PLACE") + " " + t("IS_REQUIRED_ERROR")
+                : false,
               onChange: () => clearErrors("city"),
             })}
             placeholder={t("PLACE")}

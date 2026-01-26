@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useCountryData } from "../../../contexts/CountryData";
 import { useUniversityData } from "../../../contexts/UniversityData";
 
-const StudyData = ({ index }) => {
+const StudyData = ({ index, isReadOnly, adminMode = false }) => {
   const {
     register,
     control,
@@ -21,13 +21,13 @@ const StudyData = ({ index }) => {
 
   const universityCountryId = studyDegree?.university_country_id;
   const selectedCountry = countryList?.find(
-    (country) => String(country.id) === String(universityCountryId)
+    (country) => String(country.id) === String(universityCountryId),
   );
   const isECTS = selectedCountry?.ects_country ?? false;
 
   const selectedUniId = studyDegree?.university_id;
   const selectedUni = universityList?.find(
-    (uni) => String(uni.id) === String(selectedUniId)
+    (uni) => String(uni.id) === String(selectedUniId),
   );
 
   const isHomeUniversity = selectedUni?.is_home === true;
@@ -52,6 +52,7 @@ const StudyData = ({ index }) => {
             </label>
             <input
               type="number"
+              readOnly={isReadOnly}
               onKeyDown={(e) => {
                 if (["e", "E", "+", "-"].includes(e.key)) {
                   e.preventDefault();
@@ -67,12 +68,16 @@ const StudyData = ({ index }) => {
               }`}
               id={`study_degrees.${index}.maximum_credits`}
               {...register(`study_degrees.${index}.maximum_credits`, {
-                required: !isECTS ? t("REQUIRED_FIELD") : false,
+                required: !adminMode && !isECTS ? t("REQUIRED_FIELD") : false,
                 onChange: () =>
                   clearErrors(`study_degrees.${index}.maximum_credits`),
               })}
               placeholder={t("MAXIMUM_CREDITS")}
-              style={{ width: "100%", height: "50px" }}
+              style={{
+                width: "100%",
+                height: "50px",
+                color: adminMode ? "black" : "",
+              }}
             />
           </div>
         )}
@@ -86,6 +91,8 @@ const StudyData = ({ index }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
+            style={{ color: adminMode ? "black" : "" }}
+            disabled={isReadOnly}
             id={`study_degrees.${index}.finished_degree`}
             className={
               errors?.study_degrees?.[index]?.finished_degree
@@ -93,7 +100,7 @@ const StudyData = ({ index }) => {
                 : ""
             }
             {...register(`study_degrees.${index}.finished_degree`, {
-              required: t("REQUIRED_FIELD"),
+              required: adminMode ? false : t("REQUIRED_FIELD"),
               onChange: (e) => {
                 const val = e.target.value;
                 clearErrors(`study_degrees.${index}.finished_degree`);
@@ -129,6 +136,8 @@ const StudyData = ({ index }) => {
               <span style={{ color: "red", fontSize: "25px" }}>*</span>
             </label>
             <select
+              style={{ color: adminMode ? "black" : "" }}
+              disabled={isReadOnly}
               className={
                 errors?.study_degrees?.[index]?.finished_certificate
                   ? "invalid-input"
@@ -166,6 +175,8 @@ const StudyData = ({ index }) => {
                 <span style={{ color: "red", fontSize: "25px" }}>*</span>
               </label>
               <select
+                style={{ color: adminMode ? "black" : "" }}
+                disabled={isReadOnly}
                 className={
                   errors?.study_degrees?.[index]?.finished_thesis
                     ? "invalid-input"
@@ -209,6 +220,7 @@ const StudyData = ({ index }) => {
                     ? "invalid-input"
                     : ""
                 }
+                readOnly={isReadOnly}
                 type="number"
                 onKeyDown={(e) =>
                   ["e", "E", "+", "-"].includes(e.key) && e.preventDefault()
@@ -222,19 +234,23 @@ const StudyData = ({ index }) => {
                   }`,
                   {
                     required:
-                      studyDegree?.finished_degree === "No"
+                      !adminMode && studyDegree?.finished_degree === "No"
                         ? t("REQUIRED_FIELD")
                         : false,
                     onChange: () =>
                       clearErrors(
                         `study_degrees.${index}.${
                           isECTS ? "credits" : "credits_non_ects"
-                        }`
+                        }`,
                       ),
-                  }
+                  },
                 )}
                 placeholder={isECTS ? "ECTS Credits" : "Credits"}
-                style={{ width: "100%", height: "50px" }}
+                style={{
+                  width: "100%",
+                  height: "50px",
+                  color: adminMode ? "black" : "",
+                }}
               />
             </div>
           </div>
@@ -247,6 +263,8 @@ const StudyData = ({ index }) => {
               <span style={{ color: "red", fontSize: "25px" }}>*</span>
             </label>
             <select
+              style={{ color: adminMode ? "black" : "" }}
+              disabled={isReadOnly}
               className={
                 errors?.study_degrees?.[index]?.credits_other_university
                   ? "invalid-input"
@@ -256,7 +274,9 @@ const StudyData = ({ index }) => {
               {...register(`study_degrees.${index}.credits_other_university`, {
                 required: isHomeUniversity ? t("REQUIRED_FIELD") : false,
                 onChange: () =>
-                  clearErrors(`study_degrees.${index}.credits_other_university`),
+                  clearErrors(
+                    `study_degrees.${index}.credits_other_university`,
+                  ),
               })}
             >
               <option value="">{t("PLEASE_SELECT")}</option>

@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
-import { getRaking } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import { getRanking } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import StatusBadge from "./StatusBadge";
 import FinalDecisionBadge from "./FinalDecisionBadge";
 import { Link, useNavigate } from "react-router-dom";
 
 const RankingPage = () => {
   const [rankingRows, setRankingRows] = useState([]);
+  const [category, setCategory] = useState("direct");
   const rowsPerPage = 10;
   const [page, setPage] = useState(0);
   const navigate = useNavigate();
@@ -21,13 +22,14 @@ const RankingPage = () => {
     error,
   } = useQuery({
     queryKey: ["ranking", selectedProgram, selectedSemester],
-    queryFn: () => getRaking(selectedProgram, selectedSemester),
+    queryFn: () => getRanking(selectedProgram, selectedSemester),
     enabled: Boolean(selectedProgram && selectedSemester),
     keepPreviousData: true,
   });
 
   useEffect(() => {
-    const ranking = rankingData?.data;
+    const ranking = rankingData?.data?.[category];
+
     if (!Array.isArray(ranking) || ranking.length === 0) {
       setRankingRows([]);
       return;
@@ -35,7 +37,7 @@ const RankingPage = () => {
 
     setRankingRows(
       ranking.map((r) => ({
-        application_id: r.application_id,
+        id: r.id,
         application_number: r.application_number,
         firstname: r.firstname,
         lastname: r.lastname,
@@ -52,7 +54,7 @@ const RankingPage = () => {
         current_decision: (
           <FinalDecisionBadge
             decision={r.final_decision}
-            applicationId={r.application_id}
+            applicationId={r.id}
             size="lg"
             showIcon={true}
           />
@@ -68,10 +70,15 @@ const RankingPage = () => {
         last_edited: r.last_edited
           ? new Date(r.last_edited).toLocaleString("de-DE")
           : "—",
-        actions: renderEditingButtons(r.application_id),
-      }))
+        actions: renderEditingButtons(r.id),
+      })),
     );
-  }, [rankingData]);
+  }, [rankingData, category]);
+
+  const handleCategoryChange = (newCategory) => {
+    setCategory(newCategory);
+    setPage(0);
+  };
 
   const renderEditingButtons = (application_id) => (
     <div
@@ -95,18 +102,7 @@ const RankingPage = () => {
           <i className="fas fa-user fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link
-        to="/faculty/Bewerbungsverwaltung/work-related-data"
-        onClick={() => localStorage.setItem("application_id", application_id)}
-      >
-        <button
-          className="course-manage-btn icon-btn"
-          style={{ background: "#5Cb85C" }}
-          title="Arbeitbezogene Daten"
-        >
-          <i className="fas fa-briefcase fa-lg" style={{ color: "#fff" }}></i>
-        </button>
-      </Link>
+
       <Link
         to="/faculty/Bewerbungsverwaltung/module"
         onClick={() => localStorage.setItem("application_id", application_id)}
@@ -131,18 +127,7 @@ const RankingPage = () => {
           <i className="fas fa-folder-open fa-lg" style={{ color: "#fff" }}></i>
         </button>
       </Link>
-      <Link
-        to="/faculty/Bewerbungsverwaltung/langauge-proficiency-data"
-        onClick={() => localStorage.setItem("application_id", application_id)}
-      >
-        <button
-          className="course-manage-btn icon-btn"
-          style={{ background: "#337AB7" }}
-          title="Sprachnachweise"
-        >
-          <i className="fas fa-globe fa-lg" style={{ color: "#fff" }}></i>
-        </button>
-      </Link>
+
       <Link
         to="/faculty/Bewerbungsverwaltung/list-of-requirements"
         onClick={() => localStorage.setItem("application_id", application_id)}
@@ -163,7 +148,7 @@ const RankingPage = () => {
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / rowsPerPage));
   const paginatedRows = useMemo(
     () => filteredRows.slice(page * rowsPerPage, (page + 1) * rowsPerPage),
-    [filteredRows, page]
+    [filteredRows, page],
   );
 
   return (
@@ -185,6 +170,57 @@ const RankingPage = () => {
           }}
         >
           Züruck
+        </button>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          gap: "15px",
+          marginTop: "30px",
+        }}
+      >
+        <button
+          onClick={() => handleCategoryChange("direct")}
+          style={{
+            padding: "10px 30px",
+            fontSize: "18px",
+            cursor: "pointer",
+            backgroundColor: category === "direct" ? "#5Cb85C" : "#f0f0f0",
+            color: category === "direct" ? "#fff" : "#000",
+            border: "1px solid #ccc",
+            borderRadius: "5px",
+          }}
+        >
+          Direkt
+        </button>
+        <button
+          onClick={() => handleCategoryChange("interview")}
+          style={{
+            padding: "10px 30px",
+            fontSize: "18px",
+            cursor: "pointer",
+            backgroundColor: category === "interview" ? "#337AB7" : "#f0f0f0",
+            color: category === "interview" ? "#fff" : "#000",
+            border: "1px solid #ccc",
+            borderRadius: "5px",
+          }}
+        >
+          Interview
+        </button>
+        <button
+          onClick={() => handleCategoryChange("rejected")}
+          style={{
+            padding: "10px 30px",
+            fontSize: "18px",
+            cursor: "pointer",
+            backgroundColor: category === "rejected" ? "#d9534f" : "#f0f0f0",
+            color: category === "rejected" ? "#fff" : "#000",
+            border: "1px solid #ccc",
+            borderRadius: "5px",
+          }}
+        >
+          Abgelehnt
         </button>
       </div>
       <DynamicTable

@@ -37,7 +37,7 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
       ...formData,
       upload_time: formData.upload_time
         ? new Date(formData.upload_time).toISOString()
-        : null, // don’t crash if empty
+        : null,
     };
     onSave(updated);
   };
@@ -185,23 +185,24 @@ const UploadedDocuments = () => {
   const [columns, setColumns] = useState({
     document: true,
     upload_time: true,
+    file_name: true,
+    comment: true,
     decision: true,
-    edit: true,
-    preview: true,
+    actions: true,
   });
   const germanLabels = {
     document: "Dokument",
     upload_time: "Hochgeladen am",
+    file_name: "Datei",
+    comment: "Kommentar",
     decision: "Entscheidung",
-    edit: "Bearbeiten",
-    preview: "Vorschau",
+    actions: "Aktionen",
   };
 
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
   const [isRequiredTable, setIsRequiredTable] = useState(false);
 
-  // IMPORTANT: transform here so `uploadedDocs` is ALWAYS an array
   const {
     data: uploadedDocs = [],
     isLoading,
@@ -215,14 +216,14 @@ const UploadedDocuments = () => {
       Array.isArray(res)
         ? res
         : Array.isArray(res?.data)
-        ? res.data
-        : Array.isArray(res?.documents)
-        ? res.documents
-        : Array.isArray(res?.data?.documents)
-        ? res.data.documents
-        : Array.isArray(res?.data?.data)
-        ? res.data.data
-        : [], // final fallback
+          ? res.data
+          : Array.isArray(res?.documents)
+            ? res.documents
+            : Array.isArray(res?.data?.documents)
+              ? res.data.documents
+              : Array.isArray(res?.data?.data)
+                ? res.data.data
+                : [], // final fallback
   });
 
   const editMutation = useMutation({
@@ -231,6 +232,7 @@ const UploadedDocuments = () => {
 
   const toUiRow = (apiRow) => ({
     document: apiRow.title || "(ohne Titel)",
+    file_name: apiRow.file || "—",
     upload_time: apiRow.uploaded_at || apiRow.upload_time || null,
     id: apiRow.id,
     document_id: apiRow.document_id,
@@ -261,7 +263,6 @@ const UploadedDocuments = () => {
       comment: row.comment || "",
     };
 
-    // mark this row as "saving"
     setDecidingIds((prev) => {
       const next = new Set(prev);
       next.add(row.id);
@@ -275,21 +276,21 @@ const UploadedDocuments = () => {
       const list = Array.isArray(old)
         ? old
         : Array.isArray(old?.data)
-        ? old.data
-        : Array.isArray(old?.documents)
-        ? old.documents
-        : Array.isArray(old?.data?.documents)
-        ? old.data.documents
-        : Array.isArray(old?.data?.data)
-        ? old.data.data
-        : old;
+          ? old.data
+          : Array.isArray(old?.documents)
+            ? old.documents
+            : Array.isArray(old?.data?.documents)
+              ? old.data.documents
+              : Array.isArray(old?.data?.data)
+                ? old.data.data
+                : old;
 
       if (!Array.isArray(list)) return old;
-      // return same shape as old, just with the one row updated
+
       const updatedList = list.map((item) =>
-        item.id === row.id ? { ...item, accepted: !!acceptedValue } : item
+        item.id === row.id ? { ...item, accepted: !!acceptedValue } : item,
       );
-      // put it back into the same container shape
+
       if (Array.isArray(old)) return updatedList;
       if (old?.data?.documents)
         return { ...old, data: { ...old.data, documents: updatedList } };
@@ -306,7 +307,6 @@ const UploadedDocuments = () => {
       queryClient.invalidateQueries({ queryKey: qk, refetchType: "active" });
       showToastSuccess("Decision saved");
     } catch (err) {
-      // rollback
       queryClient.setQueryData(["adminUploadedDocs", application_id], prevData);
       console.error("handleDecision error:", err);
       showToastError(err?.message || "Failed to save decision");
@@ -360,7 +360,6 @@ const UploadedDocuments = () => {
         row.file_url || (row.file ? `${BASE_MEDIA_URL}/${row.file}` : null);
       if (!fileUrl) throw new Error("No file available for preview");
 
-      // Open the document in a new browser window
       window.open(fileUrl, "_blank");
     } catch (err) {
       console.error("handlePreviewClick error:", err);
@@ -370,55 +369,74 @@ const UploadedDocuments = () => {
   const uploadedDocsRows = useMemo(() => {
     if (!uploadedDocs.length) return [];
     console.log(uploadedDocs);
+    uploadedDocs.map((doc) => {
+      console.log(doc);
+    });
     return uploadedDocs
       .map(toUiRow)
       .filter((r) =>
-        (r.document || "").toLowerCase().includes(search.toLowerCase())
+        (r.document || "").toLowerCase().includes(search.toLowerCase()),
       )
       .map((row) => ({
         document: row.document,
-        comment: row.comment,
+        file_name: (
+          <span
+            style={{ fontSize: "16px", color: "#666", wordBreak: "break-all" }}
+          >
+            {row.file_name}
+          </span>
+        ),
+        comment: (
+          <div style={{ maxWidth: "250px", fontSize: "16px", color: "#555" }}>
+            {row.comment || "—"}
+          </div>
+        ),
         existing: row.existing,
         upload_time: row.upload_time
           ? new Date(row.upload_time).toLocaleString()
           : "-",
         decision: (
-          <ButtonGroup
-            type="decision"
-            document={row.document}
-            accepted={row.accepted}
-            onDecide={(val) => handleDecision(row, val)}
-            loading={decidingIds.has(row.id)}
+          <input
+            type="checkbox"
+            checked={!!row.accepted}
             disabled={decidingIds.has(row.id)}
+            style={{ width: "22px", height: "22px", cursor: "pointer" }}
+            onChange={() => handleDecision(row, !row.accepted)}
           />
         ),
-        edit: (
-          <button
-            onClick={() => handleEditClick(row, false)}
-            className="course-manage-btn btn-warning"
-            style={{
-              backgroundColor: "#337AB7",
-              border: "none",
-              color: "#fff",
-            }}
-            title="Edit"
+
+        actions: (
+          <div
+            style={{ display: "flex", gap: "10px", justifyContent: "center" }}
           >
-            <i className="fas fa-pencil-alt fa-lg" />
-          </button>
-        ),
-        preview: (
-          <button
-            onClick={() => handlePreviewClick(row)} // This now opens in a new tab
-            className="course-manage-btn btn-info"
-            style={{
-              backgroundColor: "#5bc0de",
-              border: "none",
-              color: "#fff",
-            }}
-            title="Preview"
-          >
-            <i className="fas fa-eye fa-lg" />
-          </button>
+            <button
+              onClick={() => handleEditClick(row, false)}
+              className="course-manage-btn"
+              style={{
+                backgroundColor: "#337AB7",
+                border: "none",
+                color: "#fff",
+              }}
+              title="Bearbeiten"
+            >
+              <i className="fas fa-pencil-alt fa-lg" />
+            </button>
+
+            {!row.existing && (
+              <button
+                onClick={() => handlePreviewClick(row)}
+                className="course-manage-btn"
+                style={{
+                  backgroundColor: "#5bc0de",
+                  border: "none",
+                  color: "#fff",
+                }}
+                title="Vorschau"
+              >
+                <i className="fas fa-eye fa-lg" />
+              </button>
+            )}
+          </div>
         ),
       }));
   }, [uploadedDocs, search, decidingIds]);
@@ -428,9 +446,7 @@ const UploadedDocuments = () => {
       .filter((r) => r.document.toLowerCase().includes(search.toLowerCase()))
       .map(
         (row) =>
-          [
-            row, // this helper is only for the static second table
-          ] && {
+          [row] && {
             document: row.document,
             upload_time: new Date(row.upload_time).toLocaleString(),
             decision: (
@@ -462,13 +478,8 @@ const UploadedDocuments = () => {
                 <i className="fas fa-eye fa-lg" />
               </button>
             ),
-          }
+          },
       );
-
-  const toggleColumn = (key, required = false) => {
-    if (required) setColumns((prev) => ({ ...prev, [key]: !prev[key] }));
-    else setColumns((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
 
   if (isLoading)
     return (
@@ -497,7 +508,7 @@ const UploadedDocuments = () => {
           },
         ]}
       ></Header>
-      {/* Pending Review */}
+
       <div style={{ maxWidth: "1250px", margin: "0 auto" }}>
         <h2
           style={{
@@ -518,7 +529,7 @@ const UploadedDocuments = () => {
               field,
             }))}
           rows={uploadedDocsRows}
-          tableWidth="1500px"
+          tableWidth="1800px"
           page={page}
           sortable
         />

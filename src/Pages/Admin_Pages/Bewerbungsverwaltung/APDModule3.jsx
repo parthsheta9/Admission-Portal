@@ -1,11 +1,13 @@
 import React from "react";
 import { useFormContext } from "react-hook-form";
 import { useCountryData } from "../../../contexts/CountryData";
+import { useTranslation } from "react-i18next";
 
 const APDModule3 = () => {
   const { register } = useFormContext();
   const { mappedCountryOptions, countryList, isLoading, isError } =
     useCountryData();
+  const { t } = useTranslation();
   return (
     <>
       <select
@@ -31,9 +33,16 @@ const APDModule3 = () => {
         id="degreeType"
         {...register("qualification_type_admin")}
       >
-        <option value="General University Entrance Qualification">
-          General University Entrance Qualification
+        <option value="" disabled hidden>
+          {t("PLEASE_SELECT")}
         </option>
+
+        <option value="General University Entrance Qualification">
+          {t("GENERAL_UNI")}
+        </option>
+        <option value="2"> {t("SUBJECT_RELATED_UNI")}</option>
+        <option value="3"> {t("UNI_OF_APPLIED")}</option>
+        <option value="4"> {t("OTHER")}</option>
       </select>
       <input
         className="admin-input-userdata"

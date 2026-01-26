@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   getProgramAndSemester,
   getApplications,
-  getRaking,
+  getRanking,
 } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { useAuth } from "../../../contexts/AuthContext";
 import StatusBadge from "./StatusBadge";
@@ -40,7 +40,7 @@ const BEWERBUNGSVERWALTUNG = () => {
 
   // visibility toggle state for dropdown
   const [visible, setVisible] = useState(() =>
-    Object.fromEntries(columns.map((c) => [c.field, true]))
+    Object.fromEntries(columns.map((c) => [c.field, true])),
   );
 
   const faculty = "wiwi";
@@ -49,10 +49,10 @@ const BEWERBUNGSVERWALTUNG = () => {
   const SEMESTER_KEY = "admin.selectedSemester.wiwi";
 
   const [selectedProgram, setSelectedProgram] = useState(
-    () => localStorage.getItem(PROGRAM_KEY) || ""
+    () => localStorage.getItem(PROGRAM_KEY) || "",
   );
   const [selectedSemester, setSelectedSemester] = useState(
-    () => localStorage.getItem(SEMESTER_KEY) || ""
+    () => localStorage.getItem(SEMESTER_KEY) || "",
   );
 
   // Persist both to localStorage with ONE effect
@@ -83,13 +83,14 @@ const BEWERBUNGSVERWALTUNG = () => {
 
   const { data: ranking } = useQuery({
     queryKey: ["ranking", selectedProgram, selectedSemester],
-    queryFn: () => getRaking(selectedProgram, selectedSemester),
+    queryFn: () => getRanking(selectedProgram, selectedSemester),
     enabled: Boolean(selectedProgram && selectedSemester),
     keepPreviousData: true,
   });
   console.log(ranking);
   useEffect(() => {
     const apps = applications?.data;
+    console.log(apps, "applications");
     if (!Array.isArray(apps) || apps.length === 0) {
       setRow([]);
       return;
@@ -131,7 +132,7 @@ const BEWERBUNGSVERWALTUNG = () => {
           ? new Date(r.last_edited).toLocaleString("de-DE")
           : "—",
         actions: renderEditingButtons(r.id),
-      }))
+      })),
     );
   }, [applications]);
 
@@ -225,7 +226,7 @@ const BEWERBUNGSVERWALTUNG = () => {
     return row.filter((r) =>
       [r.application_number, r.firstname, r.lastname, r.nationality]
         .map((v) => String(v || "").toLowerCase())
-        .some((v) => v.includes(q))
+        .some((v) => v.includes(q)),
     );
   }, [row, search]);
 
@@ -233,12 +234,12 @@ const BEWERBUNGSVERWALTUNG = () => {
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / rowsPerPage));
   const paginatedRows = useMemo(
     () => filteredRows.slice(page * rowsPerPage, (page + 1) * rowsPerPage),
-    [filteredRows, page]
+    [filteredRows, page],
   );
 
   const visibleColumns = useMemo(
     () => columns.filter((c) => visible[c.field]),
-    [columns, visible]
+    [columns, visible],
   );
 
   const toggleColumn = (field) =>

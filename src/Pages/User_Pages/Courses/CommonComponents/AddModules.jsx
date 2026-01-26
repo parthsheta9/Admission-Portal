@@ -32,7 +32,7 @@ const AddModules = ({ name }) => {
           ?.country_id || ""
       );
     },
-    [mappedUniOptions]
+    [mappedUniOptions],
   );
 
   const getFieldError = (index, fieldName) => {
@@ -48,15 +48,13 @@ const AddModules = ({ name }) => {
           const resolved = getUniversityName(val);
           namesMapping[index] = resolved || val;
 
-          const currentCountry = getValues(
-            `${name}.${index}.country_id`
-          );
+          const currentCountry = getValues(`${name}.${index}.country_id`);
           if (!currentCountry) {
             const inferredCountryId = inferCountryIdFromUniId(val);
             if (inferredCountryId) {
               setValue(
                 `${name}.${index}.country_id`,
-                String(inferredCountryId)
+                String(inferredCountryId),
               );
             }
           }
@@ -107,24 +105,22 @@ const AddModules = ({ name }) => {
   const handleUniversityInputChange = (index, value) => {
     setUniversityNames((prev) => ({ ...prev, [index]: value }));
 
-    const selectedCountryId = getValues(
-      `${name}.${index}.country_id`
-    );
+    const selectedCountryId = getValues(`${name}.${index}.country_id`);
 
     const countryFilteredUnis = selectedCountryId
       ? mappedUniOptions?.filter(
-          (u) => String(u.country_id) === String(selectedCountryId)
+          (u) => String(u.country_id) === String(selectedCountryId),
         ) || []
       : [];
 
     const foundUni = countryFilteredUnis.find(
-      (u) => (u.uni_name || "").toLowerCase() === value.trim().toLowerCase()
+      (u) => (u.uni_name || "").toLowerCase() === value.trim().toLowerCase(),
     );
 
     setValue(
       `${name}.${index}.university_name`,
       foundUni ? foundUni.id : value,
-      { shouldValidate: true, shouldDirty: true }
+      { shouldValidate: true, shouldDirty: true },
     );
 
     setShowSuggestions((prev) => ({
@@ -201,7 +197,8 @@ const AddModules = ({ name }) => {
         const filteredUnis =
           mappedUniOptions?.filter((uni) => {
             if (!selectedCountryId) return false;
-            if (String(uni.country_id) !== String(selectedCountryId)) return false;
+            if (String(uni.country_id) !== String(selectedCountryId))
+              return false;
             if (!currentDisplayValue) return false;
             return (uni.uni_name || "")
               .toLowerCase()
@@ -230,9 +227,7 @@ const AddModules = ({ name }) => {
             <div style={{ marginRight: "20px" }}>
               <select
                 className={`dynamic-input-element ${
-                  getFieldError(index, "country_id")
-                    ? "invalid-input"
-                    : ""
+                  getFieldError(index, "country_id") ? "invalid-input" : ""
                 }`}
                 {...countryRegister}
                 onChange={(e) => {
@@ -273,7 +268,7 @@ const AddModules = ({ name }) => {
                         ...prev,
                         [index]: false,
                       })),
-                    200
+                    200,
                   );
                 }}
               />
@@ -301,8 +296,9 @@ const AddModules = ({ name }) => {
             </div>
 
             {/* Credits Field */}
-            <div style={{ marginRight: "20px" }}>
+            <div>
               <input
+                style={{ minWidth: "200px" }}
                 type="number"
                 onKeyDown={(e) =>
                   ["e", "E", "+", "-"].includes(e.key) && e.preventDefault()
@@ -326,7 +322,12 @@ const AddModules = ({ name }) => {
                 <button
                   type="button"
                   className="dynamic-input-element delete-btn"
-                  style={{ cursor: "pointer", height: "90%", marginTop: "2px" }}
+                  style={{
+                    cursor: "pointer",
+                    height: "90%",
+                    marginLeft: "80px",
+                    marginTop: "2px",
+                  }}
                   onClick={() => {
                     remove(index);
                     const updatedNames = { ...universityNames };

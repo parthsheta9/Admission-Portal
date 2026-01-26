@@ -108,6 +108,7 @@ select.dynamic-input-element {
   border-color: #d43f3a;
   color: white;
   font-size: 22px;
+  
 }
 .delete-btn:hover {
   background-color: #d43f3a;
@@ -132,7 +133,8 @@ select.dynamic-input-element {
   margin-bottom: 10px;
   font-weight: bold;
   text-align: center;
-  margin-right: 150px;
+  margin-right: 80px;
+  gap: 40px;
 }
 
 .dynamic-input > * {
@@ -148,7 +150,9 @@ select.dynamic-input-element {
 }
 
 .bold-icon {
-  text-shadow: 0 0 1px black, 0 0 1px black;
+  text-shadow:
+    0 0 1px black,
+    0 0 1px black;
 }
 
 input {

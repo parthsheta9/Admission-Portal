@@ -6,6 +6,8 @@ const BASE_URL = "https://masterbewerberportal.wiwi.uni-goettingen.de/api";
 export const getUniversityData = async () => {
   try {
     const { data } = await axios.get(`${BASE_URL}/get_universities`);
+    console.log("Unidata", `${BASE_URL}/get_universities`);
+    console.log(data, "Unidata");
     return data;
   } catch (error) {
     console.error("Error fetching university data:", error);
@@ -28,7 +30,7 @@ export const getCountryData = async () => {
 //English Proficiency
 export const getEnglishProficiency = async (
   application_form_id,
-  double_degree_id
+  double_degree_id,
 ) => {
   try {
     // If double_degree_id is provided, include it in the URL
@@ -48,7 +50,7 @@ export const getEnglishProficiency = async (
 export const getGermanProficiency = async (application_form_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_language_proficiencies/german/${application_form_id}`
+      `${BASE_URL}/get_language_proficiencies/german/${application_form_id}`,
     );
 
     return data;
