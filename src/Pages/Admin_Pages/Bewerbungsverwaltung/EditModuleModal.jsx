@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useUniversityData } from "../../../contexts/UniversityData";
 
@@ -10,9 +10,11 @@ const EditModuleModal = ({
   moduleTitle,
   availableSubjects,
   isLastItem,
+  showPart1,
+  showPart2,
 }) => {
   const { register, handleSubmit, reset } = useForm();
-
+  const [saveMode, setSaveMode] = useState("continue");
   const { mappedUniOptions, isLoading: uniLoading } = useUniversityData();
 
   useEffect(() => {
@@ -22,7 +24,7 @@ const EditModuleModal = ({
   }, [initialData, reset]);
 
   const onSubmit = (data) => {
-    onSave(data);
+    onSave(data, saveMode);
   };
 
   if (!isOpen) return null;
@@ -92,45 +94,49 @@ const EditModuleModal = ({
                 gap: "15px",
               }}
             >
-              <div
-                style={{
-                  margin: "15px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "15px",
-                }}
-              >
-                <label
+              {showPart1 && (
+                <div
                   style={{
+                    margin: "15px",
                     display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
+                    flexDirection: "column",
+                    gap: "15px",
                   }}
                 >
-                  <input type="checkbox" {...register("Part")} />
-                  <span>Teilbereich 1</span>
-                </label>
-              </div>
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
+                    <input type="checkbox" {...register("Part")} />
+                    <span>Teilbereich 1</span>
+                  </label>
+                </div>
+              )}
 
-              <div
-                style={{
-                  margin: "15px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "15px",
-                }}
-              >
-                <label
+              {showPart2 && (
+                <div
                   style={{
+                    margin: "15px",
                     display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
+                    flexDirection: "column",
+                    gap: "15px",
                   }}
                 >
-                  <input type="checkbox" {...register("SubPart")} />
-                  <span>Teilbereich 2</span>
-                </label>
-              </div>
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
+                    <input type="checkbox" {...register("SubPart")} />
+                    <span>Teilbereich 2</span>
+                  </label>
+                </div>
+              )}
             </div>
 
             {isAuflage ? (
@@ -211,9 +217,9 @@ const EditModuleModal = ({
                 {...register("Niveau")}
               >
                 <option value="">Select subject…</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
+                <option value="Hoch">Hoch</option>
+                <option value="Mittel">Mittel</option>
+                <option value="Niedrig">Niedrig</option>
               </select>
             </div>
           </div>
@@ -239,12 +245,26 @@ const EditModuleModal = ({
             </button>
             <button
               type="submit"
+              onClick={() => setSaveMode("save")}
+              className="continue-btn"
+              style={{
+                backgroundColor: "#5cb85c",
+                color: "white",
+                width: "140px",
+                marginBottom: "0px",
+                marginTop: "0px",
+              }}
+            >
+              Speichern
+            </button>
+            <button
+              type="submit"
               className="continue-btn"
               style={{
                 backgroundColor: "#337ab7",
                 color: "white",
                 margin: "0px",
-                width: "240px",
+                width: "270px",
               }}
             >
               {isLastItem ? "Speichern & Schließen" : "Speichern & Weiter"}

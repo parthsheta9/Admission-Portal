@@ -59,10 +59,7 @@ const CourseSelection = ({ userId }) => {
   localStorage.setItem("applicant_id", applicant_id);
   console.log(applicant_id);
 
-  const {
-    data: getProgramsDataResponse,
-    isLoading,
-  } = useQuery({
+  const { data: getProgramsDataResponse, isLoading } = useQuery({
     queryKey: ["getProgramsData", applicant_id],
     queryFn: () => getPrograms(applicant_id),
     enabled: Boolean(applicant_id),
@@ -94,7 +91,7 @@ const CourseSelection = ({ userId }) => {
 
           if (isNaN(startDate) || isNaN(endDate)) {
             console.error(
-              `Invalid start or end date for course ${backendData.id}`
+              `Invalid start or end date for course ${backendData.id}`,
             );
             return null;
           }
@@ -167,7 +164,7 @@ const CourseSelection = ({ userId }) => {
 
     if (closed || notOpenYet) {
       showToastError(
-        closed ? t("APPLICATION_CLOSED") : t("APPLICATION_NOT_STARTED")
+        closed ? t("APPLICATION_CLOSED") : t("APPLICATION_NOT_STARTED"),
       );
       return;
     }
@@ -202,7 +199,7 @@ const CourseSelection = ({ userId }) => {
         return;
       }
       const hasExistingModules = moduleData?.requirements?.some(
-        (requirement) => requirement.completed_modules?.length > 0
+        (requirement) => requirement.completed_modules?.length > 0,
       );
       setApplicationId(response.data);
       localStorage.setItem("applicationId", response.data);
@@ -392,8 +389,8 @@ const CourseSelection = ({ userId }) => {
     let tooltip = closed
       ? t("APPLICATION_CLOSED")
       : notOpenYet
-      ? `${t("APPLICATION_OPENS_ON")} ${course.application_start_text}`
-      : t("APPLY");
+        ? `${t("APPLICATION_OPENS_ON")} ${course.application_start_text}`
+        : t("APPLY");
 
     if (isSubmitted) {
       disabled = false;
@@ -439,7 +436,7 @@ const CourseSelection = ({ userId }) => {
             <span className="value">
               {getRemainingTime(
                 course.application_start_date,
-                course.application_end_date
+                course.application_end_date,
               )}
             </span>
           </div>
@@ -538,7 +535,7 @@ const CourseSelection = ({ userId }) => {
     <div>
       <div>
         <div>
-          <HeaderPage centerElements={elements} />
+          <HeaderPage centerElements={elements} homeButton={true} />
         </div>
         {isLoading ? (
           <LoadingAnimation />
@@ -685,7 +682,7 @@ const CourseSelection = ({ userId }) => {
                             >
                               {getRemainingTime(
                                 course.application_start_date,
-                                course.application_end_date
+                                course.application_end_date,
                               )}
                             </TableCell>
                             <TableCell
@@ -721,7 +718,9 @@ const CourseSelection = ({ userId }) => {
                                       </span>
                                     </Tooltip>
 
-                                    <Tooltip title={t("FURTHER_INFORMATION_TOOLTIP")}>
+                                    <Tooltip
+                                      title={t("FURTHER_INFORMATION_TOOLTIP")}
+                                    >
                                       <span>
                                         <Button
                                           variant="contained"
@@ -830,10 +829,10 @@ const CourseSelection = ({ userId }) => {
                                 let tooltip = closed
                                   ? t("APPLICATION_CLOSED")
                                   : notOpenYet
-                                  ? `${t("APPLICATION_OPENS_ON")} ${
-                                      course.application_start_text
-                                    }`
-                                  : t("APPLY");
+                                    ? `${t("APPLICATION_OPENS_ON")} ${
+                                        course.application_start_text
+                                      }`
+                                    : t("APPLY");
 
                                 if (isSubmitted) {
                                   label = t("WITHDRAW") || "Zurückziehen";

@@ -116,10 +116,10 @@ const ProfileBearbeiten = ({ userId }) => {
       const gradeGermanVal = watch(`study_degrees.${index}.grade_german`);
       const gradeNumericalVal = watch(`study_degrees.${index}.grade_numerical`);
       const gradeNumericalBest = watch(
-        `study_degrees.${index}.grade_numerical_best`
+        `study_degrees.${index}.grade_numerical_best`,
       );
       const gradeNumericalMin = watch(
-        `study_degrees.${index}.grade_numerical_min`
+        `study_degrees.${index}.grade_numerical_min`,
       );
       const gradeOtherVal = watch(`study_degrees.${index}.grade_other`);
       const gradeOtherBest = watch(`study_degrees.${index}.grade_other_best`);
@@ -224,7 +224,7 @@ const ProfileBearbeiten = ({ userId }) => {
       setValue("qualification_city", PersonalData.qualification_city || "");
       setValue(
         "qualification_country_id",
-        PersonalData.qualification_country_id || ""
+        PersonalData.qualification_country_id || "",
       );
       console.log("studyDegrees", studyDegrees);
       setValue(
@@ -247,21 +247,21 @@ const ProfileBearbeiten = ({ userId }) => {
                 degree.finished_thesis === true
                   ? "Yes"
                   : degree.finished_thesis === false
-                  ? "No"
-                  : "",
+                    ? "No"
+                    : "",
               finished_certificate:
                 degree.finished_certificate === true
                   ? "Yes"
                   : degree.finished_certificate === false
-                  ? "No"
-                  : "",
+                    ? "No"
+                    : "",
               further_degrees_yes: degree.further_degrees_yes || "",
               finished_degree:
                 degree.finished_degree === true
                   ? "Yes"
                   : degree.finished_degree === false
-                  ? "No"
-                  : "",
+                    ? "No"
+                    : "",
               credits: degree.credits ? String(degree.credits) : "",
               credits_non_ects: degree.credits_non_ects
                 ? String(degree.credits_non_ects)
@@ -277,7 +277,7 @@ const ProfileBearbeiten = ({ userId }) => {
               grade_other_best: degree.grade_other_best || "",
               grade_other_min: degree.grade_other_min || "",
             }))
-          : [{ primary: true }] // Initialize with an empty object if no degrees exist
+          : [{ primary: true }], // Initialize with an empty object if no degrees exist
       );
     }
   }, [applicantPersonalDataResponse?.data, setValue]);
@@ -370,9 +370,13 @@ const ProfileBearbeiten = ({ userId }) => {
           : null,
         finished_degree: degree.finished_degree === "Yes",
         finished_thesis:
-          degree.finished_degree === "Yes" ? true : degree.finished_thesis === "Yes",
+          degree.finished_degree === "Yes"
+            ? true
+            : degree.finished_thesis === "Yes",
         finished_certificate:
-          degree.finished_degree === "No" ? false : degree.finished_certificate === "Yes",
+          degree.finished_degree === "No"
+            ? false
+            : degree.finished_certificate === "Yes",
         matriculation_number: degree.matriculation_number
           ? parseInt(degree.matriculation_number, 10)
           : null,
@@ -384,8 +388,8 @@ const ProfileBearbeiten = ({ userId }) => {
           degree.credits_other_university === "Yes"
             ? true
             : degree.credits_other_university === "No"
-            ? false
-            : null,
+              ? false
+              : null,
 
         grade_german: degree.grade_german
           ? degree.grade_german.replace(".", ",")
@@ -401,7 +405,7 @@ const ProfileBearbeiten = ({ userId }) => {
           : null,
         grade_other: degree.grade_other || "",
         grade_other_best: degree.grade_other_best || "",
-        grade_other_min: degree.grade_other_min || ""
+        grade_other_min: degree.grade_other_min || "",
       })),
     };
 
@@ -444,7 +448,7 @@ const ProfileBearbeiten = ({ userId }) => {
     >
       <HeaderPage
         headerText={t("MASTERPORTAL_HEADER")}
-        homeButton={isLocked}
+        homeButton={true}
       ></HeaderPage>
 
       <FormProvider {...methods}>
@@ -478,7 +482,7 @@ const ProfileBearbeiten = ({ userId }) => {
                   isReadOnly={false}
                   index={index}
                   university_country_id={watch(
-                    `study_degrees.${index}.university_country_id`
+                    `study_degrees.${index}.university_country_id`,
                   )}
                   university_id={watch(`study_degrees.${index}.university_id`)}
                 />

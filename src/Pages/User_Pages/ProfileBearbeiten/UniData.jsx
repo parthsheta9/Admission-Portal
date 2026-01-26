@@ -12,6 +12,7 @@ const UniData = ({
   university_id,
   index,
   Primary,
+  adminMode = false,
 }) => {
   const {
     register,
@@ -31,7 +32,7 @@ const UniData = ({
     `study_degrees.${index}.university_type`,
     {
       required: t("REQUIRED_FIELD"),
-    }
+    },
   );
 
   const [showDegreeOther, setShowDegreeOther] = useState(false);
@@ -42,39 +43,38 @@ const UniData = ({
   const { mappedCountryOptions, countryList, countryLoading, countryError } =
     useCountryData();
   const { mappedUniOptions, universityList } = useUniversityData();
-  console.log(mappedUniOptions, "mappedUniOptions");
-  const selectedUniversityId =
-    university_id ?? watch(`study_degrees.${index}.university_id`);
 
-  const selectedCountryId = watch(
-    `study_degrees.${index}.university_country_id`
-  );
+  const universityId = adminMode
+    ? watch(`study_degrees.${index}.university_id_admin`)
+    : watch(`study_degrees.${index}.university_id`);
+
+  const countryId = adminMode
+    ? watch(`study_degrees.${index}.university_country_id_admin`)
+    : watch(`study_degrees.${index}.university_country_id`);
 
   useEffect(() => {
-    if (selectedUniversityId && universityList?.length) {
-      const selectedUni = universityList.find(
-        (uni) => uni.id === selectedUniversityId
-      );
+    if (universityId && universityList?.length) {
+      const selectedUni = universityList.find((uni) => uni.id === universityId);
 
       if (selectedUni) {
         setUniversityName(selectedUni.name);
         setShowMatriculation(selectedUni.is_home === true);
       } else {
-        setUniversityName(selectedUniversityId);
+        setUniversityName(universityId);
       }
-    } else if (selectedUniversityId) {
-      setUniversityName(selectedUniversityId);
+    } else if (universityId) {
+      setUniversityName(universityId);
     }
 
     if (university_country_id && countryList?.length) {
       const selectedCountry = countryList.find(
-        (country) => country.id === university_country_id
+        (country) => country.id === university_country_id,
       );
 
       if (selectedCountry) {
         setValue(
           `study_degrees.${index}.university_country_id`,
-          selectedCountry.id
+          selectedCountry.id,
         );
       }
     }
@@ -116,8 +116,7 @@ const UniData = ({
   };
 
   const query = universityName.trim();
-  const selectedCountryIdStr =
-    selectedCountryId != null ? String(selectedCountryId) : "";
+  const selectedCountryIdStr = countryId != null ? String(countryId) : "";
 
   const filteredUnis = (mappedUniOptions || [])
     .map((uni) => {
@@ -146,7 +145,7 @@ const UniData = ({
 
   const handleSuggestionSelect = (option) => {
     setUniversityName(
-      option.__displayName || option.uni_name || option.name || ""
+      option.__displayName || option.uni_name || option.name || "",
     );
 
     setValue(`study_degrees.${index}.university_id`, option.id, {
@@ -202,6 +201,7 @@ const UniData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
+            style={{ color: adminMode ? "black" : "" }}
             className={` ${
               errors?.study_degrees?.[index]?.type ? "invalid-input" : ""
             }`}
@@ -242,7 +242,8 @@ const UniData = ({
               id={`study_degrees.${index}.type_other`}
               {...register(`study_degrees.${index}.type_other`, {
                 required: t("REQUIRED_FIELD"),
-                onChange: () => clearErrors(`study_degrees.${index}.type_other`),
+                onChange: () =>
+                  clearErrors(`study_degrees.${index}.type_other`),
               })}
               placeholder={t("NAME_OTHER_DEGREE")}
               className={` ${
@@ -281,17 +282,23 @@ const UniData = ({
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
+            style={{ color: adminMode ? "black" : "" }}
             id={`study_degrees.${index}.university_country_id`}
             className={` ${
               errors?.study_degrees?.[index]?.university_country_id
                 ? "invalid-input"
                 : ""
             }`}
-            {...register(`study_degrees.${index}.university_country_id`, {
-              required: t("REQUIRED_FIELD"),
-              onChange: () =>
-                clearErrors(`study_degrees.${index}.university_country_id`),
-            })}
+            {...register(
+              adminMode
+                ? `study_degrees.${index}.university_country_id_admin`
+                : `study_degrees.${index}.university_country_id`,
+              {
+                required: t("REQUIRED_FIELD"),
+                onChange: () =>
+                  clearErrors(`study_degrees.${index}.university_country_id`),
+              },
+            )}
             disabled={isReadOnly}
           >
             <option value="" disabled hidden>
@@ -328,34 +335,33 @@ const UniData = ({
                   ? "invalid-input"
                   : ""
               }`}
+              style={adminMode ? { backgroundColor: "#EEEEEE" } : {}}
               value={universityName} //  controlled value to show the name
               onChange={handleUniversityInputChange} // Update name on input change
               onFocus={() => setShowSuggestions(true)}
               placeholder={t("NAME_UNI")}
               disabled={isReadOnly}
             />
-            {showSuggestions &&
-              selectedCountryId &&
-              filteredUnis.length > 0 && (
-                <ul className="dropdown-list">
-                  {filteredUnis.map((option) => (
-                    <li
-                      key={option.id}
-                      onClick={() => handleSuggestionSelect(option)}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <div style={{ display: "flex", flexDirection: "column" }}>
-                        <span>{option.__displayName}</span>
-                        {option.__matchedAlias && (
-                          <small style={{ opacity: 0.7 }}>
-                            matched alias: “{option.__matchedAlias}”{" "}
-                          </small>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            {showSuggestions && countryId && filteredUnis.length > 0 && (
+              <ul className="dropdown-list">
+                {filteredUnis.map((option) => (
+                  <li
+                    key={option.id}
+                    onClick={() => handleSuggestionSelect(option)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div style={{ display: "flex", flexDirection: "column" }}>
+                      <span>{option.__displayName}</span>
+                      {option.__matchedAlias && (
+                        <small style={{ opacity: 0.7 }}>
+                          matched alias: “{option.__matchedAlias}”{" "}
+                        </small>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {showMatriculation && (
@@ -408,6 +414,7 @@ const UniData = ({
           </label>
           <select
             id={`study_degrees.${index}.university_type`}
+            style={{ color: adminMode ? "black" : "" }}
             {...universityTypeRegister}
             onChange={(e) => {
               universityTypeRegister.onChange(e);

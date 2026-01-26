@@ -82,7 +82,7 @@ const ApplicationPage3 = () => {
       .flatMap((prog) => prog.data || [])
       .filter(Boolean);
     const existingDoubleDocs = (double_degree_documents.data || []).filter(
-      Boolean
+      Boolean,
     );
 
     // Map of { [document_id]: existing }
@@ -120,10 +120,10 @@ const ApplicationPage3 = () => {
       });
 
     const applicationSettings = (application_documents.settings || []).filter(
-      Boolean
+      Boolean,
     );
     const languageSettings = (language_documents.settings || []).filter(
-      Boolean
+      Boolean,
     );
     const studyDegreeSettings = Object.values(study_degree_documents || {})
       .flatMap((prog) => prog.settings || [])
@@ -138,8 +138,8 @@ const ApplicationPage3 = () => {
       studyDegree: Object.values(study_degree_documents || {}).flatMap((prog) =>
         buildDocs(
           (prog.settings || []).filter(Boolean),
-          (prog.data || []).filter(Boolean)
-        )
+          (prog.data || []).filter(Boolean),
+        ),
       ),
       doubleDegree: buildDocs(doubleDegreeSettings, existingDoubleDocs),
     };
@@ -156,14 +156,14 @@ const ApplicationPage3 = () => {
 
   const checkMandatoryDocs = useCallback(() => {
     const mandatoryDocs = flattenDocuments(documents).filter(
-      (doc) => doc.mandatory
+      (doc) => doc.mandatory,
     );
 
     const missing = mandatoryDocs.filter((doc) => {
       const hasFile = uploadedFiles[doc.id];
 
       const hasServerFile = getCallDocs.some(
-        (uploadedDoc) => uploadedDoc.document_id === doc.id
+        (uploadedDoc) => uploadedDoc.document_id === doc.id,
       );
 
       const hasCheckedExisting = doc.existing;
@@ -199,12 +199,12 @@ const ApplicationPage3 = () => {
       showToastError(t("PLEASE_UPLOAD_MANDATORY_DOCS"));
       // Log only mandatory documents that are missing
       const mandatoryDocs = flattenDocuments(documents).filter(
-        (doc) => doc.mandatory
+        (doc) => doc.mandatory,
       );
       mandatoryDocs.forEach((doc) => {
         const hasFile = uploadedFiles[doc.id];
         const hasServerFile = getCallDocs.some(
-          (uploadedDoc) => uploadedDoc.document_id === doc.id
+          (uploadedDoc) => uploadedDoc.document_id === doc.id,
         );
         const hasCheckedExisting = doc.existing;
         const isSatisfied = hasFile || hasServerFile || hasCheckedExisting;
@@ -279,16 +279,16 @@ const ApplicationPage3 = () => {
 
     setDocuments((prev) => ({
       application: prev.application.map((d) =>
-        d.id === docId ? { ...d, existing: checked } : d
+        d.id === docId ? { ...d, existing: checked } : d,
       ),
       language: prev.language.map((d) =>
-        d.id === docId ? { ...d, existing: checked } : d
+        d.id === docId ? { ...d, existing: checked } : d,
       ),
       studyDegree: prev.studyDegree.map((d) =>
-        d.id === docId ? { ...d, existing: checked } : d
+        d.id === docId ? { ...d, existing: checked } : d,
       ),
       doubleDegree: prev.doubleDegree.map((d) =>
-        d.id === docId ? { ...d, existing: checked } : d
+        d.id === docId ? { ...d, existing: checked } : d,
       ),
     }));
 
@@ -309,16 +309,16 @@ const ApplicationPage3 = () => {
       });
       setDocuments((prev) => ({
         application: prev.application.map((d) =>
-          d.id === docId ? { ...d, existing: false } : d
+          d.id === docId ? { ...d, existing: false } : d,
         ),
         language: prev.language.map((d) =>
-          d.id === docId ? { ...d, existing: false } : d
+          d.id === docId ? { ...d, existing: false } : d,
         ),
         studyDegree: prev.studyDegree.map((d) =>
-          d.id === docId ? { ...d, existing: false } : d
+          d.id === docId ? { ...d, existing: false } : d,
         ),
         doubleDegree: prev.doubleDegree.map((d) =>
-          d.id === docId ? { ...d, existing: false } : d
+          d.id === docId ? { ...d, existing: false } : d,
         ),
       }));
     }
@@ -389,7 +389,7 @@ const ApplicationPage3 = () => {
 
       formData.append(
         "data",
-        JSON.stringify({ id: application_id, documents: documentsData })
+        JSON.stringify({ id: application_id, documents: documentsData }),
       );
 
       await uploadMutation.mutateAsync(formData);
@@ -416,7 +416,7 @@ const ApplicationPage3 = () => {
 
     const mandatoryCount = docs.filter((d) => d.mandatory).length;
     const doneCount = docs.filter(
-      (d) => d.existing || Boolean(uploadedFiles[d.id])
+      (d) => d.existing || Boolean(uploadedFiles[d.id]),
     ).length;
 
     return (
@@ -445,7 +445,8 @@ const ApplicationPage3 = () => {
             {title}
           </span>
           <span style={{ fontSize: "20px", fontWeight: 500 }}>
-            {doneCount}/{docs.length} • {mandatoryCount} {t("MANDATORY_DOCUMENT")}
+            {doneCount}/{docs.length} • {mandatoryCount}{" "}
+            {t("MANDATORY_DOCUMENT")}
           </span>
         </button>
 
@@ -467,7 +468,7 @@ const ApplicationPage3 = () => {
             >
               {docs.map((doc) => {
                 const matchedDoc = getCallDocs.find(
-                  (uploadedDoc) => uploadedDoc.document_id === doc.id
+                  (uploadedDoc) => uploadedDoc.document_id === doc.id,
                 );
 
                 const alreadyUploadedTitle = matchedDoc?.title;
@@ -480,8 +481,8 @@ const ApplicationPage3 = () => {
                   alreadyUploadedTitle && matchedDoc?.file
                     ? `${BASE_URL}/${matchedDoc.file}`
                     : newUpload
-                    ? URL.createObjectURL(newUpload)
-                    : null;
+                      ? URL.createObjectURL(newUpload)
+                      : null;
 
                 return (
                   <div
@@ -582,10 +583,7 @@ const ApplicationPage3 = () => {
   return (
     <div>
       <NavBarUserPages applicationStatus={applicationStatus} page="3" />
-      <HeaderPage
-        headerText={headerText}
-        homeButton={true}
-      ></HeaderPage>
+      <HeaderPage headerText={headerText} homeButton={true}></HeaderPage>
 
       <div className="module-container">
         <div

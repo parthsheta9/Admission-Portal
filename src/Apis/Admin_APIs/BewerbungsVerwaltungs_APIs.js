@@ -8,7 +8,7 @@ const BASE_URL = "https://masterbewerberportal.wiwi.uni-goettingen.de/api";
 export const getProgramAndSemester = async () => {
   try {
     const { data } = await axiosInstance.get(
-      `/get_programs_and_semesters/wiwi`
+      `/get_programs_and_semesters/wiwi`,
     );
 
     console.log(data, "getProgramAndSemester");
@@ -22,8 +22,9 @@ export const getProgramAndSemester = async () => {
 export const getApplicantPersonalData = async ({ application_id, flag }) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_personal_data/${application_id}/${flag}`
+      `${BASE_URL}/get_personal_data/${application_id}/${flag}`,
     );
+    console.log(`${BASE_URL}/get_personal_data/${application_id}/${flag}`);
     console.log(data, "getApplications");
     return data;
   } catch (error) {
@@ -35,13 +36,14 @@ export const getApplicantPersonalData = async ({ application_id, flag }) => {
 export const updateApplicantPersonalDataAdmin = async (payload) => {
   {
     try {
+      console.log(payload, "payload");
       const { data } = await axios.post(`${BASE_URL}/edit_profile`, payload, {
         //  withCredentials: true,
       });
 
       return data;
     } catch (error) {
-      console.error("Error fetching updateApplicantPersonalData data:", error);
+      console.error("Error updating updateApplicantPersonalData data:", error);
       throw error;
     }
   }
@@ -49,10 +51,11 @@ export const updateApplicantPersonalDataAdmin = async (payload) => {
 
 export const getApplications = async (program_id, semester_id) => {
   try {
-    const { data } = await axios.get(
-      `${BASE_URL}/get_applications/${program_id}/${semester_id}`
-    );
     console.log(`${BASE_URL}/get_applications/${program_id}/${semester_id}`);
+    const { data } = await axios.get(
+      `${BASE_URL}/get_applications/${program_id}/${semester_id}`,
+    );
+
     console.log(data);
     return data;
   } catch (error) {
@@ -61,10 +64,10 @@ export const getApplications = async (program_id, semester_id) => {
   }
 };
 
-export const getRaking = async (program_id, semester_id) => {
+export const getRanking = async (program_id, semester_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_ranking/${program_id}/${semester_id}`
+      `${BASE_URL}/get_ranking/${program_id}/${semester_id}`,
     );
     console.log(`${BASE_URL}/get_ranking/${program_id}/${semester_id}`);
     console.log(data);
@@ -77,9 +80,14 @@ export const getRaking = async (program_id, semester_id) => {
 
 export const getCompletedModules = async (application_id, requirement_id) => {
   try {
-    const { data } = await axios.get(
-      `${BASE_URL}/get_completed_modules/${application_id}/${requirement_id}`
+    console.log(
+      "get_completed_modules",
+      `${BASE_URL}/get_completed_modules/${application_id}/${requirement_id}`,
     );
+    const { data } = await axios.get(
+      `${BASE_URL}/get_completed_modules/${application_id}/${requirement_id}`,
+    );
+
     console.log("get_completed_modules", data);
     return data;
   } catch (error) {
@@ -91,7 +99,7 @@ export const getCompletedModules = async (application_id, requirement_id) => {
 export const getObligations = async (application_id, requirement_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_obligations/${application_id}/${requirement_id}`
+      `${BASE_URL}/get_obligations/${application_id}/${requirement_id}`,
     );
     console.log("get_obligations", data);
     return data;
@@ -106,7 +114,7 @@ export const editCompletedModuleAdmin = async (payload) => {
   try {
     const { data } = await axios.post(
       `${BASE_URL}/edit_completed_module`,
-      payload
+      payload,
     );
     console.log(payload, "payload");
     return data;
@@ -140,7 +148,7 @@ export const deleteCompletedModules = async (payload) => {
   try {
     const { data } = await axios.post(
       `${BASE_URL}/delete_completed_module`,
-      payload
+      payload,
     );
     return data;
   } catch (error) {
@@ -152,7 +160,7 @@ export const deleteCompletedModules = async (payload) => {
 export const getSatisfiedRequirements = async (application_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_satisfied_requirements/${application_id}`
+      `${BASE_URL}/get_satisfied_requirements/${application_id}`,
     );
     return data;
   } catch (error) {
@@ -163,15 +171,15 @@ export const getSatisfiedRequirements = async (application_id) => {
 
 export const getSatisfiedRequirement = async (
   application_id,
-  requirement_id
+  requirement_id,
 ) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_satisfied_requirement/${application_id}/${requirement_id}`
+      `${BASE_URL}/get_satisfied_requirement/${application_id}/${requirement_id}`,
     );
 
     console.log(
-      `${BASE_URL}/get_satisfied_requirement/${application_id}/${requirement_id}`
+      `${BASE_URL}/get_satisfied_requirement/${application_id}/${requirement_id}`,
     );
     return data;
   } catch (error) {
@@ -183,8 +191,9 @@ export const getSatisfiedRequirement = async (
 export const getUploadedDocuments = async (application_id) => {
   try {
     const { data } = await axios.get(
-      `${BASE_URL}/get_uploaded_documents/${application_id}`
+      `${BASE_URL}/get_uploaded_documents/${application_id}`,
     );
+    console.log(`${BASE_URL}/get_uploaded_documents/${application_id}`);
     return data;
   } catch (err) {
     const msg =
@@ -200,7 +209,7 @@ export const editUploadedDocument = async (payload) => {
   try {
     const { data } = await axios.post(
       `${BASE_URL}/edit_uploaded_document`,
-      payload
+      payload,
     );
     return data;
   } catch (err) {
@@ -217,7 +226,7 @@ export const updateFinalDecision = async (payload) => {
   try {
     const { data } = await axios.post(
       `${BASE_URL}/edit_application_decision`,
-      payload
+      payload,
     );
     return data;
   } catch (error) {

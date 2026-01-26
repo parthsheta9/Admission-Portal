@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import { useCountryData } from "../../../contexts/CountryData";
 
-const CertificateData = ({ isReadOnly }) => {
+const CertificateData = ({ isReadOnly, adminMode = false }) => {
   const {
     register,
     trigger,
@@ -36,6 +36,7 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
+            style={{ color: adminMode ? "black" : "" }}
             className={`input ${
               errors.qualification_country_id ? "invalid-input" : ""
             }`}
@@ -79,6 +80,7 @@ const CertificateData = ({ isReadOnly }) => {
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
+            style={{ color: adminMode ? "black" : "" }}
             className={`input ${
               errors.qualification_type ? "invalid-input" : ""
             }`}
@@ -115,6 +117,7 @@ const CertificateData = ({ isReadOnly }) => {
             onKeyDown={(e) => {
               if (["e", "E", "+", "-"].includes(e.key)) e.preventDefault();
             }}
+            style={adminMode ? { backgroundColor: "#EEEEEE" } : {}}
             {...register("qualification_date", {
               onChange: (e) => {
                 e.target.value = e.target.value.replace(/[^0-9]/g, "");
