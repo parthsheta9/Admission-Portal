@@ -7,32 +7,43 @@ import "../../User_Pages/Courses/CommonComponents/SaveDataPopup.css";
 const metaForDecision = (type) => {
   const s = (type || "").toLowerCase().trim();
   switch (s) {
+    case "nicht entschieden":
     case "undetermined":
       return {
         bg: "#999999",
         icon: "fas fa-question-circle",
-        label: "Undetermined",
+        label: "Nicht entschieden",
       };
+    case "geeignet":
     case "suitable":
-      return { bg: "#5cb85c", icon: "fas fa-check-circle", label: "Suitable" };
+      return { bg: "#5cb85c", icon: "fas fa-check-circle", label: "Geeignet" };
+    case "ungeeignet":
     case "unsuitable":
       return {
         bg: "#d9534f",
         icon: "fas fa-times-circle",
-        label: "Unsuitable",
+        label: "Ungeeignet",
       };
+    case "zugelassen":
     case "accepted":
-      return { bg: "#0275d8", icon: "fas fa-thumbs-up", label: "Accepted" };
+      return { bg: "#0275d8", icon: "fas fa-thumbs-up", label: "Zugelassen" };
+    case "bedingt zugelassen":
     case "conditionally accepted":
       return {
         bg: "#f0ad4e",
         icon: "fas fa-exclamation-circle",
-        label: "Conditionally Accepted",
+        label: "Bedingt zugelassen",
       };
+    case "abgelehnt":
     case "rejected":
-      return { bg: "#6c757d", icon: "fas fa-ban", label: "Rejected" };
+      return { bg: "#6c757d", icon: "fas fa-ban", label: "Abgelehnt" };
+    case "auswahlgespräch":
     case "interview":
-      return { bg: "#8E44AD", icon: "fas fa-comments", label: "Interview" }; // purple interview badge
+      return {
+        bg: "#8E44AD",
+        icon: "fas fa-comments",
+        label: "Auswahlgespräch",
+      };
     default:
       return { bg: "#999", icon: "fas fa-info-circle", label: type || "—" };
   }
@@ -69,13 +80,13 @@ const BOOLEAN_FIELDS = new Set([
 ]);
 
 const DECISION_TYPES = [
-  "Undetermined",
-  "Suitable",
-  "Unsuitable",
-  "Accepted",
-  "Conditionally Accepted",
-  "Rejected",
-  "Interview",
+  "Nicht entschieden",
+  "Geeignet",
+  "Ungeeignet",
+  "Zugelassen",
+  "Bedingt zugelassen",
+  "Abgelehnt",
+  "Auswahlgespräch",
 ];
 
 const READ_ONLY_BOOLEANS = [
@@ -176,7 +187,7 @@ const FinalDecisionBadge = ({
     return {
       id: decision?.id ?? null,
       application_id: applicationId ?? null,
-      type: base.type || decision?.type || "Suitable",
+      type: base.type || decision?.type || "Nicht entschieden",
       no_comparable_bachelor: !!base.no_comparable_bachelor,
       not_150_credits: !!base.not_150_credits,
       no_comparable_other_degree: !!base.no_comparable_other_degree,
@@ -188,8 +199,8 @@ const FinalDecisionBadge = ({
         typeof base.enrollment_semester === "number"
           ? base.enrollment_semester
           : base.enrollment_semester
-          ? Number(base.enrollment_semester)
-          : "",
+            ? Number(base.enrollment_semester)
+            : "",
     };
   }, [decision?.id, decision?.application_id]);
 
@@ -389,7 +400,7 @@ const FinalDecisionBadge = ({
                   onChange={(e) =>
                     setField(
                       "enrollment_semester",
-                      e.target.value === "" ? "" : Number(e.target.value)
+                      e.target.value === "" ? "" : Number(e.target.value),
                     )
                   }
                   style={{ ...inputBase, background: "#fff" }}

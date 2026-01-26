@@ -24,6 +24,7 @@ export const getApplicantPersonalData = async ({ application_id, flag }) => {
     const { data } = await axios.get(
       `${BASE_URL}/get_personal_data/${application_id}/${flag}`,
     );
+    console.log(`${BASE_URL}/get_personal_data/${application_id}/${flag}`);
     console.log(data, "getApplications");
     return data;
   } catch (error) {
@@ -50,10 +51,11 @@ export const updateApplicantPersonalDataAdmin = async (payload) => {
 
 export const getApplications = async (program_id, semester_id) => {
   try {
+    console.log(`${BASE_URL}/get_applications/${program_id}/${semester_id}`);
     const { data } = await axios.get(
       `${BASE_URL}/get_applications/${program_id}/${semester_id}`,
     );
-    console.log(`${BASE_URL}/get_applications/${program_id}/${semester_id}`);
+
     console.log(data);
     return data;
   } catch (error) {

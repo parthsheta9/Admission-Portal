@@ -128,6 +128,7 @@ const AdminPersonalData = () => {
 
   useEffect(() => {
     const edit = applicantEditedData?.data;
+    const originalDegrees = applicantOriginalData?.data?.study_degrees || [];
     if (!edit) return;
     console.log("edit", edit);
     const scalarMap = {
@@ -170,6 +171,26 @@ const AdminPersonalData = () => {
         Object.fromEntries(Object.entries(deg).map(([k, v]) => [k, v ?? ""])),
       ),
     );
+
+    const editedDegrees = edit.study_degrees || [];
+
+    originalDegrees.forEach((origItem, uiIdx) => {
+      const matchingEditedDeg = editedDegrees.find(
+        (ed) => ed.index === origItem.index,
+      );
+
+      if (matchingEditedDeg) {
+        Object.entries(matchingEditedDeg).forEach(([subKey, subVal]) => {
+          let valueToSet = subVal;
+
+          if (subKey.startsWith("finished_")) {
+            valueToSet = subVal === true ? "Yes" : subVal === false ? "No" : "";
+          }
+
+          setValue(`study_degrees.${uiIdx}.${subKey}_admin`, valueToSet ?? "");
+        });
+      }
+    });
 
     (edit.certificate_data ?? []).forEach((cert, idx) => {
       Object.entries(cert || {}).forEach(([subKey, subVal]) => {
@@ -214,27 +235,34 @@ const AdminPersonalData = () => {
       editor_id: user?.id ? user?.id : "",
     };
 
-    const study_degrees = (formData.study_degrees || []).map((deg, idx) => ({
-      id: staticDegrees[idx].id,
-      personal_data_id: staticDegrees[idx].personal_data_id,
-      university_id: deg.university_id,
-      type: deg.type,
-      name: deg.name,
-      university_type: deg.university_type,
-      university_type_other: deg.university_type_other,
-      university_city: deg.university_city,
-      university_country_id: deg.university_country_id,
-      maximum_credits: Number(deg.maximum_credits),
-      finished_thesis: deg.finished_thesis === "Yes",
-      finished_degree: deg.finished_degree === "Yes",
-      finished_certificate: deg.finished_certificate === "Yes",
-      credits: deg.credits ? Number(deg.credits) : null,
-      grade: deg.grade,
-      grade_german: deg.grade_german,
-      grade_numerical: deg.grade_numerical,
-      grade_other: deg.grade_other,
-      primary: deg.primary,
-    }));
+    const study_degrees = (formData.study_degrees || []).map((deg, idx) => {
+      const original = staticDegrees[idx];
+
+      return {
+        id: original.id,
+        index: original.index,
+        personal_data_id: original.personal_data_id,
+        university_id: deg.university_id,
+        type: deg.type,
+        name: deg.name,
+        university_type: deg.university_type,
+        university_type_other: deg.university_type_other,
+        university_city: deg.university_city,
+        university_country_id: deg.university_country_id,
+        maximum_credits: deg.maximum_credits
+          ? Number(deg.maximum_credits)
+          : null,
+        finished_thesis: deg.finished_thesis === "Yes",
+        finished_degree: deg.finished_degree === "Yes",
+        finished_certificate: deg.finished_certificate === "Yes",
+        credits: deg.credits ? Number(deg.credits) : null,
+        grade: deg.grade,
+        grade_german: deg.grade_german,
+        grade_numerical: deg.grade_numerical,
+        grade_other: deg.grade_other,
+        primary: deg.primary,
+      };
+    });
 
     const payload = {
       application_id,

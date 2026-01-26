@@ -204,7 +204,11 @@ const UploadedDocuments = () => {
   const [isRequiredTable, setIsRequiredTable] = useState(false);
 
   const {
-    data: uploadedDocs = [],
+    data: docData = {
+      application_documents: [],
+      study_degree_documents: {},
+      other_documents: [],
+    },
     isLoading,
     isError,
     error,
@@ -212,18 +216,7 @@ const UploadedDocuments = () => {
     queryKey: ["adminUploadedDocs", application_id],
     queryFn: () => getUploadedDocuments(application_id),
     enabled: Boolean(application_id),
-    select: (res) =>
-      Array.isArray(res)
-        ? res
-        : Array.isArray(res?.data)
-          ? res.data
-          : Array.isArray(res?.documents)
-            ? res.documents
-            : Array.isArray(res?.data?.documents)
-              ? res.data.documents
-              : Array.isArray(res?.data?.data)
-                ? res.data.data
-                : [], // final fallback
+    select: (res) => res?.data || res,
   });
 
   const editMutation = useMutation({
@@ -232,7 +225,8 @@ const UploadedDocuments = () => {
 
   const toUiRow = (apiRow) => ({
     document: apiRow.title || "(ohne Titel)",
-    file_name: apiRow.file || "—",
+    file_name:
+      apiRow.title || (apiRow.file ? apiRow.file.split("/").pop() : "—"),
     upload_time: apiRow.uploaded_at || apiRow.upload_time || null,
     id: apiRow.id,
     document_id: apiRow.document_id,
@@ -263,53 +257,43 @@ const UploadedDocuments = () => {
       comment: row.comment || "",
     };
 
-    setDecidingIds((prev) => {
-      const next = new Set(prev);
-      next.add(row.id);
-      return next;
-    });
+    setDecidingIds((prev) => new Set(prev).add(row.id));
 
     const qk = ["adminUploadedDocs", application_id];
     const prevData = queryClient.getQueryData(qk);
+
     queryClient.setQueryData(qk, (old) => {
       if (!old) return old;
-      const list = Array.isArray(old)
-        ? old
-        : Array.isArray(old?.data)
-          ? old.data
-          : Array.isArray(old?.documents)
-            ? old.documents
-            : Array.isArray(old?.data?.documents)
-              ? old.data.documents
-              : Array.isArray(old?.data?.data)
-                ? old.data.data
-                : old;
+      const newData = { ...old };
 
-      if (!Array.isArray(list)) return old;
+      const updateList = (list) =>
+        list?.map((item) =>
+          item.id === row.id ? { ...item, accepted: !!acceptedValue } : item,
+        );
 
-      const updatedList = list.map((item) =>
-        item.id === row.id ? { ...item, accepted: !!acceptedValue } : item,
-      );
-
-      if (Array.isArray(old)) return updatedList;
-      if (old?.data?.documents)
-        return { ...old, data: { ...old.data, documents: updatedList } };
-      if (old?.data?.data)
-        return { ...old, data: { ...old.data, data: updatedList } };
-      if (old?.documents) return { ...old, documents: updatedList };
-      if (old?.data) return { ...old, data: updatedList };
-      return updatedList;
+      if (newData.application_documents)
+        newData.application_documents = updateList(
+          newData.application_documents,
+        );
+      if (newData.other_documents)
+        newData.other_documents = updateList(newData.other_documents);
+      if (newData.study_degree_documents) {
+        Object.keys(newData.study_degree_documents).forEach((degree) => {
+          newData.study_degree_documents[degree] = updateList(
+            newData.study_degree_documents[degree],
+          );
+        });
+      }
+      return newData;
     });
 
     try {
       await editMutation.mutateAsync(payload);
-
       queryClient.invalidateQueries({ queryKey: qk, refetchType: "active" });
-      showToastSuccess("Decision saved");
+      showToastSuccess("Entscheidung gespeichert");
     } catch (err) {
-      queryClient.setQueryData(["adminUploadedDocs", application_id], prevData);
-      console.error("handleDecision error:", err);
-      showToastError(err?.message || "Failed to save decision");
+      queryClient.setQueryData(qk, prevData);
+      showToastError(err?.message || "Fehler beim Speichern");
     } finally {
       setDecidingIds((prev) => {
         const next = new Set(prev);
@@ -318,7 +302,6 @@ const UploadedDocuments = () => {
       });
     }
   };
-
   const handleBack = () => {
     navigate("/faculty/Bewerbungsverwaltung");
   };
@@ -366,120 +349,96 @@ const UploadedDocuments = () => {
       showToastError(err?.message || "Preview not available");
     }
   };
-  const uploadedDocsRows = useMemo(() => {
-    if (!uploadedDocs.length) return [];
-    console.log(uploadedDocs);
-    uploadedDocs.map((doc) => {
-      console.log(doc);
-    });
-    return uploadedDocs
-      .map(toUiRow)
-      .filter((r) =>
-        (r.document || "").toLowerCase().includes(search.toLowerCase()),
-      )
-      .map((row) => ({
-        document: row.document,
-        file_name: (
-          <span
-            style={{ fontSize: "16px", color: "#666", wordBreak: "break-all" }}
-          >
-            {row.file_name}
-          </span>
-        ),
-        comment: (
-          <div style={{ maxWidth: "250px", fontSize: "16px", color: "#555" }}>
-            {row.comment || "—"}
-          </div>
-        ),
-        existing: row.existing,
-        upload_time: row.upload_time
-          ? new Date(row.upload_time).toLocaleString()
-          : "-",
-        decision: (
-          <input
-            type="checkbox"
-            checked={!!row.accepted}
-            disabled={decidingIds.has(row.id)}
-            style={{ width: "22px", height: "22px", cursor: "pointer" }}
-            onChange={() => handleDecision(row, !row.accepted)}
-          />
-        ),
 
-        actions: (
-          <div
-            style={{ display: "flex", gap: "10px", justifyContent: "center" }}
+  const mapDocToUiRow = (apiRow) => {
+    const row = toUiRow(apiRow);
+    return {
+      ...row,
+      document: apiRow.document_name || row.document,
+      file_name: (
+        <span
+          style={{
+            fontSize: "22px",
+
+            wordBreak: "break-all",
+          }}
+        >
+          {row.file_name}
+        </span>
+      ),
+      comment: (
+        <div style={{ maxWidth: "250px", fontSize: "16px", color: "#555" }}>
+          {row.comment || "—"}
+        </div>
+      ),
+      upload_time: row.upload_time
+        ? new Date(row.upload_time).toLocaleString()
+        : "-",
+      decision: (
+        <input
+          type="checkbox"
+          checked={!!row.accepted}
+          disabled={decidingIds.has(row.id)}
+          style={{ width: "22px", height: "22px", cursor: "pointer" }}
+          onChange={() => handleDecision(row, !row.accepted)}
+        />
+      ),
+      actions: (
+        <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
+          <button
+            onClick={() => handleEditClick(row, false)}
+            className="course-manage-btn"
+            style={{
+              backgroundColor: "#337AB7",
+              border: "none",
+              color: "#fff",
+            }}
+            title="Bearbeiten"
           >
+            <i className="fas fa-pencil-alt fa-lg" />
+          </button>
+          {!row.existing && (
             <button
-              onClick={() => handleEditClick(row, false)}
+              onClick={() => handlePreviewClick(row)}
               className="course-manage-btn"
               style={{
-                backgroundColor: "#337AB7",
+                backgroundColor: "#5bc0de",
                 border: "none",
                 color: "#fff",
               }}
-              title="Bearbeiten"
+              title="Vorschau"
             >
-              <i className="fas fa-pencil-alt fa-lg" />
+              <i className="fas fa-eye fa-lg" />
             </button>
+          )}
+        </div>
+      ),
+    };
+  };
 
-            {!row.existing && (
-              <button
-                onClick={() => handlePreviewClick(row)}
-                className="course-manage-btn"
-                style={{
-                  backgroundColor: "#5bc0de",
-                  border: "none",
-                  color: "#fff",
-                }}
-                title="Vorschau"
-              >
-                <i className="fas fa-eye fa-lg" />
-              </button>
-            )}
-          </div>
-        ),
-      }));
-  }, [uploadedDocs, search, decidingIds]);
+  const processedData = useMemo(() => {
+    const filterBySearch = (doc) =>
+      (doc.document_name || doc.title || "")
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
-  const buildRows = (rows, required = false) =>
-    rows
-      .filter((r) => r.document.toLowerCase().includes(search.toLowerCase()))
-      .map(
-        (row) =>
-          [row] && {
-            document: row.document,
-            upload_time: new Date(row.upload_time).toLocaleString(),
-            decision: (
-              <ButtonGroup type="decision" document={row.document} disabled />
-            ),
-            edit: (
-              <button
-                onClick={() => handleEditClick(row, required)}
-                className="course-manage-btn btn-warning"
-                style={{
-                  backgroundColor: "#337AB7",
-                  border: "none",
-                  color: "#fff",
-                }}
-              >
-                <i className="fas fa-pencil-alt fa-lg" />
-              </button>
-            ),
-            preview: (
-              <button
-                onClick={() => handlePreviewClick(row)}
-                className="course-manage-btn btn-info"
-                style={{
-                  backgroundColor: "#5bc0de",
-                  border: "none",
-                  color: "#fff",
-                }}
-              >
-                <i className="fas fa-eye fa-lg" />
-              </button>
-            ),
-          },
-      );
+    return {
+      appDocs: (docData.application_documents || [])
+        .filter(filterBySearch)
+        .map(mapDocToUiRow),
+      studyDocs: Object.entries(docData.study_degree_documents || {}).reduce(
+        (acc, [degree, docs]) => {
+          const filtered = docs.filter(filterBySearch).map(mapDocToUiRow);
+          if (filtered.length > 0) acc[degree] = filtered;
+          return acc;
+        },
+        {},
+      ),
+      otherDocs: (docData.other_documents || [])
+        .filter(filterBySearch)
+        .map(mapDocToUiRow),
+    };
+  }, [docData, search, decidingIds]);
 
   if (isLoading)
     return (
@@ -521,18 +480,86 @@ const UploadedDocuments = () => {
           Hochgeladene Dokumente zur Überprüfung
         </h2>
 
-        <DynamicTable
-          columns={Object.entries(columns)
-            .filter(([, v]) => v)
-            .map(([field]) => ({
-              label: germanLabels[field] || field,
-              field,
-            }))}
-          rows={uploadedDocsRows}
-          tableWidth="1800px"
-          page={page}
-          sortable
-        />
+        {processedData.appDocs.length > 0 && (
+          <div style={{ marginBottom: "200px", marginTop: "150px" }}>
+            <h3
+              style={{
+                color: "#333",
+                borderBottom: "2px solid #337ab7",
+                paddingBottom: "30px",
+                width: "100%",
+              }}
+            >
+              Allgemeine Unterlagen
+            </h3>
+            <DynamicTable
+              columns={Object.entries(columns)
+                .filter(([, v]) => v)
+                .map(([field]) => ({
+                  label: germanLabels[field] || field,
+                  field,
+                }))}
+              rows={processedData.appDocs}
+              tableWidth="1500px"
+              sortable
+            />
+          </div>
+        )}
+
+        {/* 2. Study Degree Documents (Iterate over object keys) */}
+        {Object.entries(processedData.studyDocs).map(([degreeName, rows]) => (
+          <div key={degreeName} style={{ marginBottom: "200px" }}>
+            <h3
+              style={{
+                color: "#333",
+                borderBottom: "2px solid #337ab7",
+                paddingBottom: "30px",
+                width: "100%",
+              }}
+            >
+              Studienabschluss:{" "}
+              <span style={{ color: "#31708f" }}>{degreeName}</span>
+            </h3>
+            <DynamicTable
+              columns={Object.entries(columns)
+                .filter(([, v]) => v)
+                .map(([field]) => ({
+                  label: germanLabels[field] || field,
+                  field,
+                }))}
+              rows={rows}
+              tableWidth="1500px"
+              sortable
+            />
+          </div>
+        ))}
+
+        {/* 3. Other Documents */}
+        {processedData.otherDocs.length > 0 && (
+          <div style={{ marginBottom: "60px" }}>
+            <h3
+              style={{
+                color: "#333",
+                borderBottom: "2px solid #337ab7",
+                paddingBottom: "30px",
+                width: "100%",
+              }}
+            >
+              Sonstige Dokumente
+            </h3>
+            <DynamicTable
+              columns={Object.entries(columns)
+                .filter(([, v]) => v)
+                .map(([field]) => ({
+                  label: germanLabels[field] || field,
+                  field,
+                }))}
+              rows={processedData.otherDocs}
+              tableWidth="1500px"
+              sortable
+            />
+          </div>
+        )}
       </div>
 
       <div style={{ height: "200px" }} />
