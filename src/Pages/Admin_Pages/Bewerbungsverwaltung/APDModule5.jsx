@@ -1,21 +1,46 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useCountryData } from "../../../contexts/CountryData";
 
 const APDModule5 = ({ index }) => {
-  const { register, control } = useFormContext();
+  const { register, control, setValue } = useFormContext();
   const { countryList } = useCountryData();
 
-  // We watch the ORIGINAL user data to determine the layout
-  const originalDegree = useWatch({ name: `study_degrees.${index}`, control });
-  const base = `study_degrees.${index}`;
+  const studyDegree = useWatch({ name: `study_degrees_admin.${index}`, control });
+  const base = `study_degrees_admin.${index}`;
 
   // Logic to match StudyData's context
-  const universityCountryId = originalDegree?.university_country_id;
+  const universityCountryId = studyDegree?.university_country_id;
   const selectedCountry = countryList?.find(
     (country) => String(country.id) === String(universityCountryId),
   );
   const isECTS = selectedCountry?.ects_country ?? false;
+
+  const creditsKey = isECTS ? "credits" : "credits_non_ects";
+
+  const finishedDegreeValue =
+    studyDegree?.finished_degree === true
+      ? "Yes"
+      : studyDegree?.finished_degree === false
+        ? "No"
+        : studyDegree?.finished_degree;
+
+  useEffect(() => {
+    if (studyDegree?.finished_degree === true)
+      setValue(`${base}.finished_degree`, "Yes");
+    else if (studyDegree?.finished_degree === false)
+      setValue(`${base}.finished_degree`, "No");
+
+    if (studyDegree?.finished_thesis === true)
+      setValue(`${base}.finished_thesis`, "Yes");
+    else if (studyDegree?.finished_thesis === false)
+      setValue(`${base}.finished_thesis`, "No");
+
+    if (studyDegree?.finished_certificate === true)
+      setValue(`${base}.finished_certificate`, "Yes");
+    else if (studyDegree?.finished_certificate === false)
+      setValue(`${base}.finished_certificate`, "No");
+  }, [base, setValue, studyDegree]);
 
   return (
     <div
@@ -31,14 +56,14 @@ const APDModule5 = ({ index }) => {
           className="admin-input-userdata"
           type="number"
           placeholder="Maximum credits"
-          {...register(`${base}.maximum_credits_admin`)}
+          {...register(`${base}.maximum_credits`)}
           style={{ height: "50px" }}
         />
       )}
 
       <select
         className="admin-input-userdata"
-        {...register(`${base}.finished_degree_admin`)}
+        {...register(`${base}.finished_degree`)}
         style={{ height: "50px" }}
       >
         <option value="">Bitte wählen</option>
@@ -46,10 +71,10 @@ const APDModule5 = ({ index }) => {
         <option value="No">Nein</option>
       </select>
 
-      {originalDegree?.finished_degree === "Yes" && (
+      {finishedDegreeValue === "Yes" && (
         <select
           className="admin-input-userdata"
-          {...register(`${base}.finished_certificate_admin`)}
+          {...register(`${base}.finished_certificate`)}
           style={{ height: "50px" }}
         >
           <option value="">Bitte wählen</option>
@@ -58,11 +83,11 @@ const APDModule5 = ({ index }) => {
         </select>
       )}
 
-      {originalDegree?.finished_degree === "No" && (
+      {finishedDegreeValue === "No" && (
         <>
           <select
             className="admin-input-userdata"
-            {...register(`${base}.finished_thesis_admin`)}
+            {...register(`${base}.finished_thesis`)}
             style={{ height: "50px" }}
           >
             <option value="">Bitte wählen</option>
@@ -74,7 +99,7 @@ const APDModule5 = ({ index }) => {
             className="admin-input-userdata"
             type="number"
             placeholder={isECTS ? "ECTS Credits" : "Credits"}
-            {...register(`${base}.credits_admin`)}
+            {...register(`${base}.${creditsKey}`)}
             style={{ height: "50px" }}
           />
         </>

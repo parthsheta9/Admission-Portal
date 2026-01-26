@@ -17,24 +17,27 @@ const ResetPassword = () => {
   const { showToastError, showToastSuccess } = useToastError();
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState({});
+  const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
   const { changeLanguage } = useAuth();
   const resetPasswordMutation = useResetPassword();
-  const email = localStorage.getItem("resetEmail");
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
+    const emailFromQuery = searchParams.get("email");
     const resetToken = searchParams.get("token");
     if (!resetToken) {
       showToastError(t("INVALID_TOKEN"));
       navigate("/");
       return;
     }
+    const resolvedEmail = emailFromQuery;
+    setEmail(resolvedEmail);
     setToken(resetToken);
-  }, [location, navigate, t]);
+  }, [location, navigate, showToastError, t]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -66,7 +69,7 @@ const ResetPassword = () => {
         email,
         token,
         password,
-        password_confirmation: confirmPassword,
+        new_password: confirmPassword,
       });
 
       showToastSuccess(t("PASSWORD_RESET_SUCCESS"));

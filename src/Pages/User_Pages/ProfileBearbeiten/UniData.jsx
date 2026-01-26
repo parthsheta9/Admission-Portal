@@ -13,6 +13,7 @@ const UniData = ({
   index,
   Primary,
   adminMode = false,
+  primaryFieldName,
 }) => {
   const {
     register,
@@ -187,7 +188,7 @@ const UniData = ({
             <input
               style={{ marginTop: "37px" }}
               type="checkbox"
-              {...register(`study_degrees.${index}.primary`)}
+              {...register(primaryFieldName ?? `study_degrees.${index}.primary`)}
             ></input>
             <p style={{ fontWeight: "bold", fontSize: "30px" }}>
               Primärer Studienabschluss?

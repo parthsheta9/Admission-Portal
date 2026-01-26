@@ -56,11 +56,12 @@ async function forgotPassword(email) {
   return response.data;
 }
 
-async function resetPassword({ token, password, password_confirmation }) {
+async function resetPassword({ email, token, password, new_password }) {
   const response = await axiosInstance.post("/create_new_password", {
+    email,
     token,
     password,
-    password_confirmation,
+    new_password,
   });
   return response.data;
 }

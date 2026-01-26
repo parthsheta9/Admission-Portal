@@ -20,6 +20,7 @@ import { useCountryData } from "../../../contexts/CountryData";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import { useAuth } from "../../../contexts/AuthContext";
+import Header from "../AdminCommonComponents/Header";
 
 const AdminPersonalData = () => {
   const methods = useForm();
@@ -30,6 +31,10 @@ const AdminPersonalData = () => {
   const queryClient = useQueryClient();
   const application_id = localStorage.getItem("application_id");
   const { showToastError, showToastSuccess } = useToastError();
+
+  const handleBack = () => {
+    navigate("/faculty/Bewerbungsverwaltung");
+  };
   const {
     data: applicantOriginalData,
     isLoading,
@@ -128,9 +133,10 @@ const AdminPersonalData = () => {
 
   useEffect(() => {
     const edit = applicantEditedData?.data;
-    const originalDegrees = applicantOriginalData?.data?.study_degrees || [];
-    if (!edit) return;
-    console.log("edit", edit);
+    const original = applicantOriginalData?.data;
+    const source = edit || original;
+    if (!source) return;
+
     const scalarMap = {
       firstname: "firstname_admin",
       lastname: "lastname_admin",
@@ -146,58 +152,96 @@ const AdminPersonalData = () => {
       telephone: "phone_number_admin",
     };
 
-    setValue("gender_admin", edit.gender ?? "");
+    setValue("gender_admin", source.gender ?? "");
     setValue(
       "qualification_country_id_admin",
-      edit.qualification_country_id ?? "",
+      source.qualification_country_id ?? "",
     );
-    setValue("qualification_city_admin", edit.qualification_city ?? "");
-    setValue("qualification_type_admin", edit.qualification_type ?? "");
-    setValue("qualification_date_admin", edit.qualification_date ?? "");
+    setValue("qualification_city_admin", source.qualification_city ?? "");
+    setValue("qualification_type_admin", source.qualification_type ?? "");
+    setValue("qualification_date_admin", source.qualification_date ?? "");
 
     Object.entries(scalarMap).forEach(([apiKey, formKey]) => {
-      setValue(formKey, edit[apiKey] ?? "");
+      setValue(formKey, source[apiKey] ?? "");
     });
 
-    (edit.study_degrees ?? []).forEach((deg, idx) => {
-      Object.entries(deg || {}).forEach(([subKey, subVal]) => {
-        setValue(`study_degrees.${idx}.${subKey}_admin`, subVal ?? "");
-      });
-    });
+    const originalDegrees = original?.study_degrees || [];
+    const editedDegrees = edit?.study_degrees || [];
+
+    const mergedDegrees =
+      originalDegrees.length > 0
+        ? originalDegrees.map((origDeg) => {
+            const match = editedDegrees.find((ed) => ed?.index === origDeg?.index);
+            const merged = match ? { ...origDeg, ...match } : origDeg;
+            return merged;
+          })
+        : editedDegrees;
 
     setValue(
       "study_degrees_admin",
-      (edit.study_degrees || []).map((deg) =>
-        Object.fromEntries(Object.entries(deg).map(([k, v]) => [k, v ?? ""])),
-      ),
+      mergedDegrees.length > 0
+        ? mergedDegrees.map((degree) => {
+            return {
+              id: degree.id ?? null,
+              index: degree.index ?? null,
+              personal_data_id: degree.personal_data_id ?? null,
+              primary: degree.primary ?? false,
+              university_id: degree.university_id ?? "",
+              university_city: degree.university_city ?? "",
+              university_country_id: degree.university_country_id ?? "",
+              university_type: degree.university_type ?? "",
+              university_type_other: degree.university_type_other ?? "",
+              matriculation_number: degree.matriculation_number ?? null,
+              type: degree.type ?? "",
+              type_other: degree.type_other ?? "",
+              maximum_credits: degree.maximum_credits ?? null,
+              name: degree.name ?? "",
+              finished_degree:
+                degree.finished_degree === true
+                  ? "Yes"
+                  : degree.finished_degree === false
+                    ? "No"
+                    : degree.finished_degree ?? "",
+              finished_thesis:
+                degree.finished_thesis === true
+                  ? "Yes"
+                  : degree.finished_thesis === false
+                    ? "No"
+                    : degree.finished_thesis ?? "",
+              finished_certificate:
+                degree.finished_certificate === true
+                  ? "Yes"
+                  : degree.finished_certificate === false
+                    ? "No"
+                    : degree.finished_certificate ?? "",
+              further_degrees_yes: degree.further_degrees_yes ?? "",
+              credits:
+                degree.credits != null && degree.credits !== ""
+                  ? String(degree.credits)
+                  : "",
+              credits_non_ects:
+                degree.credits_non_ects != null && degree.credits_non_ects !== ""
+                  ? String(degree.credits_non_ects)
+                  : "",
+              credits_other_university:
+                degree.credits_other_university === true
+                  ? "Yes"
+                  : degree.credits_other_university === false
+                    ? "No"
+                    : degree.credits_other_university ?? "",
+              grade: degree.grade ?? "",
+              grade_german: degree.grade_german ?? "",
+              grade_numerical: degree.grade_numerical ?? "",
+              grade_numerical_best: degree.grade_numerical_best ?? "",
+              grade_numerical_min: degree.grade_numerical_min ?? "",
+              grade_other: degree.grade_other ?? "",
+              grade_other_best: degree.grade_other_best ?? "",
+              grade_other_min: degree.grade_other_min ?? "",
+            };
+          })
+        : [{}],
     );
-
-    const editedDegrees = edit.study_degrees || [];
-
-    originalDegrees.forEach((origItem, uiIdx) => {
-      const matchingEditedDeg = editedDegrees.find(
-        (ed) => ed.index === origItem.index,
-      );
-
-      if (matchingEditedDeg) {
-        Object.entries(matchingEditedDeg).forEach(([subKey, subVal]) => {
-          let valueToSet = subVal;
-
-          if (subKey.startsWith("finished_")) {
-            valueToSet = subVal === true ? "Yes" : subVal === false ? "No" : "";
-          }
-
-          setValue(`study_degrees.${uiIdx}.${subKey}_admin`, valueToSet ?? "");
-        });
-      }
-    });
-
-    (edit.certificate_data ?? []).forEach((cert, idx) => {
-      Object.entries(cert || {}).forEach(([subKey, subVal]) => {
-        setValue(`certificates.${idx}.${subKey}`, subVal ?? "");
-      });
-    });
-  }, [applicantEditedData, setValue]);
+  }, [applicantEditedData?.data, applicantOriginalData?.data, setValue]);
 
   const saveMutation = useMutation({
     mutationFn: (data) => updateApplicantPersonalDataAdmin(data),
@@ -218,6 +262,11 @@ const AdminPersonalData = () => {
   });
 
   const onSubmit = (formData) => {
+    const normalizeGrade = (val) => {
+      if (val == null || val === "") return null;
+      return String(val).replace(".", ",");
+    };
+
     const topLevel = {
       applicant_id: applicantOriginalData?.data?.applicant_id,
       firstname: formData["firstname_admin"],
@@ -231,17 +280,22 @@ const AdminPersonalData = () => {
       addition_to_address: formData["additional_address_admin"],
       address_country_id: formData["country_admin"],
       city: formData["city_admin"],
+      postal_code: formData["postal_code_admin"],
       telephone: formData["phone_number_admin"],
+      qualification_country_id: formData["qualification_country_id_admin"],
+      qualification_city: formData["qualification_city_admin"],
+      qualification_type: formData["qualification_type_admin"],
+      qualification_date: formData["qualification_date_admin"],
       editor_id: user?.id ? user?.id : "",
     };
 
-    const study_degrees = (formData.study_degrees || []).map((deg, idx) => {
+    const study_degrees = (formData.study_degrees_admin || []).map((deg, idx) => {
       const original = staticDegrees[idx];
 
       return {
-        id: original.id,
-        index: original.index,
-        personal_data_id: original.personal_data_id,
+        id: deg.id ?? original?.id,
+        index: deg.index ?? original?.index,
+        personal_data_id: deg.personal_data_id ?? original?.personal_data_id,
         university_id: deg.university_id,
         type: deg.type,
         name: deg.name,
@@ -252,15 +306,44 @@ const AdminPersonalData = () => {
         maximum_credits: deg.maximum_credits
           ? Number(deg.maximum_credits)
           : null,
-        finished_thesis: deg.finished_thesis === "Yes",
-        finished_degree: deg.finished_degree === "Yes",
-        finished_certificate: deg.finished_certificate === "Yes",
+        finished_thesis:
+          deg.finished_thesis === "Yes"
+            ? true
+            : deg.finished_thesis === "No"
+              ? false
+              : null,
+        finished_degree:
+          deg.finished_degree === "Yes"
+            ? true
+            : deg.finished_degree === "No"
+              ? false
+              : null,
+        finished_certificate:
+          deg.finished_certificate === "Yes"
+            ? true
+            : deg.finished_certificate === "No"
+              ? false
+              : null,
         credits: deg.credits ? Number(deg.credits) : null,
-        grade: deg.grade,
-        grade_german: deg.grade_german,
-        grade_numerical: deg.grade_numerical,
-        grade_other: deg.grade_other,
-        primary: deg.primary,
+        credits_non_ects: deg.credits_non_ects ? Number(deg.credits_non_ects) : null,
+        credits_other_university:
+          deg.credits_other_university === "Yes"
+            ? true
+            : deg.credits_other_university === "No"
+              ? false
+              : null,
+        matriculation_number: deg.matriculation_number
+          ? Number(deg.matriculation_number)
+          : null,
+        grade: deg.grade ?? null,
+        grade_german: normalizeGrade(deg.grade_german),
+        grade_numerical: normalizeGrade(deg.grade_numerical),
+        grade_numerical_best: normalizeGrade(deg.grade_numerical_best),
+        grade_numerical_min: normalizeGrade(deg.grade_numerical_min),
+        grade_other: deg.grade_other ?? null,
+        grade_other_best: deg.grade_other_best ?? null,
+        grade_other_min: deg.grade_other_min ?? null,
+        primary: !!deg.primary,
       };
     });
 
@@ -321,6 +404,18 @@ const AdminPersonalData = () => {
 
   return (
     <div>
+      <Header
+        headerDescription=""
+        buttons={[
+          {
+            text: "Zur Bewerbungsübersicht",
+            onClick: handleBack,
+            type: "button",
+            bgColor: "#337AB7",
+            style: { width: "290px" },
+          },
+        ]}
+      ></Header>
       <FormProvider {...methods}>
         <form
           style={{
@@ -335,7 +430,7 @@ const AdminPersonalData = () => {
           <div style={{ marginTop: "90px" }} className="admin-userInputedData">
             <PersonalData
               isReadOnly={true}
-              sec_heading={"1st  Personal Information"}
+              sec_heading={"Angaben zur Person"}
               selectiveHeading={false}
               adminMode={true}
             />
@@ -367,12 +462,6 @@ const AdminPersonalData = () => {
             className="admin-userInputedData"
             style={{ justifyContent: "left", marginTop: "80px" }}
           >
-            <b
-              style={{ fontSize: "35px", textAlign: "left" }}
-              className="sec-header"
-            >
-              3. Information about the final degree
-            </b>
           </div>
 
           {applicantOriginalData?.data?.study_degrees.map((field, index) => {
@@ -386,14 +475,14 @@ const AdminPersonalData = () => {
                     <div style={{ width: "1075px" }}>
                       <UniData
                         Primary={true}
-                        adminMode={true}
-                        sec_heading={
-                          "2nd  degree on the basis of which the application is made"
-                        }
+                        adminMode={false}
                         isReadOnly={true}
                         index={index}
-                        university_country_id={`study_degrees.${index}.university_country_id`}
-                        university_id={`study_degrees.${index}.university_id`}
+                        primaryFieldName={`study_degrees_admin.${index}.primary`}
+                        university_country_id={watch(
+                          `study_degrees.${index}.university_country_id`,
+                        )}
+                        university_id={watch(`study_degrees.${index}.university_id`)}
                       />
                     </div>
 
@@ -460,7 +549,7 @@ const AdminPersonalData = () => {
                         <b>Calculated grade :</b>
                         <input
                           className="admin-input-userdata"
-                          {...register(`study_degrees.${index}.grade`)}
+                          {...register(`study_degrees_admin.${index}.grade`)}
                           style={{ maxWidth: "280px" }}
                         ></input>
                       </div>
@@ -524,28 +613,19 @@ const AdminPersonalData = () => {
             className="admin-userInputedData"
             style={{
               display: "flex",
-              justifyContent: "space-between",
+              justifyContent: "flex-end",
               alignItems: "center",
               marginTop: "80px",
               marginBottom: "300px",
             }}
           >
             <button
-              className="delete-btn"
               style={{
-                width: "100px",
-                height: "50px",
-                borderRadius: "5px",
+                margin: "0px",
+                width: "150px",
+                backgroundColor: "#5cb85c",
+                color: "white",
               }}
-              onClick={() => {
-                navigate("/faculty/Bewerbungsverwaltung");
-              }}
-              type="button"
-            >
-              Back
-            </button>
-            <button
-              style={{ margin: "0px", width: "150px" }}
               className="continue-btn"
               type="submit"
             >

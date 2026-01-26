@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import Header from "../AdminCommonComponents/Header";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   getProgramAndSemester,
@@ -19,6 +19,7 @@ const BEWERBUNGSVERWALTUNG = () => {
   const [page, setPage] = useState(0);
   const [isRankingTableVisible, setIsRankingTableVisible] = useState(false);
   const { user } = useAuth();
+  const navigate = useNavigate();
   const rowsPerPage = 10;
 
   const [statusFilter, setStatusFilter] = useState("");
@@ -228,7 +229,7 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>
 
       <Link
-        to="/faculty/Bewerbungsverwaltung/list-of-requirements"
+        to="/faculty/Bewerbungsverwaltung/list-of-obligations"
         onClick={() => localStorage.setItem("application_id", application_id)}
       >
         <button
@@ -268,7 +269,7 @@ const BEWERBUNGSVERWALTUNG = () => {
         if (!q) return true;
         return [r.application_number, r.firstname, r.lastname, r.nationality]
           .map((v) => String(v || "").toLowerCase())
-          .some((v) => v.includes(q));,
+          .some((v) => v.includes(q))
       });
   }, [row, search, statusFilter, decisionFilter, internalFilter]);
 
@@ -306,6 +307,14 @@ const BEWERBUNGSVERWALTUNG = () => {
     <div>
       <Header
         headerDescription="Filter auswählen"
+        buttons={[
+          {
+            text: "Ranking",
+            onClick: () => navigate("/faculty/Bewerbungsverwaltung/ranking"),
+            bgColor: "#337AB7",
+            style: { width: "200px" },
+          },
+        ]}
       >
         <select
           className="dynamic-input-element"
@@ -342,19 +351,20 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Header>
 
       <div>
+        <div style={{ maxWidth: "1500px", margin: "0 auto" }}>
+          <h2
+            style={{
+              textAlign: "center",
+              color: "#31708f",
+              fontWeight: "bold",
+              margin: "50px 0",
+            }}
+          >
+            Bewerbungsübersicht
+          </h2>
+        </div>
         <div style={{ display: "flex", justifyContent: "center", gap: "50px" }}>
           <div>
-            <p
-              style={{
-                textAlign: "center",
-                fontWeight: "bold",
-                fontSize: "20px",
-                color: "#777777",
-                marginTop: "60px",
-              }}
-            >
-              Liste aller zu bearbeitenden Bewerbungen
-            </p>
             <div
               style={{
                 display: "flex",
@@ -475,32 +485,6 @@ const BEWERBUNGSVERWALTUNG = () => {
             </div>
           </div>
 
-          <div
-            style={{
-              marginTop: "20px",
-              display: "flex",
-              justifyContent: "center",
-            }}
-          >
-            <Link to="/faculty/Bewerbungsverwaltung/ranking">
-              <button
-                className="continue-btn"
-                style={{
-                  margin: "20px",
-                  padding: "10px 20px",
-                  backgroundColor: "#337AB7",
-                  color: "#fff",
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: "22px",
-                  maxWidth: "300px",
-                  marginTop: "50px",
-                }}
-              >
-                Ranking Anzeigen
-              </button>
-            </Link>
-          </div>
         </div>
         {isRankingTableVisible ? (
           <RankingTable

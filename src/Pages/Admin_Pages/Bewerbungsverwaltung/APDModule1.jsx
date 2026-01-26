@@ -27,10 +27,9 @@ const APDModule1 = () => {
         {...register("gender_admin")}
         className="admin-input-userdata adminInputUserdata"
       >
-        <option value="M">Männlich</option>
-        <option value="W">Weiblich</option>
-        <option value="other">Diverse</option>
-        <option value="keine Angabe">Keine Angabe</option>
+        <option value="M">männlich</option>
+        <option value="W">weiblich</option>
+        <option value="U">divers</option>
       </select>
 
       <input

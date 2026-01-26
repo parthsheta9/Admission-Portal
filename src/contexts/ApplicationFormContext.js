@@ -12,7 +12,7 @@ export const ApplicationProvider = ({ children }) => {
   });
 
   const [courseName, setCourseName] = useState(
-    localStorage.getItem("selectedCourseName") || ""
+    localStorage.getItem("selectedCourseNameDe") || ""
   );
 
   const [translatedCourseName, setTranslatedCourseName] = useState(courseName);

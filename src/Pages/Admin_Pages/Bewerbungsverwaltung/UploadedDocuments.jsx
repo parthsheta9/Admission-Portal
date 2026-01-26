@@ -224,9 +224,9 @@ const UploadedDocuments = () => {
   });
 
   const toUiRow = (apiRow) => ({
-    document: apiRow.title || "(ohne Titel)",
+    document: apiRow.title || "-",
     file_name:
-      apiRow.title || (apiRow.file ? apiRow.file.split("/").pop() : "—"),
+      apiRow.title || (apiRow.file ? apiRow.file.split("/").pop() : ""),
     upload_time: apiRow.uploaded_at || apiRow.upload_time || null,
     id: apiRow.id,
     document_id: apiRow.document_id,
@@ -371,9 +371,11 @@ const UploadedDocuments = () => {
           {row.comment || "—"}
         </div>
       ),
-      upload_time: row.upload_time
-        ? new Date(row.upload_time).toLocaleString()
-        : "-",
+      upload_time: row.existing
+        ? ""
+        : row.upload_time
+          ? new Date(row.upload_time).toLocaleString()
+          : "-",
       decision: (
         <input
           type="checkbox"
@@ -456,10 +458,10 @@ const UploadedDocuments = () => {
   return (
     <div>
       <Header
-        headerDescription="Anzeige der hochgeladenen Dokumente von"
+        headerDescription=""
         buttons={[
           {
-            text: "Zurück zur Bewerberansicht",
+            text: "Zur Bewerbungsübersicht",
             onClick: handleBack,
             type: "button",
             bgColor: "#337AB7",
@@ -468,7 +470,7 @@ const UploadedDocuments = () => {
         ]}
       ></Header>
 
-      <div style={{ maxWidth: "1250px", margin: "0 auto" }}>
+      <div style={{ maxWidth: "1500px", margin: "0 auto" }}>
         <h2
           style={{
             textAlign: "center",
@@ -500,7 +502,7 @@ const UploadedDocuments = () => {
                   field,
                 }))}
               rows={processedData.appDocs}
-              tableWidth="1500px"
+              tableWidth="2000px"
               sortable
             />
           </div>
@@ -528,7 +530,7 @@ const UploadedDocuments = () => {
                   field,
                 }))}
               rows={rows}
-              tableWidth="1500px"
+              tableWidth="2000px"
               sortable
             />
           </div>
@@ -555,7 +557,7 @@ const UploadedDocuments = () => {
                   field,
                 }))}
               rows={processedData.otherDocs}
-              tableWidth="1500px"
+              tableWidth="2000px"
               sortable
             />
           </div>

@@ -36,7 +36,9 @@ const ModuleCertificate = () => {
   const [editingModuleName, setEditingModuleName] = useState("");
   const { getUniversityName, isLoading: uniLoading } = useUniversityData();
   const application_id = localStorage.getItem("application_id");
-  const requirement_id = localStorage.getItem("requirement_id");
+  const [requirementId, setRequirementId] = useState(() =>
+    localStorage.getItem("requirement_id"),
+  );
   const subjectColField = "subjectName"; // field key used in rows
   const subjectColLabel = subjectName || "Subject";
 
@@ -44,7 +46,7 @@ const ModuleCertificate = () => {
     Modulname: true,
     Credits: true,
     Universität: true,
-    Anforderungen: true,
+    Bearbeiten: true,
     Niveau: true,
     "Teilbereich 1": true,
     "Teilbereich 2": true,
@@ -56,9 +58,9 @@ const ModuleCertificate = () => {
     isError,
     isLoading,
   } = useQuery({
-    queryKey: ["completedModules", application_id, requirement_id],
-    queryFn: () => getCompletedModules(application_id, requirement_id),
-    enabled: Boolean(application_id && requirement_id),
+    queryKey: ["completedModules", application_id, requirementId],
+    queryFn: () => getCompletedModules(application_id, requirementId),
+    enabled: Boolean(application_id && requirementId),
   });
 
   const {
@@ -66,9 +68,9 @@ const ModuleCertificate = () => {
     isError: obligationsDataError,
     isLoading: obligationsDataLoading,
   } = useQuery({
-    queryKey: ["obligationsData", application_id, requirement_id],
-    queryFn: () => getObligations(application_id, requirement_id),
-    enabled: Boolean(application_id && requirement_id),
+    queryKey: ["obligationsData", application_id, requirementId],
+    queryFn: () => getObligations(application_id, requirementId),
+    enabled: Boolean(application_id && requirementId),
   });
 
   const { data: satReq } = useQuery({
@@ -78,9 +80,9 @@ const ModuleCertificate = () => {
   });
 
   const { data: satSingleReq } = useQuery({
-    queryKey: ["satSingleReqData", application_id, requirement_id],
-    queryFn: () => getSatisfiedRequirement(application_id, requirement_id),
-    enabled: !!application_id && !!requirement_id,
+    queryKey: ["satSingleReqData", application_id, requirementId],
+    queryFn: () => getSatisfiedRequirement(application_id, requirementId),
+    enabled: !!application_id && !!requirementId,
   });
 
   console.log("satSingleReq", satSingleReq);
@@ -133,9 +135,37 @@ const ModuleCertificate = () => {
     onError: (err) => showToastError("Failed to delete obligation"),
   });
 
-  const subjectList = satReq?.data?.map((item) => item.requirement_name) || [];
+  const requirementOptions = useMemo(() => {
+    const list = satReq?.data || [];
+    return list
+      .map((item) => ({
+        id: item.requirement_id ?? item.id,
+        name: item.requirement_name,
+      }))
+      .filter((x) => x.id != null && Boolean(x.name));
+  }, [satReq?.data]);
+
+  const selectedRequirementName = useMemo(() => {
+    if (!subjectName) return "";
+    const exists = requirementOptions.some((x) => x.name === subjectName);
+    return exists ? subjectName : "";
+  }, [subjectName, requirementOptions]);
+
+  const subjectList = requirementOptions.map((x) => x.name);
   const hasPart1 = Boolean(satSingleReq?.data?.part_name);
   const hasPart2 = Boolean(satSingleReq?.data?.sub_part_name);
+
+  useEffect(() => {
+    if (!subjectName) return;
+    const match = requirementOptions.find((x) => x.name === subjectName);
+    if (!match?.id) return;
+
+    const nextId = String(match.id);
+    if (nextId === (requirementId ?? "")) return;
+
+    localStorage.setItem("requirement_id", nextId);
+    setRequirementId(nextId);
+  }, [subjectName, requirementOptions, requirementId]);
 
   useEffect(() => {
     setColumns((prev) => ({
@@ -292,15 +322,23 @@ const ModuleCertificate = () => {
     const base = editingIndex != null ? (rowsData[editingIndex] ?? {}) : {};
     const merged = { ...base, ...formData };
 
+    const selectedRequirementId = (() => {
+      const selectedName = formData?.Subject;
+      if (!selectedName) return null;
+      const match = requirementOptions.find((x) => x.name === selectedName);
+      if (match?.id == null) return null;
+      return String(match.id);
+    })();
+
     if (createType === "completed") {
       const completedPayload = {
-        requirement_id,
+        requirement_id: selectedRequirementId ?? requirementId,
         skills_id: merged.skills_id ?? null,
         university_id: formData.university_id ?? null,
         module_name: formData.Modulname,
         credits: Number(formData.Credits),
         scientific_level: formData.Niveau,
-        requirement_accepted: !!formData.Accepted,
+        requirement_accepted: !!formData.accepted,
         requirement_part_accepted: !!formData.Part,
         requirement_sub_part_accepted: !!formData.SubPart,
         creator_id: user.id,
@@ -309,7 +347,7 @@ const ModuleCertificate = () => {
       await editMutation.mutateAsync(completedPayload);
     } else if (createType === "obligation") {
       const obligationPayload = {
-        requirement_id,
+        requirement_id: selectedRequirementId ?? requirementId,
         application_id,
         module_name: formData.Modulname,
         module_number: formData.Modulnummer,
@@ -327,7 +365,7 @@ const ModuleCertificate = () => {
       if (original.rowType === "obligation") {
         const obligationPayload = {
           id: formData.id ?? original.id,
-          requirement_id,
+          requirement_id: selectedRequirementId ?? original.requirement_id ?? requirementId,
           application_id,
           module_name: formData.Modulname,
           module_number: formData.Modulnummer,
@@ -343,13 +381,13 @@ const ModuleCertificate = () => {
       } else {
         const completedPayload = {
           id: original.id,
-          requirement_id: original.requirement_id ?? requirement_id,
+          requirement_id: selectedRequirementId ?? original.requirement_id ?? requirementId,
           skills_id: original.skills_id,
           university_id: original.university_id,
           module_name: formData.Modulname,
           credits: Number(formData.Credits),
           scientific_level: formData.Niveau,
-          requirement_accepted: formData.Accepted ?? original.Accepted ?? false,
+          requirement_accepted: formData.accepted ?? original.Accepted ?? false,
           requirement_part_accepted: !!formData.Part,
           requirement_sub_part_accepted: !!formData.SubPart,
           creator_id: user.id,
@@ -382,10 +420,10 @@ const ModuleCertificate = () => {
   const defaultSkillsIdForRequirement = useMemo(() => {
     const list = completedModules?.data || [];
     const hit = list.find(
-      (x) => x.requirement_id === requirement_id && x.skills_id,
+      (x) => x.requirement_id === requirementId && x.skills_id,
     );
     return hit?.skills_id ?? null;
-  }, [completedModules?.data, requirement_id]);
+  }, [completedModules?.data, requirementId]);
 
   const paginatedRows = rowsData.map((row, absoluteIndex) => {
     let displayUniversity = "";
@@ -473,7 +511,7 @@ const ModuleCertificate = () => {
         />
       ) : null,
 
-      Anforderungen: (
+      Bearbeiten: (
         <div
           style={{
             display: "flex",
@@ -585,6 +623,10 @@ const ModuleCertificate = () => {
     navigate("/faculty/Bewerbungsverwaltung/module");
   };
 
+  const handleBackToApplicantView = () => {
+    navigate("/faculty/Bewerbungsverwaltung");
+  };
+
   if (isLoading || obligationsDataLoading) {
     return (
       <div>
@@ -597,38 +639,48 @@ const ModuleCertificate = () => {
     <div>
       <div>
         <Header
-          headerDescription="View of module and language information"
+          headerDescription="Anforderung auswählen"
           buttons={[
             {
-              text: "Back to Applicant view",
+              text: "Zur Anforderungsübersicht",
               onClick: handleBack,
               type: "button",
               bgColor: "#337AB7",
               style: { width: "250px" },
             },
+            {
+              text: "Zur Bewerbungsübersicht",
+              onClick: handleBackToApplicantView,
+              type: "button",
+              bgColor: "#337AB7",
+              style: { width: "290px" },
+            },
           ]}
         >
-          <label
-            style={{
-              color: "black",
-              whiteSpace: "nowrap",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              height: "100%",
-            }}
-          >
-            Editing of:
-          </label>
           <select
             className="dynamic-input-element"
-            style={{ width: "100%", minWidth: "400px", height: "50px" }}
+            style={{ width: "100%", minWidth: "500px", height: "50px" }}
+            value={selectedRequirementName}
+            onChange={(e) => {
+              const selectedName = e.target.value;
+              const match = requirementOptions.find(
+                (x) => x.name === selectedName,
+              );
+              if (match?.id != null) {
+                const nextId = String(match.id);
+                localStorage.setItem("requirement_id", nextId);
+                setRequirementId(nextId);
+              }
+              navigate(
+                `/faculty/module-certificate/${encodeURIComponent(selectedName)}`,
+              );
+            }}
           >
-            <option value="Please select the study program">
-              Please select the area
-            </option>
-            <option value="FinTaxAcc">FinTaxAcc</option>
-            <option value="MathEcoStat">MathEcoStat</option>
+            {requirementOptions.map((opt) => (
+              <option key={opt.id} value={opt.name}>
+                {opt.name}
+              </option>
+            ))}
           </select>
         </Header>
       </div>
@@ -643,30 +695,6 @@ const ModuleCertificate = () => {
           alignItems: "center",
         }}
       >
-        <div
-          style={{
-            maxWidth: "1250px",
-            display: "flex",
-            marginTop: "40px",
-            marginBottom: "40px",
-            flexDirection: "column",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          {subjectName && (
-            <h2
-              style={{
-                color: "#31708f",
-                marginTop: "30px",
-                width: "1450px",
-                textAlign: "center",
-              }}
-            >
-              Modulzertifikatsansicht für: <br /> <strong>{subjectName}</strong>
-            </h2>
-          )}
-        </div>
         {satSingleReq && (
           <div style={{ maxWidth: "800px", margin: "2rem auto" }}>
             <h2
@@ -718,10 +746,11 @@ const ModuleCertificate = () => {
                   Modulname: "",
                   Credits: 0,
                   Universität: "",
+                  Subject: selectedRequirementName || subjectName || "",
                   Niveau: "Niedrig",
                   Part: false,
                   SubPart: false,
-                  Accepted: false,
+                  accepted: true,
                   skills_id: defaultSkillsIdForRequirement,
                   isNew: false,
                 }
@@ -730,10 +759,11 @@ const ModuleCertificate = () => {
                     Modulnummer: "",
                     Modulname: "",
                     Credits: 0,
+                    Subject: selectedRequirementName || subjectName || "",
                     Niveau: "Niedrig",
                     Part: false,
                     SubPart: false,
-                    status: "open",
+                    status: "offen",
                     deadline: "",
                     isNew: true,
                   }
@@ -748,7 +778,7 @@ const ModuleCertificate = () => {
                       )?.requirement_name || "",
                     Part: rowsData[editingIndex]?.Teilbereich_1 === "Yes",
                     SubPart: rowsData[editingIndex]?.Teilbereich_2 === "Yes",
-                    Accepted: rowsData[editingIndex]?.Accepted ?? false,
+                    accepted: rowsData[editingIndex]?.Accepted ?? false,
                     Niveau: rowsData[editingIndex]?.Niveau || "Niedrig",
                     skills_id:
                       rowsData[editingIndex]?.skills_id ??
@@ -769,8 +799,6 @@ const ModuleCertificate = () => {
               setIsEditModalOpen(true);
             }}
             style={{
-              backgroundColor: "#5BC0DE",
-              color: "white",
               marginTop: "20px",
               padding: "10px 20px",
               fontWeight: "bold",
@@ -781,7 +809,7 @@ const ModuleCertificate = () => {
             }}
             className="continue-btn"
           >
-            Auflagen hinzufügen
+            Auflage hinzufügen
           </button>
           <button
             onClick={() => {
@@ -792,8 +820,6 @@ const ModuleCertificate = () => {
             }}
             className="continue-btn"
             style={{
-              backgroundColor: "#5BC0DE",
-              color: "white",
               marginTop: "12px",
               padding: "10px 20px",
               fontWeight: "bold",
@@ -803,7 +829,7 @@ const ModuleCertificate = () => {
               marginTop: "80px",
             }}
           >
-            Completed Module hinzufügen
+            Modul hinzufügen
           </button>
         </div>
       </div>

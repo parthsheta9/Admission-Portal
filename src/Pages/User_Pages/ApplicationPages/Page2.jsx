@@ -55,8 +55,16 @@ const ApplicationPage2 = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false); // Controls SaveDataPopup visibility
 
   const watchEnglishProficiency = watch("english_proficiency");
-  const { applicationId, translatedCourseName } = useApplicationForm();
-  const application_id = applicationId;
+  const { applicationId, setApplicationId, translatedCourseName } =
+    useApplicationForm();
+  const storedApplicationId = localStorage.getItem("applicationId");
+  const application_id = applicationId || storedApplicationId;
+
+  useEffect(() => {
+    if (!applicationId && storedApplicationId) {
+      setApplicationId(storedApplicationId);
+    }
+  }, [applicationId, storedApplicationId, setApplicationId]);
 
   const {
     data: furtherInformationDataResponse,
@@ -325,6 +333,16 @@ const ApplicationPage2 = () => {
   };
   // setIsDialogOpen(false);
   const onSubmit = (data) => {
+    if (!application_id) {
+      showToastError(t("APPLICATION_DATA_ERROR"));
+      return;
+    }
+
+    if (!furtherInformationDataResponse?.data?.id) {
+      showToastError(t("FAILED_TO_LOAD"));
+      return;
+    }
+
     if (!handleValidation(data)) return;
 
     const transformedData = {

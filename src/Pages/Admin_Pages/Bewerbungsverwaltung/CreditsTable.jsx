@@ -3,11 +3,17 @@ import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import Header from "../AdminCommonComponents/Header";
 import { getSatisfiedRequirements } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 const CreditsTable = () => {
   const [page, setPage] = useState(0);
   const rowsPerPage = 10;
+
+  const navigate = useNavigate();
+  const handleBack = () => {
+    navigate("/faculty/Bewerbungsverwaltung");
+  };
 
   const application_id = localStorage.getItem("application_id");
   console.log(application_id);
@@ -87,6 +93,18 @@ const CreditsTable = () => {
 
   return (
     <div>
+      <Header
+        headerDescription=""
+        buttons={[
+          {
+            text: "Zur Bewerbungsübersicht",
+            onClick: handleBack,
+            type: "button",
+            bgColor: "#337AB7",
+            style: { width: "290px" },
+          },
+        ]}
+      ></Header>
       <div
         style={{
           marginTop: "50px",
@@ -94,16 +112,15 @@ const CreditsTable = () => {
           flexDirection: "column",
         }}
       >
-        <p
+        <h2
           style={{
-            textAlign: "center",
             color: "#31708f",
-            fontWeight: "bold",
-            marginBottom: "50px",
+            textAlign: "center",
           }}
         >
-          Modules by Lennard Wigbers pending examination So far,
-        </p>
+          Anforderungsübersicht für die fachliche Eignung
+        </h2>
+
         <DynamicTable
           columns={Object.entries(columns)
             .filter(([, isVisible]) => isVisible)

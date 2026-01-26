@@ -109,6 +109,17 @@ export const getObligations = async (application_id, requirement_id) => {
   }
 };
 
+export const getObligationsByApplication = async (application_id) => {
+  try {
+    const { data } = await axios.get(`${BASE_URL}/get_obligations/${application_id}`);
+    console.log("get_obligations_by_application", data);
+    return data;
+  } catch (error) {
+    console.error("Error fetching get_obligations_by_application data:", error);
+    throw error;
+  }
+};
+
 //
 export const editCompletedModuleAdmin = async (payload) => {
   try {

@@ -45,7 +45,7 @@ const EditModuleModal = ({
               fontWeight: "bold",
             }}
           >
-            {moduleTitle} Bearbeiten
+            
           </p>
           <button className="close-button" onClick={onClose}>
             ×
@@ -65,7 +65,7 @@ const EditModuleModal = ({
                 gap: "15px",
               }}
             >
-              <b>Modulname:</b>
+              <b>Name:</b>
               <textarea
                 defaultValue={initialData.Modulname}
                 {...register("Modulname", { required: true })}
@@ -75,10 +75,9 @@ const EditModuleModal = ({
             </div>
             <div style={{ margin: "15px" }}>
               <div style={{ marginBottom: "15px" }}>
-                <b>Subject:</b>
+                <b>Anforderung:</b>
               </div>
-              <select {...register("Subject")}>
-                <option value="">Select subject…</option>
+              <select defaultValue={initialData?.Subject || ""} {...register("Subject")}>
                 {availableSubjects.map((name) => (
                   <option key={name} value={name}>
                     {name}
@@ -94,6 +93,27 @@ const EditModuleModal = ({
                 gap: "15px",
               }}
             >
+              {!isAuflage && (
+                <div
+                  style={{
+                    margin: "15px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "15px",
+                  }}
+                >
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
+                    <input type="checkbox" {...register("accepted")} />
+                    <span>Akzeptiert</span>
+                  </label>
+                </div>
+              )}
               {showPart1 && (
                 <div
                   style={{
@@ -157,7 +177,7 @@ const EditModuleModal = ({
                   <b>Deadline:</b>
                   <input
                     type="date"
-                    {...register("deadline")}
+                    {...register("deadline", { required: true })}
                     className="dynamic-input-element"
                   />
                 </div>

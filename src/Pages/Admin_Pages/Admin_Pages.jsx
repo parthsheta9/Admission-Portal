@@ -86,7 +86,7 @@ const Admin_Pages = () => {
         />
 
         <Route
-          path="/Bewerbungsverwaltung/list-of-requirements"
+          path="/Bewerbungsverwaltung/list-of-obligations"
           element={<ListOfRequirements />}
         />
         <Route
