@@ -19,6 +19,8 @@ export const ApplicationProvider = ({ children }) => {
   useEffect(() => {
     if (applicationId) {
       localStorage.setItem("applicationId", applicationId);
+    } else {
+      localStorage.removeItem("applicationId");
     }
   }, [applicationId]);
 

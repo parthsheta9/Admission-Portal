@@ -285,7 +285,10 @@ const AddModules = ({ name }) => {
                   {filteredUnis.map((option) => (
                     <li
                       key={option.id}
-                      onClick={() => handleSuggestionSelect(index, option)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleSuggestionSelect(index, option);
+                      }}
                       style={{ cursor: "pointer" }}
                     >
                       {option.uni_name}

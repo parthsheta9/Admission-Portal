@@ -269,6 +269,12 @@ const CourseSelection = ({ userId }) => {
       queryClient.invalidateQueries({
         queryKey: ["applicantPersonalData", applicant_id],
       });
+      if (String(variables?.id) === String(localStorage.getItem("applicationId"))) {
+        setApplicationId(null);
+        setApplicationStatus(null);
+        localStorage.removeItem("applicationId");
+        localStorage.removeItem("application_form_id");
+      }
       showToastSuccess(t("APPLICATION_WITHDRAWN"));
     },
     onError: (error) => {
