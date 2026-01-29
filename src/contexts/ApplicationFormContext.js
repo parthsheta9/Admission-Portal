@@ -16,6 +16,19 @@ export const ApplicationProvider = ({ children }) => {
   );
 
   const [translatedCourseName, setTranslatedCourseName] = useState(courseName);
+
+  useEffect(() => {
+    const storedCourseNameDe = localStorage.getItem("selectedCourseNameDe") || "";
+    const storedCourseNameEn = localStorage.getItem("selectedCourseNameEn") || "";
+    const preferred = i18n.language === "de" ? storedCourseNameDe : storedCourseNameEn;
+    const fallback = i18n.language === "de" ? storedCourseNameEn : storedCourseNameDe;
+    const nextCourseName = preferred || fallback;
+
+    if (nextCourseName && nextCourseName !== courseName) {
+      setCourseName(nextCourseName);
+    }
+  }, [applicationId, i18n.language, courseName]);
+
   useEffect(() => {
     if (applicationId) {
       localStorage.setItem("applicationId", applicationId);
@@ -25,16 +38,8 @@ export const ApplicationProvider = ({ children }) => {
   }, [applicationId]);
 
   useEffect(() => {
-    // ✅ Update courseName dynamically when language changes
-    const storedCourseNameDe = localStorage.getItem("selectedCourseNameDe");
-    const storedCourseNameEn = localStorage.getItem("selectedCourseNameEn");
-
-    if (i18n.language === "de") {
-      setTranslatedCourseName(storedCourseNameDe || courseName);
-    } else {
-      setTranslatedCourseName(storedCourseNameEn || courseName);
-    }
-  }, [i18n.language, courseName]);
+    setTranslatedCourseName(courseName);
+  }, [courseName]);
 
   return (
     <ApplicationContext.Provider

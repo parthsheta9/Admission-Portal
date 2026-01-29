@@ -409,7 +409,7 @@ const CourseSelection = ({ userId }) => {
 
     if (isNoEEA) {
       disabled = true;
-      label = t("NO EEA");
+      label = t("NO_EEA");
       color = "#f0ad4e";
       hover = "#ec971f";
       tooltip = t("NO_EEA_INFO");
@@ -849,7 +849,7 @@ const CourseSelection = ({ userId }) => {
                                 }
 
                                 if (isNoEEA) {
-                                  label = t("NO EEA");
+                                  label = t("NO_EEA");
                                   color = "#f0ad4e";
                                   hover = "#ec971f";
                                   tooltip = t("NO_EEA_INFO");

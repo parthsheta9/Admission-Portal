@@ -16,10 +16,6 @@ const HeaderPage = ({
   backPath,
 }) => {
   const { logout: authLogout, user } = useAuth();
-  console.log(user.firstname);
-  const userObject = JSON.parse(sessionStorage.getItem("user") || "{}");
-  const userFirstName = user.firstname ? user.firstname : "";
-  const userLastName = user.lastname ? user.lastname : "";
 
   const { t, i18n } = useTranslation();
   const { changeLanguage } = useAuth();
@@ -110,41 +106,6 @@ const HeaderPage = ({
             </button>
           )}
         </div>
-        {user && (
-          <div
-            className="user-info"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              marginRight: "70px",
-            }}
-          >
-            <div
-              style={{
-                ...userIconStyle,
-                fontSize: "22px",
-                padding: "12px",
-                marginLeft: "15px",
-                marginRight: "10px",
-                borderRadius: "50%",
-                border: "3px solid black",
-                marginRight: "15px",
-              }}
-            >
-              <i class="fa-regular fa-user bold-icon"></i>
-            </div>
-            <span
-              style={{
-                fontSize: "30px",
-                fontWeight: "bold",
-                marginLeft: "10px",
-                color: "#fff",
-              }}
-            >
-              {userFirstName} {userLastName}
-            </span>
-          </div>
-        )}
         {/* Render header text if present */}
         {headerText && <p className="center-text">{headerText}</p>}
         {centerElements && centerElements.length > 0 && (

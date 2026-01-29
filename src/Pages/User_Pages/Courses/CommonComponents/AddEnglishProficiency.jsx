@@ -58,7 +58,7 @@ const AddEnglishProficiency = ({
                   : "white",
                 border: errors?.english_proficiency?.[index]
                   ? "3px solid #a94442"
-                  : "2.5px solid #696969",
+                  : "2.5px solid #ccc",
                 padding: "8px",
                 borderRadius: "4px",
               }}

@@ -195,7 +195,7 @@ const UploadedDocuments = () => {
     upload_time: "Hochgeladen am",
     file_name: "Datei",
     comment: "Kommentar",
-    decision: "Entscheidung",
+    decision: "Akzeptiert",
     actions: "Aktionen",
   };
 
@@ -290,7 +290,7 @@ const UploadedDocuments = () => {
     try {
       await editMutation.mutateAsync(payload);
       queryClient.invalidateQueries({ queryKey: qk, refetchType: "active" });
-      showToastSuccess("Entscheidung gespeichert");
+      showToastSuccess("Akzeptierung gespeichert");
     } catch (err) {
       queryClient.setQueryData(qk, prevData);
       showToastError(err?.message || "Fehler beim Speichern");

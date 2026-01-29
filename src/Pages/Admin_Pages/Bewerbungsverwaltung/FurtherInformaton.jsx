@@ -43,7 +43,7 @@ const FurtherInformaton = ({ isReadOnly }) => {
               {...register("successfulCompletion")}
               disabled={isReadOnly}
               style={{
-                borderColor: "#696969",
+                borderColor: "#ccc",
                 borderRadius: "2.5px",
               }}
             >
@@ -85,7 +85,7 @@ const FurtherInformaton = ({ isReadOnly }) => {
                   minHeight: "80px",
                   minWidth: "520px",
                   backgroundColor: errors?.uniCourseData1 ? "#F8E4E4" : "white",
-                  borderColor: errors?.uniCourseData1 ? "#a94442" : "#696969",
+                  borderColor: errors?.uniCourseData1 ? "#a94442" : "#cc",
                 }}
               ></input>
               {errors.uniCourseData1 && (
@@ -106,7 +106,7 @@ const FurtherInformaton = ({ isReadOnly }) => {
               {...register("failedExam")}
               disabled={isReadOnly}
               style={{
-                borderColor: "#696969",
+                borderColor: "#ccc",
                 borderRadius: "2.5px",
               }}
             >
@@ -148,7 +148,7 @@ const FurtherInformaton = ({ isReadOnly }) => {
                   minHeight: "80px",
                   minWidth: "520px",
                   backgroundColor: errors?.uniCourseData2 ? "#F8E4E4" : "white",
-                  borderColor: errors?.uniCourseData2 ? "#a94442" : "#696969",
+                  borderColor: errors?.uniCourseData2 ? "#a94442" : "#ccc",
                 }}
               ></input>
               {errors.uniCourseData2 && (

@@ -8,6 +8,7 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import Footer from "../../components/Footer/Footer";
 import { Link, useNavigate } from "react-router-dom";
 import { useLogin } from "../../Hooks/useAuth";
+import axios from "axios";
 import "react-toastify/dist/ReactToastify.css";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../contexts/AuthContext";
@@ -55,15 +56,23 @@ const LoginPage = () => {
       return;
     }
 
-    // This resolves to { ok, status, data? | message? } (no throws on 4xx/5xx)
-    const res = await loginMutation
-      .mutateAsync({ email: trimmedEmail, password: trimmedPassword })
-      .catch((err) => {
-        // true network error (timeout/CORS)
+    let res;
+    try {
+      res = await loginMutation.mutateAsync({
+        email: trimmedEmail,
+        password: trimmedPassword,
+      });
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const status = err.response?.status ?? 0;
+        const message = err.response?.data?.message || err.response?.data?.error;
+        res = { ok: false, status, message };
+      } else {
         console.error("Login hard error:", err);
         showToastError(t("NETWORK_ERROR"));
-        return null;
-      });
+        return;
+      }
+    }
 
     if (!res) return;
 

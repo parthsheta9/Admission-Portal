@@ -45,6 +45,12 @@ const UniData = ({
     useCountryData();
   const { mappedUniOptions, universityList } = useUniversityData();
 
+  const universityIdFieldName = adminMode
+    ? `study_degrees.${index}.university_id_admin`
+    : `study_degrees.${index}.university_id`;
+
+  const universityIdErrorKey = adminMode ? "university_id_admin" : "university_id";
+
   const universityId = adminMode
     ? watch(`study_degrees.${index}.university_id_admin`)
     : watch(`study_degrees.${index}.university_id`);
@@ -93,9 +99,12 @@ const UniData = ({
     const value = e.target.value;
     setUniversityName(value);
 
-    setValue(`study_degrees.${index}.university_id`, "", {
+    setShowMatriculation(false);
+    setValue(universityIdFieldName, value.trim() ? value : "", {
       shouldDirty: true,
+      shouldValidate: true,
     });
+    clearErrors(universityIdFieldName);
 
     setShowSuggestions(value.trim().length > 0);
   };
@@ -149,11 +158,11 @@ const UniData = ({
       option.__displayName || option.uni_name || option.name || "",
     );
 
-    setValue(`study_degrees.${index}.university_id`, option.id, {
+    setValue(universityIdFieldName, option.id, {
       shouldDirty: true,
       shouldValidate: true,
     });
-    clearErrors(`study_degrees.${index}.university_id`);
+    clearErrors(universityIdFieldName);
     setShowSuggestions(false);
   };
 
@@ -314,17 +323,17 @@ const UniData = ({
         </div>
 
         <div className="form-group">
-          <label htmlFor={`study_degrees.${index}.university_id`}>
+          <label htmlFor={universityIdFieldName}>
             {t("NAME_UNI")} :{" "}
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <div style={{ position: "relative" }}>
             <input
               type="hidden"
-              {...register(`study_degrees.${index}.university_id`, {
+              {...register(universityIdFieldName, {
                 required: t("REQUIRED_FIELD"),
                 onChange: () =>
-                  clearErrors(`study_degrees.${index}.university_id`),
+                  clearErrors(universityIdFieldName),
               })}
             />
 
@@ -332,7 +341,7 @@ const UniData = ({
               type="text"
               id={`study_degrees.${index}.university_id_display`}
               className={` ${
-                errors?.study_degrees?.[index]?.university_id
+                errors?.study_degrees?.[index]?.[universityIdErrorKey]
                   ? "invalid-input"
                   : ""
               }`}

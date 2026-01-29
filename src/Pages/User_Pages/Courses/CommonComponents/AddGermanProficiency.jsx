@@ -48,7 +48,7 @@ const AddGermanProficiency = ({ application_form_id }) => {
             backgroundColor: errors?.german_proficiency ? "#F8E4E4" : "white",
             border: errors?.german_proficiency
               ? "3px solid #a94442"
-              : "2.5px solid #696969",
+              : "2.5px solid #ccc",
           }}
           aria-invalid={errors?.german_proficiency ? "true" : "false"}
         >

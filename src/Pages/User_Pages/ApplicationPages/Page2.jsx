@@ -446,7 +446,7 @@ const ApplicationPage2 = () => {
                               : "white",
                             border: errors?.doubleDegreeDecision?.[index]
                               ? "3px solid #a94442"
-                              : "2.5px solid #696969",
+                              : "2.5px solid #ccc",
                             padding: "5px",
                           }}
                         >
@@ -489,7 +489,7 @@ const ApplicationPage2 = () => {
                                     : "white",
                                   border: errors?.priority?.[index]
                                     ? "3px solid #a94442"
-                                    : "2.5px solid #696969",
+                                    : "2.5px solid #ccc",
                                   padding: "5px",
                                 }}
                               />
@@ -549,7 +549,7 @@ const ApplicationPage2 = () => {
                           : "white",
                         border: errors?.successfulCompletion
                           ? "3px solid #a94442"
-                          : "2.5px solid #696969",
+                          : "2.5px solid #ccc",
                         padding: "5px",
                         borderRadius: "4px",
                       }}
@@ -598,7 +598,7 @@ const ApplicationPage2 = () => {
                             : "white",
                           borderColor: errors?.uniCourseData1
                             ? "#a94442"
-                            : "#696969",
+                            : "#ccc",
                         }}
                       ></input>
                     </div>
@@ -621,7 +621,7 @@ const ApplicationPage2 = () => {
                         backgroundColor: errors?.failedExam ? "#F8E4E4" : "white",
                         border: errors?.failedExam
                           ? "3px solid #a94442"
-                          : "2.5px solid #696969",
+                          : "2.5px solid #ccc",
                         padding: "5px",
                         borderRadius: "4px",
                       }}
@@ -670,7 +670,7 @@ const ApplicationPage2 = () => {
                             : "white",
                           borderColor: errors?.uniCourseData2
                             ? "#a94442"
-                            : "#696969",
+                            : "#ccc",
                         }}
                       ></input>
                     </div>
@@ -719,7 +719,7 @@ const ApplicationPage2 = () => {
                       borderRadius: "8px",
                       border: errors.privacyPolicy
                         ? "2px solid #a94442"
-                        : "2px solid #696969",
+                        : "2px solid #ccc",
                       backgroundColor: privacyPolicyChecked ? "#5CB85C" : "white",
                       display: "inline-flex",
                       alignItems: "center",

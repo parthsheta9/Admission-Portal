@@ -239,7 +239,10 @@ const ApplicationPage3 = () => {
         "data",
         JSON.stringify({ id: applicationId, documents: documentsData })
       );
-      await uploadMutation.mutateAsync(formData);
+      const mutationPayload = file
+        ? { formData, uploadType: "file" }
+        : { formData, uploadType: "existing", existing };
+      await uploadMutation.mutateAsync(mutationPayload);
     } catch (error) {
       console.error("Upload failed:", error);
     } finally {
@@ -308,8 +311,60 @@ const ApplicationPage3 = () => {
     fileReader.readAsArrayBuffer(file);
   };
 
-  const handleCheckboxChange = (e, doc) => {
-    uploadSingleDocument(doc, null, e.target.checked);
+  const updateDocExisting = (prevDocs, docKey, nextExisting) => {
+    const update = (d) => (getDocKey(d) === docKey ? { ...d, existing: nextExisting } : d);
+
+    return {
+      ...prevDocs,
+      application: (prevDocs.application || []).map(update),
+      other: (prevDocs.other || []).map(update),
+      studyDegree: (prevDocs.studyDegree || []).map((deg) => ({
+        ...deg,
+        docs: (deg.docs || []).map(update),
+      })),
+      doubleDegree: (prevDocs.doubleDegree || []).map((uni) => ({
+        ...uni,
+        docs: (uni.docs || []).map(update),
+      })),
+    };
+  };
+
+  const handleCheckboxChange = async (e, doc) => {
+    const checked = e.target.checked;
+    const docKey = getDocKey(doc);
+    const previousExisting = doc.existing;
+
+    // Optimistic UI update (better UX)
+    setDocuments((prev) => updateDocExisting(prev, docKey, checked));
+
+    try {
+      const formData = new FormData();
+      const documentsData = {
+        [doc.id]: {
+          relevant_document_id: doc.id,
+          title: "",
+          existing: checked,
+          uploaded_at: new Date().toISOString(),
+          ...(doc.docGroup === "studyDegree" ? { study_degree_id: doc.parentId } : {}),
+        },
+      };
+
+      formData.append(
+        "data",
+        JSON.stringify({ id: applicationId, documents: documentsData })
+      );
+
+      await uploadMutation.mutateAsync({
+        formData,
+        uploadType: "existing",
+        existing: checked,
+        suppressErrorToast: true,
+      });
+    } catch (_err) {
+      // rollback optimistic update
+      setDocuments((prev) => updateDocExisting(prev, docKey, previousExisting));
+      showToastError(t("FAILED_DOC_UPLOAD"));
+    }
   };
 
   const handleRemove = async (doc) => {
@@ -324,15 +379,23 @@ const ApplicationPage3 = () => {
     }
   };
   const uploadMutation = useMutation({
-    mutationFn: async (formData) => {
+    mutationFn: async ({ formData }) => {
       return uploadDocuments(formData);
     },
     retry: 3,
-    onSuccess: () => {
-      showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
-      queryClient.invalidateQueries(["upload  DocsData", application_id]);
+    onSuccess: (_data, variables) => {
+      if (variables?.uploadType === "existing") {
+        // Only toast on marking as existing (UX). On uncheck we keep it silent.
+        if (variables?.existing === true) {
+          showToastSuccess(t("DOC_EXISTING_SUCCESS"));
+        }
+      } else {
+        showToastSuccess(t("DOC_UPLOAD_SUCCESS"));
+      }
+      queryClient.invalidateQueries(["uploadDocsData", application_id]);
     },
-    onError: () => {
+    onError: (_err, variables) => {
+      if (variables?.suppressErrorToast) return;
       showToastError(t("FAILED_DOC_UPLOAD"));
     },
   });

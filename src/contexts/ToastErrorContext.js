@@ -15,6 +15,7 @@ export const ToastErrorProvider = ({ children }) => {
   }, [location.key]); 
 
   const showToastError = (message) => {
+    toast.dismiss("error-toast");
     toast(
       <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <FontAwesomeIcon icon={faExclamationCircle} size="lg" color="white" />

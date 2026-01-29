@@ -62,7 +62,7 @@ const CreateModuleRequirements = ({
             backgroundColor: errors?.[requirementField] ? "#F8E4E4" : "white",
             border: errors?.[requirementField]
               ? "3px solid #a94442"
-              : "2.5px solid #696969",
+              : "2.5px solid #ccc",
           }}
           aria-invalid={errors?.[requirementField] ? "true" : "false"}
         >
@@ -97,7 +97,7 @@ const CreateModuleRequirements = ({
               backgroundColor: errors?.[partField] ? "#F8E4E4" : "white",
               border: errors?.[partField]
                 ? "3px solid #a94442"
-                : "2.5px solid #696969",
+                : "2.5px solid #ccc",
             }}
             aria-invalid={errors?.[partField] ? "true" : "false"}
           >
@@ -133,7 +133,7 @@ const CreateModuleRequirements = ({
               backgroundColor: errors?.[subPartField] ? "#F8E4E4" : "white",
               border: errors?.[subPartField]
                 ? "3px solid #a94442"
-                : "2.5px solid #696969",
+                : "2.5px solid #ccc",
             }}
             aria-invalid={errors?.[subPartField] ? "true" : "false"}
           >

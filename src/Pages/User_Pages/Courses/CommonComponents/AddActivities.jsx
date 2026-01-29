@@ -32,8 +32,13 @@ const AddActivities = ({ activitiesList = [] }) => {
               <label>{label}</label>
               <select
                 {...register(`activities.${activity.id}`)}
-                defaultValue={"false"}
+                defaultValue={""}
+                style={{
+                  backgroundColor: "white",
+                  border: "2.5px solid #ccc",
+                }}
               >
+                <option value="">{t("PLEASE_SELECT")}</option>
                 <option value="true">{t("YES")}</option>
                 <option value="false">{t("NO")}</option>
               </select>
