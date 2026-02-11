@@ -27,7 +27,7 @@ const ForgotPassword = () => {
   const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email.trim()) {
-      return t("EMAIL_REQUIRED");
+      return t("EMAIL_REQUIRE");
     }
     if (!emailRegex.test(email)) {
       return t("INVALID_EMAIL");

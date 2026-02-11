@@ -50,7 +50,7 @@ const LoginPage = () => {
     const trimmedPassword = password.trim();
 
     if (!trimmedEmail || !trimmedPassword) {
-      if (!trimmedEmail) setEmailError(t("EMAIL_REQUIRED"));
+      if (!trimmedEmail) setEmailError(t("EMAIL_REQUIRE"));
       if (!trimmedPassword) setPasswordError(t("PASSWORD_REQUIRE"));
       showToastError(t("COMPLETE_FIELDS"));
       return;

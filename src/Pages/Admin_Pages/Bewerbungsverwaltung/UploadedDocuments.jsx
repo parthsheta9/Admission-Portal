@@ -197,6 +197,7 @@ const UploadedDocuments = () => {
     upload_time: true,
     file_name: true,
     comment: true,
+    mandatory: true,
     decision: true,
     actions: true,
   });
@@ -205,6 +206,7 @@ const UploadedDocuments = () => {
     upload_time: "Hochgeladen am",
     file_name: "Datei",
     comment: "Kommentar",
+    mandatory: "Pflicht",
     decision: "Akzeptiert",
     actions: "Aktionen",
   };
@@ -242,6 +244,7 @@ const UploadedDocuments = () => {
     title: apiRow.title,
     existing: apiRow.existing === true,
     accepted: apiRow.accepted === true || apiRow.accepted === "true", // force boolean
+    mandatory: apiRow.mandatory === true || apiRow.mandatory === "true",
     comment: apiRow.comment,
     file: apiRow.file,
     file_url: apiRow.file_url,
@@ -380,6 +383,7 @@ const UploadedDocuments = () => {
           {baseRow.comment || "—"}
         </div>
       ),
+      mandatory: baseRow.mandatory ? "Ja" : "Nein",
       upload_time: baseRow.existing
         ? ""
         : baseRow.upload_time_raw

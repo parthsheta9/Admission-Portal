@@ -49,7 +49,7 @@ const ModuleCertificate = () => {
     Universität: true,
     Bearbeiten: true,
     Niveau: true,
-    Akzeptiert: true,
+    Bereich: true,
     "Teilbereich 1": true,
     "Teilbereich 2": true,
     Eintragende: true,
@@ -282,31 +282,31 @@ const ModuleCertificate = () => {
     return [
       {
         Bereich: renderBereich(null, d.requirement_name, 0, true),
-        Notwendig: d.requirement_credits,
-        Akzeptiert: `${d.module_credits} (${d.level_module_credits ?? 0})`,
-        Auflagen: d.obligation_credits,
-        Verbleibend: d.remaining_credits,
+        Notwendig: `${d.requirement_credits} (${d.level_credits ?? ""})`,
+        Akzeptiert: `${d.module_credits} (${d.level_module_credits ?? ""})`,
+        Auflagen: `${d.obligation_credits} (${d.level_obligation_credits ?? ""})`,
+        Verbleibend: `${d.remaining_credits} (${d.level_remaining_credits ?? ""})`,
         Erfüllt: renderIcon(d.credits_satisfied),
         _rowStyle: { backgroundColor: "#f9f9f9" },
       },
       {
         Bereich: renderBereich("Teilbereich 1", d.part_name, 25),
-        Notwendig: d.part_credits ?? "-",
-        Akzeptiert: `${d.part_module_credits ?? 0} (${
+        Notwendig: `${d.part_credits ?? "-"} (${d.part_level_credits ?? ""})`,
+        Akzeptiert: `${d.part_module_credits ?? ""} (${
           d.part_level_module_credits ?? 0
         })`,
-        Auflagen: d.part_obligation_credits,
-        Verbleibend: d.part_remaining_credits ?? "-",
+        Auflagen: `${d.part_obligation_credits} (${d.part_level_obligation_credits ?? ""})`,
+        Verbleibend: `${d.part_remaining_credits} (${d.part_level_remaining_credits ?? ""})`,
         Erfüllt: renderIcon(d.part_credits_satisfied),
       },
       {
         Bereich: renderBereich("Teilbereich 2", d.sub_part_name, 25),
-        Notwendig: d.sub_part_credits ?? "-",
-        Akzeptiert: `${d.sub_part_module_credits ?? 0} (${
+        Notwendig: `${d.sub_part_credits ?? "-"} (${d.sub_part_level_credits ?? ""})`,
+        Akzeptiert: `${d.sub_part_module_credits ?? ""} (${
           d.sub_part_level_module_credits ?? 0
         })`,
-        Auflagen: d.sub_part_obligation_credits,
-        Verbleibend: d.sub_part_remaining_credits ?? "-",
+        Auflagen: `${d.sub_part_obligation_credits} (${d.sub_part_level_obligation_credits ?? ""})`,
+        Verbleibend: `${d.sub_part_remaining_credits} (${d.sub_part_level_remaining_credits ?? ""})`,
         Erfüllt: renderIcon(d.sub_part_credits_satisfied),
       },
     ];
@@ -562,14 +562,12 @@ const ModuleCertificate = () => {
         </select>
       ),
 
-      Akzeptiert:
+      Bereich:
         row.rowType !== "obligation" ? (
           <div style={{ display: "flex", justifyContent: "center" }}>
             <input
               type="checkbox"
               style={{
-                width: "25px",
-                height: "25px",
                 cursor: isUpdating ? "not-allowed" : "pointer",
                 filter: isUpdating ? "grayscale(1) opacity(0.6)" : "none",
                 outline: isUpdating ? "2px solid red" : "none",

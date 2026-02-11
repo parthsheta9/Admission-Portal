@@ -3,11 +3,11 @@ import { useFormContext } from "react-hook-form";
 import "../../ProfileBearbeiten/ProfileBearbeiten.css";
 import { useTranslation } from "react-i18next";
 
-const AddActivities = ({ activitiesList = [] }) => {
+const AddActivities = ({ activitiesList = [], activitiesTextHtml = "" }) => {
   const { register } = useFormContext();
   const { t, i18n } = useTranslation();
 
-  if (!Array.isArray(activitiesList) || activitiesList.length === 0) return null;
+  const safeActivitiesList = Array.isArray(activitiesList) ? activitiesList : [];
 
   return (
     <div style={{ marginTop: "90px" }}>
@@ -15,16 +15,24 @@ const AddActivities = ({ activitiesList = [] }) => {
         {t("EXTERNAL_ACT_INTEREST")}
       </p>
       <div className="line"></div>
+      {Boolean(activitiesTextHtml) && (
+        <p
+          style={{ margin: "30px 0px 30px 0px", fontSize: "22px" }}
+          dangerouslySetInnerHTML={{
+            __html: activitiesTextHtml || "",
+          }}
+        ></p>
+      )}
 
       <div style={{ marginTop: "40px" }}>
-        {activitiesList.map((activity) => {
+        {safeActivitiesList.map((activity) => {
           const label =
             i18n.language === "de" ? activity?.name_de : activity?.name_en;
 
           return (
             <div
               key={activity?.id}
-              class="form-group"
+              className="form-group"
               style={{
                 marginBottom: "18px",
               }}

@@ -646,7 +646,14 @@ const ApplicationPage1 = ({ userId }) => {
               )}
 
               {Boolean(skills?.activities) && (
-                <AddActivities activitiesList={skills.activities_list || []} />
+                <AddActivities
+                  activitiesList={skills.activities_list || []}
+                  activitiesTextHtml={
+                    skills?.[`activities_text_${i18n.language}`] ||
+                    skills?.activities_text_de ||
+                    ""
+                  }
+                />
               )}
 
               <div className="center-button">

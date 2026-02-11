@@ -184,6 +184,7 @@ I am applying in accordance with the information provided above. I certify that 
       PRIORITY: "Priority (Number)",
       WITHDRAW: "Withdraw",
       APP_START: "Application Start",
+      APPLICATION_OPENS_ON: "Application opens on",
       MANDATORY_FIELD: "Mandatory field",
       MANDATORY_DOCUMENT: "Mandatory",
       RESET_PASSWORD: "Reset Password",
@@ -438,6 +439,7 @@ I am applying in accordance with the information provided above. I certify that 
       NEW_PASSWORD: "Neues Passwort",
       APP_END: "Bewerbungsende",
       WITHDRAW: "Zurückziehen",
+      APPLICATION_OPENS_ON: "Bewerbungsstart am",
       COMPLETE_TRUTHFUL: "Vollständige und wahrheitsgemäße Angabe",
       DOUBLE_DEGREE_APPLY:
         "Möchten Sie sich für das Double Degree Programm bewerben?",

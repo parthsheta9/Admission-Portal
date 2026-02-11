@@ -160,10 +160,6 @@ const ProfileBearbeiten = ({ userId }) => {
           showToastError(`${t("GRADE_NUMERIC_INVALID")} ${index + 1}.`);
           return false;
         }
-        if (+gradeNumericalBest <= +gradeNumericalMin) {
-          showToastError(`${t("GRADE_NUMERIC_WRONG")} ${index + 1}.`);
-          return false;
-        }
       }
 
       // 4️⃣ German grade completeness
