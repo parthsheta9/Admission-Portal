@@ -4,6 +4,7 @@ import Header from "../AdminCommonComponents/Header";
 import { getSatisfiedRequirements } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import ApplicantInfoBar from "./ApplicantInfoBar";
 import { useQuery } from "@tanstack/react-query";
 
 const CreditsTable = () => {
@@ -16,6 +17,7 @@ const CreditsTable = () => {
   };
 
   const application_id = localStorage.getItem("application_id");
+
   console.log(application_id);
 
   const { data: satisfiedReqData } = useQuery({
@@ -48,7 +50,7 @@ const CreditsTable = () => {
   const totalPages = Math.ceil(creditData.length / rowsPerPage);
   const paginatedRows = creditData.slice(
     page * rowsPerPage,
-    (page + 1) * rowsPerPage
+    (page + 1) * rowsPerPage,
   );
 
   const rowsWithFeatures = paginatedRows.map((row) => ({
@@ -105,6 +107,8 @@ const CreditsTable = () => {
           },
         ]}
       ></Header>
+
+      <ApplicantInfoBar />
       <div
         style={{
           marginTop: "50px",

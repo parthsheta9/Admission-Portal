@@ -6,53 +6,65 @@ const AdminDegreeData = ({ index }) => {
   const { register, setValue, control } = useFormContext();
   const { t } = useTranslation();
 
-  // Watch the admin copy of the row
-  const studyDegree =
+  const originalUserData =
+    useWatch({
+      name: `study_degrees.${index}`,
+      control,
+    }) || {};
+
+  const adminData =
     useWatch({
       name: `study_degrees_admin.${index}`,
       control,
     }) || {};
 
-  const gradeGerman = studyDegree.gradeGerman;
-  const gradeNumerical = studyDegree.gradeNumerical;
-  const gradeOther = studyDegree.gradeOther;
+  const gradeGermanActive = adminData.gradeGerman;
+  const gradeNumericalActive = adminData.gradeNumerical;
+  const gradeOtherActive = adminData.gradeOther;
 
-  const hasGradeGerman = !!studyDegree.grade_german;
-  const hasGradeNumerical =
-    !!studyDegree.grade_numerical ||
-    !!studyDegree.grade_numerical_best ||
-    !!studyDegree.grade_numerical_min;
-  const hasGradeOther =
-    !!studyDegree.grade_other ||
-    !!studyDegree.grade_other_best ||
-    !!studyDegree.grade_other_min;
+  const hasOriginalGerman = !!originalUserData.grade_german;
+  const hasOriginalNumerical =
+    !!originalUserData.grade_numerical ||
+    !!originalUserData.grade_numerical_best ||
+    !!originalUserData.grade_numerical_min;
+  const hasOriginalOther =
+    !!originalUserData.grade_other ||
+    !!originalUserData.grade_other_best ||
+    !!originalUserData.grade_other_min;
 
-  // On mount / change, default the flags if none set
   useEffect(() => {
-    if (!hasGradeGerman && !hasGradeNumerical && !hasGradeOther) {
-      setValue(`study_degrees_admin.${index}.gradeGerman`, true);
-      setValue(`study_degrees_admin.${index}.gradeNumerical`, false);
-      setValue(`study_degrees_admin.${index}.gradeOther`, false);
-    } else if (hasGradeGerman) {
-      setValue(`study_degrees_admin.${index}.gradeGerman`, true);
-      setValue(`study_degrees_admin.${index}.gradeNumerical`, false);
-      setValue(`study_degrees_admin.${index}.gradeOther`, false);
-    } else if (hasGradeNumerical) {
-      setValue(`study_degrees_admin.${index}.gradeGerman`, false);
-      setValue(`study_degrees_admin.${index}.gradeNumerical`, true);
-      setValue(`study_degrees_admin.${index}.gradeOther`, false);
-    } else if (hasGradeOther) {
-      setValue(`study_degrees_admin.${index}.gradeGerman`, false);
-      setValue(`study_degrees_admin.${index}.gradeNumerical`, false);
-      setValue(`study_degrees_admin.${index}.gradeOther`, true);
+    const base = `study_degrees_admin.${index}`;
+
+    if (
+      hasOriginalGerman ||
+      (!hasOriginalGerman && !hasOriginalNumerical && !hasOriginalOther)
+    ) {
+      setValue(`${base}.gradeGerman`, true);
+      setValue(`${base}.gradeNumerical`, false);
+      setValue(`${base}.gradeOther`, false);
+    } else if (hasOriginalNumerical) {
+      setValue(`${base}.gradeGerman`, false);
+      setValue(`${base}.gradeNumerical`, true);
+      setValue(`${base}.gradeOther`, false);
+    } else if (hasOriginalOther) {
+      setValue(`${base}.gradeGerman`, false);
+      setValue(`${base}.gradeNumerical`, false);
+      setValue(`${base}.gradeOther`, true);
     }
-  }, [hasGradeGerman, hasGradeNumerical, hasGradeOther, index, setValue]);
+  }, [
+    hasOriginalGerman,
+    hasOriginalNumerical,
+    hasOriginalOther,
+    index,
+    setValue,
+  ]);
 
   const handleGradeChange = (gradingSystem) => {
-    setValue(`study_degrees_admin.${index}.gradeGerman`, false);
-    setValue(`study_degrees_admin.${index}.gradeNumerical`, false);
-    setValue(`study_degrees_admin.${index}.gradeOther`, false);
-    setValue(`study_degrees_admin.${index}.${gradingSystem}`, true);
+    const base = `study_degrees_admin.${index}`;
+    setValue(`${base}.gradeGerman`, false);
+    setValue(`${base}.gradeNumerical`, false);
+    setValue(`${base}.gradeOther`, false);
+    setValue(`${base}.${gradingSystem}`, true);
   };
 
   const base = `study_degrees_admin.${index}`;
@@ -61,7 +73,7 @@ const AdminDegreeData = ({ index }) => {
     <div>
       <div className="centerAll">
         <div className="profile-form">
-          <p className="sec-header">{t("FINAL_GRADE")}</p>
+          <p className="sec-header">{t("FINAL_GRADE")} (Admin Edit)</p>
 
           <p>{t("GRADE_INSTRUCTION")}</p>
 
@@ -71,7 +83,7 @@ const AdminDegreeData = ({ index }) => {
                 <tr className="grade-table-row">
                   <td>
                     <button
-                      className="btn-grading"
+                      className={`btn-grading ${gradeGermanActive ? "btn-grading--active" : ""}`}
                       type="button"
                       onClick={() => handleGradeChange("gradeGerman")}
                     >
@@ -80,7 +92,7 @@ const AdminDegreeData = ({ index }) => {
                   </td>
                   <td>
                     <button
-                      className="btn-grading"
+                      className={`btn-grading ${gradeNumericalActive ? "btn-grading--active" : ""}`}
                       type="button"
                       onClick={() => handleGradeChange("gradeNumerical")}
                     >
@@ -89,7 +101,7 @@ const AdminDegreeData = ({ index }) => {
                   </td>
                   <td>
                     <button
-                      className="btn-grading"
+                      className={`btn-grading ${gradeOtherActive ? "btn-grading--active" : ""}`}
                       type="button"
                       onClick={() => handleGradeChange("gradeOther")}
                     >
@@ -100,7 +112,7 @@ const AdminDegreeData = ({ index }) => {
               </tbody>
             </table>
 
-            {gradeGerman && (
+            {gradeGermanActive && (
               <div style={{ marginTop: "15px" }}>
                 <div style={{ marginTop: "25px", marginBottom: "25px" }}>
                   <p dangerouslySetInnerHTML={{ __html: t("GRADE_DESC") }}></p>
@@ -123,7 +135,7 @@ const AdminDegreeData = ({ index }) => {
               </div>
             )}
 
-            {gradeNumerical && (
+            {gradeNumericalActive && (
               <div style={{ marginTop: "15px" }}>
                 <div style={{ marginTop: "25px", marginBottom: "25px" }}>
                   <p
@@ -186,7 +198,7 @@ const AdminDegreeData = ({ index }) => {
               </div>
             )}
 
-            {gradeOther && (
+            {gradeOtherActive && (
               <div style={{ marginTop: "15px" }}>
                 <div style={{ marginTop: "25px", marginBottom: "25px" }}>
                   <p

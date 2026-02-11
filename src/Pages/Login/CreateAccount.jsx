@@ -160,7 +160,12 @@ const CreateAccount = () => {
               }}
             >
               <label
-                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+                style={{
+                  width: "420px",
+                  height: "40px",
+                  marginRight: "70px",
+                  marginBottom: "20px",
+                }}
               >
                 {t("EMAIL")}
               </label>
@@ -203,11 +208,22 @@ const CreateAccount = () => {
               }}
             >
               <label
-                style={{ width: "420px", height: "40px", marginRight: "70px"}}
+                style={{
+                  width: "420px",
+                  height: "40px",
+                  marginRight: "70px",
+                  marginBottom: "20px",
+                }}
               >
                 {t("PASSWORD")}
               </label>
-              <div style={{ position: "relative", width: "420px", marginRight: "70px"}}>
+              <div
+                style={{
+                  position: "relative",
+                  width: "420px",
+                  marginRight: "70px",
+                }}
+              >
                 <input
                   className="input"
                   type={showPassword1 ? "text" : "password"}
@@ -261,11 +277,22 @@ const CreateAccount = () => {
               }}
             >
               <label
-                style={{ width: "420px", height: "40px", marginRight: "70px"}}
+                style={{
+                  width: "420px",
+                  height: "40px",
+                  marginRight: "70px",
+                  marginBottom: "20px",
+                }}
               >
                 {t("REP_PASSWORD")}
               </label>
-              <div style={{ position: "relative", width: "420px", marginRight: "70px"}}>
+              <div
+                style={{
+                  position: "relative",
+                  width: "420px",
+                  marginRight: "70px",
+                }}
+              >
                 <input
                   className="input"
                   type={showPassword2 ? "text" : "password"}
@@ -323,6 +350,7 @@ const CreateAccount = () => {
                   fontSize: "22px",
                   borderRadius: "10px",
                   padding: "15px 0px",
+                  cursor: "pointer",
                   marginBottom: "40px",
                   marginTop: "30px",
                   boxShadow: "0 10px 30px 0 rgba(95, 186, 233, 0.4)",

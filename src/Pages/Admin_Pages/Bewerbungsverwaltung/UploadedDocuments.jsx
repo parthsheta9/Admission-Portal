@@ -10,18 +10,28 @@ import {
 } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
 import { useToastError } from "../../../contexts/ToastErrorContext";
 import LoadingAnimation from "../../User_Pages/LoadingAnimation/LoadingAnimation";
+import ApplicantInfoBar from "./ApplicantInfoBar";
 
 // Modal component for editing a document row
-const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
+const EditDocumentModal = ({
+  isOpen,
+  initialData,
+  onSave,
+  onClose,
+  dokument,
+}) => {
   const [formData, setFormData] = useState(initialData || {});
 
   useEffect(() => {
-    if (initialData) {
-      const iso = initialData.upload_time
-        ? new Date(initialData.upload_time).toISOString().slice(0, 16)
-        : "";
-      setFormData({ ...initialData, upload_time: iso });
+    if (!initialData) return;
+    let iso = "";
+    if (initialData.upload_time) {
+      const d = new Date(initialData.upload_time);
+      if (!isNaN(d.getTime())) {
+        iso = d.toISOString().slice(0, 16);
+      }
     }
+    setFormData({ ...initialData, upload_time: iso });
   }, [initialData]);
 
   if (!isOpen) return null;
@@ -61,7 +71,7 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
               fontWeight: "bold",
             }}
           >
-            Dokument Bearbeiten
+            {dokument}
           </p>
           <button className="close-button" onClick={onClose}>
             ×
@@ -85,11 +95,11 @@ const EditDocumentModal = ({ isOpen, initialData, onSave, onClose }) => {
                 gap: "15px",
               }}
             >
-              <b> Dokument Name:</b>
+              <b> Datei:</b>
               <input
-                name="document"
+                name="file_name"
                 type="text"
-                value={formData.document || ""}
+                value={formData.file_name || ""}
                 onChange={handleChange}
                 className="dynamic-input-element"
               />
@@ -225,9 +235,8 @@ const UploadedDocuments = () => {
 
   const toUiRow = (apiRow) => ({
     document: apiRow.title || "-",
-    file_name:
-      apiRow.title || (apiRow.file ? apiRow.file.split("/").pop() : ""),
-    upload_time: apiRow.uploaded_at || apiRow.upload_time || null,
+    file_name_raw: apiRow.file ? apiRow.file.split("/").pop() : "",
+    upload_time_raw: apiRow.uploaded_at || apiRow.upload_time || null,
     id: apiRow.id,
     document_id: apiRow.document_id,
     title: apiRow.title,
@@ -289,6 +298,7 @@ const UploadedDocuments = () => {
 
     try {
       await editMutation.mutateAsync(payload);
+      console.log("payload", payload);
       queryClient.invalidateQueries({ queryKey: qk, refetchType: "active" });
       showToastSuccess("Akzeptierung gespeichert");
     } catch (err) {
@@ -310,8 +320,12 @@ const UploadedDocuments = () => {
     const modalData = {
       ...row,
       document: row.document || row.title || "",
-      upload_time: row.upload_time || "",
-      comment: row.comment || "",
+      file_name: row.file_name_raw || "",
+      upload_time: row.upload_time_raw || null,
+      comment:
+        typeof row.comment === "string"
+          ? row.comment
+          : row.comment?.props?.children || "",
       existing: row.existing,
     };
     setSelectedRow(modalData);
@@ -351,74 +365,69 @@ const UploadedDocuments = () => {
   };
 
   const mapDocToUiRow = (apiRow) => {
-    const row = toUiRow(apiRow);
-    return {
-      ...row,
-      document: apiRow.document_name || row.document,
-      file_name: (
-        <span
-          style={{
-            fontSize: "22px",
+    const baseRow = toUiRow(apiRow);
 
-            wordBreak: "break-all",
-          }}
-        >
-          {row.file_name}
+    const displayRow = {
+      ...baseRow,
+      document: apiRow.document_name || baseRow.document,
+      file_name: (
+        <span style={{ fontSize: "22px", wordBreak: "break-all" }}>
+          {baseRow.file_name_raw}
         </span>
       ),
       comment: (
-        <div style={{ maxWidth: "250px", fontSize: "16px", color: "#555" }}>
-          {row.comment || "—"}
+        <div style={{ maxWidth: "250px", fontSize: "22px", color: "#555" }}>
+          {baseRow.comment || "—"}
         </div>
       ),
-      upload_time: row.existing
+      upload_time: baseRow.existing
         ? ""
-        : row.upload_time
-          ? new Date(row.upload_time).toLocaleString()
+        : baseRow.upload_time_raw
+          ? new Date(baseRow.upload_time_raw).toLocaleString()
           : "-",
       decision: (
         <input
           type="checkbox"
-          checked={!!row.accepted}
-          disabled={decidingIds.has(row.id)}
+          checked={!!baseRow.accepted}
+          disabled={decidingIds.has(baseRow.id)}
           style={{ width: "22px", height: "22px", cursor: "pointer" }}
-          onChange={() => handleDecision(row, !row.accepted)}
+          onChange={() => handleDecision(baseRow, !baseRow.accepted)}
         />
       ),
-      actions: (
-        <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
+    };
+
+    displayRow.actions = (
+      <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
+        <button
+          onClick={() => handleEditClick(displayRow, false)}
+          className="course-manage-btn"
+          style={{ backgroundColor: "#337AB7", border: "none", color: "#fff" }}
+          title="Bearbeiten"
+        >
+          <i className="fas fa-pencil-alt fa-lg" />
+        </button>
+        {!baseRow.existing && (
           <button
-            onClick={() => handleEditClick(row, false)}
+            onClick={() => handlePreviewClick(baseRow)}
             className="course-manage-btn"
             style={{
-              backgroundColor: "#337AB7",
+              backgroundColor: "#5bc0de",
               border: "none",
               color: "#fff",
             }}
-            title="Bearbeiten"
+            title="Vorschau"
           >
-            <i className="fas fa-pencil-alt fa-lg" />
+            <i className="fas fa-eye fa-lg" />
           </button>
-          {!row.existing && (
-            <button
-              onClick={() => handlePreviewClick(row)}
-              className="course-manage-btn"
-              style={{
-                backgroundColor: "#5bc0de",
-                border: "none",
-                color: "#fff",
-              }}
-              title="Vorschau"
-            >
-              <i className="fas fa-eye fa-lg" />
-            </button>
-          )}
-        </div>
-      ),
-    };
+        )}
+      </div>
+    );
+
+    return displayRow;
   };
 
   const processedData = useMemo(() => {
+    console.log(docData, "docData");
     const filterBySearch = (doc) =>
       (doc.document_name || doc.title || "")
         .toLowerCase()
@@ -469,6 +478,8 @@ const UploadedDocuments = () => {
           },
         ]}
       ></Header>
+
+      <ApplicantInfoBar />
 
       <div style={{ maxWidth: "1500px", margin: "0 auto" }}>
         <h2
@@ -571,6 +582,9 @@ const UploadedDocuments = () => {
         initialData={selectedRow}
         onSave={handleSave}
         onClose={() => setModalOpen(false)}
+        dokument={
+          selectedRow?.document || selectedRow?.title || "Dokument bearbeiten"
+        }
       />
     </div>
   );

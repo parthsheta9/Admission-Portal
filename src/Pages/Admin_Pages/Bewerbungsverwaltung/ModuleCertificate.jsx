@@ -11,6 +11,7 @@ import {
   getSatisfiedRequirement,
   deleteObligation,
 } from "../../../Apis/Admin_APIs/BewerbungsVerwaltungs_APIs";
+import ApplicantInfoBar from "./ApplicantInfoBar";
 import { v4 as uuidv4 } from "uuid";
 import DynamicTable from "../CommonComponentAdminPages/DynamicTable";
 import ButtonGroup from "./ButtonGroup";
@@ -48,6 +49,7 @@ const ModuleCertificate = () => {
     Universität: true,
     Bearbeiten: true,
     Niveau: true,
+    Akzeptiert: true,
     "Teilbereich 1": true,
     "Teilbereich 2": true,
     Eintragende: true,
@@ -114,6 +116,7 @@ const ModuleCertificate = () => {
     },
   });
 
+  const isUpdating = editMutation.isPending || editObligationMutation.isPending;
   const deleteCompletedMutation = useMutation({
     mutationFn: deleteCompletedModules,
     onSuccess: (_, { id }) => {
@@ -365,7 +368,8 @@ const ModuleCertificate = () => {
       if (original.rowType === "obligation") {
         const obligationPayload = {
           id: formData.id ?? original.id,
-          requirement_id: selectedRequirementId ?? original.requirement_id ?? requirementId,
+          requirement_id:
+            selectedRequirementId ?? original.requirement_id ?? requirementId,
           application_id,
           module_name: formData.Modulname,
           module_number: formData.Modulnummer,
@@ -381,7 +385,8 @@ const ModuleCertificate = () => {
       } else {
         const completedPayload = {
           id: original.id,
-          requirement_id: selectedRequirementId ?? original.requirement_id ?? requirementId,
+          requirement_id:
+            selectedRequirementId ?? original.requirement_id ?? requirementId,
           skills_id: original.skills_id,
           university_id: original.university_id,
           module_name: formData.Modulname,
@@ -491,21 +496,150 @@ const ModuleCertificate = () => {
       }
     };
 
+    const handleNiveauChange = async (newNiveau) => {
+      setRowsData((prev) => {
+        const clone = [...prev];
+        clone[absoluteIndex].Niveau = newNiveau;
+        return clone;
+      });
+
+      try {
+        if (row.rowType === "obligation") {
+          await editObligationMutation.mutateAsync({
+            id: row.id,
+            requirement_id: row.requirement_id,
+            application_id: application_id,
+            module_name: row.Modulname,
+            module_number: row.Modulnummer,
+            credits: Number(row.Credits),
+            scientific_level: newNiveau,
+            fulfils_part: row.Teilbereich_1 === "Yes",
+            fulfils_sub_part: row.Teilbereich_2 === "Yes",
+            last_edited: new Date().toISOString(),
+          });
+        } else {
+          await editMutation.mutateAsync({
+            id: row.id,
+            requirement_id: row.requirement_id,
+            skills_id: row.skills_id,
+            university_id: row.university_id,
+            module_name: row.Modulname,
+            credits: Number(row.Credits),
+            scientific_level: newNiveau,
+            requirement_accepted: row.Accepted,
+            requirement_part_accepted: row.Teilbereich_1 === "Yes",
+            requirement_sub_part_accepted: row.Teilbereich_2 === "Yes",
+            creator_id: user.id,
+            last_edited: new Date().toISOString(),
+          });
+        }
+      } catch (error) {
+        showToastError("Fehler beim Aktualisieren des Niveaus");
+      }
+    };
+
     return {
       ...row,
       Universität: displayUniversity,
       _rowStyle: { fontSize: "22px" },
 
+      Niveau: (
+        <select
+          value={row.Niveau || "Niedrig"}
+          disabled={isUpdating}
+          onChange={(e) => handleNiveauChange(e.target.value)}
+          style={{
+            fontSize: "18px",
+            padding: "4px",
+            borderRadius: "4px",
+            cursor: isUpdating ? "not-allowed" : "pointer",
+            border: isUpdating ? "2px solid red" : "1px solid #ccc",
+          }}
+        >
+          <option value="Hoch">Hoch</option>
+          <option value="Mittel">Mittel</option>
+          <option value="Niedrig">Niedrig</option>
+        </select>
+      ),
+
+      Akzeptiert:
+        row.rowType !== "obligation" ? (
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <input
+              type="checkbox"
+              style={{
+                width: "25px",
+                height: "25px",
+                cursor: isUpdating ? "not-allowed" : "pointer",
+                filter: isUpdating ? "grayscale(1) opacity(0.6)" : "none",
+                outline: isUpdating ? "2px solid red" : "none",
+              }}
+              disabled={isUpdating}
+              checked={!!row.Accepted}
+              onChange={async () => {
+                const nextAccepted = !row.Accepted;
+                setRowsData((prev) => {
+                  const clone = [...prev];
+                  clone[absoluteIndex].Accepted = nextAccepted;
+                  return clone;
+                });
+
+                try {
+                  await editMutation.mutateAsync({
+                    id: row.id,
+                    requirement_id: row.requirement_id,
+                    skills_id: row.skills_id,
+                    university_id: row.university_id,
+                    module_name: row.Modulname,
+                    credits: Number(row.Credits),
+                    scientific_level: row.Niveau,
+                    requirement_accepted: nextAccepted,
+                    requirement_part_accepted: row.Teilbereich_1 === "Yes",
+                    requirement_sub_part_accepted: row.Teilbereich_2 === "Yes",
+                    creator_id: user.id,
+                    last_edited: new Date().toISOString(),
+                  });
+                } catch (error) {
+                  setRowsData((prev) => {
+                    const clone = [...prev];
+                    clone[absoluteIndex].Accepted = !nextAccepted;
+                    return clone;
+                  });
+                }
+              }}
+            />
+          </div>
+        ) : (
+          <span
+            style={{ color: "#ccc", textAlign: "center", display: "block" }}
+          >
+            -
+          </span>
+        ),
+
       "Teilbereich 1": hasPart1 ? (
         <input
           type="checkbox"
+          disabled={isUpdating}
+          style={{
+            cursor: isUpdating ? "not-allowed" : "pointer",
+            filter: isUpdating ? "grayscale(1) opacity(0.6)" : "none",
+            outline: isUpdating ? "1px solid red" : "none",
+          }}
           checked={row.Teilbereich_1 === "Yes"}
           onChange={() => handleTeilbereichToggle(1, row.Teilbereich_1)}
         />
       ) : null,
+
       "Teilbereich 2": hasPart2 ? (
         <input
           type="checkbox"
+          style={{
+            cursor: isUpdating ? "not-allowed" : "pointer",
+            filter: isUpdating ? "grayscale(1) opacity(0.6)" : "none",
+            outline: isUpdating ? "1px solid red" : "none",
+          }}
+          disabled={isUpdating}
           checked={row.Teilbereich_2 === "Yes"}
           onChange={() => handleTeilbereichToggle(2, row.Teilbereich_2)}
         />
@@ -521,68 +655,6 @@ const ModuleCertificate = () => {
             width: "100%",
           }}
         >
-          <div style={{ marginRight: "10px" }}>
-            {row.rowType !== "obligation" && (
-              <label
-                style={{
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  marginRight: "15px",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  style={{
-                    width: "22px",
-                    height: "22px",
-                    marginRight: "10px",
-                  }}
-                  checked={!!row.Accepted}
-                  onChange={async () => {
-                    const nextAccepted = !row.Accepted;
-                    setRowsData((prev) => {
-                      const clone = [...prev];
-                      clone[absoluteIndex] = {
-                        ...clone[absoluteIndex],
-                        Accepted: nextAccepted,
-                      };
-                      return clone;
-                    });
-
-                    try {
-                      await editMutation.mutateAsync({
-                        id: row.id,
-                        requirement_id: row.requirement_id,
-                        skills_id: row.skills_id,
-                        university_id: row.university_id,
-                        module_name: row.Modulname,
-                        credits: Number(row.Credits),
-                        scientific_level: row.Niveau,
-                        requirement_accepted: nextAccepted,
-                        requirement_part_accepted: row.Teilbereich_1 === "Yes",
-                        requirement_sub_part_accepted:
-                          row.Teilbereich_2 === "Yes",
-                        creator_id: user.id,
-                        last_edited: new Date().toISOString(),
-                      });
-                    } catch (error) {
-                      setRowsData((prev) => {
-                        const clone = [...prev];
-                        clone[absoluteIndex] = {
-                          ...clone[absoluteIndex],
-                          Accepted: !nextAccepted,
-                        };
-                        return clone;
-                      });
-                    }
-                  }}
-                />
-              </label>
-            )}
-          </div>
-
           <ButtonGroup
             type="manage"
             document="Motivation"
@@ -593,7 +665,6 @@ const ModuleCertificate = () => {
               setIsEditModalOpen(true);
             }}
           />
-
           <button
             className="course-manage-btn"
             style={{
@@ -615,7 +686,9 @@ const ModuleCertificate = () => {
           </button>
         </div>
       ),
-      _rowStyle: row.isNew ? { backgroundColor: "#e6f7e6" } : {},
+      _rowStyle: row.isNew
+        ? { backgroundColor: "#e6f7e6" }
+        : { fontSize: "22px" },
     };
   });
 
@@ -684,7 +757,7 @@ const ModuleCertificate = () => {
           </select>
         </Header>
       </div>
-
+      <ApplicantInfoBar />
       <div
         style={{
           maxWidth: "1250px",

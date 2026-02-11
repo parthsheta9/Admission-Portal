@@ -49,7 +49,9 @@ const UniData = ({
     ? `study_degrees.${index}.university_id_admin`
     : `study_degrees.${index}.university_id`;
 
-  const universityIdErrorKey = adminMode ? "university_id_admin" : "university_id";
+  const universityIdErrorKey = adminMode
+    ? "university_id_admin"
+    : "university_id";
 
   const universityId = adminMode
     ? watch(`study_degrees.${index}.university_id_admin`)
@@ -197,7 +199,9 @@ const UniData = ({
             <input
               style={{ marginTop: "37px" }}
               type="checkbox"
-              {...register(primaryFieldName ?? `study_degrees.${index}.primary`)}
+              {...register(
+                primaryFieldName ?? `study_degrees.${index}.primary`,
+              )}
             ></input>
             <p style={{ fontWeight: "bold", fontSize: "30px" }}>
               Primärer Studienabschluss?
@@ -332,8 +336,7 @@ const UniData = ({
               type="hidden"
               {...register(universityIdFieldName, {
                 required: t("REQUIRED_FIELD"),
-                onChange: () =>
-                  clearErrors(universityIdFieldName),
+                onChange: () => clearErrors(universityIdFieldName),
               })}
             />
 
@@ -374,7 +377,7 @@ const UniData = ({
             )}
           </div>
 
-          {showMatriculation && (
+          {(showMatriculation || isReadOnly) && (
             <>
               <label htmlFor={`study_degrees.${index}.matriculation_number`}>
                 {t("MATRICULATION")} :

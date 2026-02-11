@@ -18,6 +18,9 @@ const RankingPage = () => {
   const [page, setPage] = useState(0);
   const navigate = useNavigate();
   const { user } = useAuth();
+
+  const [selectedAction, setSelectedAction] = useState("");
+
   const isAuthenticated = user?.id && user?.role;
 
   const faculty = "wiwi";
@@ -65,6 +68,15 @@ const RankingPage = () => {
     [],
   );
 
+  const bulkActions = [
+    { value: "", label: "--------" },
+    { value: "mark_accepted", label: "Als akzeptiert markieren" },
+    { value: "mark_rejected", label: "Als abgelehnt markieren" },
+    { value: "send_email", label: "E-Mail an Bewerber senden" },
+    { value: "export_csv", label: "Als CSV exportieren" },
+    { value: "lock_applications", label: "Bewerbungen sperren" },
+  ];
+
   const [visible, setVisible] = useState(() =>
     Object.fromEntries(columns.map((c) => [c.field, true])),
   );
@@ -100,7 +112,7 @@ const RankingPage = () => {
         .map((r) =>
           typeof r.final_decision === "string"
             ? r.final_decision
-            : r.final_decision?.type ?? "",
+            : (r.final_decision?.type ?? ""),
         )
         .filter((v) => v !== null && v !== undefined && String(v).trim() !== "")
         .map((v) => String(v)),
@@ -110,15 +122,19 @@ const RankingPage = () => {
 
   const filteredRanking = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const decisionQ = String(decisionFilter || "").trim().toLowerCase();
-    const internalQ = String(internalFilter || "").trim().toLowerCase();
+    const decisionQ = String(decisionFilter || "")
+      .trim()
+      .toLowerCase();
+    const internalQ = String(internalFilter || "")
+      .trim()
+      .toLowerCase();
 
     return rawRanking
       .filter((r) => {
         const decisionValue =
           typeof r.final_decision === "string"
             ? r.final_decision
-            : r.final_decision?.type ?? "";
+            : (r.final_decision?.type ?? "");
         if (
           decisionQ &&
           String(decisionValue || "").toLowerCase() !== decisionQ
@@ -132,12 +148,7 @@ const RankingPage = () => {
       })
       .filter((r) => {
         if (!q) return true;
-        return [
-          r.application_number,
-          r.firstname,
-          r.lastname,
-          r.email,
-        ]
+        return [r.application_number, r.firstname, r.lastname, r.email]
           .map((v) => String(v || "").toLowerCase())
           .some((v) => v.includes(q));
       });
@@ -219,8 +230,36 @@ const RankingPage = () => {
   };
 
   const handleBatchAction = () => {
-    console.log("Batch Action Triggered for IDs:", Array.from(selectedIds));
-    alert(`Aktion für ${selectedIds.size} Bewerber gestartet.`);
+    if (!selectedAction || selectedIds.size === 0) return;
+
+    const ids = Array.from(selectedIds);
+
+    switch (selectedAction) {
+      case "mark_accepted":
+        console.log("Mark accepted:", ids);
+        break;
+
+      case "mark_rejected":
+        console.log("Mark rejected:", ids);
+        break;
+
+      case "send_email":
+        console.log("Send email:", ids);
+        break;
+
+      case "export_csv":
+        console.log("Export CSV:", ids);
+        break;
+
+      case "lock_applications":
+        console.log("Lock applications:", ids);
+        break;
+
+      default:
+        return;
+    }
+
+    setSelectedAction("");
   };
 
   if (!isAuthenticated && !user) {
@@ -310,98 +349,114 @@ const RankingPage = () => {
           </h2>
         </div>
         <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: "15px",
-          marginTop: "30px",
-        }}
-      >
-        <button
-          onClick={() => handleCategoryChange("direct")}
           style={{
-            padding: "10px 30px",
-            fontSize: "18px",
-            cursor: "pointer",
-            backgroundColor: category === "direct" ? "#5Cb85C" : "#f0f0f0",
-            color: category === "direct" ? "#fff" : "#000",
-            border: "1px solid #ccc",
-            borderRadius: "5px",
+            display: "flex",
+            justifyContent: "center",
+            gap: "15px",
+            marginTop: "30px",
           }}
         >
-          Direkt
-        </button>
-        <button
-          onClick={() => handleCategoryChange("interview")}
+          <button
+            onClick={() => handleCategoryChange("direct")}
+            style={{
+              padding: "10px 30px",
+              fontSize: "18px",
+              cursor: "pointer",
+              backgroundColor: category === "direct" ? "#5Cb85C" : "#f0f0f0",
+              color: category === "direct" ? "#fff" : "#000",
+              border: "1px solid #ccc",
+              borderRadius: "5px",
+            }}
+          >
+            Direkt
+          </button>
+          <button
+            onClick={() => handleCategoryChange("interview")}
+            style={{
+              padding: "10px 30px",
+              fontSize: "18px",
+              cursor: "pointer",
+              backgroundColor: category === "interview" ? "#337AB7" : "#f0f0f0",
+              color: category === "interview" ? "#fff" : "#000",
+              border: "1px solid #ccc",
+              borderRadius: "5px",
+            }}
+          >
+            Interviews
+          </button>
+          <button
+            onClick={() => handleCategoryChange("rejected")}
+            style={{
+              padding: "10px 30px",
+              fontSize: "18px",
+              cursor: "pointer",
+              backgroundColor: category === "rejected" ? "#d9534f" : "#f0f0f0",
+              color: category === "rejected" ? "#fff" : "#000",
+              border: "1px solid #ccc",
+              borderRadius: "5px",
+            }}
+          >
+            Abgelehnt
+          </button>
+        </div>
+        <div
           style={{
-            padding: "10px 30px",
-            fontSize: "18px",
-            cursor: "pointer",
-            backgroundColor: category === "interview" ? "#337AB7" : "#f0f0f0",
-            color: category === "interview" ? "#fff" : "#000",
-            border: "1px solid #ccc",
-            borderRadius: "5px",
+            margin: "90px 60px 90px",
+            padding: "15px 20px",
+
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "45px",
+            background: "#f7f7f7",
+            border: "1px solid #ddd",
+            borderRadius: "8px",
+            background: selectedIds.size > 0 ? "#ff8d01ae" : "#f7f7f7",
+            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.05)",
           }}
         >
-          Interviews
-        </button>
-        <button
-          onClick={() => handleCategoryChange("rejected")}
-          style={{
-            padding: "10px 30px",
-            fontSize: "18px",
-            cursor: "pointer",
-            backgroundColor: category === "rejected" ? "#d9534f" : "#f0f0f0",
-            color: category === "rejected" ? "#fff" : "#000",
-            border: "1px solid #ccc",
-            borderRadius: "5px",
-          }}
-        >
-          Abgelehnt
-        </button>
-      </div>
-      <div
-        style={{
-          margin: "60px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        {selectedIds.size > 0 ? (
+          <span style={{ fontWeight: "bold", color: "#555" }}>Aktion:</span>
+
+          <select
+            className="dynamic-input-element"
+            value={selectedAction}
+            onChange={(e) => setSelectedAction(e.target.value)}
+            style={{ width: "280px", height: "45px" }}
+          >
+            {bulkActions.map((a) => (
+              <option key={a.value} value={a.value}>
+                {a.label}
+              </option>
+            ))}
+          </select>
+
           <button
             onClick={handleBatchAction}
+            disabled={!selectedAction || selectedIds.size === 0}
             style={{
-              width: "100%",
-              padding: "15px",
-              backgroundColor: "#f0ad4e",
-              color: "#fff",
-              border: "none",
-              borderRadius: "8px",
+              padding: "10px 22px",
               fontSize: "20px",
               fontWeight: "bold",
-              cursor: "pointer",
-              boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+              height: "50px",
+              backgroundColor:
+                !selectedAction || selectedIds.size === 0 ? "#ccc" : "#337AB7",
+              color: "#fff",
+              border: "none",
+              borderRadius: "6px",
+              cursor:
+                !selectedAction || selectedIds.size === 0
+                  ? "not-allowed"
+                  : "pointer",
             }}
           >
-            Aktion für {selectedIds.size} ausgewählte Bewerber durchführen
+            Ausführen
           </button>
-        ) : (
-          <div
-            style={{
-              padding: "15px",
-              textAlign: "center",
-              color: "#999",
-              border: "2px dashed #ddd",
-              borderRadius: "8px",
-            }}
-          >
-            Bewerber auswählen, um eine Sammelaktion durchzuführen.
-          </div>
-        )}
-      </div>
+
+          <span style={{ color: "#777" }}>
+            {selectedIds.size} von {filteredRanking.length} ausgewählt
+          </span>
+        </div>
+
         <div style={{ display: "flex", justifyContent: "center", gap: "50px" }}>
           <div>
             <div
@@ -414,7 +469,9 @@ const RankingPage = () => {
                 marginTop: "20px",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "0px" }}>
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "0px" }}
+              >
                 <input
                   value={search}
                   onChange={(e) => {
@@ -536,6 +593,8 @@ const RankingPage = () => {
         }
         handlePageClick={(pageNumber) => setPage(pageNumber)}
       />
+
+      <div style={{ height: "600px" }}></div>
     </div>
   );
 };

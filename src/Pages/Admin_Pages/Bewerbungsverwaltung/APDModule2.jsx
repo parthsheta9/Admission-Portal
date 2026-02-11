@@ -91,7 +91,9 @@ const APDModule2 = ({ index, showMatriculation }) => {
   };
 
   const handleSuggestionSelect = (option) => {
-    setUniversityInput(option.__displayName || option.uni_name || option.name || "");
+    setUniversityInput(
+      option.__displayName || option.uni_name || option.name || "",
+    );
     setValue(`${base}.university_id`, option.id, {
       shouldDirty: true,
       shouldValidate: true,
@@ -137,6 +139,7 @@ const APDModule2 = ({ index, showMatriculation }) => {
         <input
           className="admin-input-userdata"
           type="text"
+          style={{ marginBottom: "15px" }}
           id="collegeName"
           value={universityInput}
           onChange={handleUniversityInputChange}
@@ -167,19 +170,20 @@ const APDModule2 = ({ index, showMatriculation }) => {
 
       <input
         className="admin-input-userdata"
+        type="number"
+        style={{ marginBottom: "15px" }}
+        {...register(`${base}.matriculation_number`)}
+        placeholder="Matriculation Nummer"
+      />
+
+      <input
+        className="admin-input-userdata"
         type="text"
         id="collegePlace"
         {...register(`${base}.university_city`)}
         placeholder="Place of the College or University"
       />
-      {shouldShowMatriculation && (
-        <input
-          className="admin-input-userdata"
-          type="number"
-          {...register(`${base}.matriculation_number`)}
-          placeholder="Matriculation Nummer"
-        />
-      )}
+
       <select
         className="admin-input-userdata"
         id="collegeType"
@@ -190,7 +194,9 @@ const APDModule2 = ({ index, showMatriculation }) => {
           {t("PLEASE_SELECT")}
         </option>
         <option value="University / Technical College">{t("UNI_TECH")}</option>
-        <option value="University of Applied Sciences">{t("UNI_APPLIED")}</option>
+        <option value="University of Applied Sciences">
+          {t("UNI_APPLIED")}
+        </option>
         <option value="other">{t("OTHER")}</option>
       </select>
     </>

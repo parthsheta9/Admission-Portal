@@ -111,7 +111,7 @@ const BEWERBUNGSVERWALTUNG = () => {
         _decision_value:
           typeof r.final_decision === "string"
             ? r.final_decision
-            : r.final_decision?.type ?? "",
+            : (r.final_decision?.type ?? ""),
         _internal_value: Boolean(r.internal),
         status: (
           <StatusBadge
@@ -142,7 +142,7 @@ const BEWERBUNGSVERWALTUNG = () => {
         last_edited: r.last_edited
           ? new Date(r.last_edited).toLocaleString("de-DE")
           : "—",
-        actions: renderEditingButtons(r.id),
+        actions: renderEditingButtons(r.id, r.firstname, r.lastname),
       })),
     );
   }, [applications]);
@@ -152,7 +152,7 @@ const BEWERBUNGSVERWALTUNG = () => {
       row
         .map((r) => r._status_value)
         .filter((v) => v !== null && v !== undefined && String(v).trim() !== "")
-        .map((v) => String(v))
+        .map((v) => String(v)),
     );
     return Array.from(values).sort((a, b) => a.localeCompare(b, "de"));
   }, [row]);
@@ -162,12 +162,18 @@ const BEWERBUNGSVERWALTUNG = () => {
       row
         .map((r) => r._decision_value)
         .filter((v) => v !== null && v !== undefined && String(v).trim() !== "")
-        .map((v) => String(v))
+        .map((v) => String(v)),
     );
     return Array.from(values).sort((a, b) => a.localeCompare(b, "de"));
   }, [row]);
 
-  const renderEditingButtons = (application_id) => (
+  const handleSelectApplicant = (id, firstname, lastname) => {
+    localStorage.setItem("application_id", id);
+    localStorage.setItem("applicant_firstname", firstname);
+    localStorage.setItem("applicant_lastname", lastname);
+  };
+
+  const renderEditingButtons = (application_id, firstname, lastname) => (
     <div
       style={{
         display: "inline-flex",
@@ -179,7 +185,9 @@ const BEWERBUNGSVERWALTUNG = () => {
     >
       <Link
         to="/faculty/Bewerbungsverwaltung/admin-personal-data"
-        onClick={() => localStorage.setItem("application_id", application_id)}
+        onClick={() =>
+          handleSelectApplicant(application_id, firstname, lastname)
+        }
       >
         <button
           className="course-manage-btn icon-btn"
@@ -205,7 +213,9 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>*/}
       <Link
         to="/faculty/Bewerbungsverwaltung/module"
-        onClick={() => localStorage.setItem("application_id", application_id)}
+        onClick={() =>
+          handleSelectApplicant(application_id, firstname, lastname)
+        }
       >
         <button
           className="course-manage-btn icon-btn"
@@ -217,7 +227,9 @@ const BEWERBUNGSVERWALTUNG = () => {
       </Link>
       <Link
         to="/faculty/Bewerbungsverwaltung/uploaded-data"
-        onClick={() => localStorage.setItem("application_id", application_id)}
+        onClick={() =>
+          handleSelectApplicant(application_id, firstname, lastname)
+        }
       >
         <button
           className="course-manage-btn icon-btn"
@@ -230,7 +242,9 @@ const BEWERBUNGSVERWALTUNG = () => {
 
       <Link
         to="/faculty/Bewerbungsverwaltung/list-of-obligations"
-        onClick={() => localStorage.setItem("application_id", application_id)}
+        onClick={() =>
+          handleSelectApplicant(application_id, firstname, lastname)
+        }
       >
         <button
           className="course-manage-btn icon-btn"
@@ -243,16 +257,24 @@ const BEWERBUNGSVERWALTUNG = () => {
     </div>
   );
 
-  // filter rows by search (app number, first, last, nationality)
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const statusQ = String(statusFilter || "").trim().toLowerCase();
-    const decisionQ = String(decisionFilter || "").trim().toLowerCase();
-    const internalQ = String(internalFilter || "").trim().toLowerCase();
+    const statusQ = String(statusFilter || "")
+      .trim()
+      .toLowerCase();
+    const decisionQ = String(decisionFilter || "")
+      .trim()
+      .toLowerCase();
+    const internalQ = String(internalFilter || "")
+      .trim()
+      .toLowerCase();
 
     return row
       .filter((r) => {
-        if (statusQ && String(r._status_value || "").toLowerCase() !== statusQ) {
+        if (
+          statusQ &&
+          String(r._status_value || "").toLowerCase() !== statusQ
+        ) {
           return false;
         }
         if (
@@ -269,7 +291,7 @@ const BEWERBUNGSVERWALTUNG = () => {
         if (!q) return true;
         return [r.application_number, r.firstname, r.lastname, r.nationality]
           .map((v) => String(v || "").toLowerCase())
-          .some((v) => v.includes(q))
+          .some((v) => v.includes(q));
       });
   }, [row, search, statusFilter, decisionFilter, internalFilter]);
 
@@ -375,7 +397,9 @@ const BEWERBUNGSVERWALTUNG = () => {
                 marginTop: "20px",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "0px" }}>
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "0px" }}
+              >
                 <input
                   value={search}
                   onChange={(e) => {
@@ -484,7 +508,6 @@ const BEWERBUNGSVERWALTUNG = () => {
               </div>
             </div>
           </div>
-
         </div>
         {isRankingTableVisible ? (
           <RankingTable

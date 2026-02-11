@@ -84,9 +84,9 @@ const STUDIENGANGSVERWALTUNG = () => {
   const semesters = Array.from(
     new Set(
       courses.flatMap((course) =>
-        course.application_forms.map((form) => form.semester__short_name)
-      )
-    )
+        course.application_forms.map((form) => form.semester__short_name),
+      ),
+    ),
   );
 
   const handleFormClick = (courseName, formId) => {
@@ -147,7 +147,7 @@ const STUDIENGANGSVERWALTUNG = () => {
           response: error.response?.data,
           status: error.response?.status,
           details: error.response?.data?.detail,
-        })
+        }),
       );
     },
   });
@@ -158,10 +158,10 @@ const STUDIENGANGSVERWALTUNG = () => {
   // Filter courses based on showArchived
   const filteredCourses = showArchived
     ? courses.filter((course) =>
-        course.application_forms.some((f) => f.archived)
+        course.application_forms.some((f) => f.archived),
       )
     : courses.filter((course) =>
-        course.application_forms.some((f) => f.active)
+        course.application_forms.some((f) => f.active),
       );
 
   /**
@@ -299,6 +299,8 @@ const STUDIENGANGSVERWALTUNG = () => {
         ]}
       ></Header>
 
+      <div style={{ height: "50px" }}></div>
+
       <div
         style={{
           marginTop: "50px",
@@ -417,6 +419,8 @@ const STUDIENGANGSVERWALTUNG = () => {
           </TableContainer>
         </div>
       </div>
+
+      <div style={{ height: "500px" }}></div>
 
       <div>
         <EditCourseForm

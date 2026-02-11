@@ -65,7 +65,8 @@ const LoginPage = () => {
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const status = err.response?.status ?? 0;
-        const message = err.response?.data?.message || err.response?.data?.error;
+        const message =
+          err.response?.data?.message || err.response?.data?.error;
         res = { ok: false, status, message };
       } else {
         console.error("Login hard error:", err);
@@ -175,7 +176,12 @@ const LoginPage = () => {
               }}
             >
               <label
-                style={{ width: "420px", height: "57px", marginRight: "70px" }}
+                style={{
+                  width: "420px",
+                  height: "57px",
+                  marginRight: "70px",
+                  marginBottom: "20px",
+                }}
               >
                 {t("EMAIL")}
               </label>
@@ -220,7 +226,9 @@ const LoginPage = () => {
                 marginRight: "75px",
               }}
             >
-              <label style={{ width: "420px", height: "40px" }}>
+              <label
+                style={{ width: "420px", height: "40px", marginBottom: "20px" }}
+              >
                 {t("PASSWORD")}
               </label>
               <div style={{ position: "relative", width: "420px" }}>
@@ -278,9 +286,11 @@ const LoginPage = () => {
                   height: "70px",
                   width: "420px",
                   fontSize: "22px",
+                  marginTop: "20px",
                   marginBottom: "30px",
                   borderRadius: "10px",
-                  boxShadow: "0 10px 30px 0 rgba(95, 186, 233, 0.4)",
+                  cursor: "pointer",
+                  border: "2.5px solid black",
                 }}
                 disabled={loginMutation.isPending}
               >
@@ -288,7 +298,7 @@ const LoginPage = () => {
               </button>
             </div>
           </form>
-          
+
           <div
             style={{
               display: "flex",
@@ -309,8 +319,8 @@ const LoginPage = () => {
               />
             </div>
           </div>
-          
-         <div
+
+          <div
             style={{
               backgroundColor: "#f6f6f6",
               width: "100%",

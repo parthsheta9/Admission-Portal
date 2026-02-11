@@ -1,12 +1,22 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
 .loginPage-container {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 80vh;
+  padding: 10px;
 }
 
 .login-form-container {
-  width: 650px;
+  width: 100%;
+  max-width: 650px;
   background: white;
   border-radius: 15px;
   box-shadow: 0 5px 15px -5px #00000070;
@@ -15,8 +25,38 @@
   justify-content: center;
   align-items: center;
   gap: 20px;
-  margin-bottom: 100px;
+  margin-bottom: 50px;
   margin-top: 40px;
+  overflow: hidden;
+}
+
+.login-form-container svg {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.login-form-container h2 {
+  font-size: clamp(30px, 10vw, 50px) !important;
+  margin-bottom: 50px !important;
+  text-align: center;
+}
+
+.login-form-container form {
+  width: 90% !important;
+  max-width: 420px !important;
+  height: auto !important;
+}
+
+.login-form-container form div {
+  width: 100% !important;
+  margin-right: 0 !important;
+}
+
+.login-form-container label {
+  width: 100% !important;
+  margin-right: 0 !important;
+  height: auto !important;
+  text-align: left;
 }
 
 .input {
@@ -25,64 +65,46 @@
   color: #0d0d0d;
   padding: 15px 32px;
   text-align: center;
-  width: 100%;
+  width: 100% !important;
+  box-sizing: border-box;
   border: 2px solid #f6f6f6;
   transition: all 0.5s ease-in-out;
   border-radius: 5px;
 }
 
+.login-form-container span[style*="position: absolute"] {
+  right: 15px !important;
+}
+
 .save-btn {
-  background-color: #56baed;
-  color: white;
-  padding: 15px 80px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  display: block;
-  margin-top: 15px;
+  width: 100% !important;
+  max-width: 420px;
+  padding: 15px;
 }
 
 .save-btn:hover {
   background-color: #285f8f;
 }
 
-.languange-option {
-  width: 45px;
-  height: 25px;
-}
-
-.icon-element {
-  height: 60px;
-  width: 60px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f1f1f1;
-  margin: 10px;
-  border-radius: 30%;
-  box-shadow: 0 5px 15px -5px #00000070;
-}
-
 .account-details {
   color: #3ea9be;
-  font-size: 22px;
+  font-size: clamp(14px, 4vw, 22px);
   font-weight: 700;
   text-decoration: none;
   text-transform: uppercase;
   margin: 5px;
 }
 
-/* Move the toast notification slightly left while keeping it in the top-right */
 .Toastify__toast-container--top-right {
-  right: 100px !important; /* Moves the toast 100px left */
-  top: 20px !important; /* Ensures it stays at the top */
-  width: 500px !important; /* Adjust width if necessary */
+  right: 20px !important;
+  top: 20px !important;
+  width: auto !important;
+  max-width: 90vw !important;
 }
 
-/* Additional changes */
-html,
-body {
-  height: 100%; /* Ensure the body takes full height */
-  margin: 0;
-  padding: 0;
+@media screen and (max-width: 480px) {
+  .login-form-container {
+    box-shadow: none;
+    margin-top: 10px;
+  }
 }

@@ -171,7 +171,9 @@ const AdminPersonalData = () => {
     const mergedDegrees =
       originalDegrees.length > 0
         ? originalDegrees.map((origDeg) => {
-            const match = editedDegrees.find((ed) => ed?.index === origDeg?.index);
+            const match = editedDegrees.find(
+              (ed) => ed?.index === origDeg?.index,
+            );
             const merged = match ? { ...origDeg, ...match } : origDeg;
             return merged;
           })
@@ -201,26 +203,27 @@ const AdminPersonalData = () => {
                   ? "Yes"
                   : degree.finished_degree === false
                     ? "No"
-                    : degree.finished_degree ?? "",
+                    : (degree.finished_degree ?? ""),
               finished_thesis:
                 degree.finished_thesis === true
                   ? "Yes"
                   : degree.finished_thesis === false
                     ? "No"
-                    : degree.finished_thesis ?? "",
+                    : (degree.finished_thesis ?? ""),
               finished_certificate:
                 degree.finished_certificate === true
                   ? "Yes"
                   : degree.finished_certificate === false
                     ? "No"
-                    : degree.finished_certificate ?? "",
+                    : (degree.finished_certificate ?? ""),
               further_degrees_yes: degree.further_degrees_yes ?? "",
               credits:
                 degree.credits != null && degree.credits !== ""
                   ? String(degree.credits)
                   : "",
               credits_non_ects:
-                degree.credits_non_ects != null && degree.credits_non_ects !== ""
+                degree.credits_non_ects != null &&
+                degree.credits_non_ects !== ""
                   ? String(degree.credits_non_ects)
                   : "",
               credits_other_university:
@@ -228,7 +231,7 @@ const AdminPersonalData = () => {
                   ? "Yes"
                   : degree.credits_other_university === false
                     ? "No"
-                    : degree.credits_other_university ?? "",
+                    : (degree.credits_other_university ?? ""),
               grade: degree.grade ?? "",
               grade_german: degree.grade_german ?? "",
               grade_numerical: degree.grade_numerical ?? "",
@@ -289,63 +292,67 @@ const AdminPersonalData = () => {
       editor_id: user?.id ? user?.id : "",
     };
 
-    const study_degrees = (formData.study_degrees_admin || []).map((deg, idx) => {
-      const original = staticDegrees[idx];
+    const study_degrees = (formData.study_degrees_admin || []).map(
+      (deg, idx) => {
+        const original = staticDegrees[idx];
 
-      return {
-        id: deg.id ?? original?.id,
-        index: deg.index ?? original?.index,
-        personal_data_id: deg.personal_data_id ?? original?.personal_data_id,
-        university_id: deg.university_id,
-        type: deg.type,
-        name: deg.name,
-        university_type: deg.university_type,
-        university_type_other: deg.university_type_other,
-        university_city: deg.university_city,
-        university_country_id: deg.university_country_id,
-        maximum_credits: deg.maximum_credits
-          ? Number(deg.maximum_credits)
-          : null,
-        finished_thesis:
-          deg.finished_thesis === "Yes"
-            ? true
-            : deg.finished_thesis === "No"
-              ? false
-              : null,
-        finished_degree:
-          deg.finished_degree === "Yes"
-            ? true
-            : deg.finished_degree === "No"
-              ? false
-              : null,
-        finished_certificate:
-          deg.finished_certificate === "Yes"
-            ? true
-            : deg.finished_certificate === "No"
-              ? false
-              : null,
-        credits: deg.credits ? Number(deg.credits) : null,
-        credits_non_ects: deg.credits_non_ects ? Number(deg.credits_non_ects) : null,
-        credits_other_university:
-          deg.credits_other_university === "Yes"
-            ? true
-            : deg.credits_other_university === "No"
-              ? false
-              : null,
-        matriculation_number: deg.matriculation_number
-          ? Number(deg.matriculation_number)
-          : null,
-        grade: deg.grade ?? null,
-        grade_german: normalizeGrade(deg.grade_german),
-        grade_numerical: normalizeGrade(deg.grade_numerical),
-        grade_numerical_best: normalizeGrade(deg.grade_numerical_best),
-        grade_numerical_min: normalizeGrade(deg.grade_numerical_min),
-        grade_other: deg.grade_other ?? null,
-        grade_other_best: deg.grade_other_best ?? null,
-        grade_other_min: deg.grade_other_min ?? null,
-        primary: !!deg.primary,
-      };
-    });
+        return {
+          id: deg.id ?? original?.id,
+          index: deg.index ?? original?.index,
+          personal_data_id: deg.personal_data_id ?? original?.personal_data_id,
+          university_id: deg.university_id,
+          type: deg.type,
+          name: deg.name,
+          university_type: deg.university_type,
+          university_type_other: deg.university_type_other,
+          university_city: deg.university_city,
+          university_country_id: deg.university_country_id,
+          maximum_credits: deg.maximum_credits
+            ? Number(deg.maximum_credits)
+            : null,
+          finished_thesis:
+            deg.finished_thesis === "Yes"
+              ? true
+              : deg.finished_thesis === "No"
+                ? false
+                : null,
+          finished_degree:
+            deg.finished_degree === "Yes"
+              ? true
+              : deg.finished_degree === "No"
+                ? false
+                : null,
+          finished_certificate:
+            deg.finished_certificate === "Yes"
+              ? true
+              : deg.finished_certificate === "No"
+                ? false
+                : null,
+          credits: deg.credits ? Number(deg.credits) : null,
+          credits_non_ects: deg.credits_non_ects
+            ? Number(deg.credits_non_ects)
+            : null,
+          credits_other_university:
+            deg.credits_other_university === "Yes"
+              ? true
+              : deg.credits_other_university === "No"
+                ? false
+                : null,
+          matriculation_number: deg.matriculation_number
+            ? Number(deg.matriculation_number)
+            : null,
+          grade: deg.grade ?? null,
+          grade_german: normalizeGrade(deg.grade_german),
+          grade_numerical: normalizeGrade(deg.grade_numerical),
+          grade_numerical_best: normalizeGrade(deg.grade_numerical_best),
+          grade_numerical_min: normalizeGrade(deg.grade_numerical_min),
+          grade_other: deg.grade_other ?? null,
+          grade_other_best: deg.grade_other_best ?? null,
+          grade_other_min: deg.grade_other_min ?? null,
+          primary: !!deg.primary,
+        };
+      },
+    );
 
     const payload = {
       application_id,
@@ -398,6 +405,9 @@ const AdminPersonalData = () => {
       </div>
     );
   }, [applicantEditedData]);
+
+  const activeFirstName = localStorage.getItem("applicant_firstname");
+  const activeLastName = localStorage.getItem("applicant_lastname");
   if (isLoading && isLoadingEdited) {
     return <LoadingAnimation />;
   }
@@ -416,6 +426,24 @@ const AdminPersonalData = () => {
           },
         ]}
       ></Header>
+
+      {activeFirstName && (
+        <div
+          style={{
+            backgroundColor: "#d9edf7",
+            color: "#31708f",
+            padding: "10px 20px",
+            textAlign: "center",
+            fontSize: "30px",
+            fontWeight: "bold",
+            height: "40px",
+            borderBottom: "1px solid #bce8f1",
+          }}
+        >
+          <i className="fas fa-user-circle" style={{ marginRight: "10px" }}></i>
+          Aktuell ausgewähltes Profil: {activeFirstName} {activeLastName}
+        </div>
+      )}
       <FormProvider {...methods}>
         <form
           style={{
@@ -461,8 +489,7 @@ const AdminPersonalData = () => {
           <div
             className="admin-userInputedData"
             style={{ justifyContent: "left", marginTop: "80px" }}
-          >
-          </div>
+          ></div>
 
           {applicantOriginalData?.data?.study_degrees.map((field, index) => {
             return (
@@ -482,7 +509,9 @@ const AdminPersonalData = () => {
                         university_country_id={watch(
                           `study_degrees.${index}.university_country_id`,
                         )}
-                        university_id={watch(`study_degrees.${index}.university_id`)}
+                        university_id={watch(
+                          `study_degrees.${index}.university_id`,
+                        )}
                       />
                     </div>
 

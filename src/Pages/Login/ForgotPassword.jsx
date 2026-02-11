@@ -157,7 +157,12 @@ const ForgotPassword = () => {
               }}
             >
               <label
-                style={{ width: "420px", height: "40px", marginRight: "70px" }}
+                style={{
+                  width: "420px",
+                  height: "40px",
+                  marginRight: "70px",
+                  marginBottom: "20px",
+                }}
               >
                 {t("EMAIL")}
               </label>
@@ -197,6 +202,7 @@ const ForgotPassword = () => {
                   width: "420px",
                   borderRadius: "10px",
                   marginTop: "20px",
+                  cursor: "pointer",
                   fontSize: "22px",
                 }}
                 disabled={isSubmitting}
