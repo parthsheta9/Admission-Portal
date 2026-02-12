@@ -174,7 +174,11 @@ const ApplicationPage1 = ({ userId }) => {
       const saved = (skills.saved_activities || []).find(
         (s) => String(s?.activity_type_id) === String(activity?.id)
       );
-      activitiesDefaults[activity.id] = saved?.selected ? "true" : "false";
+      activitiesDefaults[activity.id] = saved
+        ? saved?.selected
+          ? "true"
+          : "false"
+        : "";
     });
     defaultValues["activities"] = activitiesDefaults;
 
@@ -257,7 +261,6 @@ const ApplicationPage1 = ({ userId }) => {
       id: skills.id || "",
       application_id: skills.application_id,
       original: true,
-      editor_id: skills.editor_id || "",
       german_proficiency: formData.german_proficiency || "",
       english_proficiency: formData.english_proficiency?.[0] || "",
       completed_modules: [],
@@ -307,6 +310,9 @@ const ApplicationPage1 = ({ userId }) => {
 
   const [popupBodyText, setPopupBodyText] = useState([]);
 
+  const getLocalizedRequirementName = (req) =>
+    req?.[`name_${i18n.language}`] || req?.name_de || req?.name_en || "";
+
   const buildCreditSummaries = (formData) =>
     skills.requirements.map((req, idx) => {
       const modules = formData[`requirement_${idx}_modules`] || [];
@@ -318,7 +324,7 @@ const ApplicationPage1 = ({ userId }) => {
       return (
         <p style={{ fontSize: "22px" }} key={req.id}>
           {t("CREDIT_SUMMARY1")}
-          <strong>{req.name_de}</strong>
+          <strong>{getLocalizedRequirementName(req)}</strong>
           {t("CREDIT_SUMMARY2")}
           <strong>
             {total}

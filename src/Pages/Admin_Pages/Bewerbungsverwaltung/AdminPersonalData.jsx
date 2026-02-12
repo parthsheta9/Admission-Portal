@@ -289,7 +289,6 @@ const AdminPersonalData = () => {
       qualification_city: formData["qualification_city_admin"],
       qualification_type: formData["qualification_type_admin"],
       qualification_date: formData["qualification_date_admin"],
-      editor_id: user?.id ? user?.id : "",
     };
 
     const study_degrees = (formData.study_degrees_admin || []).map(

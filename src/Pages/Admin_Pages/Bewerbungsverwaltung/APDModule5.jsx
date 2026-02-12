@@ -98,7 +98,11 @@ const APDModule5 = ({ index }) => {
           <input
             className="admin-input-userdata"
             type="number"
-            placeholder={isECTS ? "ECTS Credits" : "Credits"}
+            placeholder={
+              isECTS
+                ? "bereits erworbene ECTS Credits"
+                : "bereits erworbene Credits"
+            }
             {...register(`${base}.${creditsKey}`)}
             style={{ height: "50px" }}
           />

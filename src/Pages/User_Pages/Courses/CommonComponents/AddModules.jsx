@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useFormContext, useFieldArray } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -23,6 +23,8 @@ const AddModules = ({ name }) => {
   const watchedModules = watch(name);
   const [universityNames, setUniversityNames] = useState({});
   const [showSuggestions, setShowSuggestions] = useState({});
+  const moduleNameRefs = useRef({});
+  const [pendingFocusIndex, setPendingFocusIndex] = useState(null);
 
   const inferCountryIdFromUniId = useCallback(
     (uniId) => {
@@ -92,6 +94,18 @@ const AddModules = ({ name }) => {
     name,
     setValue,
   ]);
+
+  useEffect(() => {
+    if (pendingFocusIndex === null) return;
+    const el = moduleNameRefs.current[pendingFocusIndex];
+    if (!el) return;
+
+    requestAnimationFrame(() => {
+      el.focus();
+      if (typeof el.select === "function") el.select();
+      setPendingFocusIndex(null);
+    });
+  }, [pendingFocusIndex]);
 
   const handleCountryChange = (index) => {
     setValue(`${name}.${index}.university_name`, "", {
@@ -177,6 +191,8 @@ const AddModules = ({ name }) => {
       ...prev,
       [nextIndex]: prevUniName,
     }));
+
+    setPendingFocusIndex(nextIndex);
   };
 
   return (
@@ -185,7 +201,7 @@ const AddModules = ({ name }) => {
         <div>{t("MODULE_TITEL")}</div>
         <div>{t("COUNTRY_UNI")}</div>
         <div>{t("UNI_NAME")}</div>
-        <div>{t("CREDITS")}</div>
+        <div>{t("CREDITS_TITLE")}</div>
       </div>
       <div className="line"></div>
 
@@ -209,6 +225,10 @@ const AddModules = ({ name }) => {
           required: true,
         });
 
+        const moduleNameRegister = register(`${name}.${index}.module_name`, {
+          required: t("MODULE_NAME_REQUIRED"),
+        });
+
         return (
           <div className="dynamic-input" key={item.id}>
             {/* Module Name Field */}
@@ -218,9 +238,11 @@ const AddModules = ({ name }) => {
                   getFieldError(index, "module_name") ? "invalid-input" : ""
                 }`}
                 placeholder={t("MODULE_NAME")}
-                {...register(`${name}.${index}.module_name`, {
-                  required: t("MODULE_NAME_REQUIRED"),
-                })}
+                {...moduleNameRegister}
+                ref={(el) => {
+                  moduleNameRegister.ref(el);
+                  if (el) moduleNameRefs.current[index] = el;
+                }}
               />
             </div>
 

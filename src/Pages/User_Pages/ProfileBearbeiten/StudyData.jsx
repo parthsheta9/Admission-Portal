@@ -245,7 +245,11 @@ const StudyData = ({ index, isReadOnly, adminMode = false }) => {
                       ),
                   },
                 )}
-                placeholder={isECTS ? "ECTS Credits" : "Credits"}
+                placeholder={
+                  isECTS
+                    ? t("PLACEHOLDER_ECTS_CREDITS_RECEIVED")
+                    : t("PLACEHOLDER_CREDITS_RECEIVED")
+                }
                 style={{
                   width: "100%",
                   height: "50px",

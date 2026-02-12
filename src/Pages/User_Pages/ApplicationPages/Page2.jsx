@@ -802,7 +802,7 @@ const ApplicationPage2 = () => {
             isDialogOpen={isDialogOpen}
             setIsDialogOpen={setIsDialogOpen}
             confirmButtonText={t("CONTINUE_SAVE")}
-            cancelButtonText={t("CANCEL")}
+            cancelButtonText={t("BACK")}
             handleConfirm={handlePopupContinue}
             buttonColor="#5CB85C"
             onConfirm={() => navigate("/applicationPage3")}

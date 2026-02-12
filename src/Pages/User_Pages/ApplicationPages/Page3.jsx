@@ -461,7 +461,7 @@ const ApplicationPage3 = () => {
           </span>
           <span style={{ fontSize: "20px", fontWeight: 500 }}>
             {doneCount}/{docs.length} • {mandatoryCount}{" "}
-            {t("MANDATORY_DOCUMENT")}
+            {t("MANDATORY_SMALL")}
           </span>
         </button>
 
@@ -628,7 +628,7 @@ const ApplicationPage3 = () => {
         >
           <p
             style={{ fontSize: "30px" }}
-            dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_2") }}
+            dangerouslySetInnerHTML={{ __html: t("UPLOAD_DOC_DES_2") + "<br />" + t("MAX_FILE_SIZE") }}
           ></p>
         </div>
 
@@ -659,16 +659,6 @@ const ApplicationPage3 = () => {
                 }}
               >
                 * {t("MANDATORY_DOCUMENT")}
-              </span>
-              <span
-                style={{
-                  fontSize: "25px",
-                  fontWeight: 500,
-                  color: "red",
-                  marginBottom: "40px",
-                }}
-              >
-                {t("MAX_FILE_SIZE")}
               </span>
             </div>
 

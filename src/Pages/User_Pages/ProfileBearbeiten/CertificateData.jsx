@@ -32,7 +32,7 @@ const CertificateData = ({ isReadOnly, adminMode = false }) => {
         <div className="subtle-line"></div>
         <div className="form-group">
           <label htmlFor="qualification_country">
-            {t("COUNTRY")}:{" "}
+            {t("QUALIFICATION_COUNTRY")}:{" "}
             <span style={{ color: "red", fontSize: "25px" }}>*</span>
           </label>
           <select
@@ -42,7 +42,7 @@ const CertificateData = ({ isReadOnly, adminMode = false }) => {
             }`}
             id="qualification_country"
             {...register("qualification_country_id", {
-              required: t("COUNTRY") + " " + t("IS_REQUIRED_ERROR"),
+              required: t("QUALIFICATION_COUNTRY") + " " + t("IS_REQUIRED_ERROR"),
               onChange: () => clearErrors("qualification_country_id"),
             })}
             disabled={isReadOnly}
@@ -100,7 +100,7 @@ const CertificateData = ({ isReadOnly, adminMode = false }) => {
             </option>
             <option value="2"> {t("SUBJECT_RELATED_UNI")}</option>
             <option value="3"> {t("UNI_OF_APPLIED")}</option>
-            <option value="4"> {t("OTHER")}</option>
+            <option value="4"> {t("OTHER_QUALIFICATION")}</option>
           </select>
 
           <label htmlFor="qualification_date">

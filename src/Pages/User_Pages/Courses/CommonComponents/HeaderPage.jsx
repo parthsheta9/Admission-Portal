@@ -85,6 +85,7 @@ const HeaderPage = ({
             <button
               type="button"
               onClick={handleBack}
+              title={t("BACK") || "Zurück"}
               aria-label={t("BACK") || "Zurück"}
               style={{ ...iconButtonStyle, padding: "10px" }}
             >
@@ -99,7 +100,8 @@ const HeaderPage = ({
               type="button"
               className="home-icon-button"
               onClick={handleClick}
-              aria-label="Home"
+              title={t("HOME") || "Home"}
+              aria-label={t("HOME") || "Home"}
               style={{ ...iconButtonStyle, padding: "10px" }}
             >
               <i className="fas fa-home fa-lg bold-icon" aria-hidden="true"></i>
