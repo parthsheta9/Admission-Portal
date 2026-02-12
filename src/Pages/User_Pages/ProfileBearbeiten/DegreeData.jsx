@@ -13,6 +13,8 @@ const DegreeData = ({ index, isReadOnly }) => {
   const gradeNumerical = studyDegree?.gradeNumerical;
   const gradeOther = studyDegree?.gradeOther;
 
+  const gradingSelected = !!(gradeGerman || gradeNumerical || gradeOther);
+
   const hasGradeGerman = !!studyDegree?.grade_german;
   const hasGradeNumerical =
     !!studyDegree?.grade_numerical ||
@@ -24,6 +26,7 @@ const DegreeData = ({ index, isReadOnly }) => {
     !!studyDegree?.grade_other_min;
 
   useEffect(() => {
+    if (gradingSelected) return;
     if (!hasGradeGerman && !hasGradeNumerical && !hasGradeOther) {
       // No data present, default to gradeGerman
       setValue(`study_degrees.${index}.gradeGerman`, true);
@@ -45,13 +48,23 @@ const DegreeData = ({ index, isReadOnly }) => {
       setValue(`study_degrees.${index}.gradeNumerical`, false);
       setValue(`study_degrees.${index}.gradeOther`, true);
     }
-  }, [hasGradeGerman, hasGradeNumerical, hasGradeOther, index, setValue]);
+  }, [gradingSelected, hasGradeGerman, hasGradeNumerical, hasGradeOther, index, setValue]);
 
   const handleGradeChange = (gradingSystem) => {
     setValue(`study_degrees.${index}.gradeGerman`, false);
     setValue(`study_degrees.${index}.gradeNumerical`, false);
     setValue(`study_degrees.${index}.gradeOther`, false);
     setValue(`study_degrees.${index}.${gradingSystem}`, true);
+  };
+
+  const sanitizeNumericalGradeValue = (value) => {
+    const normalized = String(value ?? "")
+      .replace(/,/g, ".")
+      .replace(/[^0-9.]/g, "");
+
+    const [intPart, ...decParts] = normalized.split(".");
+    if (decParts.length === 0) return intPart;
+    return `${intPart}.${decParts.join("")}`;
   };
 
   return (
@@ -148,6 +161,7 @@ const DegreeData = ({ index, isReadOnly }) => {
                     className="input-design"
                     type="text"
                     readOnly={isReadOnly}
+                    {...register(`study_degrees.${index}.grade_numerical`)}
                     onKeyDown={(e) => {
                       if (
                         e.key === "e" ||
@@ -159,9 +173,9 @@ const DegreeData = ({ index, isReadOnly }) => {
                       }
                     }}
                     onChange={(e) => {
-                      let formattedValue = e.target.value
-                        .replace(/[^0-9.,]/g, "")
-                        .replace(/,/g, ".");
+                      const formattedValue = sanitizeNumericalGradeValue(
+                        e.target.value
+                      );
                       setValue(
                         `study_degrees.${index}.grade_numerical`,
                         formattedValue
@@ -169,7 +183,6 @@ const DegreeData = ({ index, isReadOnly }) => {
                     }}
                     placeholder={t("FINAL_GRADE")}
                     id={`study_degrees.${index}.grade_numerical`}
-                    {...register(`study_degrees.${index}.grade_numerical`)}
                     min="0"
                   />
                   <label
@@ -182,32 +195,7 @@ const DegreeData = ({ index, isReadOnly }) => {
                     className="input-design"
                     type="text"
                     readOnly={isReadOnly}
-                    onChange={(e) => {
-                      let formattedValue = e.target.value
-                        .replace(/[^0-9.,]/g, "")
-                        .replace(/,/g, ".");
-                      setValue(
-                        `study_degrees.${index}.grade_numerical`,
-                        formattedValue
-                      );
-                    }}
-                    onInput={(e) => {
-                      e.target.value = e.target.value
-                        .replace(/[^0-9.,]/g, "")
-                        .replace(/,/g, ".");
-                    }}
-                    id={`study_degrees.${index}.grade_numerical_best`}
                     {...register(`study_degrees.${index}.grade_numerical_best`)}
-                    placeholder={t("HIGH_SCORE")}
-                  />
-                  <label htmlFor={`study_degrees.${index}.grade_numerical_min`}>
-                    {t("LOW_SCORE")} :{" "}
-                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
-                  </label>
-                  <input
-                    className="input-design"
-                    type="text"
-                    readOnly={isReadOnly}
                     onKeyDown={(e) => {
                       if (
                         e.key === "e" ||
@@ -218,13 +206,47 @@ const DegreeData = ({ index, isReadOnly }) => {
                         e.preventDefault();
                       }
                     }}
-                    onInput={(e) => {
-                      e.target.value = e.target.value
-                        .replace(/[^0-9.,]/g, "")
-                        .replace(/,/g, ".");
+                    onChange={(e) => {
+                      const formattedValue = sanitizeNumericalGradeValue(
+                        e.target.value
+                      );
+                      setValue(
+                        `study_degrees.${index}.grade_numerical_best`,
+                        formattedValue
+                      );
+                    }}
+                    id={`study_degrees.${index}.grade_numerical_best`}
+                    placeholder={t("HIGH_SCORE")}
+                  />
+                  <label htmlFor={`study_degrees.${index}.grade_numerical_min`}>
+                    {t("LOW_SCORE")} :{" "}
+                    <span style={{ color: "red", fontSize: "25px" }}>*</span>
+                  </label>
+                  <input
+                    className="input-design"
+                    type="text"
+                    readOnly={isReadOnly}
+                    {...register(`study_degrees.${index}.grade_numerical_min`)}
+                    onKeyDown={(e) => {
+                      if (
+                        e.key === "e" ||
+                        e.key === "E" ||
+                        e.key === "+" ||
+                        e.key === "-"
+                      ) {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) => {
+                      const formattedValue = sanitizeNumericalGradeValue(
+                        e.target.value
+                      );
+                      setValue(
+                        `study_degrees.${index}.grade_numerical_min`,
+                        formattedValue
+                      );
                     }}
                     id={`study_degrees.${index}.grade_numerical_min`}
-                    {...register(`study_degrees.${index}.grade_numerical_min`)}
                     placeholder={t("LOW_SCORE")}
                   />
                 </div>

@@ -22,6 +22,12 @@ const AdminDegreeData = ({ index }) => {
   const gradeNumericalActive = adminData.gradeNumerical;
   const gradeOtherActive = adminData.gradeOther;
 
+  const gradingSelected = !!(
+    gradeGermanActive ||
+    gradeNumericalActive ||
+    gradeOtherActive
+  );
+
   const hasOriginalGerman = !!originalUserData.grade_german;
   const hasOriginalNumerical =
     !!originalUserData.grade_numerical ||
@@ -34,6 +40,8 @@ const AdminDegreeData = ({ index }) => {
 
   useEffect(() => {
     const base = `study_degrees_admin.${index}`;
+
+    if (gradingSelected) return;
 
     if (
       hasOriginalGerman ||
@@ -52,6 +60,7 @@ const AdminDegreeData = ({ index }) => {
       setValue(`${base}.gradeOther`, true);
     }
   }, [
+    gradingSelected,
     hasOriginalGerman,
     hasOriginalNumerical,
     hasOriginalOther,
@@ -65,6 +74,16 @@ const AdminDegreeData = ({ index }) => {
     setValue(`${base}.gradeNumerical`, false);
     setValue(`${base}.gradeOther`, false);
     setValue(`${base}.${gradingSystem}`, true);
+  };
+
+  const sanitizeNumericalGradeValue = (value) => {
+    const normalized = String(value ?? "")
+      .replace(/,/g, ".")
+      .replace(/[^0-9.]/g, "");
+
+    const [intPart, ...decParts] = normalized.split(".");
+    if (decParts.length === 0) return intPart;
+    return `${intPart}.${decParts.join("")}`;
   };
 
   const base = `study_degrees_admin.${index}`;
@@ -156,9 +175,9 @@ const AdminDegreeData = ({ index }) => {
                         e.preventDefault();
                     }}
                     onChange={(e) => {
-                      const formatted = e.target.value
-                        .replace(/[^0-9.,]/g, "")
-                        .replace(",", ".");
+                      const formatted = sanitizeNumericalGradeValue(
+                        e.target.value
+                      );
                       setValue(`${base}.grade_numerical`, formatted);
                     }}
                   />
@@ -170,10 +189,15 @@ const AdminDegreeData = ({ index }) => {
                     type="text"
                     placeholder={t("HIGH_SCORE")}
                     {...register(`${base}.grade_numerical_best`)}
-                    onInput={(e) => {
-                      e.target.value = e.target.value
-                        .replace(/[^0-9.,]/g, "")
-                        .replace(",", ".");
+                    onKeyDown={(e) => {
+                      if (["e", "E", "+", "-"].includes(e.key))
+                        e.preventDefault();
+                    }}
+                    onChange={(e) => {
+                      const formatted = sanitizeNumericalGradeValue(
+                        e.target.value
+                      );
+                      setValue(`${base}.grade_numerical_best`, formatted);
                     }}
                   />
                   <label htmlFor={`${base}.grade_numerical_min`}>
@@ -188,10 +212,11 @@ const AdminDegreeData = ({ index }) => {
                       if (["e", "E", "+", "-"].includes(e.key))
                         e.preventDefault();
                     }}
-                    onInput={(e) => {
-                      e.target.value = e.target.value
-                        .replace(/[^0-9.,]/g, "")
-                        .replace(",", ".");
+                    onChange={(e) => {
+                      const formatted = sanitizeNumericalGradeValue(
+                        e.target.value
+                      );
+                      setValue(`${base}.grade_numerical_min`, formatted);
                     }}
                   />
                 </div>
