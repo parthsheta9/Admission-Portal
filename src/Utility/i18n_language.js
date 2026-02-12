@@ -471,7 +471,7 @@ I am applying in accordance with the information provided above. I certify that 
       RECOVER_PASSWORD: "Passwort wiederherstellen",
       OTHER_DOCUMENTS: "Andere Dokumente",
       MAX_FILE_SIZE:
-        "Pro Dokument-Typ eine maximale Dateigröße von 25 MB.",
+        "Maximal Dateigröße von 25 MB pro Dokument-Typ.",
       REMOVE_UPLOADED_FILE: "Hochgeladene Datei entfernen",
       PASSWORD: "Passwort",
       REP_PASSWORD: "Passwort wiederholen",
@@ -622,7 +622,7 @@ I am applying in accordance with the information provided above. I certify that 
       SKILL_SAVED_BODY1: "Folgende Angaben haben Sie gemacht:",
       SKILL_SAVED_BODY2:
         "Sie können weitere Module hinzufügen oder die Bewerbung fortsetzen.",
-      CREDIT_SUMMARY1: "Im Bereich ",
+      CREDIT_SUMMARY1: "In ",
       CREDIT_SUMMARY2: " haben Sie insgesamt ",
       CREDIT_SUMMARY3: " Credits",
       CREDIT_SUMMARY4: " eingegeben von den benötigten ",
