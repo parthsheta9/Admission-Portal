@@ -69,7 +69,7 @@ const CourseSelection = ({ userId }) => {
 
   const getRemainingTime = (startDate, endDate) => {
     const now = new Date();
-    if (now > endDate) return "Deadline passed";
+    if (now > endDate) return `${t("DEADLINE_PASSED")}`;
     const diff = endDate - now; // Time difference in milliseconds
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const days = Math.floor(hours / 24);
@@ -269,7 +269,9 @@ const CourseSelection = ({ userId }) => {
       queryClient.invalidateQueries({
         queryKey: ["applicantPersonalData", applicant_id],
       });
-      if (String(variables?.id) === String(localStorage.getItem("applicationId"))) {
+      if (
+        String(variables?.id) === String(localStorage.getItem("applicationId"))
+      ) {
         setApplicationId(null);
         setApplicationStatus(null);
         localStorage.removeItem("applicationId");

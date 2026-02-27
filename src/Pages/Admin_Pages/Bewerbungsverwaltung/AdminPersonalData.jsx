@@ -294,7 +294,7 @@ const AdminPersonalData = () => {
     const study_degrees = (formData.study_degrees_admin || []).map(
       (deg, idx) => {
         const original = staticDegrees[idx];
-
+        const isFinished = deg.finished_degree === "Yes";
         return {
           id: deg.id ?? original?.id,
           index: deg.index ?? original?.index,
@@ -309,24 +309,15 @@ const AdminPersonalData = () => {
           maximum_credits: deg.maximum_credits
             ? Number(deg.maximum_credits)
             : null,
-          finished_thesis:
-            deg.finished_thesis === "Yes"
-              ? true
-              : deg.finished_thesis === "No"
-                ? false
-                : null,
-          finished_degree:
-            deg.finished_degree === "Yes"
-              ? true
-              : deg.finished_degree === "No"
-                ? false
-                : null,
-          finished_certificate:
-            deg.finished_certificate === "Yes"
-              ? true
-              : deg.finished_certificate === "No"
-                ? false
-                : null,
+
+          finished_degree: isFinished,
+          // If degree is finished, thesis is implicitly true. If not, check selection.
+          finished_thesis: isFinished ? true : deg.finished_thesis === "Yes",
+
+          // If degree not finished, certificate is implicitly false. If finished, check selection.
+          finished_certificate: isFinished
+            ? deg.finished_certificate === "Yes"
+            : false,
           credits: deg.credits ? Number(deg.credits) : null,
           credits_non_ects: deg.credits_non_ects
             ? Number(deg.credits_non_ects)
@@ -505,12 +496,8 @@ const AdminPersonalData = () => {
                         isReadOnly={true}
                         index={index}
                         primaryFieldName={`study_degrees_admin.${index}.primary`}
-                        university_country_id={watch(
-                          `study_degrees.${index}.university_country_id`,
-                        )}
-                        university_id={watch(
-                          `study_degrees.${index}.university_id`,
-                        )}
+                        university_country_id={field.university_country_id}
+                        university_id={field.university_id}
                       />
                     </div>
 

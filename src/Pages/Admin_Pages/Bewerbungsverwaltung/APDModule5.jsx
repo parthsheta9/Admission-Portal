@@ -6,7 +6,10 @@ const APDModule5 = ({ index }) => {
   const { register, control, setValue } = useFormContext();
   const { countryList } = useCountryData();
 
-  const studyDegree = useWatch({ name: `study_degrees_admin.${index}`, control });
+  const studyDegree = useWatch({
+    name: `study_degrees_admin.${index}`,
+    control,
+  });
   const base = `study_degrees_admin.${index}`;
 
   // Logic to match StudyData's context
@@ -41,6 +44,22 @@ const APDModule5 = ({ index }) => {
     else if (studyDegree?.finished_certificate === false)
       setValue(`${base}.finished_certificate`, "No");
   }, [base, setValue, studyDegree]);
+
+  useEffect(() => {
+    if (isECTS) {
+      setValue(`${base}.maximum_credits`, null);
+    }
+  }, [isECTS, base, setValue]);
+
+  useEffect(() => {
+    if (studyDegree?.finished_degree === "Yes") {
+      setValue(`${base}.credits`, null);
+      setValue(`${base}.credits_non_ects`, null);
+      setValue(`${base}.finished_thesis`, null);
+    } else if (studyDegree?.finished_degree === "No") {
+      setValue(`${base}.finished_certificate`, null);
+    }
+  }, [studyDegree?.finished_degree, base, setValue]);
 
   return (
     <div

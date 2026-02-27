@@ -66,9 +66,7 @@ const ApplicationPage2 = () => {
     }
   }, [applicationId, storedApplicationId, setApplicationId]);
 
-  const {
-    data: furtherInformationDataResponse,
-  } = useQuery({
+  const { data: furtherInformationDataResponse } = useQuery({
     queryKey: ["furtherInformationData", application_id],
     queryFn: () => getfurtherInformationData(application_id),
     enabled: Boolean(application_id),
@@ -139,7 +137,7 @@ const ApplicationPage2 = () => {
         // No response from server (network issue)
         console.error(
           "📌 Network error - No response received:",
-          error.request
+          error.request,
         );
         errorMessage =
           "Network error: Unable to reach the server. Check your internet connection.";
@@ -163,21 +161,21 @@ const ApplicationPage2 = () => {
       if (data.declarations) {
         setValue(
           "uniCourseData1",
-          data.declarations.finished_related_master_program_details || ""
+          data.declarations.finished_related_master_program_details || "",
         );
 
         setValue(
           "successfulCompletion",
-          data.declarations.finished_related_master_program ? "true" : "false"
+          data.declarations.finished_related_master_program ? "true" : "false",
         );
         setValue(
           "failedExam",
-          data.declarations.failed_related_program ? "true" : "false"
+          data.declarations.failed_related_program ? "true" : "false",
         );
 
         setValue(
           "uniCourseData2",
-          data.declarations.failed_related_program_details || ""
+          data.declarations.failed_related_program_details || "",
         );
 
         setValue("privacyPolicy", data.declarations.privacy_statement);
@@ -202,7 +200,7 @@ const ApplicationPage2 = () => {
     const text = typeof description === "string" ? description : "";
     return text.replace(
       /(https?:\/\/[^\s]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: blue; text-decoration: underline;">$1</a>'
+      '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: blue; text-decoration: underline;">$1</a>',
     );
   };
 
@@ -267,10 +265,10 @@ const ApplicationPage2 = () => {
             message: t("ENGLISH_PROFICIENCY_REQUIRED"),
           });
           errors.push(
-            `${t("ENGLISH_PROFICIENCY_REQUIRED")} program ${index + 1}.`
+            `${t("ENGLISH_PROFICIENCY_REQUIRED")} program ${index + 1}.`,
           );
         }
-      }
+      },
     );
 
     if (data.successfulCompletion === "true" && !data.uniCourseData1) {
@@ -325,7 +323,7 @@ const ApplicationPage2 = () => {
         showToastError(
           e?.response?.data?.message ||
             e?.message ||
-            t("FAILED_SUBMITION_TRY_AGAIN")
+            t("FAILED_SUBMITION_TRY_AGAIN"),
         );
       },
       onSettled: () => setIsDialogOpen(false),
@@ -356,7 +354,7 @@ const ApplicationPage2 = () => {
             applied: data.doubleDegreeDecision?.[index] === "true",
             priority: data.priority?.[index] || null,
             language_proficiency_id: data.english_proficiency?.[index] || "",
-          })
+          }),
         ),
       },
       declarations: {
@@ -376,12 +374,9 @@ const ApplicationPage2 = () => {
   const headerText = `${t("APPLICATION_HEADER")} ${translatedCourseName}`;
   const isFormReady = Boolean(furtherInformationDataResponse?.data);
   return (
-    <div>
+    <div key={application_id}>
       <NavBarUserPages applicationStatus={applicationStatus} page="2" />
-      <HeaderPage
-        headerText={headerText}
-        homeButton={true}
-      ></HeaderPage>
+      <HeaderPage headerText={headerText} homeButton={true}></HeaderPage>
 
       <div
         className="module-container"
@@ -396,7 +391,7 @@ const ApplicationPage2 = () => {
               {furtherInformationDataResponse?.data?.double_degree_applications?.settings?.map(
                 (programInfo, index, array) => {
                   const doubleDegreeSelected = watch(
-                    `doubleDegreeDecision.${index}`
+                    `doubleDegreeDecision.${index}`,
                   );
                   const isMultiplePrograms = array.length > 1;
 
@@ -465,7 +460,8 @@ const ApplicationPage2 = () => {
                           doubleDegreeSelected === "true" && (
                             <>
                               <label>
-                                {t("PRIORITY")} <span style={{ color: "#a94442" }}>*</span>
+                                {t("PRIORITY")}{" "}
+                                <span style={{ color: "#a94442" }}>*</span>
                               </label>
                               <input
                                 type="number"
@@ -514,7 +510,7 @@ const ApplicationPage2 = () => {
                         )}
                     </div>
                   );
-                }
+                },
               )}
 
               {/* Further Mandatory Information */}
@@ -581,7 +577,7 @@ const ApplicationPage2 = () => {
                         ></img>
                         <label>
                           {t("WHICH_COURSE")}{" "}
-    <span style={{ color: "#a94442" }}>*</span>
+                          <span style={{ color: "#a94442" }}>*</span>
                         </label>
                       </div>
 
@@ -618,7 +614,9 @@ const ApplicationPage2 = () => {
                       style={{
                         minHeight: "40px",
                         minWidth: "300px",
-                        backgroundColor: errors?.failedExam ? "#F8E4E4" : "white",
+                        backgroundColor: errors?.failedExam
+                          ? "#F8E4E4"
+                          : "white",
                         border: errors?.failedExam
                           ? "3px solid #a94442"
                           : "2.5px solid #ccc",
@@ -720,7 +718,9 @@ const ApplicationPage2 = () => {
                       border: errors.privacyPolicy
                         ? "2px solid #a94442"
                         : "2px solid #ccc",
-                      backgroundColor: privacyPolicyChecked ? "#5CB85C" : "white",
+                      backgroundColor: privacyPolicyChecked
+                        ? "#5CB85C"
+                        : "white",
                       display: "inline-flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -756,7 +756,12 @@ const ApplicationPage2 = () => {
                     <p>{t("PRIVACY")}</p>
                     <p
                       style={{ marginTop: "20px" }}
-                      dangerouslySetInnerHTML={{ __html: t("PRIVACY_ONE") + ' <a href="https://www.uni-goettingen.de/en/609454.html" target="_blank" style="color: blue; text-decoration: underline;">' + t("PRIVACY_TWO") }}
+                      dangerouslySetInnerHTML={{
+                        __html:
+                          t("PRIVACY_ONE") +
+                          ' <a href="https://www.uni-goettingen.de/en/609454.html" target="_blank" style="color: blue; text-decoration: underline;">' +
+                          t("PRIVACY_TWO"),
+                      }}
                     />
                   </div>
                 </label>

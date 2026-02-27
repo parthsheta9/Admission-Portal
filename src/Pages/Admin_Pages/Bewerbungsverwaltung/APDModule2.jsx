@@ -107,7 +107,7 @@ const APDModule2 = ({ index, showMatriculation }) => {
     <>
       <select
         className="admin-input-userdata"
-        id="degreeType"
+        id={`degreeType-${index}`}
         {...register(`${base}.type`)}
       >
         <option value="" disabled hidden>
@@ -119,13 +119,14 @@ const APDModule2 = ({ index, showMatriculation }) => {
       <input
         className="admin-input-userdata"
         type="text"
+        id={`degreeProgramName-${index}`}
         name="degreeProgramName"
         placeholder="Name of the degree Programm"
         {...register(`${base}.name`)}
       />
       <select
         className="admin-input-userdata"
-        id="collegeCountry"
+        id={`degreeProgramName-${index}`}
         {...register(`${base}.university_country_id`)}
       >
         {mappedCountryOptions.map((option) => (
@@ -140,7 +141,7 @@ const APDModule2 = ({ index, showMatriculation }) => {
           className="admin-input-userdata"
           type="text"
           style={{ marginBottom: "15px" }}
-          id="collegeName"
+          id={`collegeCountry-${index}`}
           value={universityInput}
           onChange={handleUniversityInputChange}
           onFocus={() => setShowSuggestions(true)}
@@ -179,14 +180,14 @@ const APDModule2 = ({ index, showMatriculation }) => {
       <input
         className="admin-input-userdata"
         type="text"
-        id="collegePlace"
+        id={`collegePlace-${index}`}
         {...register(`${base}.university_city`)}
         placeholder="Place of the College or University"
       />
 
       <select
         className="admin-input-userdata"
-        id="collegeType"
+        id={`collegeType-${index}`}
         {...register(`${base}.university_type`)}
         placeholder="Select"
       >

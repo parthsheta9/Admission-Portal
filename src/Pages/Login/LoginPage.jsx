@@ -290,7 +290,7 @@ const LoginPage = () => {
                   marginBottom: "30px",
                   borderRadius: "10px",
                   cursor: "pointer",
-                  border: "2.5px solid black",
+                  border: "none",
                 }}
                 disabled={loginMutation.isPending}
               >

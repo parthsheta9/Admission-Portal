@@ -75,6 +75,8 @@ const UniData = ({
       setUniversityName(universityId);
     }
 
+    if (isReadOnly) return;
+
     if (university_country_id && countryList?.length) {
       const selectedCountry = countryList.find(
         (country) => country.id === university_country_id,
@@ -93,6 +95,7 @@ const UniData = ({
     universityList,
     countryList,
     watch,
+    isReadOnly,
     setValue,
     index,
   ]);

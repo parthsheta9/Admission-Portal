@@ -107,7 +107,7 @@ const ApplicationPage1 = ({ userId }) => {
               const byName = mappedUniOptions?.find(
                 (u) =>
                   (u.uni_name || "").trim().toLowerCase() ===
-                  String(nameCandidate).trim().toLowerCase()
+                  String(nameCandidate).trim().toLowerCase(),
               );
               if (byName) return byName.id;
 
@@ -117,10 +117,10 @@ const ApplicationPage1 = ({ userId }) => {
               module.country_id ||
                 module.university__country_id ||
                 module.university_country_id ||
-                ""
+                "",
             ),
           })),
-        })
+        }),
       );
 
       setSkills({
@@ -166,13 +166,16 @@ const ApplicationPage1 = ({ userId }) => {
     });
 
     const activityOther =
-      skills.activities_other || skills.activity_other || skills.activitiesOther || "";
+      skills.activities_other ||
+      skills.activity_other ||
+      skills.activitiesOther ||
+      "";
     defaultValues["activities_other"] = activityOther;
 
     const activitiesDefaults = {};
     (skills.activities_list || []).filter(Boolean).forEach((activity) => {
       const saved = (skills.saved_activities || []).find(
-        (s) => String(s?.activity_type_id) === String(activity?.id)
+        (s) => String(s?.activity_type_id) === String(activity?.id),
       );
       activitiesDefaults[activity.id] = saved
         ? saved?.selected
@@ -222,14 +225,14 @@ const ApplicationPage1 = ({ userId }) => {
     if (errorFields.length === 0) return;
 
     const firstRequirementError = errorFields.find((field) =>
-      field.includes("requirement")
+      field.includes("requirement"),
     );
 
     if (firstRequirementError) {
       const reqIndex = firstRequirementError.match(/requirement_(\d+)/)?.[1];
       if (reqIndex) {
         const element = document.getElementById(
-          `requirement-section-${reqIndex}`
+          `requirement-section-${reqIndex}`,
         );
         if (element) {
           element.scrollIntoView({
@@ -261,6 +264,10 @@ const ApplicationPage1 = ({ userId }) => {
       id: skills.id || "",
       application_id: skills.application_id,
       original: true,
+<<<<<<< HEAD
+=======
+      //   editor_id: skills.editor_id || "",
+>>>>>>> 1d26248 (Updated latest code)
       german_proficiency: formData.german_proficiency || "",
       english_proficiency: formData.english_proficiency?.[0] || "",
       completed_modules: [],
@@ -319,7 +326,7 @@ const ApplicationPage1 = ({ userId }) => {
       // coerce to numbers here:
       const total = modules.reduce(
         (sum, m) => sum + (Number(m.credits) || 0),
-        0
+        0,
       );
       return (
         <p style={{ fontSize: "22px" }} key={req.id}>
@@ -357,8 +364,8 @@ const ApplicationPage1 = ({ userId }) => {
       const errs = Array.isArray(error?.response?.data?.errors)
         ? error.response.data.errors
         : error?.response?.data?.errors
-        ? [error.response.data.errors]
-        : [];
+          ? [error.response.data.errors]
+          : [];
       errs.filter(Boolean).forEach((e) => showToastError(String(e)));
     },
   });
@@ -400,14 +407,14 @@ const ApplicationPage1 = ({ userId }) => {
             {
               type: "manual",
               message: t("CREDITS_REQUIRED_VALID"),
-            }
+            },
           );
 
           // surface a toast
           showToastError(
             `${t("CREDITS_REQUIRED_VALID")} - ${t("REQUIREMENT")} ${
               reqIndex + 1
-            }, ${t("MODULE")} ${modIndex + 1}`
+            }, ${t("MODULE")} ${modIndex + 1}`,
           );
         }
       });
@@ -420,7 +427,7 @@ const ApplicationPage1 = ({ userId }) => {
       });
       if (firstErrReq >= 0) {
         const el = document.getElementById(
-          `requirement-section-${firstErrReq}`
+          `requirement-section-${firstErrReq}`,
         );
         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -514,7 +521,7 @@ const ApplicationPage1 = ({ userId }) => {
       console.log("German proficiency error detected");
       scrollToElement("germanSelect");
       showToastError(
-        errors.german_proficiency.message || t("GERMAN_PROFICIENCY_REQUIRED")
+        errors.german_proficiency.message || t("GERMAN_PROFICIENCY_REQUIRED"),
       );
       return; // Stop after first error
     }
@@ -524,7 +531,7 @@ const ApplicationPage1 = ({ userId }) => {
       scrollToElement("englishSelect");
       showToastError(
         errors.english_proficiency?.[0].message ||
-          t("ENGLISH_PROFICIENCY_REQUIRED")
+          t("ENGLISH_PROFICIENCY_REQUIRED"),
       );
       return;
     }
@@ -573,7 +580,11 @@ const ApplicationPage1 = ({ userId }) => {
 
   return (
     <div>
-      <NavBarUserPages applicationStatus={applicationStatus} page="1" />
+      <NavBarUserPages
+        key={application_id}
+        applicationStatus={applicationStatus}
+        page="1"
+      />
 
       <HeaderPage
         headerText={headerText}
@@ -586,12 +597,18 @@ const ApplicationPage1 = ({ userId }) => {
         <form onSubmit={handleSubmit(onSubmit, onError)}>
           <div className="module-container">
             <div className="component-container">
-               
-              <p style={{ fontSize: "35px", fontWeight: "bold", marginBottom: "20px" }}>
+              <p
+                style={{
+                  fontSize: "35px",
+                  fontWeight: "bold",
+                  marginBottom: "20px",
+                }}
+              >
                 {t("SKILLS_HEADER")}
               </p>
               {Boolean(
-                skills?.[`skills_text_${i18n.language}`] || skills?.skills_text_de
+                skills?.[`skills_text_${i18n.language}`] ||
+                skills?.skills_text_de,
               ) && (
                 <p
                   style={{ margin: "30px 0px 30px 0px", fontSize: "22px" }}
@@ -614,9 +631,7 @@ const ApplicationPage1 = ({ userId }) => {
                     prefix={`requirement_${reqIndex}`}
                     errors={errors}
                   />
-                  <AddModules
-                    name={`requirement_${reqIndex}_modules`}
-                  />
+                  <AddModules name={`requirement_${reqIndex}_modules`} />
                 </React.Fragment>
               ))}
 

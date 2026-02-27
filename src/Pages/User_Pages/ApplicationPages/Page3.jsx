@@ -29,7 +29,7 @@ const ApplicationPage3 = () => {
     "applicant_id",
     applicant_id,
     "application_form_id",
-    application_form_id
+    application_form_id,
   );
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
@@ -118,7 +118,7 @@ const ApplicationPage3 = () => {
       settings = [],
       sectionData = [],
       parentId = null,
-      docGroup = null
+      docGroup = null,
     ) =>
       (settings || []).filter(Boolean).map((doc, index) => {
         const matched = (sectionData || [])[index] || null;
@@ -145,7 +145,7 @@ const ApplicationPage3 = () => {
         application_documents.settings,
         application_documents.data,
         "app",
-        "application"
+        "application",
       ),
       studyDegree: Object.keys(study_degree_documents).map((degreeName) => ({
         degreeName,
@@ -153,7 +153,7 @@ const ApplicationPage3 = () => {
           study_degree_documents[degreeName].settings,
           study_degree_documents[degreeName].data,
           study_degree_documents[degreeName].id,
-          "studyDegree"
+          "studyDegree",
         ),
       })),
       doubleDegree: Object.keys(double_degree_documents).map((uniName) => ({
@@ -162,14 +162,14 @@ const ApplicationPage3 = () => {
           double_degree_documents[uniName].settings,
           double_degree_documents[uniName].data,
           uniName,
-          "doubleDegree"
+          "doubleDegree",
         ),
       })),
       other: buildDocs(
         other_documents.settings,
         other_documents.data,
         "other",
-        "other"
+        "other",
       ),
     };
 
@@ -178,10 +178,10 @@ const ApplicationPage3 = () => {
     const allExisting = [
       ...(application_documents.data || []),
       ...Object.values(study_degree_documents).flatMap(
-        (prog) => prog.data || []
+        (prog) => prog.data || [],
       ),
       ...Object.values(double_degree_documents).flatMap(
-        (uni) => uni.data || []
+        (uni) => uni.data || [],
       ),
       ...(other_documents.data || []),
     ].filter(Boolean);
@@ -237,7 +237,7 @@ const ApplicationPage3 = () => {
 
       formData.append(
         "data",
-        JSON.stringify({ id: applicationId, documents: documentsData })
+        JSON.stringify({ id: applicationId, documents: documentsData }),
       );
       const mutationPayload = file
         ? { formData, uploadType: "file" }
@@ -312,7 +312,8 @@ const ApplicationPage3 = () => {
   };
 
   const updateDocExisting = (prevDocs, docKey, nextExisting) => {
-    const update = (d) => (getDocKey(d) === docKey ? { ...d, existing: nextExisting } : d);
+    const update = (d) =>
+      getDocKey(d) === docKey ? { ...d, existing: nextExisting } : d;
 
     return {
       ...prevDocs,
@@ -345,13 +346,15 @@ const ApplicationPage3 = () => {
           title: "",
           existing: checked,
           uploaded_at: new Date().toISOString(),
-          ...(doc.docGroup === "studyDegree" ? { study_degree_id: doc.parentId } : {}),
+          ...(doc.docGroup === "studyDegree"
+            ? { study_degree_id: doc.parentId }
+            : {}),
         },
       };
 
       formData.append(
         "data",
-        JSON.stringify({ id: applicationId, documents: documentsData })
+        JSON.stringify({ id: applicationId, documents: documentsData }),
       );
 
       await uploadMutation.mutateAsync({
@@ -454,7 +457,14 @@ const ApplicationPage3 = () => {
           className="sec-container"
         >
           <span
-            style={{ fontSize: "30px", fontWeight: "bold", padding: "10px", display: "flex", alignItems: "center", justifyContent: "space-between" }}
+            style={{
+              fontSize: "30px",
+              fontWeight: "bold",
+              padding: "10px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
           >
             {title} <br /> <br />
             {universityName && `(${universityName})`}
@@ -607,12 +617,9 @@ const ApplicationPage3 = () => {
   };
 
   return (
-    <div>
+    <div key={applicant_id}>
       <NavBarUserPages applicationStatus={applicationStatus} page="3" />
-      <HeaderPage
-        headerText={headerText}
-        homeButton={true}
-      ></HeaderPage>
+      <HeaderPage headerText={headerText} homeButton={true}></HeaderPage>
 
       <div className="module-container">
         <div

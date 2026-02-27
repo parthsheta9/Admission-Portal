@@ -204,6 +204,7 @@ const ForgotPassword = () => {
                   marginTop: "20px",
                   cursor: "pointer",
                   fontSize: "22px",
+                  border: "none",
                 }}
                 disabled={isSubmitting}
               >

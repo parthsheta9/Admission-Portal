@@ -104,15 +104,19 @@ const StudyData = ({ index, isReadOnly, adminMode = false }) => {
               onChange: (e) => {
                 const val = e.target.value;
                 clearErrors(`study_degrees.${index}.finished_degree`);
+
                 if (val === "Yes") {
                   setValue(`study_degrees.${index}.credits`, null);
                   setValue(`study_degrees.${index}.credits_non_ects`, null);
-                  setValue(`study_degrees.${index}.finished_thesis`, "Yes");
-                  clearErrors(`study_degrees.${index}.credits`);
-                  clearErrors(`study_degrees.${index}.credits_non_ects`);
-                  clearErrors(`study_degrees.${index}.finished_thesis`);
+                  setValue(`study_degrees.${index}.finished_thesis`, null);
+
+                  clearErrors([
+                    `study_degrees.${index}.credits`,
+                    `study_degrees.${index}.credits_non_ects`,
+                    `study_degrees.${index}.finished_thesis`,
+                  ]);
                 } else if (val === "No") {
-                  setValue(`study_degrees.${index}.finished_certificate`, "No");
+                  setValue(`study_degrees.${index}.finished_certificate`, null);
                   clearErrors(`study_degrees.${index}.finished_certificate`);
                 }
               },

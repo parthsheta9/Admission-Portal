@@ -354,6 +354,7 @@ const CreateAccount = () => {
                   marginBottom: "40px",
                   marginTop: "30px",
                   boxShadow: "0 10px 30px 0 rgba(95, 186, 233, 0.4)",
+                  border: "none",
                 }}
                 disabled={signup.isPending}
               >

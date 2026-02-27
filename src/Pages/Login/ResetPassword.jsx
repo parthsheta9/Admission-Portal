@@ -233,6 +233,7 @@ const ResetPassword = () => {
                   borderRadius: "10px",
                   marginTop: "20px",
                   fontSize: "22px",
+                  border: "none",
                 }}
                 disabled={resetPasswordMutation.isPending}
               >

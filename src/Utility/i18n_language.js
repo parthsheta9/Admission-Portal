@@ -17,12 +17,14 @@ const resources = {
       IS_REQUIRED_ERROR: "is required",
       PASS_DES: `You can get an email with information to reset the password`,
       SENDING: "SENDING",
+      DEADLINE_PASSED: "Deadline Passed !",
       SEND_REQUEST: "SEND REQUEST",
       BACK_TO_LOGIN: "BACK TO LOGIN",
       ENTER_VALID_YEAR: "Please enter valid year",
       PROFILE_INFO_HEAD: "Application Profile",
       PROFILE_INFO: `Information about yourself, your studies and your university entrance qualification will be the basic data. This is entered once and used for all applications.`,
-      PROFILE_INFO_LOCKED: "Editing the profile is blocked because saved or submitted applications are open. These must all be withdrawn before the profile can be edited.",
+      PROFILE_INFO_LOCKED:
+        "Editing the profile is blocked because saved or submitted applications are open. These must all be withdrawn before the profile can be edited.",
       DELETE_ACCOUNT: "Delete Account",
       DELETE_ACCOUNT_HEADER: "Are you sure you want to delete your account?",
       DELETE_ACCOUNT_BODY1: "All of your data will be permanently deleted.",
@@ -37,7 +39,8 @@ const resources = {
       STATUS_OF_APPLICATION: "Status of application",
       APPLY: "Apply",
       NO_EEA: "NO EU/EEA",
-      NO_EEA_INFO: "Application from person without EU/EEA citizenship EU/EEA bachelor's degree",
+      NO_EEA_INFO:
+        "Application from person without EU/EEA citizenship EU/EEA bachelor's degree",
       FINANCE_ACCOUNTING_AND_TAXES: "Finance, accounting and taxes",
       LASTNAME: "Last name, according to identity card or passport",
       FIRSTNAME: "First name, according to identity card or passport",
@@ -274,8 +277,7 @@ I am applying in accordance with the information provided above. I certify that 
         "Would you like to apply for the double degree program?",
       REQUIRED_FIELD: "This field is required",
       PRIVACY_POLICY: "You must agree to the privacy policy to continue.",
-      SUCCESSFUL_COMPLETION:
-        "Please answer the first mandatory information.",
+      SUCCESSFUL_COMPLETION: "Please answer the first mandatory information.",
       WITH: "with",
       CONTINUE: "Continue",
       CLOSE: "Close",
@@ -305,9 +307,11 @@ I am applying in accordance with the information provided above. I certify that 
         "Please enter at least one study degree progress data",
       UNDEFINED_GENDER: "Diverse",
       CREDITS_REQUIRED_VALID: "Please enter a valid number of credits",
-      PRIVACY_ONE: "By submitting this form, you confirm that you have read and accept our",
+      PRIVACY_ONE:
+        "By submitting this form, you confirm that you have read and accept our",
       PRIVACY_TWO: "privacy policy</a>.",
-      APPLICATION_WITHDRAWN: "The application has been withdrawn. The application data has been reset."  
+      APPLICATION_WITHDRAWN:
+        "The application has been withdrawn. The application data has been reset.",
     },
   },
 
@@ -363,13 +367,13 @@ I am applying in accordance with the information provided above. I certify that 
         "Bitte beantworten Sie die Frage zum Doppelabschluss.",
       PRIVACY_POLICY:
         "Um fortzufahren, müssen Sie der Datenschutzrichtlinie zustimmen.",
-      SUCCESSFUL_COMPLETION:
-        "Bitte beantworten Sie die erste Pflichtangabe.",
+      SUCCESSFUL_COMPLETION: "Bitte beantworten Sie die erste Pflichtangabe.",
       GERMAN_OR_ENGLISH_PROFICIENCY_REQUIRED:
         "Deutsch- oder Englischkenntnisse sind erforderlich.",
       ENGLISH_PROFICIENCY_REQUIRED: "Englischkenntnisse sind erforderlich.",
       GERMAN_PROFICIENCY_REQUIRED: "Deutschkenntnisse sind erforderlich.",
       NO_FILE_SELECTED: "Keine Dateien zum Hochladen ausgewählt !",
+      DEADLINE_PASSED: "Frist abgelaufen !",
       FAILED_DOC_UPLOAD:
         "Das Hochladen der Dokumente ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
       FAILED_SUBMITION_TRY_AGAIN:
@@ -460,9 +464,9 @@ I am applying in accordance with the information provided above. I certify that 
       WHICH_COURSE: "Welchen Studiengang an welcher Hochschule?",
       PRIVACY:
         "Ich bewerbe mich nach Maßgabe meiner vorstehenden Angaben. Ich versichere, dass ich die Angaben in dieser Bewerbung vollständig und wahrheitsgemäß gemacht habe. Mir ist bewusst, dass ich Originaldokumente auf Nachfrage vorzeigen muss. Mir ist bekannt, dass fahrlässig oder vorsätzlich falsche Angaben ordnungswidrig sind und - bei Feststellung nach der Zulassung - zum Widerruf der Zulassung führen, d. h. zur Exmatrikulation.",
-      PRIVACY_ONE: "Mit dem Absenden dieses Formulars bestätigen Sie, dass Sie unsere",      
-      PRIVACY_TWO:
-      "Datenschutzerklärung</a> gelesen haben und akzeptieren.",
+      PRIVACY_ONE:
+        "Mit dem Absenden dieses Formulars bestätigen Sie, dass Sie unsere",
+      PRIVACY_TWO: "Datenschutzerklärung</a> gelesen haben und akzeptieren.",
       CREATE_ACCOUNT: "Account erstellen",
       SAVE_NEW_ACCOUNT: "NEUEN ACCOUNT ANLEGEN",
       EMAIL: "E-Mail",
@@ -482,7 +486,8 @@ I am applying in accordance with the information provided above. I certify that 
       PART_ERROR_NORMAL: `Dieses Feld kann nicht leer werden.`,
       PROFILE_INFO_HEAD: "Bewerbungsprofil",
       PROFILE_INFO: `Angaben zu Ihrer Person, Ihrem Studium und Ihrer Hochschulzugangsberechtigung bilden die Basisdaten. Diese werden einmalig eingegeben und für alle Bewerbungen verwendet.`,
-      PROFILE_INFO_LOCKED: "Das Bearbeiten des Profils ist gesperrt, da gespeicherte oder eingereichte Bewerbungen offen sind. Diese müssen zuerst alle zurückgezogen werden, bevor das Profil bearbeitet werden kann.",
+      PROFILE_INFO_LOCKED:
+        "Das Bearbeiten des Profils ist gesperrt, da gespeicherte oder eingereichte Bewerbungen offen sind. Diese müssen zuerst alle zurückgezogen werden, bevor das Profil bearbeitet werden kann.",
       DELETE_ACCOUNT: "Account löschen",
       DELETE_ACCOUNT_HEADER:
         "Sind Sie sicher, dass Sie ihren Account löschen wollen?",
@@ -499,7 +504,8 @@ I am applying in accordance with the information provided above. I certify that 
       STATUS_OF_APPLICATION: "Status der Bewerbung",
       APPLY: "Bewerben",
       NO_EEA: "Kein EU/EWR",
-      NO_EEA_INFO: "Bewerbungen von Personen ohne EU/EWR Staatsangehörigkeit oder EU/EWR Bachelorabschluss",
+      NO_EEA_INFO:
+        "Bewerbungen von Personen ohne EU/EWR Staatsangehörigkeit oder EU/EWR Bachelorabschluss",
       FINANCE_ACCOUNTING_AND_TAXES: "Finanzen, Rechnungswesen und Steuern",
       LASTNAME: "Nachname, lt. Personalausweis oder Reisepass",
       FIRSTNAME: "Vorname, lt. Personalausweis oder Reisepass",
@@ -616,7 +622,8 @@ I am applying in accordance with the information provided above. I certify that 
       DELETE_LANGUAGE: "löschen",
       PLEASE_SELECT: "Bitte auswählen",
       NAME_CERTIFICATE: "Name des Nachweises/Zertifikat",
-      EXTERNAL_ACT_INTEREST: "Besondere fachbezogene Leistungen für den Studiengang",
+      EXTERNAL_ACT_INTEREST:
+        "Besondere fachbezogene Leistungen für den Studiengang",
       OTHER_ACTIVITIES: "Weitere Aktivitäten",
       SKILL_SAVED_HEADER: "Die Eingaben wurden gespeichert",
       SKILL_SAVED_BODY1: "Folgende Angaben haben Sie gemacht:",
@@ -632,7 +639,8 @@ I am applying in accordance with the information provided above. I certify that 
       UNI_TECH:
         "Wissenschaftliche Hochschule (Universität/Technische Universität) ",
       UNI_APPLIED: "Fachhochschule (University of Applied Sciences)",
-      APPLICATION_WITHDRAWN: "Die Bewerbung wurde zurückgezogen. Die Bewerbungsdaten sind zurückgesetzt."
+      APPLICATION_WITHDRAWN:
+        "Die Bewerbung wurde zurückgezogen. Die Bewerbungsdaten sind zurückgesetzt.",
     },
   },
 };
